@@ -1,0 +1,80 @@
+<div class="modal-header">
+  <h5 class="modal-title">{{title}}</h5>
+  <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close"
+    (click)="modale.close('ferme')">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<div class="modal-body">
+  <div class="d-flex">
+    <!-- COL GAUCHE -->
+    <div class="flex-fill">
+      <p>
+        <span class="title-show bold">Véhicule : </span>
+        <span class="title-result-show">
+          {{consommation?.vehicule?.immatriculation}} {{consommation?.vehicule?.detail}}
+        </span>
+      </p>
+      <p>
+        <span class="title-show bold">Quantité : </span>
+        <span class="title-result-show">
+          {{consommation?.quantite}} L
+        </span>
+      </p>
+      <p>
+        <span class="title-show bold">Montant : </span>
+        <span class="badge-badge-danger">
+          {{consommation?.montant | number }} XOF
+        </span>
+      </p>
+      <p>
+        <span class="title-show bold">Méthode de paiement : </span>
+        <span class="title-result-show">
+          {{consommation?.typePaiement}}
+        </span>
+      </p>
+      <p>
+        <span class="title-show bold">Kilométrage : </span>
+        <span class="badge-badge-danger">
+          {{consommation?.kilometrage}} Km
+        </span>
+      </p>
+    </div>
+    <!-- COL MILLIEU -->
+    <div class="flex-fill">
+      <p>
+        <span class="title-show bold">Distance parcourue : </span>
+        <span class="title-result-show">
+          {{consommation?.distance}} Km
+        </span>
+      </p>
+      <p>
+        <span class="title-show bold">Date de la consommation : </span>
+        <span class="title-result-show">{{ consommation?.date | date: "d MMMM y " : '' : 'fr-FR' }} </span>
+      </p>
+
+      <p>
+        <span class="title-show bold">Crée le : </span>
+        <span class="title-result-show">{{consommation?.createdAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</span>
+        <span class="title-show bold ml-5"> Par : </span>
+        <span class="title-result-show">{{ consommation?.create }}</span>
+      </p>
+      <p>
+        <span class="title-show bold">Modifié le : </span>
+        <span class="title-result-show">{{ consommation?.updatedAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</span>
+        <span class="title-result-show">{{consommation?.update }}</span>
+      </p>
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button (click)="modale.close('ferme')" type="button" class="btn btn-secondary text-left" data-dismiss="modal">
+    <i class="ion-md-close-circle"></i> Fermer
+  </button>
+  <button (click)="editConsommation(consommation)" class="btn btn-primary">
+    <i class="fas fa-pen"></i> Modifier
+  </button>
+  <button (click)="printerConsommation(consommation)" class="btn btn-warning">
+    <i class="ion-md-print"></i> Imprimer
+  </button>
+</div>

@@ -1,0 +1,35 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs [title]="'Tableau de bord chef de projet'" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+ <div class="col-12">
+        <div class="card">
+            <div class="card-body py-3">
+             <tabset class="nav nav-pills nav-primary " role="tablist">
+                    <tab customClass="pl-0 pr-1 ">
+                        <ng-template tabHeading>
+                            <span class="bold" (click)="onChangeTab('GENERAL')">&nbsp;INFORMATIONS GÉNÉRALES</span>
+                        </ng-template>
+                      
+                    </tab>
+
+                   <!--
+                     <tab customClass="pl-0 pr-1 ">
+                        <ng-template tabHeading>
+                            <span class="bold"  (click)="onChangeTab('IMPACT_SOCIAL')">&nbsp;IMPACT SOCIAL </span>
+                        </ng-template>
+                       
+                    </tab>
+                   -->
+            </tabset>
+            </div>
+        </div>
+</div>
+
+ <div *ngIf="tab === 'GENERAL'" >
+    <app-dash-general [dashboardG]="false"></app-dash-general>
+</div>
+
+
+
+
+

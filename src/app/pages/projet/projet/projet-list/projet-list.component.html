@@ -1,0 +1,321 @@
+
+@if(!isChild) {
+    <!-- Start Breadcrumbs -->
+    <app-breadcrumbs title="Projets" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+    <!-- End Breadcrumbs -->
+}
+
+<div class="row">
+    <div class="col-12">
+        @if(!isChild) {
+            <div class="card bg-white shadow">
+                <div class="card-body p-0">
+                    <div class="d-flex justify-content-between align-items-center p-2">
+                        <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des projets</h5>
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" title="Récharger" [tooltip]="'Recharger'" class="btn btn-icon btn-{{theming.buttons.refreshData}}" (click)="getProjets()">
+                                <i class="ri-refresh-line"></i>
+                            </button>
+                            <button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Masquer le filtre' : 'Afficher le filtre'" class="btn btn-icon btn-{{theming.buttons.displayFilter}}" (click)="filterCollapsed = !filterCollapsed">
+                                <i class="ri-{{ !filterCollapsed ? 'close' : 'equalizer'}}-line"></i>
+                            </button>
+                            <button *ngxPermissionsOnly="'PROJET:NEW'" type="button" class="btn btn-{{theming.buttons.add}}" id="btnAction" (click)="onAdd()">
+                                <i class="ri-add-fill align-bottom"></i> Ajouter
+                            </button>
+                        </div>
+                    </div>
+
+                    <div [collapse]="filterCollapsed">
+                        <div class="collapse collapse-horizontal show p-0">
+                            <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                                <div class="border-top border-bottom p-2">
+                                    <div class="row g-2">
+                                        <div class="col-xl-6">
+                                            <label for="name" class="form-label mb-1">Nom du projet </label>
+                                            <input type="text" id="name" formControlName="name" class="form-control" placeholder="Nom du projet">
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="numero" class="form-label mb-1">Numéro du projet </label>
+                                            <input type="text" id="numero" formControlName="numero" class="form-control" placeholder="Numéro du projet">
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="region" class="form-label mb-1">Région </label>
+                                            <ng-select id="region" formControlName="region" cla placeholder="Sélectionnez la région">
+                                                @for (item of regions; track $index) {
+                                                    <ng-option [value]="item?.key">{{item?.value}}</ng-option>
+                                                }
+                                            </ng-select>
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="departement" class="form-label mb-1">Département </label>
+                                            <ng-select id="departement" formControlName="departement" placeholder="Sélectionnez le département">
+                                                @for (item of departements; track $index) {
+                                                    <ng-option [value]="item?.key">{{item?.value}}</ng-option>
+                                                }
+                                            </ng-select>
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="dtz" class="form-label mb-1">Direction territoriale </label>
+                                            <ng-select id="dtz" formControlName="dtz" placeholder="Sélectionnez la direction territoriale">
+                                                @for (item of dtzs; track $index) {
+                                                    <ng-option [value]="item?.key">{{item?.value}}</ng-option>
+                                                }
+                                            </ng-select>
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="unite" class="form-label mb-1">Unité de cordination </label>
+                                            <ng-select id="unite" formControlName="unite" placeholder="Sélectionnez l'unité de cordination">
+                                                @for (item of unites; track $index) {
+                                                    <ng-option [value]="item?.key">{{item?.value}}</ng-option>
+                                                }
+                                            </ng-select>
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="programme" class="form-label mb-1">Programme </label>
+                                            <ng-select id="programme" formControlName="programme" placeholder="Sélectionnez le programme">
+                                                @for (item of programmes; track $index) {
+                                                    <ng-option [value]="item?.key">{{item?.value}}</ng-option>
+                                                }
+                                            </ng-select>
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="bailleur" class="form-label mb-1">Bailleur </label>
+                                            <ng-select id="bailleur" formControlName="bailleur" placeholder="Sélectionnez le bailleur">
+                                                @for (item of bailleurs; track $index) {
+                                                    <ng-option [value]="item?.key">{{item?.value}}</ng-option>
+                                                }
+                                            </ng-select>
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="dateD" class="form-label mb-1">Date de début </label>
+                                            <input type="date" id="dateD" formControlName="dateD" class="form-control" placeholder="Date de début">
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="dateF" class="form-label mb-1">Date de fin </label>
+                                            <input type="date" id="dateF" formControlName="dateF" class="form-control" placeholder="Date de fin">
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                                            <select id="count" formControlName="count" class="form-control">
+                                                @for (item of counts; track $index) {
+                                                    <option [value]="item.value">{{item?.label}}</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-end gap-2 p-2">
+                                    <button type="button" class="btn btn-{{theming.buttons.resetForm}}" (click)="onResetFilterForm()">
+                                        <i class="ri-brush-line align-bottom"></i> Vider les champs
+                                    </button>
+                                    <button type="submit" class="btn btn-{{theming.buttons.filter}}">
+                                        <i class="ri-filter-line align-bottom"></i> Filtrer
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (projets && projets.length > 0) {
+            <div class="card bg-white">
+                <div class="card-body p-2">
+                    <dx-data-grid
+                        keyExpr="id"
+                        [width]="'100%'"
+                        id="gridContainer"
+                        [showBorders]="true"
+                        [dataSource]="projets"
+                        [allowColumnReordering]="true"
+                        [columnAutoWidth]="true"
+                        [rowAlternationEnabled]="true"
+                        (onSelectionChanged)="handleSelectionChange($event)">
+        
+                        <!-- Autres configurations de DataGrid -->
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager
+                            [visible]="true"
+                            [displayMode]="'full'"
+                            [showPageSizeSelector]="true"
+                            [showInfo]="true"
+                            [showNavigationButtons]="true"
+                            [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+                        
+                        <!-- Equivalence Thead -->
+                        <dxi-column dataField="numero" caption="Numéro" cellTemplate="numero_template"></dxi-column>
+                        <dxi-column dataField="libelle" caption="Libellé" cellTemplate="libelle_template"></dxi-column>
+
+                        <dxi-column dataField="type" caption="Type/Nature/Etat" cellTemplate="type_template"></dxi-column>
+
+                        <dxi-column dataField="chef" caption="Chef de projet" cellTemplate="chef_template"></dxi-column>
+                        <dxi-column dataField="tauxp" caption="Exécution physique(%)" cellTemplate="tauxp_template"></dxi-column>
+                        <!-- <dxi-column dataField="tauxef" caption="Exécution financier(%)" cellTemplate="tauxef_template"></dxi-column> -->
+                        <!-- <dxi-column dataField="tauxve" caption="Vitesse d'exécution(%)" cellTemplate="tauxve_template"></dxi-column> -->
+                        <!-- <dxi-column dataField="tauxcd" caption="Consommation de délai(%)" cellTemplate="tauxcd_template"></dxi-column> -->
+                        <dxi-column dataField="nbrDE" caption="Détails decompte" cellTemplate="nbrDE_template"></dxi-column>
+                        <!-- <dxi-column dataField="montantDE" caption="Details decompte décomptes émis" cellTemplate="montantDE_template"></dxi-column> -->
+                        <!-- <dxi-column dataField="nbrDEP" caption="Nombre décomptes payés" cellTemplate="nbrDEP_template"></dxi-column>
+                        <dxi-column dataField="montantDEP" caption="Montant total décomptes payés" cellTemplate="montantDEP_template"></dxi-column> -->
+                        <!-- <dxi-column dataField="entreprise" caption="Entreprise des travaux" cellTemplate="entreprise_template"></dxi-column>
+                        <dxi-column dataField="mission" caption="Mission de contrôle" cellTemplate="mission_template"></dxi-column> -->
+                        <dxi-column dataField="dateD" caption="Date début contractuelle" cellTemplate="dateD_template"></dxi-column>
+                        <dxi-column dataField="dateF" caption="Date fin contractuelle" cellTemplate="dateF_template"></dxi-column>
+                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+        
+                        <!-- Equivalence Tbody -->
+                        <div *dxTemplate="let cell of 'numero_template'">{{cell?.data?.numero}}</div>
+                        <div *dxTemplate="let cell of 'libelle_template'">
+                            <a href="javascript:void(0)" class="fw-semibold" (click)="onShow(cell.data)">{{cell?.data?.libelle}}</a>
+                        </div>
+                        <div *dxTemplate="let cell of 'type_template'">
+                            <div class="mb-1">
+                                Type du projet: <span class="ms-1 badge bg-warning-subtle text-warning border border-warning">{{TYPE_PROJET(cell?.data?.type)}}</span>
+                            </div>
+                            <div class="mb-1">
+                                Nature du projet: <span class="ms-1 badge bg-info-subtle text-info border border-info">{{NATURE_TRAVAUX(cell?.data?.nature) }}</span>
+                            </div>
+                            <div>
+                                État du projet: <span class="ms-1 badge bg-{{onGetEtatBadge(cell?.data?.etat)}}-subtle text-{{onGetEtatBadge(cell?.data?.etat)}} border border-{{onGetEtatBadge(cell?.data?.etat)}}">{{ETAT_PROJET(cell?.data?.etat)}}
+                                </span>
+                            </div>
+                        </div>
+                        <div *dxTemplate="let cell of 'chef_template'">
+                            @if (cell?.data?.chef) {
+                                <a href="javascript:void(0)" (click)="showCheif(cell?.data?.chef)" class="text-center fw-semibold" ngbTooltip="Plus d'infos">
+                                    <div class="mx-auto flex-shrink-0">
+                                        {{cell?.data?.chef?.nom.charAt(0)+''+cell?.data?.chef?.nom.charAt(1)}}
+                                    </div>
+                                    <p class="text-muted fs-md m-0">{{cell?.data?.chef?.nom}}</p>
+                                    <p class="text-muted fs-md m-0">{{cell?.data?.chef?.contrat?.fonction?.libelle}}</p>
+                                </a>
+                            } @else {
+                                <span>Non defini</span>
+                            }
+
+                        </div>
+                        <div *dxTemplate="let cell of 'nbrDE_template'">
+                            <div class="mb-1">
+                                Nombre décompte émis : <span class="ms-1 badge bg-warning-subtle text-warning border border-warning">{{cell?.data?.nbrDE|number}}</span>
+                            </div>
+                            <div class="mb-1">
+                                Montant décompte payés : <span class="ms-1 badge bg-info-subtle text-info border border-info">{{cell?.data?.montantDE|number}} XOF</span>
+                            </div>  
+                             <div class="mb-1">
+                                Nombre décompte payés : <span class="ms-1 badge bg-warning-subtle text-warning border border-warning">{{cell?.data?.nbrDP|number}}</span>
+                            </div>
+                            <div class="mb-1">
+                                Montant décompte payés : <span class="ms-1 badge bg-info-subtle text-info border border-info">{{cell?.data?.montantDEP|number}} XOF</span>
+                            </div>                            
+                        </div>
+                        <div *dxTemplate="let cell of 'tauxp_template'">
+                            <apx-chart 
+                                [series]="[cell?.data?.tauxP ? truncated(cell?.data?.tauxP) : 0]" 
+                                [chart]="{ type: 'radialBar', height: '100' }" 
+                                [plotOptions]="{radialBar: {
+                                    hollow: {size: '50%', margin: 0,},
+                                    dataLabels: {
+                                        name: {show: false},
+                                        value: {fontSize: '11px', show: true, offsetY: 5,}
+                                    }
+                                }}" 
+                                [labels]="['Taux']" 
+                                [colors]="['#179faa']" 
+                                dir="ltr">
+                            </apx-chart>
+                        </div>
+                        <div *dxTemplate="let cell of 'tauxef_template'">
+                            <apx-chart 
+                                [series]="[cell?.data?.tauxF ? truncated(cell?.data?.tauxF) : 0]" 
+                                [chart]="{ type: 'radialBar', height: '100' }" 
+                                [plotOptions]="{radialBar: {
+                                    hollow: {size: '50%', margin: 0,},
+                                    dataLabels: {
+                                        name: {show: false},
+                                        value: {fontSize: '11px', show: true, offsetY: 5,}
+                                    }
+                                }}" 
+                                [labels]="['Taux']" 
+                                [colors]="['#179faa']" 
+                                dir="ltr">
+                            </apx-chart>
+                        </div>
+                        <div *dxTemplate="let cell of 'tauxve_template'">
+                            <apx-chart 
+                                [series]="[cell?.data?.tauxVE ? truncated(cell?.data?.tauxVE) : 0]" 
+                                [chart]="{ type: 'radialBar', height: '100' }" 
+                                [plotOptions]="{radialBar: {
+                                    hollow: {size: '50%', margin: 0,},
+                                    dataLabels: {
+                                        name: {show: false},
+                                        value: {fontSize: '11px', show: true, offsetY: 5,}
+                                    }
+                                }}" 
+                                [labels]="['Taux']" 
+                                [colors]="['#179faa']" 
+                                dir="ltr">
+                            </apx-chart>
+                        </div>
+                        <div *dxTemplate="let cell of 'tauxcd_template'">
+                            <apx-chart 
+                                [series]="[cell?.data?.tauxCD ? truncated(cell?.data?.tauxCD) : 0]" 
+                                [chart]="{ type: 'radialBar', height: '100' }" 
+                                [plotOptions]="{radialBar: {
+                                    hollow: {size: '50%', margin: 0,},
+                                    dataLabels: {
+                                        name: {show: false},
+                                        value: {fontSize: '11px', show: true, offsetY: 5,}
+                                    }
+                                }}" 
+                                [labels]="['Taux']" 
+                                [colors]="['#179faa']" 
+                                dir="ltr">
+                            </apx-chart>
+                        </div>
+                        <!-- <div *dxTemplate="let cell of 'nbrDE_template'">{{cell?.data?.nbrDE|number}}</div>
+                        <div *dxTemplate="let cell of 'montantDE_template'">{{cell?.data?.montantDE|number}} XOF</div>
+                        <div *dxTemplate="let cell of 'nbrDEP_template'">{{cell?.data?.nbrDEP|number}}</div>
+                        <div *dxTemplate="let cell of 'montantDEP_template'">{{cell?.data?.montantDEP|number}} XOF</div> -->
+                        <!-- <div *dxTemplate="let cell of 'entreprise_template'">{{cell?.data?.entreprise}}</div>  -->
+                        <!-- <div *dxTemplate="let cell of 'mission_template'">{{cell?.data?.mission}}</div> -->
+                        <div *dxTemplate="let cell of 'dateD_template'">{{cell?.data?.dateD | date: 'dd/MM/yyyy'}}</div>
+                        <div *dxTemplate="let cell of 'dateF_template'">{{cell?.data?.dateF | date: 'dd/MM/yyyy'}}</div>
+                        <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" title="Détails" tooltip="Détails" (click)="onShow(cell.data)" class="btn btn-icon btn-{{theming.buttons.show}}">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                                @if(cell?.data?.etat === 'ATTENTE') {
+                                    <button type="button" title="Modifier" tooltip="Modifier" (click)="onEdit(cell.data)" class="btn btn-icon btn-{{theming.buttons.edit}}">
+                                        <i class="ri-edit-line"></i>
+                                    </button>
+                                    <button type="button" title="Demarrer" tooltip="Demarrer" (click)="onStart(cell.data)" class="btn btn-icon btn-{{theming.buttons.validate}}">
+                                        <i class="ri-play-line"></i>
+                                    </button>
+                                }
+                                @if(cell?.data?.isDelete) {
+                                    <button type="button" title="Supprimer" tooltip="Supprimer" (click)="onDelete(cell.data)" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                                        <i class="ri-delete-bin-6-line"></i>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </dx-data-grid>
+                </div>
+            </div>
+        } @else {
+            <app-no-data></app-no-data>
+        }
+    </div>
+</div>

@@ -1,0 +1,216 @@
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-{{theming.buttons.goBack}} mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+    
+        <!-- Header -->
+        <div class="card bg-white shadow">
+            <div class="card-body p-2">
+                @if(isLoading) {
+                    <div class="text-center">
+                        <span class="spinner-border text-primary avatar-xxs m-auto m-0" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </span>
+                    </div>
+                } @else {
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="flex-shrink-0 fw-bold text-uppercase m-0">
+                            PND: <span class="text-primary">{{ pnd?.libelle }}</span>
+                        </h5>
+                        <div class="d-flex align-items-center gap-1">
+                            @if (pnd?.isDelete) {
+                                <button type="button" title="Modifier" ngbTooltip="Modifier" (click)="onEdit(pnd)" class="btn btn-icon btn-{{theming.buttons.edit}}">
+                                    <i class="ri-edit-line"></i>
+                                </button>
+                            }
+                            @if (pnd?.isDelete) {
+                                <button type="button" title="Supprimer" ngbTooltip="Supprimer" (click)="onDelete(pnd)" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                                    <i class="ri-delete-bin-6-line"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <accordion class="accordion custom-accordionwithicon accordion-border-box mb-5" id="default-accordion-example">
+            <div class="card bg-white shadow border-0">
+                <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+                    <h2 accordion-heading class="accordion-header" id="headingOne">
+                        <button class="accordion-button" type="button">
+                            <i class="ri-file-text-line me-3"></i> Detail du pnd
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse show">
+                        <div class="accordion-body p-3">
+                            <div class="row">
+                                <div class="col-lg-6 col-12">
+                                    <div class="border-bottom py-2">
+                                        <span>Numero: </span>
+                                        <span class="fw-bold">{{pnd?.numero}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Libellé: </span>
+                                        <span class="fw-bold">{{pnd?.libelle}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Année debut: </span>
+                                        <span class="fw-bold">{{pnd?.anneeD|date: "y" : '' : 'fr-FR'}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Année fin: </span>
+                                        <span class="fw-bold">{{pnd?.anneeF|date: "y" : '' : 'fr-FR'}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Durée: </span>
+                                        <span class="fw-bold">{{pnd?.duree}}</span>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 col-12">
+                                    <div class="border-bottom py-2">
+                                        <span>Année budgetaire: </span>
+                                        <span class="fw-bold">{{pnd?.annee?.libelle}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Date de création: </span>
+                                        <span class="fw-bold">{{pnd?.createdAt|date: "d MMMM y h:m:s" : '' : 'fr-FR'}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Créer par: </span>
+                                        <span class="fw-bold">{{pnd?.create}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Année de fin: </span>
+                                        <span class="fw-bold">{{pnd?.updatedAt|date: "d MMMM y h:m:s" : '' : 'fr-FR'}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Modifier par: </span>
+                                        <span class="fw-bold">{{pnd?.update}}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </accordion-group>
+            </div>
+            <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="headingTwo">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-file-text-line me-3"></i> Liste des projets
+                    </button>
+                </h2>
+                <div id="collapseTwo" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-2">
+                        @if (projets && projets.length > 0) {
+                            <div class="table-responsive m-0 border-top">
+                                <table class="table text-nowrap m-0">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th>Numero</th>
+                                            <th>Type</th>
+                                            <th>Nature des travaux</th>
+                                            <th>Libellé</th>
+                                            <th>Chef de projet</th>
+                                            <th>Direction</th>
+                                            <th>Département(DTZ)</th>
+                                            <th>Montant de base marché</th>
+                                            <th>Taux d'exécution physique</th>
+                                            <th>Taux d'exécution financier</th>
+                                            <th>Entreprise des travaux</th>
+                                            <th>Mission de contrôle</th>
+                                            <th>Etat du projet</th>
+                                            <th>Date debut</th>
+                                            <th>Date fin</th>
+                                            <th class="text-center">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (item of projets; track $index) {
+                                            <tr class="align-middle">
+                                                <td>{{item?.numero}}</td>
+                                                <td>{{item?.type}}</td>
+                                                <td>{{item?.nature}}</td>
+                                                <td>{{item?.libelle}}</td>
+                                                <td>
+                                                    @if (item?.chef) {
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <div class="avatar-sm mx-auto img-thumbnail rounded-circle">
+                                                            {{item?.chef?.nom.charAt(0)+''+item?.chef?.nom.charAt(1)}}
+                                                            </div>
+                                                            <div>
+                                                                <p class="text-muted fs-md m-0">{{item?.chef?.nom}}</p>
+                                                                <p class="text-muted fs-md m-0">{{item?.chef?.contrat?.fonction?.libelle}}</p>
+                                                            </div>
+                                                        </div>
+                                                    } @else {
+                                                        <span>Non defini</span>
+                                                    }
+                                                </td>
+                                                <td>{{item?.departement?.direction?.libelle}}</td>
+                                                <td>{{item?.departement?.libelle}}</td>
+                                                <td>{{item?.budget|number}}</td>
+                                                <td>
+                                                    <apx-chart 
+                                                        [series]="[item?.evolutionP ? truncated(item?.evolutionP) : 0]" 
+                                                        [chart]="{ type: 'radialBar', height: '100' }" 
+                                                        [plotOptions]="{radialBar: {
+                                                            hollow: {size: '50%', margin: 0,},
+                                                            dataLabels: {
+                                                                name: {show: false},
+                                                                value: {fontSize: '11px', show: true, offsetY: 5,}
+                                                            }
+                                                        }}" 
+                                                        [labels]="['Taux']" 
+                                                        [colors]="['#179faa']" 
+                                                        dir="ltr">
+                                                    </apx-chart>
+                                                </td>
+                                                <td>
+                                                    <apx-chart 
+                                                        [series]="[item?.evolutionF ? truncated(item?.evolutionF) : 0]" 
+                                                        [chart]="{ type: 'radialBar', height: '100'  }" 
+                                                        [plotOptions]="{radialBar: {
+                                                            hollow: {size: '50%', margin: 0,},
+                                                            dataLabels: {
+                                                                name: {show: false},
+                                                                value: {fontSize: '11px', show: true, offsetY: 5,}
+                                                            }
+                                                        }}" 
+                                                        [labels]="['Taux']" 
+                                                        [colors]="['#f83245']" 
+                                                        dir="ltr">
+                                                    </apx-chart>
+                                                </td>
+                                                <td>{{item?.entreprise ? item?.entreprise : "PAS ENCORE SELECTIONNE"}}</td>
+                                                <td>{{item?.missionC ? item?.missionC : "PAS ENCORE SELECTIONNE"}}</td>
+                                                <td>
+                                                    <span class="badge bg-{{item?.etat === 'TERMINE' ? 'success' : item?.etat === 'REALISATION EN COURS' ? 'first' : 'danger'}}">{{item?.etat ? item?.etat : "AUCUN ETAT"}}</span>
+                                                </td>
+                                                <td>{{item?.dateD | date: 'dd/MM/yyyy'}}</td>
+                                                <td>{{item?.dateF | date: 'dd/MM/yyyy'}}</td>
+                                                <td class="text-center">
+                                                    <button type="button" title="Détails" tooltip="Détails" (click)="showProjet(item)" class="btn btn-sm btn-icon btn-subtle-info me-2">
+                                                        <i class="ri-eye-line"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+
+
+                        } @else {
+                            <app-no-data></app-no-data>
+                        }
+                    </div>
+                </div>
+            </accordion-group>
+        </accordion>
+    </div>
+</div>

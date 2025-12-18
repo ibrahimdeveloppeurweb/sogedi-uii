@@ -1,0 +1,182 @@
+
+@if(!isChild) {
+    <!-- Start Breadcrumbs -->
+    <app-breadcrumbs title="Lots" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+    <!-- End Breadcrumbs -->
+}
+
+<div class="row">
+    <div class="col-12">
+        @if(!isChild) {
+            <div class="card shadow">
+                <div class="card-body p-2">
+                    <div class="d-flex justify-content-between align-items-center p-3">
+                        <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des lots</h5>
+
+                        <div class="col-lg-auto ms-xl-auto">
+                            <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                                <i class="ri-equalizer-line"></i>
+                            </button>
+                            <!--<button type="button" class="btn btn-primary" (click)="onAdd()">
+                                <i class="ri-add-fill align-bottom"></i> Ajouter
+                            </button>-->
+                        </div>
+                    </div>
+
+                    <div [collapse]="!filterCollapsed">
+                        <div class="collapse collapse-horizontal show p-0">
+                            <div class="border-top mt-2 pt-2">
+                                <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                                    <div class="row">
+                                        <div class="col-xl-3">
+                                            <label for="numero" class="form-label mb-1">Numéro du lot </label>
+                                            <input type="text" id="numero" formControlName="numero" class="form-control bg-transparent" placeholder="Numéro du lot">
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="marche" class="form-label mb-1">Marché </label>
+                                            <ng-select id="marche" formControlName="marche" placeholder="Sélectionnez le marché">
+                                                @for (item of marches; track $index) {
+                                                    <ng-option [value]="item?.key">{{item?.value}}</ng-option>
+                                                }
+                                            </ng-select>
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="createdAt" class="form-label mb-1">Créé le </label>
+                                            <input type="date" id="createdAt" formControlName="createdAt" class="form-control bg-transparent" placeholder="Créé le">
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="count" class="form-label mb-1">Nombre de données </label>
+                                            <select id="count" formControlName="count" class="form-control bg-transparent">
+                                                @for (item of counts; track $index) {
+                                                    <option [value]="item.value">{{item?.label}}</option>
+                                                }
+                                            </select>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="d-flex justify-content-end gap-2 mt-2">
+                                        <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                                            <i class="ri-brush-line align-bottom"></i> Vider les champs
+                                        </button>
+                                        <button type="submit" class="btn btn-subtle-primary">
+                                            <i class="ri-filter-line align-bottom"></i> Filtrer
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (lots && lots.length > 0) {
+            <div class="card bg-white">
+                <div class="card-body p-2">
+                    <dx-data-grid
+                            keyExpr="uuid"
+                            [width]="'100%'"
+                            id="gridContainer"
+                            [showBorders]="true"
+                            [dataSource]="lots"
+                            [allowColumnReordering]="true"
+                            [columnAutoWidth]="true"
+                            [rowAlternationEnabled]="true"
+                            (onSelectionChanged)="handleSelectionChange($event)">
+
+                        <!-- Autres configurations de DataGrid -->
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true" mode="select" [emptyPanelText]="'Faites glisser une colonne ici pour la masquer'" [title]="'Sélecteur de colonnes'"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true" [highlightCaseSensitive]="true" placeholder="Rechercher..."></dxo-search-panel>
+                        <dxo-group-panel [visible]="true" [emptyPanelText]="'Faites glisser un en-tête de colonne ici pour regrouper par cette colonne'"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager
+                                [visible]="true"
+                                [displayMode]="'full'"
+                                [showPageSizeSelector]="true"
+                                [showInfo]="true"
+                                [showNavigationButtons]="true"
+                                [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+
+                        <!-- Equivalence Thead -->
+                        <th>Numero</th>
+                        <th>Projet</th>
+                        <th>Désignation</th>
+                        <th>Direction</th>
+                        <th>Département</th>
+                        <th class="text-center">Délai d'execution (mois)</th>
+
+                        <dxi-column dataField="numero" caption="Numéro" cellTemplate="numero_template"></dxi-column>
+                        <dxi-column dataField="designation" caption="Désignation" cellTemplate="designation_template"></dxi-column>
+                        <dxi-column dataField="direction" caption="Direction" cellTemplate="direction_template"></dxi-column>
+                        <dxi-column dataField="departeent" caption="Département" cellTemplate="departement_template"></dxi-column>
+                        <dxi-column dataField="delai" caption="Délai d'exécution (mois)" dataType="number" [allowGrouping]="true"></dxi-column>
+                        <dxi-column dataField="createdAt" caption="Crée le" dataType="date" cellTemplate="createdAt_template"></dxi-column>
+                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                        <!-- Equivalence Tbody -->
+                        <div *dxTemplate="let cell of 'numero_template'">
+                          <span class="font-weight-bold text-black cursor-pointer" (click)="onShow(cell.data)">
+                            {{cell?.data?.numero}}
+                          </span>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'designation_template'">
+                            @if(cell?.data?.projet) {
+                                <span class="badge bg-secondary">{{ cell?.data?.projet?.libelle }}</span>
+                            }
+                            @if(!cell?.data?.projet) {
+                                <span>N/A</span>
+                            }
+                        </div>
+
+                        <div *dxTemplate="let cell of 'direction_template'">
+                            @if(cell?.data?.direction) {
+                                <span class="badge bg-info">{{ cell?.data?.direction?.libelle }}</span>
+                            }
+                            @if(!cell?.data?.direction) {
+                                <span>N/A</span>
+                            }
+                        </div>
+
+                        <div *dxTemplate="let cell of 'departement_template'">
+                            @if(cell?.data?.departement) {
+                                <span class="badge bg-info">{{ cell?.data?.departement?.libelle }}</span>
+                            }
+                            @if(!cell?.data?.departement) {
+                                <span>N/A</span>
+                            }
+                        </div>
+
+                        <div *dxTemplate="let cell of 'createdAt_template'">{{cell?.data?.createdAt | date: 'dd/MM/yyyy'}}</div>
+
+                        <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" title="Détails" placement="auto" tooltip="Détails" (click)="onShow(cell.data)" class="btn btn-sm btn-icon btn-subtle-info">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                                <!--<button type="button" title="Modifier" placement="auto" tooltip="Modifier" (click)="onEdit(cell.data)" class="btn btn-sm btn-icon btn-subtle-primary">
+                                    <i class="ri-edit-line"></i>
+                                </button>-->
+                                @if(cell?.data?.isDelete) {
+                                    <button type="button" title="Supprimer" placement="auto" tooltip="Supprimer" (click)="onDelete(cell.data)" class="btn btn-sm btn-icon btn-subtle-danger">
+                                        <i class="ri-delete-bin-6-line"></i>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </dx-data-grid>
+                </div>
+            </div>
+        } @else {
+            <app-no-data></app-no-data>
+        }
+    </div>
+</div>

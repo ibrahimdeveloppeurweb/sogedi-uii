@@ -1,0 +1,157 @@
+<app-breadcrumbs [title]="'PARC-AUTO'" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">
+                        Liste des parcs
+                    </h5>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Récharger" [tooltip]="'Recharger'" class="btn btn-icon btn-{{theming.buttons.refreshData}}" (click)="getParcs()">
+                        <i class="ri-refresh-line"></i>
+                        </button>
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter"
+                            class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'ASSURANCE:NEW'" type="button" class="btn btn-primary"
+                            id="btnAction" (click)="add()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top p-3">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <label for="name" class="form-label mb-1">Libellé</label>
+                <input type="text" id="name" formControlName="name" class="form-control bg-transparent"
+                    placeholder="Libellé" />
+            </div>
+            <div class="col-md-6">
+                <label for="etat" class="form-label mb-1">État </label>
+                <select id="etat" formControlName="etat" class="form-control bg-transparent">
+                    @for (item of etatsRow; track $index) {
+                    <option [value]="item.value">{{ item?.label }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="dateD" class="form-label mb-1">Date de début </label>
+                <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent"
+                    placeholder="Date de début" />
+            </div>
+            <div class="col-md-3">
+                <label for="dateF" class="form-label mb-1">Date de fin </label>
+                <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent"
+                    placeholder="Date de fin" />
+            </div>
+
+            <div class="col-md-3">
+                <label for="user" class="form-label mb-1">Crée par </label>
+                <input type="text" id="user" formControlName="user" class="form-control bg-transparent"
+                    placeholder="Crée par" />
+            </div>
+            <div class="col-md-3">
+                <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                    <option [value]="item.value">{{ item?.label }}</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="button" (click)="onFilter()" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>
+@if (parc && parc.length > 0) {
+    <div class="card bg-white shadow">
+        <div class="card-body p-0">
+            <div [ngStyle]="{ padding: '10px' }">
+                <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="parc"
+                    [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                    <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                    <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                    <dxo-filter-row [visible]="true"></dxo-filter-row>
+                    <dxo-search-panel [visible]="true"></dxo-search-panel>
+                    <dxo-group-panel [visible]="true"></dxo-group-panel>
+                    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                    <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                    <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                    <dxo-paging [pageSize]="25"> </dxo-paging>
+                    <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                        [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                    </dxo-pager>
+
+                    <dxi-column dataField="libelle" caption="Libellé" cellTemplate="libelle_template"></dxi-column>
+                    <dxi-column dataField="ville" caption="Ville" cellTemplate="ville_template"></dxi-column>
+                    <dxi-column dataField="commune" caption="Commune" cellTemplate="commune_template"></dxi-column>
+                    <dxi-column dataField="date" caption="Crée le" cellTemplate="date_template"></dxi-column>
+                    <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                    <div *dxTemplate="let cell of 'libelle_template'">
+                        {{ cell.data?.libelle }}
+                    </div>
+                    <div *dxTemplate="let cell of 'ville_template'">
+                        {{ cell.data?.ville }}
+                    </div>
+                    <div *dxTemplate="let cell of 'commune_template'">
+                        {{ cell.data?.commune }}
+                    </div>
+                    <div *dxTemplate="let cell of 'date_template'">
+                        {{
+                        cell.data?.createdAt
+                        | date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"
+                        }}
+                    </div>
+
+                    <div *dxTemplate="let cell of 'actions_template'">
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" *ngxPermissionsOnly="'PARC:SHOW'" title="Détails" ngbTooltip="Détails"
+                                (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                                <i class="ri-eye-line"></i>
+                            </button>
+                            <button type="button" *ngxPermissionsOnly="'PARC:EDIT'" title="Modifier" ngbTooltip="Modifier"
+                                (click)="edit(cell.data)" class="btn btn-icon btn-subtle-primary">
+                                <i class="ri-edit-line"></i>
+                            </button>
+                            
+                            <button type="button" *ngxPermissionsOnly="'PARC:PRINTER:SHOW'" title="Imprimer"
+                                ngbTooltip="Imprimer" (click)="printer(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                <i class="ri-printer-line"></i>
+                            </button>
+                            <button type="button"  *ngIf="cell.data.isDelete === true" title="Supprimer"
+                                ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                <i class="ri-delete-bin-6-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                </dx-data-grid>
+            </div>
+        </div>
+    </div>
+} @else {
+    <app-no-data [title]="'Aucune donnée trouvée'"></app-no-data>
+}

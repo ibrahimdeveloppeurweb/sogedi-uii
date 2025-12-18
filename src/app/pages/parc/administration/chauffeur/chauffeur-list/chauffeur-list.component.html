@@ -1,0 +1,171 @@
+<app-breadcrumbs [title]="'Administrations'" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des chauffeurs</h5>
+                    
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Récharger" [tooltip]="'Recharger'" class="btn btn-icon btn-{{theming.buttons.refreshData}}" (click)="getChauffeur()">
+                        <i class="ri-refresh-line"></i>
+                        </button>
+                        <button type="button" title="Afficher/Masquer le filter"
+                            [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-secondary me-1"
+                            (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                        </button>
+                        <button type="button" title="Export" tooltip="Exporter" class="btn btn-icon btn-subtle-success me-1" (click)="onExport()">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                        <button type="button" class="btn btn-primary" (click)="onAdd()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+
+                </div>
+
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top p-3">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label for="type" class="form-label mb-1">Type </label>
+                <select class="form-control bg-transparent" id="type" formControlName="type">
+                    @for (item of typesRow; track $index) {
+                        <option [value]="item?.value">{{ item?.label }}</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="name" class="form-label mb-1">Nom </label>
+                <input type="text" id="nom" formControlName="name" class="form-control bg-transparent" placeholder="Nom">
+            </div>
+            
+            <div class="col-md-3">
+                <label for="dateD" class="form-label mb-1">Date de début </label>
+                <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+            </div>
+            <div class="col-md-3">
+                <label for="dateF" class="form-label mb-1">Date de fin </label>
+                <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+            </div>
+            <div class="col-md-3">
+                <label for="code" class="form-label mb-1">Crée par </label>
+                <input type="text" id="code" formControlName="user" class="form-control bg-transparent" placeholder="Crée par">
+            </div>
+            <div class="col-md-3">
+                <label for="count" class="form-label mb-1">Nombre </label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-2">
+            <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="submit" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>
+
+  <div class="row p-4">
+     @if (chauffeurs && chauffeurs.length > 0) {
+        @for (item of chauffeurs; track $index) {
+        <div class="col-xl-4 px-2 mb-4">
+            <div class="card card-box-alt mb-2 mt-1 card-border-top border-first position-relative">
+            <div class="position-absolute top-0 end-0 m-2">
+                @if (item?.disponibilite === 'DISPONIBLE') {
+                    <span class="badge bg-success">
+                    {{ item?.disponibilite }}
+                    </span>
+                } @else if (item?.disponibilite === 'INDISPONIBLE') {
+                    <span class="badge bg-danger">
+                    {{ item?.disponibilite }}
+                    </span>
+                }
+                </div>
+
+            <div class="card-body pb-1">
+                <div class="text-left w-100">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="avatar-lg img-thumbnail rounded-circle me-3">
+                            @if (item?.agent?.file?.fullPath) {
+                                <img alt="Avatar" class="rounded-circle"
+                                    width="100" height="100"
+                                    [src]="publicUrl + '/' + item.agent.file.fullPath" />
+                            } @else {
+                                <div class="avatar-title rounded-circle bg-primary-subtle text-primary fs-4xl">
+                                {{ item.agent?.nom?.charAt(0) + item.agent?.nom?.charAt(1) }}
+                                </div>
+                            }
+                        </div>
+                        <div>
+                        <small class="text-muted">
+                            Matricule:
+                            <span class="fw-bold">{{ item?.agent?.matricule }}</span>
+                        </small>
+                        </div>
+                    </div>
+                    <div class="mt-2 mb-2 line-height-sm">
+                        <span class="font-size-md pr-1"><b>Nom et prénoms:</b> {{item?.agent?.nom}}</span>
+                    </div>
+                    <div class="mt-2 mb-2 line-height-sm d-flex justify-content-between">
+                    <span class="font-size-md pr-2">
+                        <b>Contact:</b> {{ item?.agent?.contact }} <i class="ri-phone-line"></i>
+                    </span>
+                    <b class="font-size-md ps-2">
+                        <i class="ri-file-list-2-line"></i> {{ item?.vehicule ? 1 : 0 }} Véhicule
+                    </b>
+                    </div>
+                    <div class="text-center">
+                        <ul class="list-inline mb-0">
+                            <li class="list-inline-item avatar-xs">
+                                <a href="javascript:void(0);" title="Détails" tooltip="Détails" (click)="showChauffeur(item)" class="avatar-title bg-info-subtle text-info fs-15 rounded">
+                                    <i class="ri-eye-line"></i>
+                                </a>
+                            </li>
+                                                
+                            <li class="list-inline-item avatar-xs">
+                                <a href="javascript:void(0);" title="Modifier" tooltip="Modifier" (click)="edit(item)" class="avatar-title bg-primary-subtle text-primary fs-15 rounded">
+                                    <i class="ri-edit-box-line"></i>
+                                </a>
+                            </li>  
+                            <li class="list-inline-item avatar-xs" >          
+                                <a href="javascript:void(0);" title="Imprimer" ngbTooltip="Imprimer" (click)="printer(item)" class="avatar-title bg-warning-subtle text-warning fs-15 rounded">
+                                <i class="ri-printer-line"></i>
+                                </a>
+                            </li>                                                                        
+                            <li *ngIf="item?.isDelete" class="list-inline-item avatar-xs">
+                                    <a href="javascript:void(0);" title="Supprimer" tooltip="Supprimer" (click)="delete(item)" class="avatar-title bg-danger-subtle text-danger fs-15 rounded">
+                                        <i class="ri-delete-bin-6-line"></i>
+                                    </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+        }
+    } @else {
+        <app-no-data [title]="'Aucune donnée n’a été trouvée'"></app-no-data>            
+    }
+  </div>
+

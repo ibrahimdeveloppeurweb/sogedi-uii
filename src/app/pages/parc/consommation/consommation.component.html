@@ -1,0 +1,163 @@
+<app-page-title [titleIcon]="'pe-7s-car'" [titleHeading]="'Consommation en carburant du parc auto'"
+  [titleDescription]="'Liste des cartes carburant'"></app-page-title>
+
+<div class="d-flex justify-content-between my-3">
+  <div></div>
+  <div class="d-flex align-items-center">
+    <div class="relaod-btn" tooltip="Recharger la liste">
+      <span><i class="mr-2 ion-md-sync"></i></span>
+    </div>
+    <div class="btn-group" dropdown>
+      <button class="btn btn-primary dropdown-toggle no-caret mr-2" dropdownToggle tooltip="Ajouter" type="button">
+        <i class="fas fa-plus-circle"></i> Ajouter
+      </button>
+      <div *dropdownMenu class="dropdown-menu dropdown-menu-right dropdown-menu rounded border-0 overflow-hidden p-0">
+        <ul class="nav nav-pills flex-column p-3">
+          <li *ngxPermissionsOnly="'CONSOMMATION:NEW'" class="nav-item">
+            <a class="nav-link cursor-pointer" (click)="addConsommation()"><i class="pe-7s-cash mr-2"></i><span>Consommation</span></a>
+          </li>
+          <li *ngxPermissionsOnly="'CARTE:CARBURANT:NEW'" class="nav-item">
+            <a class="nav-link cursor-pointer" (click)="addCarteCarburant()"><i class="pe-7s-users mr-2"></i><span>Carte carburant</span></a>
+          </li>
+          <li *ngxPermissionsOnly="'APPROVISIONNEMENT:NEW'" class="nav-item">
+            <a class="nav-link" (click)="addApprovisionnement()"><i class="pe-7s-cash mr-2"></i><span>Approvisionnement</span></a>
+          </li>
+          <li  class="nav-item">
+            <a class="nav-link" (click)="addTransfertCarte()"><i class="pe-7s-cash mr-2"></i><span>Transfert carte à carte</span></a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="btn-group" dropdown>
+      <button class="btn btn-dark dropdown-toggle no-caret" dropdownToggle tooltip="Action" type="button">
+        <i class="ion-md-construct"></i> Outils
+      </button>
+      <div *dropdownMenu class="dropdown-menu dropdown-menu-right dropdown-menu rounded border-0 overflow-hidden p-0">
+        <ul class="nav nav-pills flex-column p-3">
+          <li class="nav-item">
+            <a (click)="onPrinter()" class="nav-link cursor-pointer"><i class="mr-2 ion-md-print"></i><span>Imprimer</span></a>
+          </li>
+          <li class="nav-item">
+            <a (click)="onExport()" class="nav-link cursor-pointer"><i class="mr-2 ion-md-arrow-up"></i><span>Exporter</span></a>
+          </li>
+          <li class="nav-item">
+            <a (click)="onImport()" class="nav-link cursor-pointer"><i class="mr-2 ion-md-arrow-down"></i><span>Importer</span></a>
+          </li>
+          <li class="nav-item">
+            <a (click)="onModel()" class="nav-link cursor-pointer"><i class="mr-2 ion-md-download"></i><span>Génerer</span></a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template [ngxPermissionsOnly]="['CARTE:CARBURANT:LIST', 'CONSOMMATION:LIST', 'APPROVISIONNEMENT:LIST']">
+  <app-filter
+    [name]="showNameTitle"
+    [nameTitle]="nameTitle"
+    [user]="true"
+    [userTitle]="userTitle"
+    [etat]="true"
+    [etatRow]="etatRow"
+    [etatTitle]="etatTitle"
+    [categorie]="true"
+    [categorieRow]="categorieRow"
+    [categorieTitle]="categorieTitle"
+    [dateD]="true"
+    [dateF]="true"
+    [create]="true"
+    [ordre]="true"
+    [code]="code"
+    [count]="true"
+    [type]="true"
+    [autre]="autre"
+    [autreTitle]="'Département'"
+    [autreType]="'ENTITY'"
+    [autreClass]="'Département'"
+    [autreNamespace]="'Setting'"
+    [autreGroups]="'departement'"
+    [typeRow]="typeRow"
+    [typeDefault]="type"
+    (typeEvent)="onChangeLoad($event)"
+    (filterEvent)="onFilter($event)">
+  </app-filter>
+</ng-template>
+<ng-template [ngxPermissionsExcept]="['CARTE:CARBURANT:LIST', 'CONSOMMATION:LIST', 'APPROVISIONNEMENT:LIST']">
+  <div class="col-md-12">
+    <app-no-droit [title]="'filtre carte carburant'"></app-no-droit>
+  </div>
+</ng-template>
+
+<!-- LISTE DES CARTES CARBURANT -->
+<ng-template [ngxPermissionsOnly]="['CARTE:CARBURANT:LIST']">
+  <div>
+    <div *ngIf="cartesCarburant && cartesCarburant.length === 0">
+      <app-no-data *ngIf="type === 'CARTE-CARBURANT'" [title]="'Aucune carte carburant trouvée'"></app-no-data>
+    </div>
+    <app-carte-carburant-list [cartesCarburant]="cartesCarburant" *ngIf="type === 'CARTE-CARBURANT' && cartesCarburant && cartesCarburant.length > 0"></app-carte-carburant-list>
+  </div>
+</ng-template>
+<ng-template [ngxPermissionsExcept]="['CARTE:CARBURANT:LIST']">
+  <div class="col-md-12">
+    <app-no-droit *ngIf="type === 'CARTE-CARBURANT'" [title]="'liste carte carburant'"></app-no-droit>
+  </div>
+</ng-template>
+
+<!-- LISTE DES CONSOMMATIONS -->
+<!-- <ng-template [ngxPermissionsOnly]="['CONSOMMATION:LIST']"> -->
+  <div>
+    <div *ngIf="consommations && consommations.length === 0">
+      <app-no-data *ngIf="type === 'CONSOMMATION'" [title]="'Aucune consommation trouvée'"></app-no-data>
+    </div>
+    <app-consommation-list [consommations]="consommations" *ngIf="type === 'CONSOMMATION' && consommations && consommations.length > 0"></app-consommation-list>
+  </div>
+<!-- </ng-template> -->
+<ng-template [ngxPermissionsExcept]="['CONSOMMATION:LIST']">
+  <div class="col-md-12">
+    <app-no-droit *ngIf="type === 'CONSOMMATION'" [title]="'liste consommation'"></app-no-droit>
+  </div>
+</ng-template>
+
+<!-- LISTE DES APPROVISIONNEMENTS -->
+<ng-template [ngxPermissionsOnly]="['APPROVISIONNEMENT:LIST']">
+  <div>
+    <div *ngIf="approvisionnements && approvisionnements.length === 0">
+      <app-no-data *ngIf="type === 'APPROVISIONNEMENT'" [title]="'Aucun approvisionnement trouvé'"></app-no-data>
+    </div>
+    <app-approvisionnement-list [approvisionnements]="approvisionnements" *ngIf="type === 'APPROVISIONNEMENT' && approvisionnements && approvisionnements.length > 0"></app-approvisionnement-list>
+  </div>
+</ng-template>
+<ng-template [ngxPermissionsExcept]="['APPROVISIONNEMENT:LIST']">
+  <div class="col-md-12">
+    <app-no-droit *ngIf="type === 'APPROVISIONNEMENT'" [title]="'liste approvisionnement'"></app-no-droit>
+  </div>
+</ng-template>
+
+<!-- LISTE DES MISSIONS EN ATTENTE  D'APPROVISIONNEMENTS -->
+<ng-template [ngxPermissionsOnly]="['APPROVISIONNEMENT:NEW']">
+  <div>
+    <div *ngIf="missions && missions.length === 0">
+      <app-no-data *ngIf="type === 'APPROVISIONNEMENT_MISSION'" [title]="'Aucue mission en attente d\'approvisionnement trouvée'"></app-no-data>
+    </div>
+    <app-mission-approvisionnement-list [missions]="missions" *ngIf="type === 'APPROVISIONNEMENT_MISSION' && missions && missions.length > 0"></app-mission-approvisionnement-list>
+  </div>
+</ng-template>
+<ng-template [ngxPermissionsExcept]="['APPROVISIONNEMENT:NEW']">
+  <div class="col-md-12">
+    <app-no-droit *ngIf="type === 'APPROVISIONNEMENT_MISSION'" [title]="'liste approvisionnement miissions'"></app-no-droit>
+  </div>
+</ng-template>
+
+<!-- LISTE DES TRANSFERT CARTE A CARTE -->
+<ng-template [ngxPermissionsOnly]="['APPROVISIONNEMENT:LIST']">
+  <div>
+    <div *ngIf="transfertsCarte && transfertsCarte.length === 0">
+      <app-no-data *ngIf="type === 'TRANSFERT_CARTE'" [title]="'Aucun transfert trouvé'"></app-no-data>
+    </div>
+    <app-transfert-carte-list [transfertsCarte]="transfertsCarte" *ngIf="type === 'TRANSFERT_CARTE' && transfertsCarte && transfertsCarte.length > 0"></app-transfert-carte-list>
+  </div>
+</ng-template>
+
+
+

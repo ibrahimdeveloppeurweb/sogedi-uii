@@ -1,0 +1,80 @@
+<h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Dossier de paiements</h6>
+<div class="card bg-white shadow">
+    <div class="card-body p-0">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+            <h6 class="m-0 text-uppercase fw-bold">Liste des dossiers de paiements</h6>
+            <div>
+                <button class="btn btn-{{theming.buttons.add}}" (click)="onAdd()">
+                    <i class="ri-add-fill align-bottom"></i> Ajouter
+                </button>
+            </div>
+        </div>
+
+        <div class="p-3">
+            @if(dossiers && dossiers.length > 0) {
+                <dx-data-grid
+                    keyExpr="uuid"
+                    [width]="'100%'"
+                    id="gridContainer"
+                    [showBorders]="true"
+                    [dataSource]="dossiers"
+                    [allowColumnReordering]="true"
+                    [columnAutoWidth]="true"
+                    [rowAlternationEnabled]="true"
+                    (onSelectionChanged)="handleSelectionChange($event)">
+
+                    <!-- Autres configurations de DataGrid -->
+                    <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                    <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                    <dxo-filter-row [visible]="true"></dxo-filter-row>
+                    <dxo-search-panel [visible]="true"></dxo-search-panel>
+                    <dxo-group-panel [visible]="true"></dxo-group-panel>
+                    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                    <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                    <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                    <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                    <dxo-paging [pageSize]="25"> </dxo-paging>
+                    <dxo-pager
+                        [visible]="true"
+                        [displayMode]="'full'"
+                        [showPageSizeSelector]="true"
+                        [showInfo]="true"
+                        [showNavigationButtons]="true"
+                        [allowedPageSizes]="[10, 25, 50, 100]">
+                    </dxo-pager>
+                    
+                    <!-- Equivalence Thead -->
+                    <dxi-column dataField="numero" caption="N°" cellTemplate="numero_template"></dxi-column>
+                    <dxi-column dataField="nconstat" caption="N°Constat" cellTemplate="nconstat_template"></dxi-column>
+                    <dxi-column dataField="nattachement" caption="N°Attachement" cellTemplate="nattachement_template"></dxi-column>
+                    <dxi-column dataField="decomte" caption="Decompte" cellTemplate="decomte_template"></dxi-column>
+                    <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                    <!-- Equivalence Tbody -->
+                    <div *dxTemplate="let cell of 'numero_template'">{{ cell.data?.numero }}</div>
+                    <div *dxTemplate="let cell of 'nconstat_template'">{{ cell.data?.constat?.title }}</div>
+                    <div *dxTemplate="let cell of 'nattachement_template'">{{ cell.data?.attachement?.numero }}</div>
+                    <div *dxTemplate="let cell of 'decomte_template'">
+                        <span class="fw-bold text-black">{{ cell.data?.attachement?.decompte?.numero }}</span><br>
+                        <span class="fw-bold text-warning">{{ cell.data?.attachement?.decompte?.montant|number }}</span>
+                    </div>
+                    <div *dxTemplate="let cell of 'actions_template'">
+                        <div class="d-flex align-items-center gap-1">
+                            <!-- <button type="button" title="Détails" tooltip="Détails" (click)="onShow(cell.data)" class="btn btn-icon btn-{{theming.buttons.show}}">
+                                <i class="ri-eye-line"></i>
+                            </button> -->
+                            <button type="button" title="Modifier" tooltip="Modifier" (click)="onEdit(cell.data)" class="btn btn-icon btn-{{theming.buttons.edit}}">
+                                <i class="ri-edit-line"></i>
+                            </button>
+                            <button type="button" title="Soumettre" tooltip="Soumettre" (click)="onSoumettre(cell.data)" class="btn btn-icon btn-{{theming.buttons.save}}">
+                                <i class="ri-send-plane-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                </dx-data-grid>
+            } @else {
+                <app-no-data></app-no-data>
+            }
+        </div>
+    </div>
+</div>

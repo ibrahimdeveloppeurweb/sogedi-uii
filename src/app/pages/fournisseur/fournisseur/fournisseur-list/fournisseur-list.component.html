@@ -1,0 +1,176 @@
+@if(!isChild) {
+    <!-- Start Breadcrumbs -->
+    <app-breadcrumbs title="MOYENS GÉNERAUX" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+    <!-- End Breadcrumbs -->
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card bg-white shadow">
+            <div class="card-body py-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des Tiers</h5>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                        </button>
+                        <button type="button" title="Récharger" [tooltip]="'Recharger'" class="btn btn-icon btn-{{theming.buttons.refreshData}} me-1" (click)="getTiers()">
+                                <i class="ri-refresh-line"></i>
+                        </button>
+                        <button type="button" title="Change view" class="btn btn-icon btn-light" (click)="isTableView = !isTableView">
+                            <i class="ri-{{!isTableView ? 'table-line' : 'grid-fill'}}"></i>
+                        </button>
+                        <div ngbDropdown>
+                            <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                                <i class="ri-tools-line align-bottom"></i> Outils <i class="bi bi-chevron-down align-bottom"></i>
+                            </button>
+                            <div ngbDropdownMenu aria-labelledby="btnAction">
+                                <button ngbDropdownItem type="button"  (click)="onPrinter()">
+                                    <i class="bi bi-file-earmark-text"></i> Imprimer  
+                                </button>
+                                <button ngbDropdownItem type="button" (click)="onExport()">
+                                    <i class="bi bi-file-earmark-text"></i> Exporter
+                                </button>
+                            </div>
+                        </div>
+                        <button  type="button" class="btn btn-primary" id="btnAction" (click)="add()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+                <div [collapse]="!filterCollapsed" class="p-0">
+                    <app-search class="py-0 my-0" style="margin-bottom:4px;padding-bottom:0;"
+                        [type]="true"
+                        [inputs]="inputs"
+                        [typeRow]="typeRow"
+                        (filterEvent)="onFilter($event)"
+                        (typeEvent)="onChangeLoad($event)">
+                    </app-search>
+                </div>
+            </div>
+        </div>
+        @if (fournisseurs && fournisseurs.length > 0) {
+            @if(isTableView) {
+                <div class="card bg-white">
+                    <div class="card-body p-2">
+                        <app-datagrid
+                            [columns]="columns"
+                            [dataSource]="fournisseurs"
+                            [actions]="{show: true, edit: true,delete: true}"
+                            (editAction)="editFournisseur($event)"
+                            (detailAction)="showFournisseur($event)"
+                            (deleteAction)="delete($event)"
+                            
+                            (selectionChanged)="handleSelectionChange($event)"
+                        ></app-datagrid>
+                    </div>
+                </div>
+            }@else {
+                <div class="row g-4 p-4">
+                    <ng-container *ngFor="let fournisseur of fournisseurs">
+                        <div class="col-xl-4">
+                            <div class="profile-card">
+                                <div class="header">
+                                    <span class="header-text">Enregistré depuis :</span>
+                                    <div class="type-badges">
+                                        <span class="badge bg-{{fournisseur?.origin === 'SIG' ? 'primary' : 'info'}} text-white ms-1">
+                                            {{fournisseur?.origin}}
+                                        </span>
+                                        <ng-container [ngSwitch]="fournisseur?.groupe?.[0]">
+                                            <span *ngSwitchCase="'FOURNISSEUR'" class="badge bg-primary text-white">Fournisseur</span>
+                                            <span *ngSwitchCase="'PRESTATAIRE'" class="badge bg-info text-white">Prestataire</span>
+                                            <span *ngSwitchCase="'FOURNISSEUR_PRESTATAIRE'" class="badge bg-secondary text-white">Fournisseur & Prestataire</span>
+                                            <span *ngSwitchCase="'BUREAU_ETUDE'" class="badge bg-warning text-dark">Bureau d'études</span>
+                                            <span *ngSwitchCase="'MISSION_CONTROLE'" class="badge bg-success text-white">Mission de contrôle</span>
+                                            <span *ngSwitchCase="'ENTREPRISE_TRAVAUX'" class="badge bg-dark text-white">Entreprise de travaux</span>
+                                            <span *ngSwitchCase="'ASSURANCE'" class="badge bg-danger text-white">Assurance</span>
+                                            <span *ngSwitchCase="'GARAGE'" class="badge bg-secondary text-white">Garage</span>
+                                            <span *ngSwitchCase="'HYDROCARBURE'" class="badge bg-primary text-white">Hydrocarbure</span>
+                                            <span *ngSwitchCase="'IMPOT'" class="badge bg-info text-white">Impôt</span>
+                                            <span *ngSwitchCase="'ETUDE_PAR'" class="badge bg-success text-white">Cabinet d’étude env. & social</span>
+                                            <span *ngSwitchDefault class="badge bg-light text-dark">{{ fournisseur?.groupe?.[0] }}</span>
+                                        </ng-container>
+                                        <span class="badge bg-light text-dark">{{ fournisseur?.type }}</span>
+                                    </div>
+                                </div>
+                                <div class="avatar-section">
+                                    <div class="avatar">
+                                        <!--<img [src]="fournisseur?.type === 'PARTICULIER' ? (fournisseur?.sexe === 'Masculin' ? 'assets/images/avatars/avatar.png' : 'assets/images/avatars/avatar-femme.png') : 'assets/images/avatars/morale.jpg'" alt="Avatar" class="rounded-circle border border-2" style="width:56px;height:56px;object-fit:cover;">-->
+                                        <img [src]="AvatarUrl(fournisseur)" alt="Avatar" class="rounded-circle border border-2" style="width:56px;height:56px;object-fit:cover;">
+                                    </div>
+                                    <div class="code-text">Code: {{fournisseur?.code}}</div>
+                                </div>
+                                
+                                <div class="info-row">
+                                    <ng-container *ngIf="fournisseur?.type === 'PARTICULIER'">
+                                        <span class="info-label">Nom & Prénoms :</span>
+                                        <span class="info-value">{{fournisseur?.civilite}} {{fournisseur?.nom}} {{fournisseur?.prenoms}}</span>
+                                    </ng-container>
+                                    <ng-container *ngIf="fournisseur?.type === 'ENTREPRISE'">
+                                        <span class="info-label">Raison sociale :</span>
+                                        <span class="info-value">{{fournisseur?.nom}}</span>
+                                    </ng-container>
+                                </div>
+                                
+                                <div class="info-row">
+                                    <span class="info-label">{{fournisseur?.type === 'PARTICULIER' ? 'Contact :' : 'Tél Bureau :'}}</span>
+                                    <span class="info-value">+{{fournisseur?.contact}}</span>
+                                </div>
+                                <div class="bottom-section mt-auto">
+                                    <div>
+                                        <div class="mb-3">
+                                            <div class="info-label" style="margin-bottom: 5px;">Dossier fournisseur complet à:</div>
+                                            <ng-container>
+                                                <span *ngIf="fournisseur.tauxR <= 25" class="badge bg-danger ms-1">{{fournisseur.tauxR}} %</span>
+                                                <span *ngIf="fournisseur.tauxR > 25 && fournisseur.tauxR <= 50" class="badge bg-warning text-dark ms-1">{{fournisseur.tauxR}} %</span>
+                                                <span *ngIf="fournisseur.tauxR > 50 && fournisseur.tauxR <= 75" class="badge bg-info text-dark ms-1">{{fournisseur.tauxR}} %</span>
+                                                <span *ngIf="fournisseur.tauxR > 75 && fournisseur.tauxR < 100" class="badge bg-primary ms-1">{{fournisseur.tauxR}} %</span>
+                                                <span *ngIf="fournisseur.tauxR == 100" class="badge bg-success ms-1">{{fournisseur.tauxR}} %</span>
+                                            </ng-container> 
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center margin-top: 5px;">
+                                    <!--<div class="gender-tag" style="text-align: left;">
+                                        <span *ngIf="fournisseur?.type === 'PARTICULIER'">
+                                            {{fournisseur?.civilite === 'Mlle' ? 'Féminin' : 'Masculin'}}
+                                        </span>
+                                    </div>-->
+                                    @if (fournisseur?.type === 'PARTICULIER') {
+                                        <div class="gender-tag" style="text-align: left;">
+                                            <span>
+                                                {{fournisseur?.civilite === 'Mlle' ? 'Féminin' : 'Masculin'}}
+                                            </span>
+                                        </div>
+                                    }@else {
+                                        <div style="text-align: left;">
+                                            
+                                        </div>
+                                    }
+                                    <div class="action-buttons d-flex justify-content-end gap-1">
+                                        <button (click)="showFournisseur(fournisseur)" placement="auto" tooltip="Plus d'infos"
+                                            class="btn btn-icon btn-outline-info rounded-circle ms-2" type="button">
+                                            <i class="ri-eye-line"></i>
+                                        </button>
+                                        <button (click)="editFournisseur(fournisseur)" placement="auto" tooltip="Modifier"
+                                            class="btn btn-icon btn-outline-primary rounded-circle ms-2" type="button">
+                                            <i class="ri-pencil-line"></i>
+                                        </button>
+                                        <button (click)="delete(fournisseur)" placement="auto" tooltip="Supprimer"
+                                            class="btn btn-icon btn-outline-danger rounded-circle ms-2" type="button">
+                                            <i class="ri-delete-bin-line"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+            }
+          }@else {
+            <app-no-data [title]="'Aucune année trouvée'"></app-no-data>            
+        } 
+    </div>
+</div>

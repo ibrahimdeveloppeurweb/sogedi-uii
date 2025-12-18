@@ -1,0 +1,75 @@
+<div class="modal-header p-3 bg-info-subtle border-bottom">
+    <h5 class="modal-title">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+<div class="modal-body">
+    <form [formGroup]="form" autocomplete="off" novalidate>
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <label for="libelle" class="form-label mb-1">Libellé <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="libelle" formControlName="libelle" [ngClass]="{ 'is-invalid': submitted && f['libelle'].errors }" placeholder="Libellé" />
+                @if(submitted && f['libelle'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['libelle'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="dateReception" class="form-label mb-1">Date de réception définitive <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="dateReception" formControlName="dateReception" [ngClass]="{ 'is-invalid': submitted && f['dateReception'].errors }"/>
+                @if(submitted && f['dateReception'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['dateReception'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-12 mb-2">
+                <label for="objet" class="form-label mb-1">Objet <span class="text-danger">*</span></label>
+                <angular-editor id="objet" formControlName="objet" [config]="objetEditorConfig" [ngClass]="{ 'is-invalid': submitted && f['objet'].errors }"></angular-editor>
+                @if(submitted && f['objet'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['objet'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-12 mb-2">
+                <label for="redaction" class="form-label mb-1">Contenu/Redaction</label>
+                <angular-editor id="redaction" formControlName="redaction" [config]="redactionEditorConfig"></angular-editor>
+            </div>
+        </div>
+
+        <div>
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Documents joints</h6>
+            <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+        </div>
+    </form>
+</div>
+<div class="modal-footer">
+    <div class="hstack gap-2 justify-content-end">
+        <button type="button" class="btn btn-{{theming.buttons.closeModal}}" [disabled]="loading" data-bs-dismiss="modal" (click)="onClose()">
+            <i class="ri-close-line align-bottom"></i> Fermer
+        </button>
+        @if(!this.edit) {
+            <button type="button" (click)="onConfirm('DRAF')" class="btn btn-subtle-primary" [disabled]="loading">
+                <div class="d-flex justify-content-center align-items-center gap-1">
+                    @if (!loading) {<i class="ri-save-3-line"></i>}
+                    @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                    <span>{{ loading ? 'Patientez...' : 'Enregistrer commme brouillon' }}</span>
+                </div>
+            </button>
+        }
+        <button type="button" (click)="onConfirm('SAVE')" class="btn btn-{{theming.buttons.save}}" [disabled]="loading">
+            <div class="d-flex justify-content-center align-items-center gap-1">
+                @if (!loading) {<i class="ri-save-3-line"></i>}
+                @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+            </div>
+        </button>
+    </div>
+</div>

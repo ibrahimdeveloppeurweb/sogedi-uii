@@ -1,0 +1,408 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{modalRefTitle}} à valider</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose('Close')"></button>
+</div>
+<div class="modal-body p-3">
+    <div class="table-responsive">
+        <table class="table text-nowrap m-0">
+            <thead>
+                <tr class="bg-light align-middle">
+                    <th>N°</th>
+
+                    @if (modalRefServiceKey === 'mission') {                          
+                        <th>Direction / Département</th>
+                        <th>Demandeur </th>
+                        <th>Projet </th>
+                        <th>Nbre participants </th>
+                        <th>Période de mission</th>
+                        <th>Coût</th>
+                        <th>Status</th>
+                    } @else if (modalRefServiceKey === 'plMi') {
+                        <th>Direction / Département</th>
+                        <th>Période de planification</th>
+                        <th>Date limite de planification</th>
+                        <th>Nbre de Missions</th>
+                        <th>Coût</th>
+                        <th>Etat de validation</th>
+                    } @else if (modalRefServiceKey === 'conges') {
+                        <th>Agent </th>
+                        <th>Période</th>
+                        <th>Statut</th>
+                    } @else if (modalRefServiceKey === 'absence') {
+                        <th>Agent</th>
+                        <th>Motif</th>
+                        <th class="text-center">Jour(s)</th>
+                        <th class="text-center">Période</th>
+                        <th class="text-center">Sortie de véhicule</th>
+                        <th class="text-center">Statut</th>
+                    } @else if (modalRefServiceKey === 'contrat') {
+                        <th>Agent</th>
+                        <th>Type de contrat</th>
+                        <th>Période</th>
+                        <th>Statut</th>
+                        <th>Etat</th>
+                        <th>Rémuneration</th>
+                    } @else if (modalRefServiceKey === 'budget') {
+                        <th>Année </th>
+                        <th>Libellé</th>
+                        <th>Détails</th>
+                        <th>Montant total prévisionnel</th>
+                        <th>Montant total prévisionnel validé</th>
+                    } @else if (modalRefServiceKey === 'attestation') {
+                        <th>Direction / Département</th>
+                        <th>Demandeur </th>                        
+                        <th>Statut</th>
+                    } @else if (modalRefServiceKey === 'besoinsM') {
+                        <th>Direction / Département</th>
+                        <th>Demandeur </th>     
+                         <th>Quantité </th>                       
+                        <th>Statut</th>
+                    }
+
+                    <th>Crée le</th>
+                    <th>Crée par</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (item of modalRefDatas; track $index) {
+                    <tr class="align-middle">
+                        <td>{{ getCode(item) }}</td>
+                        @if (modalRefServiceKey === 'mission') {
+                            <ng-container [ngTemplateOutlet]="MISSION"></ng-container>
+                        } @else if (modalRefServiceKey === 'plMi') {
+                            <ng-container [ngTemplateOutlet]="PLAN_MISSION"></ng-container>
+                        } @else if (modalRefServiceKey === 'conges') {
+                            <ng-container [ngTemplateOutlet]="CONGES"></ng-container>
+                        } @else if (modalRefServiceKey === 'absence') {
+                            <ng-container [ngTemplateOutlet]="ABSENCES"></ng-container>
+                        } @else if (modalRefServiceKey === 'contrat') {
+                            <ng-container [ngTemplateOutlet]="CONTRACTS"></ng-container>
+                        }@else if (modalRefServiceKey === 'besoinsM') {
+                            <ng-container [ngTemplateOutlet]="BESOINS"></ng-container>
+                        }
+                        <td>{{ getCreatedAt(item)| date: "dd/MM/yyyy - H:mm:ss" }}</td>
+                        <td>{{ getCreatedBy(item) }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" title="Détails" ngbTooltip="Détails" (click)="onShow(item)" class="btn btn-icon btn-subtle-info">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                
+                                @if (modalRefServiceKey === 'conges') {
+                                <button type="button" title="Valider" ngbTooltip="Valider" (click)="onValiderConge(item)" class="btn btn-icon btn-subtle-success">
+                                    <i class="ri-check-double-line"></i>
+                                </button>
+                                } @else {
+                                <button type="button" title="Valider" ngbTooltip="Valider" (click)="onValidate(item)" class="btn btn-icon btn-subtle-success">
+                                    <i class="ri-check-double-line"></i>
+                                </button>
+                                 }
+                                <button type="button" title="Rejeter" ngbTooltip="Rejeter" (click)="onReject(item)" class="btn btn-icon btn-subtle-danger">
+                                    <i class="ri-close-line"></i>
+                                </button>
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    <!-- MISSION -->
+                    <ng-template #MISSION>                        
+                        <td>{{ item?.list?.text ?? 'N/A' }}</td>
+                        <td>{{ item?.list?.agent ?? 'N/A' }}</td>                        
+                        <td>
+                            <p [innerHTML]="insertLineBreak(item?.list?.projet ?? 'N/A')" class="m-0"></p>
+                        </td>
+                        <td>{{ item?.list?.nbP ?? 0 }}</td>
+                        <td>
+                            <div>Départ: <span class="fw-bold">{{item?.list?.debut|date: "d MMMM y" : '' : 'fr-FR'}}</span></div>
+                            <div>Retour: <span class="fw-bold">{{item?.list?.fin|date: "d MMMM y" : '' : 'fr-FR'}}</span></div>
+                        </td>                        
+                        <td>
+                            <div class="montant-info text-end">
+                                <span class="fw-bold text-danger">                                   
+                                    {{ item.list?.cout | currency:'XOF':'symbol':'1.0-0' }}
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            @if(item?.list?.annuler === 'OUI') {
+                                <div><span class="badge bbg-danger">ANNULER</span></div>
+                                <div>Annuler le: <span class="fw-bold">{{item?.list?.annulerAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</span></div>
+                                <div>Annuler par: <span class="fw-bold">{{item?.list?.annule}}</span></div>
+                            } @else {
+                                @if((item?.list?.typeV === 'PARC' && item?.list?.assignation === 'ASSIGNER') || item?.list?.typeV !== 'PARC') {
+                                    <div>Niveau: <span class="badge bg-{{getStatusColor(item?.list?.etatCourant)}}">{{item?.list?.libelle}}</span></div>
+                                    <div>Etat: <span class="badge bg-{{getStatusColor(item?.list?.etatCourant)}}">{{item?.list?.etatCourant}}</span></div>
+                                }
+                                @if(item?.list?.typeV === 'PARC' && item?.list?.assignation !== 'ASSIGNER') {
+                                    <div>Niveau: <span class="badge bg-warning">Parc Auto</span></div>
+                                    <div>Etat: <span class="badge bg-warning">ATTENTE</span></div>
+                                }
+                                <!-- <div>Clôturer: <span class="badge bg-{{item?.list?.clot === 'OUI' ? 'success' : 'warning'}}">{{item?.list?.clot}}</span></div> -->
+                            }
+                        </td>
+                    </ng-template>
+
+                    <!-- PLAN MISSION -->
+                    <ng-template #PLAN_MISSION>
+                        <td>{{ item?.list?.libelle ?? 'N/A' }}</td>
+                        <td>{{ item?.list?.mois ?? 'N/A' }} <br> {{ item?.list?.annee ?? 'N/A' }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div>
+                                    <span class="text-black-50 d-block">
+                                        <span class="badge" [ngClass]="{
+                                        'bg-danger' : item?.list?.periode === 'TERMINER',
+                                        'bg-warning' : item?.list?.periode === 'ATTENTE',
+                                        'bg-success' : item?.list?.periode === 'EN COURS'
+                                        }">{{item?.list?.periode}}</span>
+                                    </span>
+                                <span class="text-black-50 d-block">
+                                    Début : {{item?.list?.debut|date: "d MMMM y" : '' : 'fr-FR'}}
+                                </span>
+                                <span class="text-black-50 d-block">
+                                    Fin : {{item?.list?.fin|date: "d MMMM y" : '' : 'fr-FR'}}
+                                </span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ item?.list?.nbM ?? 0 }}</td>
+                        <td>{{ (item?.list?.cout | number) ?? 0 }} XOF</td>
+                        <td>
+                        <div class="d-flex align-items-center">
+                            <div>
+                            <span class="text-black-50 d-block">
+                                <span class="badge" [ngClass]="{
+                                'bg-danger' : item?.list?.etat === 'TERMINER',
+                                'bg-success' : item?.list?.etat === 'VALIDE',
+                                'bg-warning' : item?.list?.etat === 'EN COURS'
+                                }">{{item?.list?.etat}}</span>
+                            </span>
+                            </div>
+                        </div>
+                        </td>
+                    </ng-template>
+
+                    <!-- CONGES -->
+                    <ng-template #CONGES>
+                        <td>{{item?.list?.agent}}</td>
+                        <td>
+                        <div class="d-flex align-items-center">
+                            <div>
+                            <span class="text-black-50 d-block">
+                                Départ : {{item?.list?.depart|date: "d MMMM y" : '' : 'fr-FR'}}
+                            </span>
+                            <span class="text-black-50 d-block">
+                                Retour : {{item?.list?.retour|date: "d MMMM y" : '' : 'fr-FR'}}
+                            </span>
+                            <span class="text-black-50 d-block">
+                                Nbre jour(s) : <span class="badge bg-success">{{item?.list?.nbJour}}</span>
+                            </span>
+                            </div>
+                        </div>
+                        </td>
+                        <td>
+                        <div class="d-flex align-items-center">
+                            <div>
+                            <span class="text-black-50 d-block">
+                                Niveau : <span class="badge" [ngClass]="{
+                                'bg-danger' : item?.list?.etatCourant === 'REJETE',
+                                'bg-success' : item?.list?.etatCourant === 'VALIDE',
+                                'bg-warning' : item?.list?.etatCourant === 'ATTENTE',
+                                'bg-primary' : item?.list?.etatCourant === 'REVISION'
+                                }">{{item?.list?.niveau}} </span>
+                            </span>
+                            <span class="text-black-50 d-block">
+                                Etat : <span class="badge" [ngClass]="{
+                                'bg-danger' : item?.list?.etatCourant === 'REJETE',
+                                'bg-success' : item?.list?.etatCourant === 'VALIDE',
+                                'bg-warning' : item?.list?.etatCourant === 'ATTENTE',
+                                'bg-primary' : item?.list?.etatCourant === 'REVISION'
+                                }">{{item?.list?.etatCourant}}</span>
+                            </span>
+                            </div>
+                        </div>
+                        </td>
+                    </ng-template>
+
+                    <!-- ABSENCES -->
+                    <ng-template #ABSENCES>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="caption img-thumbnail rounded-circle flex-shrink-0">
+                                    @if (item?.list?.civilite === 'Mr') {
+                                        <img 
+                                            class="img-thumbnail rounded-circle avatar-smd flex-shrink-0" alt="200x200" 
+                                            [src]="item?.list?.fullPath ? publicUrl+'/'+ item?.list?.fullPath : 'assets/images/avatars/avatar.png'"
+                                            data-holder-rendered="true"
+                                            onerror="this.onerror=null; this.src ='assets/images/avatars/avatar.png'"
+                                        />
+                                    }@else {
+                                        <img alt="..." class="img-thumbnail rounded-circle avatar-smd flex-shrink-0"
+                                        [src]="item?.list?.fullPath ? publicUrl+'/'+ item?.list?.fullPath : 'assets/images/avatars/avatar-femme.png'"
+                                        onerror="this.onerror=null; this.src ='assets/images/avatars/avatar-femme.png'" />
+                                    }
+                                </div>
+                                <div>
+                                    <a class="font-weight-bold text-black" [title]="item?.list?.nom">
+                                        {{item?.list?.nom}}
+                                    </a>
+                                    <span class="text-black-50 d-block">{{item?.list?.profession}}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{item?.list?.libelle}}</td>
+                        <td>
+                        <div class="d-flex align-items-center">
+                            <div>
+                            <span class="text-black-50 d-block">
+                                Réglementaire : <span class="badge bg-success">{{item?.list?.nbJour}}</span>
+                            </span>
+                            <span class="text-black-50 d-block">
+                                Demandé : <span class="badge bg-warning">{{onCalcDaysWork(item?.list?.dateD, item?.list?.dateR)}}</span>
+                            </span>
+                            </div>
+                        </div>
+                        </td>
+                        <td>
+                        <div class="d-flex align-items-center">
+                            <div>
+                            <span class="text-black-50 d-block">
+                                Départ : {{item?.list?.dateD|date: "d MMMM y" : '' : 'fr-FR'}}
+                            </span>
+                            <span class="text-black-50 d-block">
+                                Retour : {{item?.list?.dateR|date: "d MMMM y" : '' : 'fr-FR'}}
+                            </span>
+                            </div>
+                        </div>
+                        </td>
+                        <td>
+                        <div class="d-flex align-items-center">
+                            <div>
+                            <span class="text-black-50 d-block">
+                                Nb véhicule : {{item?.list?.nbV}}
+                            </span>
+                            <span class="text-black-50 d-block">
+                                Type véhicule: {{item?.list?.type}}
+                            </span>
+                            <span class="text-warning-50 d-block">
+                                Montant: {{item?.list?.montant| number}}
+                            </span>
+                            </div>
+                        </div>
+                        </td>
+                        <td>
+                        <div class="d-flex align-items-center">
+                            <div>
+                            <span class="text-black-50 d-block">
+                                Niveau : <span class="badge" [ngClass]="{
+                                'bg-danger' : item?.list?.etatCourant === 'REJETE',
+                                'bg-success' : item?.list?.etatCourant === 'VALIDE',
+                                'bg-warning' : item?.list?.etatCourant === 'ATTENTE'
+                                }">{{item?.list?.libelleEtatCourant}}</span>
+                            </span>
+                            <span class="text-black-50 d-block">
+                                Etat : <span class="badge" [ngClass]="{
+                                'bg-danger' : item?.list?.etatCourant === 'REJETE',
+                                'bg-success' : item?.list?.etatCourant === 'VALIDE',
+                                'bg-warning' : item?.list?.etatCourant === 'ATTENTE'
+                                }">{{item?.list?.etat}}</span>
+                            </span>
+                            </div>
+                        </div>
+                        </td>
+                    </ng-template>
+
+                    <!-- CONTRACTS -->
+                    <ng-template #CONTRACTS>
+                        <td>{{item?.agent?.nom}}</td>
+                        <td>{{item?.type}}</td>
+                        <td>
+                            <div>Début: <span class="fw-bold">{{item?.dateD|date: "d MMMM y" : '' : 'fr-FR'}}</span></div>
+                            @if(item?.dateF && item?.type !== 'CDI') {
+                                <div>Fin: <span class="fw-bold">{{item?.item|date: "d MMMM y" : '' : 'fr-FR'}}</span></div>
+                            }
+                            @if(item?.type === 'CDI') {
+                                <div>N/A</div>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge" 
+                                [ngClass]="{
+                                'bg-danger' : item?.etat === 'RESILIE',
+                                'bg-success' : item?.etat === 'ACTIF',
+                                'bg-warning' : item?.etat === 'INACTIF'
+                                }">{{item?.etat}}
+                            </span>
+                        </td>
+                        <td>
+                            <div>
+                                Niveau : 
+                                <span class="badge" [ngClass]="{
+                                    'bg-danger' : item?.etatCourant?.etat === 'REJETE',
+                                    'bg-success' : item?.etatCourant?.etat === 'VALIDE',
+                                    'bg-warning' : item?.etatCourant?.etat === 'ATTENTE'
+                                    }">{{item?.etatCourant?.libelle}}
+                                </span>
+                            </div>
+                            <div>
+                                Etat : 
+                                <span class="badge" [ngClass]="{
+                                    'bg-danger' : item?.etatCourant?.etat === 'REJETE',
+                                    'bg-success' : item?.etatCourant?.etat === 'VALIDE',
+                                    'bg-warning' : item?.etatCourant?.etat === 'ATTENTE'
+                                    }">{{item?.etatCourant?.etat}}
+                                </span>
+                            </div>
+                        </td>
+                        <td class="text-warning">{{item?.salaire?.remuneration|number}} XOF</td>
+                    </ng-template>
+
+                     <!-- BESOINS -->
+                    <ng-template #BESOINS>
+                          <td>
+                         <div>
+                            {{ item?.text }}
+                          </div>
+                        </td>
+                        <td>{{item?.agent?.title}}</td>
+                      
+                        <td>
+                      <span class="badge bg-success">
+                       {{ getTotalQte(item) }}
+                     </span>
+                    </td>
+                    <td>
+                    <div>
+                        Niveau : 
+                        <span class="badge" [ngClass]="{
+                            'bg-danger' : item?.etatCourant?.etat === 'REJETE',
+                            'bg-success' : item?.etatCourant?.etat === 'VALIDE',
+                            'bg-warning' : item?.etatCourant?.etat === 'ATTENTE'
+                            }">{{item?.etatCourant?.libelle}}
+                        </span>
+                    </div>
+                    <div>
+                        Etat : 
+                        <span class="badge" [ngClass]="{
+                            'bg-danger' : item?.etatCourant?.etat === 'REJETE',
+                            'bg-success' : item?.etatCourant?.etat === 'VALIDE',
+                            'bg-warning' : item?.etatCourant?.etat === 'ATTENTE'
+                            }">{{item?.etatCourant?.etat}}
+                        </span>
+                    </div>
+                </td>
+            </ng-template>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="modal-footer">
+    <div class="hstack gap-2 justify-content-end">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal" (click)="onClose('Close')">
+            <i class="ri-close-line align-bottom"></i> Fermer
+        </button>
+    </div>
+</div>

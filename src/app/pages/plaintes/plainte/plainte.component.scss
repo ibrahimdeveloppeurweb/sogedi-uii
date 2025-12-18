@@ -1,0 +1,157 @@
+.card-scene {
+  padding: 50px;
+  /* background-color: #fff; */
+}
+
+.card-container{
+  width: 320px;
+  margin-right: 20px;
+  box-shadow: 0 1px 1px rgba(0,0,0,0.12), 0 1px 1px rgba(0,0,0,0.24);
+}
+
+
+.card {
+  margin: 5px;
+  /* border: 1px solid #ccc; */
+  background-color: white;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.24);
+}
+
+.card-column-header {
+  font-size: 18px;
+}
+
+.column-drag-handle {
+  cursor: move;
+  padding: 5px;
+}
+
+.card-ghost {
+  transition: transform 0.18s ease;
+  transform: rotateZ(5deg)
+}
+
+.card-ghost-drop {
+  transition: transform 0.18s ease-in-out;
+  transform: rotateZ(0deg)
+}
+
+.task-title {
+  &:hover {
+      text-decoration: underline;
+  }
+}
+
+.tasks-board {
+  display: flex;
+  overflow-x: auto;
+  align-items: stretch;
+
+  .tasks-list {
+      min-width: 400px;
+      margin-right: 24px;
+  }
+
+  &::-webkit-scrollbar {
+      -webkit-appearance: none;
+  }
+
+  &::-webkit-scrollbar:vertical {
+      width: 10px;
+  }
+
+  &::-webkit-scrollbar:horizontal {
+      height: 8px;
+  }
+
+  // &::-webkit-scrollbar-thumb {
+  //     background-color: rgba(var(--#{$prefix}dark-rgb), .075);
+  //     border-radius: 8px;
+  // }
+
+  &::-webkit-scrollbar-track {
+      border-radius: 8px;
+  }
+}
+
+
+
+.tasks-box {
+  // .progress {
+  //     border-radius: 0px 0px $card-border-radius $card-border-radius;
+  // }
+
+  .tasks-img {
+      height: 135px;
+      width: 100%;
+      object-fit: cover;
+      object-position: center;
+      margin: 12px 0px;
+  }
+
+  &:last-child {
+      margin-bottom: 0px;
+  }
+}
+
+.tasks-wrapper {
+  max-height: calc(100vh - 418px);
+}
+
+
+.tasks {
+  min-height: 180px;
+  position: relative;
+
+  &.noTask{
+      &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      height: 180px;
+      width: 270px;
+      margin: 0 auto;
+      background-size: cover;
+      background-position: center;
+  }
+  }
+}
+.objet {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  /* Ajoutez la règle suivante pour forcer un retour à la ligne après un certain nombre de caractères */
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  /* Ajoutez le nombre de caractères souhaité */
+  max-width: 50ch; /* par exemple, 25 caractères avant un retour à la ligne */
+}
+.multiline-ellipsis {
+  /* Nombre de lignes à afficher avant de masquer le reste */
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* Nombre de lignes à afficher */
+  -webkit-box-orient: vertical;
+}
+.multiline-ellipsis:hover {
+  /* Affiche tout le texte au survol */
+  -webkit-line-clamp: unset;
+}
+#tasksList {
+  tr {
+      .tasks-list-menu {
+          opacity: 0;
+      }
+
+      &:hover {
+          .tasks-list-menu {
+              opacity: 1;
+          }
+      }
+  }
+}
+#kanbanboard {
+overflow-x: auto; /* Permet le défilement horizontal si les éléments débordent */
+}

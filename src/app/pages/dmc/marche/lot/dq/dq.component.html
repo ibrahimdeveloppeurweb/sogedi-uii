@@ -1,0 +1,269 @@
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+    </div>
+</div>
+
+
+<div class="container-fluid">
+    <!-- En-tête du DQ -->
+    <div class="row mb-4" *ngIf="dq">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">{{ ('DEVIS QUANTITATIF - ' + onReturnLibelle(dq.type) + ' - ' + dq?.lot?.designation) | uppercase }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p><strong>Référence:</strong> {{ dq.code }}</p>
+                            <p><strong>Date de création:</strong> {{ dq.createdAt | date:'dd/MM/yyyy' }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            @if(dq?.lot?.contratTravaux) {
+                                <p><strong>NºContrat:   </strong> <span class="badge bg-info-subtle text-info badge-border mr-2">{{ dq?.lot?.contratTravaux?.numero }}</span></p>
+                            }
+                            @if(dq?.lot?.contratMission) {
+                                <p><strong>NºContrat:</strong> <span class="badge bg-info-subtle text-info badge-border mr-2">{{ dq?.lot?.contratMission?.numero }}</span></p>
+                            }
+                            <p><strong>Attributtaire(s):   </strong>
+                                @if(dq?.lot?.contratTravaux) {
+                                    @for (t of dq?.lot?.contratTravaux?.tiers; track $index) {
+                                        <span class="badge bg-secondary-subtle text-secondary badge-border mr-2">{{ t?.nom }}</span>
+                                    }
+                                }
+                                @if(dq?.lot?.contratMission) {
+                                    @for (t of dq?.lot?.contratMission?.tiers; track $index) {
+                                        <span class="badge bg-secondary-subtle text-secondary badge-border mr-2">{{ t?.nom }}</span>
+                                    }
+                                }
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Montant total renseigné:</strong> {{ dq.montantT | currency:'XOF' }}</p>
+                            <p><strong>Statut:</strong>
+                                <span class="badge " [class]="'bg-' + (dq.etat === 'VALIDE' ? 'success' : 'warning')">
+                                    {{ dq.etat }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row py-5 mx-auto">
+        <!-- Start -- Dx GANTT -->
+        <div class="col-md-12" id="gantt">
+            <dx-gantt
+                    height="700"
+                    rootValue="0"
+                    scaleType="months"
+                    [firstDayOfWeek]="1"
+                    (onInitialized)="onGanttInitialized($event)"
+                    (onTaskDblClick)="showTaskPopup($event)"
+                    (onTaskEditDialogShowing)="showTaskPopup($event)"
+                    (onTaskDeleted)="onTaskDeleted($event)"
+                    (onDependencyDeleted)="onDependencyDeleted($event)"
+                    (onCustomCommand)="onCustomCommand($event)"
+                    (onSelectionChanged)="onSelectionChanged($event)"
+                    (onTaskInserting)="onTaskInserting($event)"
+                    (onContentReady)="onContentReady($event)"
+                    (onTaskClick)="onTaskClick($event)"
+            >
+                <dxo-tasks [dataSource]="tasks"></dxo-tasks>
+
+                <dxo-filter-row [visible]="true"></dxo-filter-row>
+
+                <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+
+                <dxo-editing
+                        [enabled]="!(dq && dq?.isValidate)"
+                        [allowTaskAdding]="!(dq && dq?.isValidate)"
+                        [allowTaskDeleting]="!(dq && dq?.isValidate)"
+                        [allowTaskUpdating]="!(dq && dq?.isValidate)"
+                        [allowTaskResourceUpdating]="false"
+                        [allowResourceAdding]="false"
+                        [allowResourceDeleting]="false"
+                >
+
+                </dxo-editing>
+
+                <!-- Start -- Dx Toolbar -->
+                <dxo-toolbar>
+                    <dxi-item name="undo" *ngIf="!(dq && dq?.isValidate)"></dxi-item>
+                    <dxi-item name="redo" *ngIf="!(dq && dq?.isValidate)"></dxi-item>
+                    <dxi-item name="separator" *ngIf="!(dq && dq?.isValidate)"></dxi-item>
+                    <dxi-item name="collapseAll"></dxi-item>
+                    <dxi-item name="expandAll"></dxi-item>
+                    <dxi-item name="separator" *ngIf="!(dq && dq?.isValidate)"></dxi-item>
+                    <dxi-item name="addTask" *ngIf="!(dq && dq?.isValidate)"></dxi-item>
+                    <dxi-item name="deleteTask" *ngIf="!(dq && dq?.isValidate)"></dxi-item>
+                    <dxi-item widget="dxButton" [options]="exportButtonOptions"> </dxi-item>
+                </dxo-toolbar>
+                <!-- End -- Dx Toolbar -->
+
+                <!-- Context menu -->
+                <dxo-context-menu>
+                    <dxi-item text="Ajouter" icon="add">
+                        <dxi-item text="Ajouter un élément" name="addTask"></dxi-item>
+                        <dxi-item text="Ajouter un sous élement" name="addSubTask"></dxi-item>
+                        <dxi-item text="Ajouter un élément au dessus" name="addTaskUp" icon="doc"></dxi-item>
+                        <dxi-item text="Ajouter un élément en dessous" name="addTaskDown" icon="doc"></dxi-item>
+                        <!--<dxi-item text="Ajouter un sous élément en dessous" name="addSubTaskDown" icon="doc"></dxi-item>-->
+                    </dxi-item>
+                    <dxi-item text="Supprimer l'élément" name="deleteTask"></dxi-item>
+                </dxo-context-menu>
+                <!-- Context menu -->
+
+                <dxi-column dataField="code" caption="Code" width="20%"></dxi-column>
+                <dxi-column dataField="title" caption="Libellé" width="100%"></dxi-column>
+                <dxi-column dataField="unite" caption="Unité" width="20%"></dxi-column>
+                <dxi-column dataField="quantity" caption="Quantité" [customizeText]="numberFormat" width="50%"></dxi-column>
+            </dx-gantt>
+        </div>
+        <!-- End -- Dx GANTT -->
+
+        <!-- Start -- Dx Popup -->
+        <dx-popup
+                [visible]="isPopupVisible"
+                [hideOnOutsideClick]="false"
+                [height]="'auto'"
+                [width]="600"
+                [minHeight]="400"
+                [maxHeight]="'90vh'"
+                [resizeEnabled]="true"
+                [dragEnabled]="true"
+                [showTitle]="true"
+                [showCloseButton]="true"
+                [title]="isEditMode ? 'Modifier un élément' : 'Ajouter un élément'"
+                position="center"
+                contentTemplate="content"
+                (onHiding)="onHidingPopup($event)"
+                (onShown)="onPopupShown($event)">
+
+            <div *dxTemplate="let data of 'content'">
+                <div class="popup-content">
+                    <form (ngSubmit)="onSubmitForm($event)" #popupForm="ngForm">
+                        <dx-form
+                                id="form"
+                                [formData]="task"
+                                [colCount]="2"
+                                [labelMode]="'floating'"
+                                [labelLocation]="'top'"
+                                [showValidationSummary]="true"
+                                [scrollingEnabled]="true"
+                                [requiredMark]="'*'"
+                                (onFieldDataChanged)="formatNumber($event)"
+                                (onContentReady)="onFormContentReady($event)">
+
+                            <!-- Bordereau unitaire -->
+                            <dxi-item
+                                    dataField="ressourceDQ"
+                                    editorType="dxSelectBox"
+                                    [editorOptions]="ressourcesSelectBoxOptions"
+                                    [colSpan]="2"
+                                    [isRequired]="false">
+                                <dxo-label text="Bordereau unitaire"></dxo-label>
+                                <!--<dxi-validation-rule type="required" message="Le bordereau unitaire est requis"></dxi-validation-rule>-->
+                            </dxi-item>
+
+                            <!-- Code -->
+                            <dxi-item
+                                    dataField="code"
+                                    [editorOptions]="codeEditorOptions"
+                                    [isRequired]="true">
+                                <dxo-label text="Code"></dxo-label>
+                                <dxi-validation-rule type="required" message="Le code est requis"></dxi-validation-rule>
+                                <!--<dxi-validation-rule type="pattern" pattern="^[A-Z0-9_-]+$" message="Le code ne doit contenir que des lettres majuscules, chiffres, tirets et underscores"></dxi-validation-rule>-->
+                            </dxi-item>
+
+                            <!-- Unité -->
+                            <dxi-item
+                                    dataField="unite"
+                                    [editorOptions]="uniteEditorOptions">
+                                <dxo-label text="Unité"></dxo-label>
+                            </dxi-item>
+
+                            <!-- Libellé -->
+                            <dxi-item
+                                    dataField="title"
+                                    [editorOptions]="titleEditorOptions"
+                                    [colSpan]="2"
+                                    [isRequired]="true">
+                                <dxo-label text="Libellé"></dxo-label>
+                                <dxi-validation-rule type="required" message="Le libellé est requis"></dxi-validation-rule>
+                                <dxi-validation-rule type="stringLength" min="3" message="Le libellé doit contenir au moins 3 caractères"></dxi-validation-rule>
+                            </dxi-item>
+
+                            <!-- Quantité -->
+                            <dxi-item
+                                    dataField="quantity"
+                                    editorType="dxNumberBox"
+                                    [editorOptions]="quantityEditorOptions"
+                                    [helpText]="'Qte formatée : ' + formatedQuantity">
+                                <dxo-label text="Quantité"></dxo-label>
+                                <dxi-validation-rule type="numeric" message="La quantité doit être un nombre"></dxi-validation-rule>
+                                <dxi-validation-rule type="range" min="0" message="La quantité doit être positive"></dxi-validation-rule>
+                            </dxi-item>
+
+                            <!-- Séparateur -->
+                            <dxi-item itemType="empty" [colSpan]="2" cssClass="form-separator"></dxi-item>
+
+                            <!-- Boutons d'action -->
+                            <dxi-item itemType="group" [colSpan]="2" cssClass="button-group">
+                                <dxi-item
+                                        itemType="button"
+                                        [buttonOptions]="saveButtonOptions">
+                                </dxi-item>
+                            </dxi-item>
+                        </dx-form>
+                    </form>
+                </div>
+            </div>
+        </dx-popup>
+        <!-- End -- Dx Popup -->
+
+        <!-- Start -- Dx Loader -->
+        <dx-load-panel
+            #loadPanel
+            shadingColor="rgba(0,0,0,0.4)"
+            [position]="{ of: '#body' }"
+            [(visible)]="isLoadingVisible"
+            [showIndicator]="true"
+            [showPane]="true"
+            [shading]="true"
+            [hideOnOutsideClick]="false"
+            [message]="'Veuillez patienter...'"
+        >
+        </dx-load-panel>
+        <!-- End -- Dx Loader -->
+    </div>
+
+    <div class="row card border-0">
+        <div class="card-body col-md-12 d-flex justify-content-end py-2">
+            <button
+                    (click)="getElements()"
+                    [disabled]="!!(dq && dq?.isValidate)"
+                    type="button"
+                    class="btn btn-subtle-success col-lg-4">
+                <span>Enregistrer les données</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Chargement -->
+    <div class="row" *ngIf="isLoading">
+        <div class="col-12">
+            <div class="d-flex justify-content-center align-items-center" style="height: 400px;">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Chargement...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

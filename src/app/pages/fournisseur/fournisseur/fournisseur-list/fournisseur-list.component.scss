@@ -1,0 +1,168 @@
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background-color: #f5f5f5;
+}
+
+.profile-card {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    max-width: 900px;
+    margin: 0 auto;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    border-top: 5px solid #018552;
+    position: relative;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.header-text {
+    font-size: 12px;
+    font-weight: 500;
+    color: #6c757d;
+    margin-right: 2px;
+}
+
+.status-badge {
+    background: #5a7cfa;
+    color: white;
+    padding: 6px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-right: 10px;
+}
+
+.type-badges {
+    display: flex;
+    gap: 5px;
+}
+
+.type-badge {
+    background: #e2e8f0;
+    color: #64748b;
+    padding: 6px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.profile-section {
+    margin-bottom: 25px;
+}
+
+.avatar-section {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.menu-dots {
+    font-size: 24px;
+    color: #64748b;
+    margin-right: 20px;
+    cursor: pointer;
+}
+
+.avatar {
+    width: 50px;
+    height: 50px;
+    background: #e2e8f0;
+    border-radius: 8px;
+    margin-right: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #64748b;
+}
+
+.code-text {
+    font-size: 12px;
+    color: #4a5568;
+    font-weight: 500;
+}
+
+.info-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 12px;
+}
+
+.info-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #2d3748;
+    margin-right: 5px;
+    min-width: 50px;
+}
+
+.info-value {
+    font-size: 15px;
+    color: #4a5568;
+    font-weight: 500;
+}
+
+.phone-icon {
+    margin-left: 10px;
+    color: #4a5568;
+}
+
+.gender-tag {
+    background: #e2e8f0;
+    color: #2d3748;
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.action-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: white;
+    font-weight: bold;
+}
+
+.percent-btn {
+    background: #ef4444;
+}
+
+.eye-btn {
+    background: #06b6d4;
+}
+
+.edit-btn {
+    background: #5a7cfa;
+}
+
+.delete-btn {
+    background: #ef4444;
+}
+
+.bottom-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 5px;
+}

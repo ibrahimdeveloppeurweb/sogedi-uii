@@ -1,0 +1,269 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs [title]="'Exercices budgétaires'" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">
+                        Liste des exercices budgétaires
+                    </h5>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Afficher/Masquer le filter"
+                        [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" 
+                        class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close' }}-line"></i>
+                        </button>
+                        <button type="button" title="Récharger" [tooltip]="'Recharger'" class="btn btn-icon btn-{{theming.buttons.refreshData}} me-1" (click)="loadLigne()">
+                                <i class="ri-refresh-line"></i>
+                        </button>
+                        <div ngbDropdown>
+                             
+                            <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                                <i class="ri-tools-line align-bottom"></i> Outils
+                                <i class="bi bi-chevron-down align-bottom"></i>
+                            </button>
+                            <div ngbDropdownMenu aria-labelledby="btnAction">
+                                <button ngbDropdownItem type="button" *ngxPermissionsOnly="'ABSENCE:PRINTER:LIST'"
+                                    (click)="onPrinter()">
+                                    <i class="bi bi-file-earmark-text"></i> Imprimer
+                                </button>
+                                <!-- <button ngbDropdownItem type="button" *ngxPermissionsOnly="'BU:EXPORT:LIST'" (click)="onExportList()">
+                                    <i class="bi bi-file-earmark-text"></i> Exporter
+                                </button> -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top p-3">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liste des absences -->
+    @if (budgets && budgets.length > 0) {
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div [ngStyle]="{ padding: '10px' }">
+                    <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true"
+                        [dataSource]="budgets" [allowColumnReordering]="true" [columnAutoWidth]="true"
+                        [rowAlternationEnabled]="true">
+                        <!-- Autres configurations de DataGrid -->
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                            [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+
+                        <!-- Equivalence Thead -->
+                        <dxi-column dataField="type" caption="Catégorie budget" cellTemplate="type_template"></dxi-column>
+                        <dxi-column dataField="libelle" caption="Libellé budget"
+                            cellTemplate="libelle_template"></dxi-column>
+                        <dxi-column dataField="date" caption="Date de validation" cellTemplate="date_template"></dxi-column>
+                        <dxi-column dataField="dotation" caption="Dotation budgétaire"
+                            cellTemplate="dotation_template"></dxi-column>
+                        <dxi-column dataField="consomation" caption="Consommation"
+                            cellTemplate="montant_template"></dxi-column>
+                        <dxi-column dataField="engagement" caption="Engagément cumulé"
+                            cellTemplate="engagement_template"></dxi-column>
+                        <dxi-column dataField="budget" caption="Budget disponible"
+                            cellTemplate="budget_template"></dxi-column>
+                        <dxi-column dataField="statut" caption="Etat" cellTemplate="statut_template"></dxi-column>
+
+                        <!-- SOLUTION 1: Largeur fixe pour la colonne Actions -->
+                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                        <!-- Templates existants... -->
+                        <div *dxTemplate="let cell of 'type_template'">
+                            <div>
+                                <span class="d-block">
+                                    <span class="badge text-white" [ngClass]="'bg-success'">
+                                        {{ cell.data?.categorie }}
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'libelle_template'">
+                            <div>
+                                <span class="d-block">
+                                    Année :
+                                    <span class="badge bg-neutral-dark text-dark">
+                                        {{ cell.data?.detail }}
+                                    </span>
+                                </span>
+
+                                <span class="d-block">
+                                    Libelle : {{ cell.data?.statu }}
+                                    <span class="badge text-white bg-warning">
+                                        {{ cell.data?.libelle }}
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'statut_template'">
+                            <span class="d-block">
+                                <span class="badge text-white bg-{{
+                    cell.data?.statut === 'BROUILLON'
+                        ? 'primary'
+                        : cell.data?.statut === 'VALIDE'
+                        ? 'success'
+                        : cell.data?.statut === 'DIFFUSER'
+                        ? 'success'
+                        : cell.data?.statut === 'EN COURS'
+                        ? 'info'
+                        : cell.data?.statut === 'FIN'
+                        ? 'warning'
+                        : cell.data?.statut === 'ACTIF'
+                        ? 'success'
+                        : cell.data?.statut === 'TERMINE'
+                        ? 'danger'
+                        : 'info'
+                    }}">{{
+                                    cell.data?.statut === "DIFFUSER"
+                                    ? "EN COURS DEBOLORATION PAR LES DIRECTIONS"
+                                    : cell.data?.statut === "FIN"
+                                    ? "PLANNING DES STRUTURES TERMINÉS"
+                                    : cell.data?.statut
+                                    }}
+                                </span>
+                            </span>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'dotation_template'">
+                            <span class="text-danger text-center">{{ cell.data?.montantV | number }} XOF</span>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'montant_template'">
+                            <span class="text-danger text-center">{{ cell.data?.montantV | number }} XOF</span>
+                        </div>
+
+                        
+                        <div *dxTemplate="let cell of 'engagement_template'">
+                            <span class="text-danger text-center">{{ cell.data?.engagementCumule | number }} XOF</span>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'budget_template'">
+                            <span class="text-success ext-center">{{ cell.data?.disponibleBudget | number }} XOF</span>
+                        </div>
+        
+                        <div *dxTemplate="let cell of 'date_template'">{{cell.data?.dateV|date: "dd MMMM y" : '' : 'fr-FR'}}</div>
+
+                        <!-- SOLUTION 2: Template Actions amélioré avec flexbox optimisé -->
+                        <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="flex-wrap d-flex align-items-center flex-wrap gap-1" style="min-width: 300px">
+                                <!-- Notifier -->
+                                @if (!cell.data?.isLigne) {
+                                <button type="button" title="Démarrer l'exercice" ngbTooltip="Démarrer l'exercice"
+                                    (click)="transformBudget(cell.data)" class="btn btn-icon btn-subtle-success btn-sm">
+                                    <i class="ri-play-fill"></i>
+                                </button>
+                                }
+
+                                <!-- Details -->                              
+                                <button type="button" title="Plus d'infos" ngbTooltip="Plus d'infos"
+                                    (click)="show(cell.data, 'exercice')" class="btn btn-icon btn-subtle-info btn-sm">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+
+                                <!-- Clôturer les plannings-->
+                                @if (cell.data?.statut === 'ACTIF') {
+                                    <button type="button" title="Clôturer les plannings" ngbTooltip="Clôturer les plannings"
+                                        (click)="rowActionBudget(cell.data, 'arreter')"
+                                        class="btn btn-icon btn-subtle-danger btn-sm">
+                                        <i class="ri-close-line"></i>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </dx-data-grid>
+                </div>
+            </div>
+        </div>
+    } @else {
+        <app-no-data [title]="'Aucune donnée trouvée'"></app-no-data>
+    }
+
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm">
+        <div class="row g-2">
+            <div class="col-md-3">
+                <label for="code" class="form-label mb-1">Référence </label>
+                <input type="text" id="code" formControlName="code" class="form-control bg-transparent"
+                    placeholder="Référence" />
+            </div>
+            <!-- <div class="col-md-3">
+                <label for="label" class="form-label mb-1">Direction </label>
+                <ng-select class="bg-transparent" id="label" formControlName="label">
+                    @for (item of directions; track $index) {
+                        <ng-option [value]="item?.uuid">{{ item?.title }}</ng-option>
+                    }
+                </ng-select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="autre" class="form-label mb-1">Service </label>
+                <ng-select class="bg-transparent" id="autre" formControlName="autre">
+                    @for (item of services; track $index) {
+                        <ng-option [value]="item?.uuid">{{ item?.libelle }}</ng-option>
+                    }
+                </ng-select>
+            </div>
+            <div class="col-md-3">
+                <label for="etat" class="form-label mb-1">Etat </label>
+                <select id="etat" formControlName="etat" class="form-control bg-transparent">
+                    @for (item of etatRow; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div> -->
+            <div class="col-md-3">
+                <label for="dateD" class="form-label mb-1">Date de début </label>
+                <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent"
+                    placeholder="Date de début" />
+            </div>
+            <div class="col-md-3">
+                <label for="dateF" class="form-label mb-1">Date de fin </label>
+                <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent"
+                    placeholder="Date de fin" />
+            </div>
+
+            <div class="col-md">
+                <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                    <option [value]="item.value">{{ item?.label }}</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="button" (click)="onFilter()" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>

@@ -1,0 +1,129 @@
+<!-- Modal Header -->
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" (click)="onClose()"></button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onConfirm()">
+  <div class="modal-body p-4">
+    <div class="text-white bg-primary rounded p-2 fw-bold text-uppercase mb-3">
+      <i class="ri-building-2-line me-2"></i> INVENTAIRE DE L'ENTREPÔT {{entrepot?.libelle}}
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="dateDebut" class="form-label fw-semibold">
+          <i class="ri-calendar-event-line me-1 text-primary"></i>
+          Date de début <span class="text-danger">*</span>
+        </label>
+        <input type="date" id="dateDebut" formControlName="dateDebut" class="form-control"
+               [class.is-invalid]="submitted && f['dateDebut'].errors" />
+        <div class="invalid-feedback" *ngIf="submitted && f['dateDebut'].errors?.['required']">
+          La date de début est obligatoire
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label for="dateFin" class="form-label fw-semibold">
+          <i class="ri-calendar-check-line me-1 text-primary"></i>
+          Date de fin <span class="text-danger">*</span>
+        </label>
+        <input type="date" id="dateFin" formControlName="dateFin" class="form-control"
+               [class.is-invalid]="submitted && f['dateFin'].errors" />
+        <div class="invalid-feedback" *ngIf="submitted && f['dateFin'].errors?.['required']">
+          La date de fin est obligatoire
+        </div>
+      </div>
+    </div>
+
+    <!-- STOCK -->
+    <div class="row g-3 my-1 mb-4">
+        <div class="text-white bg-primary rounded p-2 fw-bold text-uppercase mb-3">
+            <i class="ri-archive-line me-2"></i> IDENTIFICATION DU STOCK CONCERNÉ
+        </div>
+
+        <div class="row g-3 align-items-end" *ngIf="!edit" [formGroup]="ressourceForm">
+
+            <div class="col-md-3">
+            <label for="ressource">Ressource <span class="text-danger">*</span></label>
+            <ng-select id="ressource" formControlName="ressource"
+                (change)="selectRessource($event)" [items]="ressources" bindLabel="libelle" bindValue="uuid" placeholder="Sélectionner une ressource">
+            </ng-select>
+            <div class="invalid-feedback d-block" *ngIf="submitted && r['ressource'].invalid">
+                {{ validation.required }}
+            </div>
+            </div>
+
+            <div class="col-md-3">
+              <label for="unite">Unité</label>
+              <input type="text" id="unite" formControlName="unite" class="form-control p-2" placeholder="Unité" [disabled]="true"/>
+              <div class="invalid-feedback d-block" *ngIf="submitted && r['ressource'].invalid">
+                {{ validation.required }}
+            </div>
+            </div>
+
+            <div class="col-md-2">
+              <label for="quantite">Quantité théorique <span class="text-danger">*</span></label>
+              <input type="text" id="quantite" formControlName="quantite" [mask]="'separator'" class="form-control p-2" placeholder="Quantité" [disabled]="true"/>
+              
+            </div>
+
+            <div class="col-md-3">
+            <label for="quantiteReelle">Quantité réelle <span class="text-danger">*</span></label>
+            <input type="text" id="quantiteReelle" formControlName="quantiteReelle" [mask]="'separator'" class="form-control p-2" placeholder="Quantité Réelle" />
+            <div class="invalid-feedback d-block" *ngIf="submitted && r['quantiteReelle'].invalid">
+                {{ validation.required }}
+            </div>
+            </div>
+
+            <div class="col-md-1 d-flex align-items-end">
+            <button type="button" class="btn btn-primary w-100" (click)="addBesoin()" tooltip="Ajouter">
+                <i class="ri-add-fill"></i>
+            </button>
+            </div>
+
+        </div>
+    </div>
+    <!-- Table -->
+    <div *ngIf="!edit" class="py-3">
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead class="bg-light">
+            <tr>
+              <th>Désignation</th>
+              <th>Unité</th>
+              <th>Quantité Théorique</th>
+              <th>Quantité Réelle</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let item of stocks.value; let i = index">
+              <tr>
+                <td>{{ item?.libelle }}</td>
+                <td>{{ item?.unite }}</td>
+                <td>{{ item?.quantite }}</td>
+                <td>{{ item?.quantiteReelle }}</td>
+                <td class="text-center">
+                  <button type="button" class="btn btn-danger btn-icon d-40 p-0 btn-pill"
+                          (click)="onDeleteRessource(item)" tooltip="Supprimer">
+                    <i class="ri-delete-bin-6-line"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="modal-footer d-flex justify-content-end">
+    <button type="button" class="btn btn-light" (click)="onClose()">
+      <i class="ri-close-line"></i> Fermer
+    </button>
+    <button type="submit" class="btn btn-primary">
+      <i class="ri-check-line"></i> Enregistrer
+    </button>
+  </div>
+</form>

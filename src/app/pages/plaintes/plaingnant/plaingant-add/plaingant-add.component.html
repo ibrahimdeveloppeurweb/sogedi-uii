@@ -1,0 +1,350 @@
+<!---->
+    <div class="modal-header p-3 bg-info-subtle">
+        <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+        <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()">
+        </button>
+    </div>
+    <form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="modal-body">
+            <div class="section-title text-center border rounded bg-info-subtle mb-3"><small><strong>INFORMATIONS SUR LE PLAIGNANT</strong></small></div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="civilite">Civilité </label>
+                        <select (change)="onSexe()" class="form-control" id="civilite" formControlName="civilite"
+                                [ngclass]="{ 'is-invalid': submit && f['civilite'].errors, 'is-valid': submit && f['civilite'].valid }">
+                                @for (item of civilityRow; track $index) {
+                                    <option [value]="item.value">{{item.label}}</option>
+                                }
+                        </select>
+                        <div class="invalid-feedback" *ngIf="submit && f['civilite'].errors">
+                            <div *ngIf="f['civilite'].errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="nom">Nom et prénom(s) <span class="asterix mr-2">*</span></label>
+                        <input type="text" class="form-control" id="nom" formControlName="nom" placeholder="Nom"
+                            [ngclass]="{ 'is-invalid': submit && f['nom'].errors, 'is-valid': submit && f['nom'].valid }">
+                        <div class="invalid-feedback" *ngIf="submit && f['nom'].errors">
+                            <div *ngIf="f['nom'].errors?.['required']">{{validation['required']}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="sexe">Sexe </label>
+                        <input type="text" formControlName="sexe" class="form-control" id="sexe" placeholder="Ex: Masculin"
+                            [ngclass]="{'is-invalid': submit && f['sexe'].errors,'is-valid': submit && f['sexe'].valid}">
+                        <div class="invalid-feedback" *ngIf="submit && f['sexe'].errors">
+                            <div *ngIf="f['sexe'].errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="dateN">Date de naissance: </label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">
+                                    <i class="ri-calendar-2-line"></i>
+                                </span>
+                            </div>
+                            <input type="date" 
+                                id="dateN" 
+                                formControlName="dateN" 
+                                class="form-control" 
+                                bsdatepicker
+                                [bsconfig]="{ containerClass: 'theme-primary', isAnimated: true, dateInputFormat: 'DD-MM-YYYY' }"
+                                [ngclass]="{ 'is-invalid': submit && f['dateN'].errors, 'is-valid': submit && f['dateN'].valid }">
+                            <div class="invalid-feedback" *ngIf="submit && f['dateN'].errors">
+                                <div *ngIf="f['dateN'].errors?.['required']">{{validation['required']}}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="lieuN">Lieu de naissance</label>
+                        <input type="text" formControlName="lieuN" class="form-control" id="lieuN" placeholder="Lieu de naissance">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="contact">Contact <span class="asterix mr-2">*</span></label>
+                        <input type="tel" (change)="onCheckContact()" formControlName="contact" class="form-control" id="contact"
+                            [ngclass]="{'is-invalid': submit && f['contact'].errors,'is-valid': submit && f['contact'].valid}"
+                            placeholder="225XXXXXXXXXX">
+                        <div class="invalid-feedback" *ngIf="submit && f['contact'].errors">
+                            <div *ngIf="f['contact'].errors?.['required']">{{validation['required']}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="email">E-mail </label>
+                        <input type="email" formControlName="email" class="form-control" id="email" placeholder="E-mail"
+                            [ngclass]="{'is-invalid': submit && f['email'].errors,'is-valid': submit && f['email'].valid}">
+                        <div class="invalid-feedback" *ngIf="submit && f['email'].errors">
+                            <div *ngIf="f['email'].errors?.['required']">{{validation['required']}}</div>
+                            <div *ngIf="f['email'].errors?.['pattern']">{{validation['pattern']}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="codePostal">Boîte postale</label>
+                        <input type="text" formControlName="codePostal" class="form-control" id="codePostal" placeholder="Boîte postale">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="cnps">N° CNPS</label>
+                        <input type="text" formControlName="cnps" class="form-control" id="cnps" placeholder="Numéro CNPS">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="cmu">N° CMU</label>
+                        <input type="text" formControlName="cmu" class="form-control" id="cmu" placeholder="Numéro CMU">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="domicile">Domicile</label>
+                        <input type="text" formControlName="domicile" class="form-control" id="domicile" placeholder="Domicile">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="nationalite">Nationalité</label>
+                        <input type="text" formControlName="nationalite" class="form-control" id="nationalite" 
+                                [ngclass]="{'is-invalid': submit && f['nationalite'].errors, 'is-valid': submit && f['nationalite'].valid}"
+                                placeholder="Nationalité">
+                        <div class="invalid-feedback" *ngIf="submit && f['nationalite'].errors">
+                            <div *ngIf="f['nationalite'].errors?.['pattern']">{{validation['nationalite']}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="situationMatrimoniale">Situation matrimoniale</label>
+                        <select class="form-control" id="situationMatrimoniale" formControlName="situationMatrimoniale"
+                                [ngclass]="{'is-invalid': submit && f['situationMatrimoniale'].errors, 'is-valid': submit && f['situationMatrimoniale'].valid}">
+                            @for (item of maritalRow; track $index) {
+                                <option [value]="item.value">{{item.label}}</option>
+                            }
+                        </select>
+                        <div class="invalid-feedback" *ngIf="submit && f['situationMatrimoniale'].errors">
+                            <div *ngIf="f['situationMatrimoniale'].errors?.['pattern']">{{validation['pattern']}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="nbrEnfant">Nombre d'enfant</label>
+                        <input type="number" min="0" formControlName="nbrEnfant" class="form-control" id="nbrEnfant"
+                                [ngclass]="{'is-invalid': submit && f['nbrEnfant'].errors, 'is-valid': submit && f['nbrEnfant'].valid}"
+                                placeholder="Nombre d'enfant">
+                        <div class="invalid-feedback" *ngIf="submit && f['nbrEnfant'].errors">
+                            <div *ngIf="f['nbrEnfant'].errors?.['pattern']">{{validation['nbrEnfant']}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="profession">Profession</label>
+                        <input type="text" formControlName="profession" class="form-control" id="profession" placeholder="Profession">
+                    </div>
+                </div>
+            </div>
+
+            <div *ngIf="f['situationMatrimoniale'].value === 'MARIE'" class="section-title">Conjoint</div>
+            <div *ngIf="f['situationMatrimoniale'].value === 'MARIE'" class="form-row">
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="nomConjoint">Nom et prénom(s)</label>
+                        <input type="text" formcontrolname="nomConjoint" class="form-control" id="nomConjoint" 
+                               placeholder="Nom et prénom(s) du conjoint">
+                        <div class="invalid-feedback" *ngIf="submit && f['nomConjoint'].errors">
+                            <div *ngIf="f['nomConjoint'].errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="regime">Régime</label>
+                        <select class="form-control" id="regime" formcontrolname="regime"
+                                [ngclass]="{'is-invalid': submit && f['regime'].errors, 'is-valid': submit && f['regime'].valid}">
+                            <option *ngfor="let item of regimeRow" [ngvalue]="item.value">{{item.label}}</option>
+                        </select>
+                        <div class="invalid-feedback" *ngIf="submit && f['regime'].errors">
+                            <div *ngIf="f['regime'].errors?.['pattern']">{{validation['pattern']}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="dateM">Date légale de mariage</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">
+                                    <i class="ri-calendar-2-line"></i>
+                                </span>
+                            </div>
+                            <input type="date" id="dateM" formcontrolname="dateM" class="form-control" 
+                                    bsdatepicker
+                                   [bsconfig]="{ containerClass: 'theme-primary', isAnimated: true, dateInputFormat: 'DD-MM-YYYY' }"
+                                   [ngclass]="{'is-invalid': submit && f['dateM'].errors, 'is-valid': submit && f['dateM'].valid}">
+                            <div class="invalid-feedback" *ngIf="submit && f['dateM'].errors">
+                                <div *ngIf="f['dateM'].errors?.['required']">{{validation['novide']}}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="contactConjoint">Contact</label>
+                        <input type="tel" formcontrolname="contactConjoint" class="form-control" id="contactConjoint"
+                               placeholder="225XXXXXXXXXX" (change)="onCheckContact()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title text-center border rounded bg-info-subtle mb-3 mt-4"><small><strong>PERSONNE À CONTACTER EN CAS D'URGENCE</strong></small></div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                        <label for="nomUrgence">Nom et prénom(s)</label>
+                        <input type="text" formControlName="nomUrgence" class="form-control" id="nomUrgence"
+                               [ngclass]="{'is-invalid': submit && f['nomUrgence'].errors, 'is-valid': submit && f['nomUrgence'].valid}"
+                               placeholder="Nom de la personne à contacter">
+                        <div class="invalid-feedback" *ngIf="submit && f['nomUrgence'].errors">
+                            <div *ngIf="f['nomUrgence'].errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                        <label for="affinite">Affinité</label>
+                        <select formControlName="affinite" class="form-control" id="affinite"
+                                [ngclass]="{'is-invalid': submit && f['affinite'].errors, 'is-valid': submit && f['affinite'].valid}">
+                            @for (item of affinite; track $index) {
+                                <option [value]="item.value">{{item.label}}</option>
+                            }
+                        </select>
+                        <div class="invalid-feedback" *ngIf="submit && f['affinite'].errors">
+                            <div *ngIf="f['affinite'].errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                        <label for="contactUrgence">Contact</label>
+                        <input type="text" formControlName="contactUrgence" class="form-control" id="contactUrgence"
+                               placeholder="225XXXXXXXXXX"
+                               [ngclass]="{'is-invalid': submit && f['contactUrgence'].errors,'is-valid': submit && f['contactUrgence'].valid}">
+                        <div class="invalid-feedback" *ngIf="submit && f['contactUrgence'].errors">
+                            <div *ngIf="f['contactUrgence'].errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section-title text-center border rounded bg-info-subtle mb-3 mt-4"><small><strong>PIÈCE D'IDENTITÉ</strong></small></div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="piece">Nature de la pièce</label>
+                        <select class="form-control" id="piece" formControlName="piece"
+                                [ngclass]="{'is-invalid': submit && f['piece'].errors,'is-valid': submit && f['piece'].valid}">
+                            @for (item of pieceRow; track $index) {
+                                <option [value]="item.value">{{item.label}}</option>
+                            }
+                        </select>
+                        <div class="invalid-feedback" *ngIf="submit && f['piece'].errors">
+                            <div *ngIf="f['piece'].errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3" *ngIf="f['piece'].value === 'AUTRE'">
+                    <div class="position-relative form-group">
+                        <label for="autrePiece">Autres pieces</label>
+                        <input type="text" formControlName="autrePiece" class="form-control" id="autrePiece">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="numPiece">Numéro de la pièce</label>
+                        <input type="text" formControlName="numPiece" class="form-control" id="numPiece"
+                               placeholder="Numéro de la pièce"
+                               [ngclass]="{'is-invalid': submit && f['numPiece'].errors,'is-valid': submit && f['numPiece'].valid}">
+                        <div class="invalid-feedback" *ngIf="submit && f['numPiece'].errors">
+                            <div *ngIf="f['numPiece'].errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="dateEmission">Date d'émission</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">
+                                    <i class="ri-calendar-2-line"></i>
+                                </span>
+                            </div>
+                            <input (onhidden)="onChangeDate()" type="date" id="dateEmission" formControlName="dateEmission"
+                                   class="form-control"  bsdatepicker
+                                   [bsconfig]="{ containerClass: 'theme-primary', isAnimated: true, dateInputFormat: 'DD-MM-YYYY' }"
+                                   [ngclass]="{ 'is-invalid': submit && f['dateEmission'].errors, 'is-valid': submit && f['dateEmission'].valid }">
+                            <div class="invalid-feedback" *ngIf="submit && f['dateEmission'].errors">
+                                <div *ngIf="f['dateEmission'].errors?.['required']">{{validation['required']}}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="dateExpirePiece">Date d'expiration</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">
+                                    <i class="ri-calendar-2-line"></i>
+                                </span>
+                            </div>
+                            <input (onhidden)="onChangeDate()" type="date" id="dateExpirePiece" formControlName="dateExpirePiece"
+                                   class="form-control" bsdatepicker
+                                   [bsconfig]="{ containerClass: 'theme-primary', isAnimated: true, dateInputFormat: 'DD-MM-YYYY' }"
+                                   >
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center modal-footer">
+            <div>
+                <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+            </div>
+            <div>
+                <button (click)="close()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+                    <i class="ion-md-close-circle"></i> Fermer
+                </button>
+                <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+                    <i class="ion-md-brush"></i> Vider
+                </button>
+                <button [disabled]="form.invalid" type="submit" class="btn btn-primary m-1">
+                    <i class="ion-md-save"></i> Enregistrer
+                </button>
+            </div>
+        </div>
+    </form>

@@ -1,0 +1,374 @@
+<!-- absence-add.component.html -->
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose('Close')"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onConfirm()" autocomplete="off" novalidate>
+    <div class="modal-body">      
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <label for="demandeur" class="form-label mb-1">Demandeur <span class="text-danger">*</span></label>
+                <select id="demandeur"  [disabled]="edit" formControlName="demandeur" class="form-control bg-transparent" [ngClass]="{ 'is-invalid': submitted && f['demandeur'].errors }" (change)="onSelectDemandeur($event)">
+                    <option value=null>Sélectionner</option>
+                    <option value="LUI-MEME">Moi-même</option>
+                    <option value="AUTRE">Autre agent</option>
+                </select>
+                @if(submitted && f['demandeur'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['demandeur'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            @if (f['demandeur']?.value === 'AUTRE') {
+                <div class="col-md-3 mb-3">
+                    <label for="agent" class="form-label mb-1">Agent <span class="text-danger">*</span></label>
+                    <ng-select class="bg-transparent" id="name" formControlName="agent">
+                    @for (item of agents; track $index) {
+                        <ng-option [value]="item?.uuid">{{ item?.nom }}</ng-option>
+                    }
+                    </ng-select>
+                   
+                </div>
+            }
+            <div class="col-md-{{f['demandeur']?.value === 'AUTRE' ? 6 : 9}} mb-3">
+                <label for="motif" class="form-label mb-1">Motif <span class="text-danger">*</span></label>
+                <ng-select id="motif" formControlName="motif" placeholder="Sélectionner" [ngClass]="{ 'is-invalid': submitted && f['motif'].errors }">
+                    @for (item of motifs; track $index) {
+                        <ng-option [value]="item?.uuid">{{ item?.libelle }}</ng-option>
+                    }
+                </ng-select>
+                @if(submitted && f['motif'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['motif'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+           
+
+            <div class="col-md-3 mb-3">
+                <label for="dateD" class="form-label mb-1">Date départ <span class="text-danger">*</span></label>
+                <input 
+                    type="date" 
+                    class="form-control bg-transparent" 
+                    id="dateD" 
+                    [(ngModel)]="dateD"
+                    formControlName="dateD"                    
+                    [ngClass]="{ 'is-invalid': submitted && f['dateD'].errors }" 
+                    placeholder="Date départ"
+                    (ngModelChange)="onSelectDate()"
+                />
+                @if(submitted && f['dateD'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['dateD'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-3 mb-3">
+                <label for="heureD" class="form-label mb-1">Heure de départ <span class="text-danger">*</span></label>
+                <input type="time" class="form-control bg-transparent" id="heureD" formControlName="heureD" [ngClass]="{ 'is-invalid': submitted && f['heureD'].errors }" (ngModelChange)="onChangeTime()"/>
+                @if(submitted && f['heureD'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['heureD'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-3 mb-3">
+                <label for="dateR" class="form-label mb-1">Date retour <span class="text-danger">*</span></label>
+                <input 
+                    type="date" 
+                    class="form-control bg-transparent" 
+                    id="dateR" 
+                    [(ngModel)]="dateR"
+                    formControlName="dateR"                     
+                    [ngClass]="{ 'is-invalid': submitted && f['dateR'].errors }" 
+                    placeholder="Date retour"
+                    (ngModelChange)="onSelectDate()"
+                />
+                @if(submitted && f['dateR'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['dateR'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-3 mb-3">
+                <label for="heureR" class="form-label mb-1">Heure de retour <span class="text-danger">*</span></label>
+                <input type="time" class="form-control bg-transparent" id="heureR" formControlName="heureR" [ngClass]="{ 'is-invalid': submitted && f['heureR'].errors }" (ngModelChange)="onChangeTime()"/>
+                @if(submitted && f['heureR'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['heureR'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label for="dateRE" class="form-label mb-1">Date de reprise effective <span class="text-danger">*</span></label>
+                <input 
+                    type="date" 
+                    class="form-control bg-transparent" 
+                    id="dateRE" 
+                    [(ngModel)]="dateRE"
+                    formControlName="dateRE" 
+                    [ngClass]="{ 'is-invalid': submitted && f['dateRE'].errors }" 
+                    placeholder="Date de reprise effective"/>
+                @if(submitted && f['dateRE'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['dateRE'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-9 mb-3">
+                <label for="autorisation" class="form-label mb-1">Autorisation de sortie de véhicule <span class="text-danger">*</span></label>
+                <select id="autorisation" formControlName="autorisation" class="form-control bg-transparent" [ngClass]="{ 'is-invalid': submitted && f['autorisation'].errors }" (change)="onSelectAutorisation()">
+                    <option value=null>Sélectionner</option>
+                    <option value="OUI">OUI</option>
+                    <option value="NON">NON</option>
+                </select>
+                @if(submitted && f['autorisation'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['autorisation'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+        <div class="col-md-12 mt-3 mb-3">
+            <label for="prelevement" class="form-label mb-1">
+                Voulez-vous que ces jours de congé soient prélevés sur ?
+               
+            </label>
+
+            <select
+                id="prelevement"
+                class="form-control"
+                formControlName="prelevement"
+                [ngClass]="{
+                'is-invalid': submitted && f['prelevement'].errors,
+                'is-valid': submitted && f['prelevement'].valid
+                }"
+            >
+                <option [ngValue]="null">Sélectionner</option>
+                <option [ngValue]="'SALAIRE'">Le salaire</option>
+                <option [ngValue]="'STOCK_CONGE'">Le stock de congé</option>
+            </select>
+
+            @if (submitted && f['prelevement'].errors) {
+                <div class="invalid-feedback text-start">
+                @if (f['prelevement'].errors['required']) {
+                    <div>{{ validation.required }}</div>
+                }
+                </div>
+            }
+            </div>
+            @if(f['autorisation'].value === 'OUI') {
+                <div class="col-md-3 mb-3">
+                    <label for="type" class="form-label mb-1">Type de véhicule <span class="text-danger">*</span></label>
+                    <select id="type" formControlName="type" class="form-control bg-transparent" [ngClass]="{ 'is-invalid': submitted && f['type'].errors }" (change)="onSelectAutorisation()">
+                        <option value=null>Sélectionner</option>
+                        <option value="SERVICE">SERVICE</option>
+                        <option value="PARC">PARC AUTO</option>
+                    </select>
+                    @if(submitted && f['type'].errors){
+                        <div class="invalid-feedback" align="left">
+                            @if(f['type'].errors['required']){
+                                <div>{{validation.required}}</div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="nbV" class="form-label mb-1">Nombre de véhicule <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control bg-transparent" id="nbV" formControlName="nbV" placeholder="Nombre de véhicule" [ngClass]="{ 'is-invalid': submitted && f['nbV'].errors }" (ngModelChange)="onSelectAutorisation()"/>
+                    @if(submitted && f['nbV'].errors){
+                        <div class="invalid-feedback" align="left">
+                            @if(f['nbV'].errors['required']){
+                                <div>{{validation.required}}</div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="chauffeur" class="form-label mb-1">Voulez-vous un chauffeur <span class="text-danger">*</span></label>
+                    <select id="chauffeur" formControlName="chauffeur" class="form-control bg-transparent" [ngClass]="{ 'is-invalid': submitted && f['chauffeur'].errors }" (change)="onSelectAutorisation()">
+                        <option value=null>Sélectionner</option>
+                        <option value="OUI">OUI</option>
+                        <option value="NON">NON</option>
+                    </select>
+                    @if(submitted && f['chauffeur'].errors){
+                        <div class="invalid-feedback" align="left">
+                            @if(f['chauffeur'].errors['required']){
+                                <div>{{validation.required}}</div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="carburant" class="form-label mb-1">Voulez-vous du carburant <span class="text-danger">*</span></label>
+                    <select id="carburant" formControlName="carburant" class="form-control bg-transparent" [ngClass]="{ 'is-invalid': submitted && f['carburant'].errors }" (change)="onSelectAutorisation()">
+                        <option value=null>Sélectionner</option>
+                        <option value="OUI">OUI</option>
+                        <option value="NON">NON</option>
+                    </select>
+                    @if(submitted && f['carburant'].errors){
+                        <div class="invalid-feedback" align="left">
+                            @if(f['carburant'].errors['required']){
+                                <div>{{validation.required}}</div>
+                            }
+                        </div>
+                    }
+                </div>
+
+            }
+            <div class="col-md-12 mb-3">
+                <label for="description" class="form-label mb-1">Description </label>
+                <textarea class="form-control bg-transparent" id="description" formControlName="description" rows="5" placeholder="Description"></textarea>
+            </div>
+        </div>
+        @if (f['autorisation']?.value === 'OUI'){
+            <div class="text-center my-4">
+                <div class="form-divider position-relative">
+                    <h5 class="fs-sm title rounded text-uppercase">Véhicule(s)</h5>
+                </div>
+            </div>
+
+            @if(vehicules.controls.length > 0) {
+                <div formArrayName="vehicules">
+                    <div class="row g-2">
+                        <div class="col-md-2">
+                            <label for="libelle" class="form-label mb-1">Véhicule </label>
+                        </div>
+                        @if(f['type'].value === 'SERVICE') {
+                            <div class="col">
+                                <label for="vehicule" class="form-label mb-1">Immatriculation <span class="text-danger">*</span></label>
+                            </div>
+                        }
+                        @if(f['type'].value === 'PARC') {
+                            <div class="col">
+                                <label for="categorie" class="form-label mb-1">Catégorie <span class="text-danger">*</span></label>
+                            </div>
+                        }
+                        @if(f['carburant'].value === 'OUI') {
+                            <div class="col">
+                                <label for="carburant" class="form-label mb-1">Carburant <span class="text-danger">*</span></label>
+                            </div>
+                        }
+                        @if(f['chauffeur'].value === 'OUI') {
+                            <div class="col">
+                                <label for="chauffeur" class="form-label mb-1">Chauffeur <span class="text-danger">*</span></label>
+                            </div>
+                        }
+                    </div>
+                    @for (item of vehicules.controls; let i = $index; track i) {
+                        <div class="row g-2" [formGroupName]="i">
+                            <div class="col-md-2">
+                                <input type="text" formControlName="libelle" id="libelle{{i}}" placeholder="Véhicule" class="form-control bg-transparent">
+                            </div>
+                        @if(f['type'].value === 'SERVICE') {
+                            <div class="col mb-2">
+                                <app-entity-finder
+                                    [class]="'Vehicule'" 
+                                    [namespace]="'Parc'" 
+                                    [groups]="['vehicule']" 
+                                    [required]="true"
+                                    (uuid)="setVehiculeUuid($event, item)"
+                                    [selected]="item.get('vehiTitle').value ? {'title': item.get('vehiTitle').value, 'detail': item.get('vehiDetail').value} : null">
+                                </app-entity-finder>
+                            </div>
+                        }
+                        @if(f['type'].value === 'PARC') {
+                            <div class="col mb-2">
+                                <app-entity-finder
+                                    [class]="'Categorie'"
+                                    [namespace]="'Parc'" 
+                                    [groups]="['categorie']"
+                                    [required]="true" (uuid)="setCategorieUuid($event, item)"
+                                    [selected]="item.get('catTitle').value ? {'title': item.get('catTitle').value, 'detail': item.get('catDetail').value} : null">
+                                </app-entity-finder>
+                            </div>
+                        }
+                        @if(f['carburant'].value === 'OUI') {
+                            <div class="col mb-2">
+                                <app-entity-finder 
+                                    [class]="'Carburant'" 
+                                    [namespace]="'Parc'" 
+                                    [groups]="['carburant']"
+                                    [required]="true" (uuid)="setCarburantUuid($event, item)"
+                                    [selected]="item.get('carbTitle').value ? {'title': item.get('carbTitle').value, 'detail': item.get('carbDetail').value} : null">
+                                </app-entity-finder>
+                            </div>
+                        }
+                        @if(f['chauffeur'].value === 'OUI') {
+                            <div class="col mb-2">
+                                <input type="text" formControlName="chauTitle" id="chauTitle{{i}}" placeholder="Chauffeur" class="form-control bg-transparent" readonly />
+                            </div>
+                        }
+                        </div>
+                    }
+                </div>
+            }
+
+            <div class="text-center my-4">
+                <div class="form-divider position-relative">
+                    <h5 class="fs-sm title rounded text-uppercase">Itinéraires</h5>
+                </div>
+            </div>
+            <accordion class="accordion mb-3" id="accordionFlushExample">
+                <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                    <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                        <button class="accordion-button mb-1" type="button">Cliquer pour renseigner vos itinéraires</button>
+                    </h2>
+                    <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                        <div class="accordion-body p-3">
+                            <!-- COMPOSANT D'ITINÉRAIRES INTÉGRÉ -->
+                            <app-itinerary-manager 
+                                [initialData]="existingItineraries"
+                                (itinerariesChange)="onItinerariesChange($event)">
+                            </app-itinerary-manager>
+                        </div>
+                    </div>
+                </accordion-group>
+            </accordion>
+        }
+        <accordion class="accordion" id="accordionFlushExample">
+            <accordion-group class="accordion-item bg-transparent" [isOpen]="edit">
+                <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                    <button class="accordion-button mb-1" type="button">Cliquer pour joindre les pièces justificatives</button>
+                </h2>
+                <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-3">
+                        <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                    </div>
+                </div>
+            </accordion-group>
+        </accordion>
+    </div>
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+        <div>
+            <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            <button type="button" class="btn btn-warning m-1">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+            <button type="submit" class="btn btn-subtle-primary" [disabled]="loading">
+                @if (!loading) {<i class="ri-save-3-line"></i>}
+                @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+            </button>        
+        </div>
+    </div>  
+</form>

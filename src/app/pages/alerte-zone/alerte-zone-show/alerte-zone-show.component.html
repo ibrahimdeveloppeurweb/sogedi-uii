@@ -1,0 +1,189 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs [title]="title" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body p-2">
+                <div class="d-flex justify-content-between">
+                    <button type="button" class="btn btn-icon btn-light" title="Go back" (click)="goBack()">
+                        <i class="ri-arrow-left-line align-bottom"></i>
+                    </button>
+                    <div>
+                        <button type="button" title="Modifier" tooltip="Modifier" (click)="onEdit(alerteZone)" class="btn btn-icon btn-subtle-primary">
+                            <i class="ri-edit-line"></i>
+                        </button>
+                        <button type="button" title="Assigner" tooltip="Assigner" (click)="onAssign()" class="btn btn-icon btn-subtle-secondary">
+                            <i class="ri-user-add-line"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <accordion class="accordion custom-accordionwithicon accordion-border-box mb-5" id="default-accordion-example">
+            <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="headingOne">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-alert-line me-3"></i> Détails de l'alerte
+                    </button>
+                </h2>
+                <div id="collapseOne" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-3">
+                        <div class="row">
+                            <div class="col-lg-6 col-12">
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Libellé : </span>
+                                    <span>{{alerteZone?.libelle}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Niveau de gravité : </span>
+                                    <span class="ms-2 badge" [ngClass]="getNiveauGraviteClass(alerteZone?.niveau_gravite)">{{alerteZone?.niveau_gravite}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">État : </span>
+                                    <span class="ms-2 badge" [ngClass]="getEtatClass(alerteZone?.etat)">{{alerteZone?.etat}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Description : </span>
+                                    <span>{{alerteZone?.description || 'Non renseignée'}}</span>
+                                </div>
+                                <div class="border-bottom py-2" *ngIf="alerteZone?.zone">
+                                    <span class="bold">Zone industrielle : </span>
+                                    <span>{{alerteZone?.zone?.libelle}}</span>
+                                </div>
+                            </div>
+                            <div class="col-lg-6 col-12">
+                                <div class="border-bottom py-2" *ngIf="alerteZone?.entreprise">
+                                    <span class="bold">Entreprise : </span>
+                                    <span>{{alerteZone?.entreprise?.nom}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Coordonnées : </span>
+                                    <span>{{alerteZone?.lat}}, {{alerteZone?.lng}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Crée le : </span>
+                                    <span>{{alerteZone?.createdAt | date: "d MMMM y 'à' H:mm:ss"}}</span>
+                                </div>
+                                <div class="border-bottom py-2" *ngIf="alerteZone?.updatedAt">
+                                    <span class="bold">Modifié le : </span>
+                                    <span>{{alerteZone?.updatedAt | date: "d MMMM y 'à' H:mm:ss"}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </accordion-group>
+
+            <!-- NEW: Assignation Details Section -->
+            <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="headingAssignation">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-user-settings-line me-3"></i> Détails d'assignation
+                    </button>
+                </h2>
+                <div id="collapseAssignation" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-3">
+                        <div class="row">
+                            <div class="col-lg-6 col-12">
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Agent assigné : </span>
+                                    <span *ngIf="alerteZone?.agent_assigne; else noAgent">
+                                        {{alerteZone?.agent_assigne?.nom}} {{alerteZone?.agent_assigne?.contact}}
+                                    </span>
+                                    <ng-template #noAgent>
+                                        <span class="text-muted">Non assigné</span>
+                                    </ng-template>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Priorité : </span>
+                                    <span *ngIf="alerteZone?.priorite; else noPriorite">
+                                        <span class="ms-2 badge" [ngClass]="getPrioriteClass(alerteZone?.priorite)">
+                                            {{alerteZone?.priorite}}
+                                        </span>
+                                    </span>
+                                    <ng-template #noPriorite>
+                                        <span class="text-muted">Non définie</span>
+                                    </ng-template>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Date d'assignation : </span>
+                                    <span *ngIf="alerteZone?.date_assignation; else noDateAssignation">
+                                        {{alerteZone?.date_assignation | date: "d MMMM y 'à' H:mm:ss"}}
+                                    </span>
+                                    <ng-template #noDateAssignation>
+                                        <span class="text-muted">Non assignée</span>
+                                    </ng-template>
+                                </div>
+                            </div>
+                            <div class="col-lg-6 col-12">
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Date limite : </span>
+                                    <span *ngIf="alerteZone?.date_limite; else noDateLimite">
+                                        {{alerteZone?.date_limite | date: "d MMMM y 'à' H:mm:ss"}}
+                                        <span class="ms-2 badge" [ngClass]="getDateLimiteClass(alerteZone?.date_limite)">
+                                            {{getDateLimiteStatus(alerteZone?.date_limite)}}
+                                        </span>
+                                    </span>
+                                    <ng-template #noDateLimite>
+                                        <span class="text-muted">Non définie</span>
+                                    </ng-template>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Rapport de traitement : </span>
+                                    <span *ngIf="alerteZone?.rapport_traitement; else noRapport">
+                                        <button class="btn btn-sm btn-outline-primary ms-2" (click)="showRapport()">
+                                            <i class="ri-file-text-line me-1"></i> Voir le rapport
+                                        </button>
+                                    </span>
+                                    <ng-template #noRapport>
+                                        <span class="text-muted">Aucun rapport</span>
+                                    </ng-template>
+                                </div>
+                                <!-- Assignment duration calculation -->
+                                <div class="border-bottom py-2" *ngIf="alerteZone?.date_assignation">
+                                    <span class="bold">Durée d'assignation : </span>
+                                    <span>{{getAssignmentDuration(alerteZone?.date_assignation)}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </accordion-group>
+
+            <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+                @if(alerteZone?.folder && alerteZone?.folder?.files.length > 0) {
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-5">Documents joints</h6>
+
+                <div class="row">
+                   
+                    @for (item of alerteZone?.folder?.files; track $index) {
+                        <div class="col-sm-6 col-xl-2">
+                            <app-doc-tile [file]="item" [viewType]="'card'"></app-doc-tile>
+                        </div>
+                    }
+                </div>
+            }
+            </accordion-group>
+        </accordion>
+    </div>
+    
+    <div class="d-flex justify-content-end">
+        <div class="d-flex align-items-center gap-1 mb-2">
+            <button (click)="onDelete(alerteZone)" placement="auto" tooltip="Supprimer" class="btn btn-danger" type="button">
+                <i class="ri-delete-bin-2-line align-bottom"></i> Supprimer <span class="btn-wrapper--icon"></span>
+            </button>
+            <button (click)="onEdit(alerteZone)" placement="auto" tooltip="Modifier" class="btn btn-primary mr-1" type="button">
+                <i class="ri-edit-line align-bottom"></i> Modifier <span class="btn-wrapper--icon"></span>
+            </button>
+            <button (click)="onPrint(alerteZone)" placement="auto" tooltip="Imprimer" class="btn btn-warning mr-1"
+                type="button"><i class="bi bi-file-earmark-text"></i>
+                Imprimer <span class="btn-wrapper--icon"></span>
+            </button>
+        </div>
+    </div>
+</div>

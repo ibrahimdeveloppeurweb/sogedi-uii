@@ -1,0 +1,81 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">Permission: {{permission?.nom}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<div class="modal-body">
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Nom:</div>
+                <div class="col-md-8 fw-semibold">{{permission?.nom}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Description:</div>
+                <div class="col-md-8 fw-semibold">{{permission?.description}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Date de création:</div>
+                <div class="col-md-8 fw-semibold">{{permission?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Créer par:</div>
+                <div class="col-md-8 fw-semibold">{{permission?.create}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Date de modification:</div>
+                <div class="col-md-8 fw-semibold">{{permission?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Modifier par:</div>
+                <div class="col-md-8 fw-semibold">{{permission?.update}}</div>
+            </div>
+        </li>
+    </ul>
+
+    @if (permission?.paths.length > 0) {
+        <div class="col-md-12 text-center my-3">
+            <div class="form-divider position-relative">
+                <h5 class="fs-sm title rounded">LISTE DES DROITS D'ACCES</h5>
+            </div>
+        </div>
+    
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead class="bg-light">
+                    <tr>
+                        <td>N°</td>
+                        <td>Libellé</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (item of permission?.paths; track $index) {
+                        <tr>
+                            <td>{{$index+1}}</td>
+                            <td>{{item?.libelle}}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+<div class="modal-footer">
+    <div class="hstack gap-2 justify-content-end">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal" (click)="close()">
+            <i class="ri-close-line align-bottom"></i> Fermer
+        </button>
+        <button type="button" class="btn btn-subtle-primary" (click)="edit(permission)">
+            <i class="ri-edit-line align-bottom"></i> Modifier
+        </button>
+    </div>
+</div>

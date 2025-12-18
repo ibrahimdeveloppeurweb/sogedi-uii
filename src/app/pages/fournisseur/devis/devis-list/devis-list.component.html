@@ -1,0 +1,1012 @@
+<app-no-data *ngIf="devis && devis.length === 0" [title]="'Aucun devis trouvé'"></app-no-data>
+<div *ngIf="devis && devis.length > 0">
+    <div class="row mb-3 g-3">
+        <div class="col-12 col-sm-6 col-md-3" *ngFor="let stat of [
+            { label: 'Nombre Total de devis', value: devis?.length, icon: 'pe-7s-display2', iconType: 'i', card: 'primary', text: 'text-black' },
+            { label: 'Nombre de devis proposés', value: totalRecus, icon: ['far', 'check-circle'], iconType: 'fa', card: 'info', text: 'text-info' },
+            { label: 'Nombre de devis en cours de validation', value: totalEnCours, icon: ['fas', 'chevron-right'], iconType: 'fa', card: 'warning', text: 'text-warning' },
+            { label: 'Nombre de devis selectionnés', value: totalSelectionner, icon: ['far', 'check-circle'], iconType: 'fa', card: 'success', text: 'text-success' },
+            { label: 'Nombre de devis validés', value: totalValider, icon: ['far', 'check-circle'], iconType: 'fa', card: 'success', text: 'text-success' }
+        ]; let i = index">
+            <div class="card card-box border border-{{stat.card}} card-shadow-{{stat.card}} p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center h-100">
+                    <div>
+                        <div class="fw-semibold mb-1 {{stat.text}}">{{ stat.label }}</div>
+                        <h3 class="display-6 mb-0 mt-2 {{stat.text}}">
+                            <span>{{ stat.value | number }}</span>
+                        </h3>
+                    </div>
+                    <div class="font-weight-bold d-flex align-items-center justify-content-center">
+                        <ng-container [ngSwitch]="stat.iconType">
+                            <i *ngSwitchCase="'i'" [class]="stat.icon + ' font-size-xxl ' + stat.text"></i>
+                            <fa-icon *ngSwitchCase="'fa'" [icon]="stat.icon" class="h2 d-block mt-1 mb-2" [ngClass]="stat.text"></fa-icon>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--<div class="row mb-3">
+        <div class="col-md-3">
+            <div class="card card-box border-0 card-shadow-primary p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="text-black">
+                        Nombre Total de devis
+                        <h3 class="display-4 mb-0 mt-2 text-black">
+                            <span class="text-black">{{devis?.length | number}}</span>
+                        </h3>
+                    </div>
+                    <div class="font-weight-bold">
+                        <i class="pe-7s-display2 font-size-xxl text-primary"> </i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-box border-0 card-shadow-info p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="text-black">
+                      Nombre de devis proposés
+                        <h3 class="display-4 mb-0 mt-2 text-black">
+                            <span class="text-black">{{totalRecus | number}}</span>
+                        </h3>
+                    </div>
+                    <div class="font-weight-bold">
+                      <fa-icon [icon]="['far', 'check-circle']" class="h2 d-block mt-1 mb-2 text-info"></fa-icon>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-box border-0 card-shadow-warning p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="text-black">
+                      Nombre de devis en cours de validation
+                        <h3 class="display-4 mb-0 mt-2 text-black">
+                            <span class="text-black">{{totalEnCours | number}}</span>
+                        </h3>
+                    </div>
+                    <div class="font-weight-bold">
+                      <fa-icon [icon]="['fas', 'chevron-right']" class="h2 d-block mt-1 mb-2 text-warning"></fa-icon>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-box border-0 card-shadow-success p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="text-black">
+                      Nombre de devis selectionnés
+                        <h3 class="display-4 mb-0 mt-2 text-black">
+                            <span class="text-black">{{totalSelectionner | number}}</span>
+                        </h3>
+                    </div>
+                    <div class="font-weight-bold">
+                      <fa-icon [icon]="['far', 'check-circle']" class="h2 d-block mt-1 mb-2 text-success"></fa-icon>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-box border-0 card-shadow-success p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="text-black">
+                      Nombre de devis validés
+                        <h3 class="display-4 mb-0 mt-2 text-black">
+                            <span class="text-black">{{totalValider | number}}</span>
+                        </h3>
+                    </div>
+                    <div class="font-weight-bold">
+                      <fa-icon [icon]="['far', 'check-circle']" class="h2 d-block mt-1 mb-2 text-success"></fa-icon>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>-->
+    <tabset type="tabs" class="mb-5">
+        <tab>
+            <ng-template tabHeading><span (click)="listing('TOUT')">Liste des devis </span></ng-template>
+            <div>
+                <ng-container *ngIf="type === 'TOUT'">
+                    
+                    @if (devis && devis.length > 0) {
+                        <div class="card bg-white shadow">
+                            <div class="card-body p-0">
+                                <div [ngStyle]="{ padding: '10px' }">
+                                    <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="devis"
+                                        [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                                        <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                            [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                                        </dxo-pager>
+                    
+                                        <dxi-column dataField="code" caption="Reférence" cellTemplate="code_template"></dxi-column>
+                                        <dxi-column dataField="libelle" caption="Libellé" cellTemplate="libelle_template"></dxi-column>
+                                        <dxi-column dataField="tiers" caption="Tiers" cellTemplate="tiers_template"></dxi-column>
+                                        <dxi-column dataField="montant" caption="Montant TTC" cellTemplate="montant_template"></dxi-column>
+                                        <dxi-column dataField="condition" caption="Conditions de paiement" cellTemplate="condition_template"></dxi-column>
+                                        <dxi-column dataField="etat" caption="etat" cellTemplate="etat_template"></dxi-column>
+                                        <dxi-column dataField="status" caption="Statut" cellTemplate="status_template"></dxi-column>
+                                        <dxi-column dataField="cree" caption="Crée le" cellTemplate="cree_template"></dxi-column>
+                                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                    
+                                        <div *dxTemplate="let cell of 'code_template'">
+                                            {{ cell.data?.code }}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'libelle_template'">
+                                            {{ cell.data?.libelle }}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'tiers_template'">
+                                            <div>
+                                                <div>{{ cell.data?.tiers?.nom}} </div>
+                                            </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'montant_template'">
+                                            <div>
+                                                <div>{{cell.data?.montantTTC | number: '1.2-2'}} {{cell.data?.devise}}</div>
+                                            </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'condition_template'">
+                                            <span class="badge bg-primary">{{ cell.data?.condition?.libelle }}</span> 
+                                        </div>
+                                        
+                                        <div *dxTemplate="let cell of 'etat_template'">
+                                            <ng-container *ngIf="cell.data?.etat">
+                                                <span
+                                                class="badge"
+                                                [ngClass]="{
+                                                    'bg-primary': cell.data.etat === 'TRANSMIS',
+                                                    'bg-info': cell.data.etat === 'EN COURS',
+                                                    'bg-success': cell.data.etat === 'VALIDE',
+                                                    'bg-danger': cell.data.etat === 'REJETER',
+                                                    'bg-warning': cell.data.etat === 'REVISION',
+                                                    'bg-secondary': cell.data.etat !== 'TRANSMIS' && cell.data.etat !== 'EN COURS' && cell.data.etat !== 'VALIDE' && cell.data.etat !== 'REJETER' && cell.data.etat !== 'REVISION'
+                                                }">
+                                                {{
+                                                    cell.data.etat === 'TRANSMIS' ? 'Transmis' :
+                                                    cell.data.etat === 'EN COURS' ? 'En cours' :
+                                                    cell.data.etat === 'VALIDE' ? 'Validé' :
+                                                    cell.data.etat === 'REJETER' ? 'Rejeté' :
+                                                    cell.data.etat === 'REVISION' ? 'Révision' :
+                                                    cell.data.etat
+                                                }}
+                                                </span>
+                                                <div *ngIf="cell.data.etat === 'EN COURS' || cell.data.etat === 'VALIDE' || cell.data.etat === 'REJETER' || cell.data.etat === 'REVISION'|| cell.data.etat === 'BROUILLON'">
+                                                <b>Niveau de validation :</b> {{ cell.data.etatCourant?.libelle || '' }}
+                                                </div>
+                                                <div *ngIf="cell.data.etat === 'REJETER' && cell.data.etatCourant?.motif">
+                                                <b>Motif :</b> <span class="badge bg-danger">{{ cell.data.etatCourant.motif }}</span>
+                                                </div>
+                                            </ng-container>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'status_template'">
+                                            <span class="badge bg-{{cell.data?.status === 'ATTENTE' ? 'warning' : cell.data?.status === 'SELECTIONNER' ? 'success' : cell.data?.status === 'SOUMIS' ? 'info' : cell.data?.status === 'NON SELECTIONNER' ? 'danger' : 'dark'}}">
+                                                {{cell.data?.status}}
+                                            </span>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'cree_template'">
+                                            {{cell.data?.createdAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'actions_template'">
+                                            <div class="d-flex align-items-center gap-1">
+                                                
+                                                <!--<button type="button" *ngxPermissionsOnly="'DEMANDE:SHOW'" title="Détails" ngbTooltip="Détails"
+                                                    (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                                                    <i class="ri-eye-line"></i>
+                                                </button>
+                                                <button type="button" *ngxPermissionsOnly="'DEMANDE:EDIT'" title="Modifier" ngbTooltip="Modifier"
+                                                    (click)="editDemandePrix(cell.data)" class="btn btn-icon btn-subtle-primary">
+                                                    <i class="ri-edit-line"></i>
+                                                </button>
+                                                <button type="button" *ngxPermissionsOnly="'DEMANDE:PRINTER:SHOW'" title="Imprimer"
+                                                    ngbTooltip="Imprimer" (click)="print(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                                    <i class="ri-printer-line"></i>
+                                                </button>
+                                                <button type="button" title="Supprimer"
+                                                    ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                                    <i class="ri-delete-bin-6-line"></i>
+                                                </button>-->
+                                                <!-- approuver -->
+                                            <button *ngIf="cell.data?.etat !== 'BROUILLON' && cell.data.status !== 'BROUILLON' && cell.data.status !== 'SELECTIONNER'" (click)="approuver(cell.data)" placement="auto" tooltip="Selectionner le devis"
+                                            class="btn btn-icon btn-subtle-success" type="button">
+                                            <span class="btn-wrapper--icon"><i class="ri-checkbox-circle-line"></i></span>
+                                            </button>
+                                            <!-- approuver -->
+
+                                            <!-- soumettre -->
+                                            <button *ngIf="cell.data.etat === 'ATTENTE' && cell.data.status === 'SELECTIONNER'" (click)="soumettre(cell.data)"  placement="auto" tooltip="Soumettre à la validation"
+                                                class="btn btn-icon btn-subtle-success" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-send-plane-fill"></i></span>
+                                            </button>
+                                            <!-- soumettre -->
+
+                                            <!-- renvoyer -->
+                                            <button *ngIf="cell.data.etat === 'REJETER' && cell.data.status === 'SELECTIONNER'" (click)="soumettre(cell.data)"  placement="auto" tooltip="Renvoyer en validation"
+                                                class="btn btn-icon btn-subtle-success" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-send-plane-fill"></i></span>
+                                            </button>
+                                            <!-- renvoyer -->
+
+                                            <!-- bordereau -->
+                                            <button *ngIf="cell.data.etat !== 'VALIDER'" placement="auto" (click)="bordereau(cell.data)" tooltip="Remplir le bordereau de prix"
+                                                class="btn btn-icon btn-subtle-dark" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-grid-fill"></i></span>
+                                            </button>
+                                            <button *ngIf="cell.data.etat === 'VALIDER'" placement="auto" (click)="bordereau(cell.data)" tooltip="Consulter le bordereau de prix"
+                                                class="btn btn-icon btn-subtle-dark" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-grid-fill"></i></span>
+                                            </button>
+                                            <!-- bordereau -->
+
+                                            <!-- edition -->
+                                            <button *ngIf="cell.data.etat !== 'VALIDER'" (click)="edit(cell.data)" placement="auto" tooltip="Modifier"
+                                                class="btn btn-icon btn-subtle-primary" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-edit-line"></i></span>
+                                            </button>
+                                            <!-- edition -->
+
+                                            <!-- remise globale -->
+                                            <!-- <button *ngIf="item?.etat === 'BROUILLON' || item?.etat === 'ATTENTE'" (click)="remise(item)" placement="auto" tooltip="Appliquer une remise globale"
+                                                class="btn btn-icon btn-warning" type="button">
+                                                <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+                                            </button> -->
+                                            <!-- remise globale -->
+
+                                            <!-- suppression -->
+                                            <button placement="auto" tooltip="Supprimer"
+                                                class="btn btn-icon btn-subtle-danger" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-delete-bin-6-line"></i></span>
+                                            </button>
+                                            <!-- suppression -->
+                                            <!-- impression -->
+                                            <button placement="auto" tooltip="Imprimer le devis"
+                                                class="btn btn-icon btn-subtle-info" type="button" (click)="print(cell.data)">
+                                                <span class="btn-wrapper--icon"><i class="ri-printer-line"></i></span>
+                                            </button>
+                                            <!-- impression -->
+                                            </div>
+                                        </div>
+                                    </dx-data-grid>
+                                </div>
+                            </div>
+                        </div>
+                    } @else {
+                        <app-no-data *ngIf="devis && devis.length === 0" [title]="'Aucun devis trouvé'"></app-no-data>
+                    }
+                </ng-container>
+            </div>
+        </tab>
+        <!--EN COURS-->
+        <tab>
+            <ng-template tabHeading><span (click)="listing('EN COURS')">Liste des devis en cours de validation interne </span></ng-template>
+            <div>
+                <ng-container *ngIf="type === 'EN COURS'">
+                    
+                    @if (totalEnCours > 0) {
+                        <div class="card bg-white shadow">
+                            <div class="card-body p-0">
+                                <div [ngStyle]="{ padding: '10px' }">
+                                    <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="devis"
+                                        [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                                        <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                            [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                                        </dxo-pager>
+                    
+                                        <dxi-column dataField="code" caption="Reférence" cellTemplate="code_template"></dxi-column>
+                                        <dxi-column dataField="libelle" caption="Libellé" cellTemplate="libelle_template"></dxi-column>
+                                        <dxi-column dataField="tiers" caption="Tiers" cellTemplate="tiers_template"></dxi-column>
+                                        <dxi-column dataField="montant" caption="Montant TTC" cellTemplate="montant_template"></dxi-column>
+                                        <dxi-column dataField="condition" caption="Conditions de paiement" cellTemplate="condition_template"></dxi-column>
+                                        <dxi-column dataField="etat" caption="etat" cellTemplate="etat_template"></dxi-column>
+                                        <dxi-column dataField="status" caption="Statut" cellTemplate="status_template"></dxi-column>
+                                        <dxi-column dataField="cree" caption="Crée le" cellTemplate="cree_template"></dxi-column>
+                                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                    
+                                        <div *dxTemplate="let cell of 'code_template'">
+                                            {{ cell.data?.code }}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'libelle_template'">
+                                            {{ cell.data?.libelle }}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'tiers_template'">
+                                            <div>
+                                                <div>{{ cell.data?.tiers?.nom}} </div>
+                                            </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'montant_template'">
+                                            <div>
+                                                <div>{{cell.data?.montantTTC | number: '1.2-2'}} {{cell.data?.devise}}</div>
+                                            </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'condition_template'">
+                                            <span class="badge bg-primary">{{ cell.data?.condition?.libelle }}</span> 
+                                        </div>
+                                        
+                                        <div *dxTemplate="let cell of 'etat_template'">
+                                            <ng-container *ngIf="cell.data?.etat">
+                                                <span
+                                                class="badge"
+                                                [ngClass]="{
+                                                    'bg-primary': cell.data.etat === 'TRANSMIS',
+                                                    'bg-info': cell.data.etat === 'EN COURS',
+                                                    'bg-success': cell.data.etat === 'VALIDE',
+                                                    'bg-danger': cell.data.etat === 'REJETER',
+                                                    'bg-warning': cell.data.etat === 'REVISION',
+                                                    'bg-secondary': cell.data.etat !== 'TRANSMIS' && cell.data.etat !== 'EN COURS' && cell.data.etat !== 'VALIDE' && cell.data.etat !== 'REJETER' && cell.data.etat !== 'REVISION'
+                                                }">
+                                                {{
+                                                    cell.data.etat === 'TRANSMIS' ? 'Transmis' :
+                                                    cell.data.etat === 'EN COURS' ? 'En cours' :
+                                                    cell.data.etat === 'VALIDE' ? 'Validé' :
+                                                    cell.data.etat === 'REJETER' ? 'Rejeté' :
+                                                    cell.data.etat === 'REVISION' ? 'Révision' :
+                                                    cell.data.etat
+                                                }}
+                                                </span>
+                                                <div *ngIf="cell.data.etat === 'EN COURS' || cell.data.etat === 'VALIDE' || cell.data.etat === 'REJETER' || cell.data.etat === 'REVISION'|| cell.data.etat === 'BROUILLON'">
+                                                <b>Niveau de validation :</b> {{ cell.data.etatCourant?.libelle || '' }}
+                                                </div>
+                                                <div *ngIf="cell.data.etat === 'REJETER' && cell.data.etatCourant?.motif">
+                                                <b>Motif :</b> <span class="badge bg-danger">{{ cell.data.etatCourant.motif }}</span>
+                                                </div>
+                                            </ng-container>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'status_template'">
+                                            <span class="badge bg-{{cell.data?.status === 'ATTENTE' ? 'warning' : cell.data?.status === 'SELECTIONNER' ? 'success' : cell.data?.status === 'SOUMIS' ? 'info' : cell.data?.status === 'NON SELECTIONNER' ? 'danger' : 'dark'}}">
+                                                {{cell.data?.status}}
+                                            </span>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'cree_template'">
+                                            {{cell.data?.createdAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'actions_template'">
+                                            <div class="d-flex align-items-center gap-1">
+                                                
+                                                <!--<button type="button" *ngxPermissionsOnly="'DEMANDE:SHOW'" title="Détails" ngbTooltip="Détails"
+                                                    (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                                                    <i class="ri-eye-line"></i>
+                                                </button>
+                                                <button type="button" *ngxPermissionsOnly="'DEMANDE:EDIT'" title="Modifier" ngbTooltip="Modifier"
+                                                    (click)="editDemandePrix(cell.data)" class="btn btn-icon btn-subtle-primary">
+                                                    <i class="ri-edit-line"></i>
+                                                </button>
+                                                <button type="button" *ngxPermissionsOnly="'DEMANDE:PRINTER:SHOW'" title="Imprimer"
+                                                    ngbTooltip="Imprimer" (click)="print(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                                    <i class="ri-printer-line"></i>
+                                                </button>
+                                                <button type="button" title="Supprimer"
+                                                    ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                                    <i class="ri-delete-bin-6-line"></i>
+                                                </button>-->
+                                                <!-- approuver -->
+                                            <button *ngIf="cell.data?.etat !== 'BROUILLON' && cell.data.status !== 'BROUILLON' && cell.data.status !== 'SELECTIONNER'" (click)="approuver(cell.data)" placement="auto" tooltip="Selectionner le devis"
+                                            class="btn btn-icon btn-subtle-success" type="button">
+                                            <span class="btn-wrapper--icon"><i class="ri-checkbox-circle-line"></i></span>
+                                            </button>
+                                            <!-- approuver -->
+
+                                            <!-- soumettre -->
+                                            <button *ngIf="cell.data.etat === 'ATTENTE' && cell.data.status === 'SELECTIONNER'" (click)="soumettre(cell.data)"  placement="auto" tooltip="Soumettre à la validation"
+                                                class="btn btn-icon btn-subtle-success" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-send-plane-fill"></i></span>
+                                            </button>
+                                            <!-- soumettre -->
+
+                                            <!-- renvoyer -->
+                                            <button *ngIf="cell.data.etat === 'REJETER' && cell.data.status === 'SELECTIONNER'" (click)="soumettre(cell.data)"  placement="auto" tooltip="Renvoyer en validation"
+                                                class="btn btn-icon btn-subtle-success" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-send-plane-fill"></i></span>
+                                            </button>
+                                            <!-- renvoyer -->
+
+                                            <!-- bordereau -->
+                                            <button *ngIf="cell.data.etat !== 'VALIDER'" placement="auto" (click)="bordereau(cell.data)" tooltip="Remplir le bordereau de prix"
+                                                class="btn btn-icon btn-subtle-dark" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-grid-fill"></i></span>
+                                            </button>
+                                            <button *ngIf="cell.data.etat === 'VALIDER'" placement="auto" (click)="bordereau(cell.data)" tooltip="Consulter le bordereau de prix"
+                                                class="btn btn-icon btn-subtle-dark" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-grid-fill"></i></span>
+                                            </button>
+                                            <!-- bordereau -->
+
+                                            <!-- edition -->
+                                            <button *ngIf="cell.data.etat !== 'VALIDER'" (click)="edit(cell.data)" placement="auto" tooltip="Modifier"
+                                                class="btn btn-icon btn-subtle-primary" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-edit-line"></i></span>
+                                            </button>
+                                            <!-- edition -->
+
+                                            <!-- remise globale -->
+                                            <!-- <button *ngIf="item?.etat === 'BROUILLON' || item?.etat === 'ATTENTE'" (click)="remise(item)" placement="auto" tooltip="Appliquer une remise globale"
+                                                class="btn btn-icon btn-warning" type="button">
+                                                <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+                                            </button> -->
+                                            <!-- remise globale -->
+
+                                            <!-- suppression -->
+                                            <button placement="auto" tooltip="Supprimer"
+                                                class="btn btn-icon btn-subtle-danger" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-delete-bin-6-line"></i></span>
+                                            </button>
+                                            <!-- suppression -->
+                                            <!-- impression -->
+                                            <button placement="auto" tooltip="Imprimer le devis"
+                                                class="btn btn-icon btn-subtle-info" type="button" (click)="print(cell.data)">
+                                                <span class="btn-wrapper--icon"><i class="ri-printer-line"></i></span>
+                                            </button>
+                                            <!-- impression -->
+                                            </div>
+                                        </div>
+                                    </dx-data-grid>
+                                </div>
+                            </div>
+                        </div>
+                    } @else {
+                        <app-no-data *ngIf="totalEnCours  === 0" [title]="'Aucun devis trouvé'"></app-no-data>
+                    }
+                </ng-container>
+            </div>
+        </tab>
+        <!-- SOUMIS -->
+        <tab>
+            <ng-template tabHeading><span (click)="listing('EN SOUMIS')">Liste des devis proposés par {{tiersUuid === null ? 'les fournisseurs' : 'le fournisseur'}}</span></ng-template>
+            <div>
+                <ng-container *ngIf="type === 'EN SOUMIS'">
+                    
+                    @if (totalRecus > 0) {
+                        <div class="card bg-white shadow">
+                            <div class="card-body p-0">
+                                <div [ngStyle]="{ padding: '10px' }">
+                                    <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="devis"
+                                        [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                                        <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                            [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                                        </dxo-pager>
+                    
+                                        <dxi-column dataField="code" caption="Reférence" cellTemplate="code_template"></dxi-column>
+                                        <dxi-column dataField="libelle" caption="Libellé" cellTemplate="libelle_template"></dxi-column>
+                                        <dxi-column dataField="tiers" caption="Tiers" cellTemplate="tiers_template"></dxi-column>
+                                        <dxi-column dataField="montant" caption="Montant TTC" cellTemplate="montant_template"></dxi-column>
+                                        <dxi-column dataField="condition" caption="Conditions de paiement" cellTemplate="condition_template"></dxi-column>
+                                        <dxi-column dataField="etat" caption="etat" cellTemplate="etat_template"></dxi-column>
+                                        <dxi-column dataField="status" caption="Statut" cellTemplate="status_template"></dxi-column>
+                                        <dxi-column dataField="cree" caption="Crée le" cellTemplate="cree_template"></dxi-column>
+                                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                    
+                                        <div *dxTemplate="let cell of 'code_template'">
+                                            {{ cell.data?.code }}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'libelle_template'">
+                                            {{ cell.data?.libelle }}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'tiers_template'">
+                                            <div>
+                                                <div>{{ cell.data?.tiers?.nom}} </div>
+                                            </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'montant_template'">
+                                            <div>
+                                                <div>{{cell.data?.montantTTC | number: '1.2-2'}} {{cell.data?.devise}}</div>
+                                            </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'condition_template'">
+                                            <span class="badge bg-primary">{{ cell.data?.condition?.libelle }}</span> 
+                                        </div>
+                                        
+                                        <div *dxTemplate="let cell of 'etat_template'">
+                                            <ng-container *ngIf="cell.data?.etat">
+                                                <span
+                                                class="badge"
+                                                [ngClass]="{
+                                                    'bg-primary': cell.data.etat === 'TRANSMIS',
+                                                    'bg-info': cell.data.etat === 'EN COURS',
+                                                    'bg-success': cell.data.etat === 'VALIDE',
+                                                    'bg-danger': cell.data.etat === 'REJETER',
+                                                    'bg-warning': cell.data.etat === 'REVISION',
+                                                    'bg-secondary': cell.data.etat !== 'TRANSMIS' && cell.data.etat !== 'EN COURS' && cell.data.etat !== 'VALIDE' && cell.data.etat !== 'REJETER' && cell.data.etat !== 'REVISION'
+                                                }">
+                                                {{
+                                                    cell.data.etat === 'TRANSMIS' ? 'Transmis' :
+                                                    cell.data.etat === 'EN COURS' ? 'En cours' :
+                                                    cell.data.etat === 'VALIDE' ? 'Validé' :
+                                                    cell.data.etat === 'REJETER' ? 'Rejeté' :
+                                                    cell.data.etat === 'REVISION' ? 'Révision' :
+                                                    cell.data.etat
+                                                }}
+                                                </span>
+                                                <div *ngIf="cell.data.etat === 'EN COURS' || cell.data.etat === 'VALIDE' || cell.data.etat === 'REJETER' || cell.data.etat === 'REVISION'|| cell.data.etat === 'BROUILLON'">
+                                                <b>Niveau de validation :</b> {{ cell.data.etatCourant?.libelle || '' }}
+                                                </div>
+                                                <div *ngIf="cell.data.etat === 'REJETER' && cell.data.etatCourant?.motif">
+                                                <b>Motif :</b> <span class="badge bg-danger">{{ cell.data.etatCourant.motif }}</span>
+                                                </div>
+                                            </ng-container>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'status_template'">
+                                            <span class="badge bg-{{cell.data?.status === 'ATTENTE' ? 'warning' : cell.data?.status === 'SELECTIONNER' ? 'success' : cell.data?.status === 'SOUMIS' ? 'info' : cell.data?.status === 'NON SELECTIONNER' ? 'danger' : 'dark'}}">
+                                                {{cell.data?.status}}
+                                            </span>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'cree_template'">
+                                            {{cell.data?.createdAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'actions_template'">
+                                            <div class="d-flex align-items-center gap-1">
+                                                
+                                                <!--<button type="button" *ngxPermissionsOnly="'DEMANDE:SHOW'" title="Détails" ngbTooltip="Détails"
+                                                    (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                                                    <i class="ri-eye-line"></i>
+                                                </button>
+                                                <button type="button" *ngxPermissionsOnly="'DEMANDE:EDIT'" title="Modifier" ngbTooltip="Modifier"
+                                                    (click)="editDemandePrix(cell.data)" class="btn btn-icon btn-subtle-primary">
+                                                    <i class="ri-edit-line"></i>
+                                                </button>
+                                                <button type="button" *ngxPermissionsOnly="'DEMANDE:PRINTER:SHOW'" title="Imprimer"
+                                                    ngbTooltip="Imprimer" (click)="print(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                                    <i class="ri-printer-line"></i>
+                                                </button>
+                                                <button type="button" title="Supprimer"
+                                                    ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                                    <i class="ri-delete-bin-6-line"></i>
+                                                </button>-->
+                                                <!-- approuver -->
+                                            <button *ngIf="cell.data?.etat !== 'BROUILLON' && cell.data.status !== 'BROUILLON' && cell.data.status !== 'SELECTIONNER'" (click)="approuver(cell.data)" placement="auto" tooltip="Selectionner le devis"
+                                            class="btn btn-icon btn-subtle-success" type="button">
+                                            <span class="btn-wrapper--icon"><i class="ri-checkbox-circle-line"></i></span>
+                                            </button>
+                                            <!-- approuver -->
+
+                                            <!-- soumettre -->
+                                            <button *ngIf="cell.data.etat === 'ATTENTE' && cell.data.status === 'SELECTIONNER'" (click)="soumettre(cell.data)"  placement="auto" tooltip="Soumettre à la validation"
+                                                class="btn btn-icon btn-subtle-success" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-send-plane-fill"></i></span>
+                                            </button>
+                                            <!-- soumettre -->
+
+                                            <!-- renvoyer -->
+                                            <button *ngIf="cell.data.etat === 'REJETER' && cell.data.status === 'SELECTIONNER'" (click)="soumettre(cell.data)"  placement="auto" tooltip="Renvoyer en validation"
+                                                class="btn btn-icon btn-subtle-success" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-send-plane-fill"></i></span>
+                                            </button>
+                                            <!-- renvoyer -->
+
+                                            <!-- bordereau -->
+                                            <button *ngIf="cell.data.etat !== 'VALIDER'" placement="auto" (click)="bordereau(cell.data)" tooltip="Remplir le bordereau de prix"
+                                                class="btn btn-icon btn-subtle-dark" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-grid-fill"></i></span>
+                                            </button>
+                                            <button *ngIf="cell.data.etat === 'VALIDER'" placement="auto" (click)="bordereau(cell.data)" tooltip="Consulter le bordereau de prix"
+                                                class="btn btn-icon btn-subtle-dark" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-grid-fill"></i></span>
+                                            </button>
+                                            <!-- bordereau -->
+
+                                            <!-- edition -->
+                                            <button *ngIf="cell.data.etat !== 'VALIDER'" (click)="edit(cell.data)" placement="auto" tooltip="Modifier"
+                                                class="btn btn-icon btn-subtle-primary" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-edit-line"></i></span>
+                                            </button>
+                                            <!-- edition -->
+
+                                            <!-- remise globale -->
+                                            <!-- <button *ngIf="item?.etat === 'BROUILLON' || item?.etat === 'ATTENTE'" (click)="remise(item)" placement="auto" tooltip="Appliquer une remise globale"
+                                                class="btn btn-icon btn-warning" type="button">
+                                                <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+                                            </button> -->
+                                            <!-- remise globale -->
+
+                                            <!-- suppression -->
+                                            <button placement="auto" tooltip="Supprimer"
+                                                class="btn btn-icon btn-subtle-danger" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-delete-bin-6-line"></i></span>
+                                            </button>
+                                            <!-- suppression -->
+                                            <!-- impression -->
+                                            <button placement="auto" tooltip="Imprimer le devis"
+                                                class="btn btn-icon btn-subtle-info" type="button" (click)="print(cell.data)">
+                                                <span class="btn-wrapper--icon"><i class="ri-printer-line"></i></span>
+                                            </button>
+                                            <!-- impression -->
+                                            </div>
+                                        </div>
+                                    </dx-data-grid>
+                                </div>
+                            </div>
+                        </div>
+                    } @else {
+                        <app-no-data *ngIf="totalRecus === 0" [title]="'Aucun devis trouvé'"></app-no-data>
+                    }
+                </ng-container>
+            </div>
+        </tab>
+        <!-- SELECTIONNÉS -->
+        <tab>
+            <ng-template tabHeading><span (click)="listing('SELECTIONNER')">Liste des devis selectionnés</span></ng-template>
+            <div>
+                <ng-container *ngIf="type === 'SELECTIONNER'">
+                    
+                    @if (totalSelectionner > 0) {
+                        <div class="card bg-white shadow">
+                            <div class="card-body p-0">
+                                <div [ngStyle]="{ padding: '10px' }">
+                                    <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="devis"
+                                        [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                                        <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                            [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                                        </dxo-pager>
+                    
+                                        <dxi-column dataField="code" caption="Reférence" cellTemplate="code_template"></dxi-column>
+                                        <dxi-column dataField="libelle" caption="Libellé" cellTemplate="libelle_template"></dxi-column>
+                                        <dxi-column dataField="tiers" caption="Tiers" cellTemplate="tiers_template"></dxi-column>
+                                        <dxi-column dataField="montant" caption="Montant TTC" cellTemplate="montant_template"></dxi-column>
+                                        <dxi-column dataField="condition" caption="Conditions de paiement" cellTemplate="condition_template"></dxi-column>
+                                        <dxi-column dataField="etat" caption="etat" cellTemplate="etat_template"></dxi-column>
+                                        <dxi-column dataField="status" caption="Statut" cellTemplate="status_template"></dxi-column>
+                                        <dxi-column dataField="cree" caption="Crée le" cellTemplate="cree_template"></dxi-column>
+                                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                    
+                                        <div *dxTemplate="let cell of 'code_template'">
+                                            {{ cell.data?.code }}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'libelle_template'">
+                                            {{ cell.data?.libelle }}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'tiers_template'">
+                                            <div>
+                                                <div>{{ cell.data?.tiers?.nom}} </div>
+                                            </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'montant_template'">
+                                            <div>
+                                                <div>{{cell.data?.montantTTC | number: '1.2-2'}} {{cell.data?.devise}}</div>
+                                            </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'condition_template'">
+                                            <span class="badge bg-primary">{{ cell.data?.condition?.libelle }}</span> 
+                                        </div>
+                                        
+                                        <div *dxTemplate="let cell of 'etat_template'">
+                                            <ng-container *ngIf="cell.data?.etat">
+                                                <span
+                                                class="badge"
+                                                [ngClass]="{
+                                                    'bg-primary': cell.data.etat === 'TRANSMIS',
+                                                    'bg-info': cell.data.etat === 'EN COURS',
+                                                    'bg-success': cell.data.etat === 'VALIDE',
+                                                    'bg-danger': cell.data.etat === 'REJETER',
+                                                    'bg-warning': cell.data.etat === 'REVISION',
+                                                    'bg-secondary': cell.data.etat !== 'TRANSMIS' && cell.data.etat !== 'EN COURS' && cell.data.etat !== 'VALIDE' && cell.data.etat !== 'REJETER' && cell.data.etat !== 'REVISION'
+                                                }">
+                                                {{
+                                                    cell.data.etat === 'TRANSMIS' ? 'Transmis' :
+                                                    cell.data.etat === 'EN COURS' ? 'En cours' :
+                                                    cell.data.etat === 'VALIDE' ? 'Validé' :
+                                                    cell.data.etat === 'REJETER' ? 'Rejeté' :
+                                                    cell.data.etat === 'REVISION' ? 'Révision' :
+                                                    cell.data.etat
+                                                }}
+                                                </span>
+                                                <div *ngIf="cell.data.etat === 'EN COURS' || cell.data.etat === 'VALIDE' || cell.data.etat === 'REJETER' || cell.data.etat === 'REVISION'|| cell.data.etat === 'BROUILLON'">
+                                                <b>Niveau de validation :</b> {{ cell.data.etatCourant?.libelle || '' }}
+                                                </div>
+                                                <div *ngIf="cell.data.etat === 'REJETER' && cell.data.etatCourant?.motif">
+                                                <b>Motif :</b> <span class="badge bg-danger">{{ cell.data.etatCourant.motif }}</span>
+                                                </div>
+                                            </ng-container>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'status_template'">
+                                            <span class="badge bg-{{cell.data?.status === 'ATTENTE' ? 'warning' : cell.data?.status === 'SELECTIONNER' ? 'success' : cell.data?.status === 'SOUMIS' ? 'info' : cell.data?.status === 'NON SELECTIONNER' ? 'danger' : 'dark'}}">
+                                                {{cell.data?.status}}
+                                            </span>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'cree_template'">
+                                            {{cell.data?.createdAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'actions_template'">
+                                            <div class="d-flex align-items-center gap-1">
+                                                
+                                                <!--<button type="button" *ngxPermissionsOnly="'DEMANDE:SHOW'" title="Détails" ngbTooltip="Détails"
+                                                    (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                                                    <i class="ri-eye-line"></i>
+                                                </button>
+                                                <button type="button" *ngxPermissionsOnly="'DEMANDE:EDIT'" title="Modifier" ngbTooltip="Modifier"
+                                                    (click)="editDemandePrix(cell.data)" class="btn btn-icon btn-subtle-primary">
+                                                    <i class="ri-edit-line"></i>
+                                                </button>
+                                                <button type="button" *ngxPermissionsOnly="'DEMANDE:PRINTER:SHOW'" title="Imprimer"
+                                                    ngbTooltip="Imprimer" (click)="print(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                                    <i class="ri-printer-line"></i>
+                                                </button>
+                                                <button type="button" title="Supprimer"
+                                                    ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                                    <i class="ri-delete-bin-6-line"></i>
+                                                </button>-->
+                                                <!-- approuver -->
+                                            <button *ngIf="cell.data?.etat !== 'BROUILLON' && cell.data.status !== 'BROUILLON' && cell.data.status !== 'SELECTIONNER'" (click)="approuver(cell.data)" placement="auto" tooltip="Selectionner le devis"
+                                            class="btn btn-icon btn-subtle-success" type="button">
+                                            <span class="btn-wrapper--icon"><i class="ri-checkbox-circle-line"></i></span>
+                                            </button>
+                                            <!-- approuver -->
+
+                                            <!-- soumettre -->
+                                            <button *ngIf="cell.data.etat === 'ATTENTE' && cell.data.status === 'SELECTIONNER'" (click)="soumettre(cell.data)"  placement="auto" tooltip="Soumettre à la validation"
+                                                class="btn btn-icon btn-subtle-success" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-send-plane-fill"></i></span>
+                                            </button>
+                                            <!-- soumettre -->
+
+                                            <!-- renvoyer -->
+                                            <button *ngIf="cell.data.etat === 'REJETER' && cell.data.status === 'SELECTIONNER'" (click)="soumettre(cell.data)"  placement="auto" tooltip="Renvoyer en validation"
+                                                class="btn btn-icon btn-subtle-success" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-send-plane-fill"></i></span>
+                                            </button>
+                                            <!-- renvoyer -->
+
+                                            <!-- bordereau -->
+                                            <button *ngIf="cell.data.etat !== 'VALIDER'" placement="auto" (click)="bordereau(cell.data)" tooltip="Remplir le bordereau de prix"
+                                                class="btn btn-icon btn-subtle-dark" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-grid-fill"></i></span>
+                                            </button>
+                                            <button *ngIf="cell.data.etat === 'VALIDER'" placement="auto" (click)="bordereau(cell.data)" tooltip="Consulter le bordereau de prix"
+                                                class="btn btn-icon btn-subtle-dark" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-grid-fill"></i></span>
+                                            </button>
+                                            <!-- bordereau -->
+
+                                            <!-- edition -->
+                                            <button *ngIf="cell.data.etat !== 'VALIDER'" (click)="edit(cell.data)" placement="auto" tooltip="Modifier"
+                                                class="btn btn-icon btn-subtle-primary" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-edit-line"></i></span>
+                                            </button>
+                                            <!-- edition -->
+
+                                            <!-- remise globale -->
+                                            <!-- <button *ngIf="item?.etat === 'BROUILLON' || item?.etat === 'ATTENTE'" (click)="remise(item)" placement="auto" tooltip="Appliquer une remise globale"
+                                                class="btn btn-icon btn-warning" type="button">
+                                                <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+                                            </button> -->
+                                            <!-- remise globale -->
+
+                                            <!-- suppression -->
+                                            <button placement="auto" tooltip="Supprimer"
+                                                class="btn btn-icon btn-subtle-danger" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-delete-bin-6-line"></i></span>
+                                            </button>
+                                            <!-- suppression -->
+                                            <!-- impression -->
+                                            <button placement="auto" tooltip="Imprimer le devis"
+                                                class="btn btn-icon btn-subtle-info" type="button" (click)="print(cell.data)">
+                                                <span class="btn-wrapper--icon"><i class="ri-printer-line"></i></span>
+                                            </button>
+                                            <!-- impression -->
+                                            </div>
+                                        </div>
+                                    </dx-data-grid>
+                                </div>
+                            </div>
+                        </div>
+                    } @else {
+                        <app-no-data *ngIf="totalSelectionner === 0" [title]="'Aucun devis trouvé'"></app-no-data>
+                    }
+                </ng-container>
+            </div>
+        </tab>
+        <!-- VALIDE -->
+        <tab>
+            <ng-template tabHeading><span (click)="listing('VALIDE')">Liste des devis validés</span></ng-template>
+            <div>
+                <ng-container *ngIf="type === 'VALIDE'">
+                    
+                    @if (totalValider > 0) {
+                        <div class="card bg-white shadow">
+                            <div class="card-body p-0">
+                                <div [ngStyle]="{ padding: '10px' }">
+                                    <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="devis"
+                                        [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                                        <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                            [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                                        </dxo-pager>
+                    
+                                        <dxi-column dataField="code" caption="Reférence" cellTemplate="code_template"></dxi-column>
+                                        <dxi-column dataField="libelle" caption="Libellé" cellTemplate="libelle_template"></dxi-column>
+                                        <dxi-column dataField="tiers" caption="Tiers" cellTemplate="tiers_template"></dxi-column>
+                                        <dxi-column dataField="montant" caption="Montant TTC" cellTemplate="montant_template"></dxi-column>
+                                        <dxi-column dataField="condition" caption="Conditions de paiement" cellTemplate="condition_template"></dxi-column>
+                                        <dxi-column dataField="etat" caption="etat" cellTemplate="etat_template"></dxi-column>
+                                        <dxi-column dataField="status" caption="Statut" cellTemplate="status_template"></dxi-column>
+                                        <dxi-column dataField="cree" caption="Crée le" cellTemplate="cree_template"></dxi-column>
+                                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                    
+                                        <div *dxTemplate="let cell of 'code_template'">
+                                            {{ cell.data?.code }}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'libelle_template'">
+                                            {{ cell.data?.libelle }}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'tiers_template'">
+                                            <div>
+                                                <div>{{ cell.data?.tiers?.nom}} </div>
+                                            </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'montant_template'">
+                                            <div>
+                                                <div>{{cell.data?.montantTTC | number: '1.2-2'}} {{cell.data?.devise}}</div>
+                                            </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'condition_template'">
+                                            <span class="badge bg-primary">{{ cell.data?.condition?.libelle }}</span> 
+                                        </div>
+                                        
+                                        <div *dxTemplate="let cell of 'etat_template'">
+                                            <ng-container *ngIf="cell.data?.etat">
+                                                <span
+                                                class="badge"
+                                                [ngClass]="{
+                                                    'bg-primary': cell.data.etat === 'TRANSMIS',
+                                                    'bg-info': cell.data.etat === 'EN COURS',
+                                                    'bg-success': cell.data.etat === 'VALIDE',
+                                                    'bg-danger': cell.data.etat === 'REJETER',
+                                                    'bg-warning': cell.data.etat === 'REVISION',
+                                                    'bg-secondary': cell.data.etat !== 'TRANSMIS' && cell.data.etat !== 'EN COURS' && cell.data.etat !== 'VALIDE' && cell.data.etat !== 'REJETER' && cell.data.etat !== 'REVISION'
+                                                }">
+                                                {{
+                                                    cell.data.etat === 'TRANSMIS' ? 'Transmis' :
+                                                    cell.data.etat === 'EN COURS' ? 'En cours' :
+                                                    cell.data.etat === 'VALIDE' ? 'Validé' :
+                                                    cell.data.etat === 'REJETER' ? 'Rejeté' :
+                                                    cell.data.etat === 'REVISION' ? 'Révision' :
+                                                    cell.data.etat
+                                                }}
+                                                </span>
+                                                <div *ngIf="cell.data.etat === 'EN COURS' || cell.data.etat === 'VALIDE' || cell.data.etat === 'REJETER' || cell.data.etat === 'REVISION'|| cell.data.etat === 'BROUILLON'">
+                                                <b>Niveau de validation :</b> {{ cell.data.etatCourant?.libelle || '' }}
+                                                </div>
+                                                <div *ngIf="cell.data.etat === 'REJETER' && cell.data.etatCourant?.motif">
+                                                <b>Motif :</b> <span class="badge bg-danger">{{ cell.data.etatCourant.motif }}</span>
+                                                </div>
+                                            </ng-container>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'status_template'">
+                                            <span class="badge bg-{{cell.data?.status === 'ATTENTE' ? 'warning' : cell.data?.status === 'SELECTIONNER' ? 'success' : cell.data?.status === 'SOUMIS' ? 'info' : cell.data?.status === 'NON SELECTIONNER' ? 'danger' : 'dark'}}">
+                                                {{cell.data?.status}}
+                                            </span>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'cree_template'">
+                                            {{cell.data?.createdAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'actions_template'">
+                                            <div class="d-flex align-items-center gap-1">
+                                                
+                                                <!--<button type="button" *ngxPermissionsOnly="'DEMANDE:SHOW'" title="Détails" ngbTooltip="Détails"
+                                                    (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                                                    <i class="ri-eye-line"></i>
+                                                </button>
+                                                <button type="button" *ngxPermissionsOnly="'DEMANDE:EDIT'" title="Modifier" ngbTooltip="Modifier"
+                                                    (click)="editDemandePrix(cell.data)" class="btn btn-icon btn-subtle-primary">
+                                                    <i class="ri-edit-line"></i>
+                                                </button>
+                                                <button type="button" *ngxPermissionsOnly="'DEMANDE:PRINTER:SHOW'" title="Imprimer"
+                                                    ngbTooltip="Imprimer" (click)="print(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                                    <i class="ri-printer-line"></i>
+                                                </button>
+                                                <button type="button" title="Supprimer"
+                                                    ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                                    <i class="ri-delete-bin-6-line"></i>
+                                                </button>-->
+                                                <!-- approuver -->
+                                            <button *ngIf="cell.data?.etat !== 'BROUILLON' && cell.data.status !== 'BROUILLON' && cell.data.status !== 'SELECTIONNER'" (click)="approuver(cell.data)" placement="auto" tooltip="Selectionner le devis"
+                                            class="btn btn-icon btn-subtle-success" type="button">
+                                            <span class="btn-wrapper--icon"><i class="ri-checkbox-circle-line"></i></span>
+                                            </button>
+                                            <!-- approuver -->
+
+                                            <!-- soumettre -->
+                                            <button *ngIf="cell.data.etat === 'ATTENTE' && cell.data.status === 'SELECTIONNER'" (click)="soumettre(cell.data)"  placement="auto" tooltip="Soumettre à la validation"
+                                                class="btn btn-icon btn-subtle-success" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-send-plane-fill"></i></span>
+                                            </button>
+                                            <!-- soumettre -->
+
+                                            <!-- renvoyer -->
+                                            <button *ngIf="cell.data.etat === 'REJETER' && cell.data.status === 'SELECTIONNER'" (click)="soumettre(cell.data)"  placement="auto" tooltip="Renvoyer en validation"
+                                                class="btn btn-icon btn-subtle-success" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-send-plane-fill"></i></span>
+                                            </button>
+                                            <!-- renvoyer -->
+
+                                            <!-- bordereau -->
+                                            <button *ngIf="cell.data.etat !== 'VALIDER'" placement="auto" (click)="bordereau(cell.data)" tooltip="Remplir le bordereau de prix"
+                                                class="btn btn-icon btn-subtle-dark" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-grid-fill"></i></span>
+                                            </button>
+                                            <button *ngIf="cell.data.etat === 'VALIDER'" placement="auto" (click)="bordereau(cell.data)" tooltip="Consulter le bordereau de prix"
+                                                class="btn btn-icon btn-subtle-dark" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-grid-fill"></i></span>
+                                            </button>
+                                            <!-- bordereau -->
+
+                                            <!-- edition -->
+                                            <button *ngIf="cell.data.etat !== 'VALIDER'" (click)="edit(cell.data)" placement="auto" tooltip="Modifier"
+                                                class="btn btn-icon btn-subtle-primary" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-edit-line"></i></span>
+                                            </button>
+                                            <!-- edition -->
+
+                                            <!-- remise globale -->
+                                            <!-- <button *ngIf="item?.etat === 'BROUILLON' || item?.etat === 'ATTENTE'" (click)="remise(item)" placement="auto" tooltip="Appliquer une remise globale"
+                                                class="btn btn-icon btn-warning" type="button">
+                                                <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+                                            </button> -->
+                                            <!-- remise globale -->
+
+                                            <!-- suppression -->
+                                            <button placement="auto" tooltip="Supprimer"
+                                                class="btn btn-icon btn-subtle-danger" type="button">
+                                                <span class="btn-wrapper--icon"><i class="ri-delete-bin-6-line"></i></span>
+                                            </button>
+                                            <!-- suppression -->
+                                            <!-- impression -->
+                                            <button placement="auto" tooltip="Imprimer le devis"
+                                                class="btn btn-icon btn-subtle-info" type="button" (click)="print(cell.data)">
+                                                <span class="btn-wrapper--icon"><i class="ri-printer-line"></i></span>
+                                            </button>
+                                            <!-- impression -->
+                                            </div>
+                                        </div>
+                                    </dx-data-grid>
+                                </div>
+                            </div>
+                        </div>
+                    } @else {
+                        <app-no-data *ngIf="totalValider === 0" [title]="'Aucun devis trouvé'"></app-no-data>
+                    }
+                </ng-container>
+            </div>
+        </tab>
+    </tabset>
+</div>

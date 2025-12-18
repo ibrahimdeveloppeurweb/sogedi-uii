@@ -1,0 +1,98 @@
+<div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+    <h6 class="m-0 fw-bbold text-uppercase">
+       <span> Liste des procès-verbaux de réunions chantier</span>
+        <span class="badge bg-secondary-subtle text-secondary ms-1">{{pvs?.length}}</span>
+    </h6>
+
+    <div>
+        <button class="btn btn-{{theming.buttons.add}}" (click)="onAdd()">
+            <i class="ri-add-fill align-bottom"></i> Ajouter
+        </button>
+    </div>
+</div>
+
+@if(pvs && pvs?.length > 0) {
+    <dx-data-grid
+        keyExpr="uuid"
+        [width]="'100%'"
+        id="gridContainer"
+        [showBorders]="true"
+        [dataSource]="pvs"
+        [allowColumnReordering]="true"
+        [columnAutoWidth]="true"
+        [rowAlternationEnabled]="true"
+        (onSelectionChanged)="handleSelectionChange($event)">
+
+        <!-- Autres configurations de DataGrid -->
+        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+        <dxo-filter-row [visible]="true"></dxo-filter-row>
+        <dxo-search-panel [visible]="true"></dxo-search-panel>
+        <dxo-group-panel [visible]="true"></dxo-group-panel>
+        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+        <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+        <dxo-paging [pageSize]="25"> </dxo-paging>
+        <dxo-pager
+            [visible]="true"
+            [displayMode]="'full'"
+            [showPageSizeSelector]="true"
+            [showInfo]="true"
+            [showNavigationButtons]="true"
+            [allowedPageSizes]="[10, 25, 50, 100]">
+        </dxo-pager>
+        
+        <!-- Equivalence Thead -->
+        <dxi-column dataField="visite" caption="Réunion" cellTemplate="visite_template"></dxi-column>
+        <dxi-column dataField="libelle" caption="Libellé" cellTemplate="libelle_template"></dxi-column>
+        <dxi-column dataField="date" caption="Date" cellTemplate="date_template"></dxi-column>
+        <dxi-column dataField="horaire" caption="Horaire" cellTemplate="horaire_template"></dxi-column>
+        <dxi-column dataField="status" caption="Statut" cellTemplate="status_template"></dxi-column>
+        <dxi-column dataField="created_ad" caption="Crée le" cellTemplate="created_ad_template"></dxi-column>
+        <dxi-column dataField="created_by" caption="Crée par" cellTemplate="created_by_template"></dxi-column>
+        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+        <!-- Equivalence Tbody -->
+        <div *dxTemplate="let cell of 'visite_template'">
+            <a href="javascript:void(0)" (click)="onShow('VISITE', cell.data?.visite)">{{cell.data?.visite?.libelle}}</a>
+        </div>
+        <div *dxTemplate="let cell of 'libelle_template'">{{ cell.data?.libelle }}</div>
+        <div *dxTemplate="let cell of 'date_template'">{{ cell.data?.date|date: 'dd/MM/yyyy' }}</div>
+
+        <div *dxTemplate="let cell of 'categorie_template'">
+            <span class="badge bg-primary ">{{cell.data?.categorie}}</span>
+        </div>
+        <div *dxTemplate="let cell of 'fin_template'">{{ cell.data?.dateF|date: 'dd/MM/yyyy' }}</div>
+        <div *dxTemplate="let cell of 'horaire_template'">
+            <div>Heure début: <span class="fw-bold">{{ cell.data?.heureD|date: 'HH:mm:ss' }}</span></div>
+            <div>Heure de fin: <span class="fw-bold">{{ cell.data?.heureF|date: 'HH:mm:ss' }}</span></div>
+        </div>
+        <div *dxTemplate="let cell of 'status_template'">
+            <div>Niveau: <span class="badge bg-{{onGetStatusBadgeColor(cell.data?.etatCourant?.etat)}}">{{cell.data?.etatCourant?.libelle}}</span></div>
+            <div>Etat: <span class="badge bg-{{onGetStatusBadgeColor(cell.data?.etatCourant?.etat)}}">{{cell.data?.etatCourant?.etat}}</span></div>
+        </div>
+        <div *dxTemplate="let cell of 'created_ad_template'">{{ cell.data?.createdAt|date: 'dd/MM/yyyy H:mm:ss' }}</div>
+        <div *dxTemplate="let cell of 'created_by_template'">{{ cell.data?.create }}</div>
+        <div *dxTemplate="let cell of 'actions_template'">
+            <div class="d-flex align-items-center gap-1">
+                <button type="button" title="Détails" tooltip="Détails" (click)="onShow('PV', cell.data)" class="btn btn-icon btn-{{theming.buttons.show}}">
+                    <i class="ri-eye-line"></i>
+                </button>
+                <button type="button" title="Modifier" tooltip="Modifier" (click)="onEdit(cell.data)" class="btn btn-icon btn-{{theming.buttons.edit}}">
+                    <i class="ri-edit-line"></i>
+                </button>
+                <button type="button" title="imprimer" tooltip="imprimer" (click)="onPrint(cell.data)" class="btn btn-icon btn-{{theming.buttons.printer}}">
+                    <i class="ph-printer"></i>
+                </button>
+                @if(!['VALIDE', 'REVISION'].includes(cell.data?.etatCourant?.etat)) {
+                    <button type="button" title="Supprimer" tooltip="Supprimer" (click)="onDelete(cell.data)" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                        <i class="ri-delete-bin-6-line"></i>
+                    </button>
+                }
+            </div>
+        </div>
+    </dx-data-grid>
+} @else {
+    <app-no-data></app-no-data>
+}

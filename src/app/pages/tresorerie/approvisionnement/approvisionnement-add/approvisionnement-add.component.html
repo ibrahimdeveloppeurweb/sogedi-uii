@@ -1,0 +1,160 @@
+<div class="modal-header p-3 bg-info-subtle">
+  <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+  <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div class="row mb-2">
+      <div class="section-subtitle text-white mb-2">INFORMATION SUR LA TRESORERIE EMETTRICE</div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="emettrice">Tresorerie: <span class="asterix mr-2">*</span></label>
+          <app-entity-finder [class]="'Tresorerie'" [namespace]="'Tresorerie'" [groups]="['emettrice']"
+            [required]="true" [disabled]="true" [selected]="selectedEmettrice">
+          </app-entity-finder>
+          <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors"> 
+            <div *ngIf="f['libelle'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="fondEmettrice">Fond: </label>
+          <input readonly type="text" class="form-control" [value]="tresorerie?.solde" placeholder="fond">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="gerantEmetter">Gérant: </label>
+          <input readonly type="text" class="form-control" [value]="tresorerie?.gerants[0]?.nom" placeholder="Gérant">
+        </div>
+      </div>
+    </div>
+    
+    <!-- <div class="row mt-3">
+      <div class="section-subtitle text-white mb-2">INFORMATION SUR LA TRESORERIE RECEPTRICE</div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="emettrice">Tresorerie: <span class="asterix mr-2">*</span></label>
+          
+          <ng-select id="receptrice" (change)="setEmettriceUuid($event)" class="custom" formControlName="receptrice"  [(ngModel)]="selectedReceptrice"
+                      [virtualScroll]="true" [ngClass]="{ 'is-invalid': f['receptrice'].errors, 'is-valid': f['receptrice'].valid }">
+                <ng-option *ngFor="let item of tresoreries" [value]="item.uuid">{{ item.libelle }}</ng-option>
+          </ng-select>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="fondEmettrice">Fond: </label>
+          <input readonly type="text" class="form-control" [value]="Emettrice?.solde" placeholder="fond">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="gerantEmetter">Gérant:</label>
+          <input readonly type="text" class="form-control" [value]="Emettrice?.gerants[0]?.nom" placeholder="Gérant">
+        </div>
+      </div>
+    </div> -->
+
+    <div class="row mt-3">
+      <div class="section-subtitle text-white mb-2">INFORMATION SUR L'APPROVISIONNEMENT</div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="libelle">Libellé: <span class="asterix mr-2">*</span></label>
+          <input type="text" formControlName="libelle" class="form-control"
+            [ngClass]="{ 'is-invalid': submit && f['libelle'].errors, 'is-valid': submit && f['libelle'].valid }"
+            placeholder="Libellé" id="libelle">
+          <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+            <div *ngIf="f['libelle'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="date">Date: <span class="asterix mr-2">*</span></label>
+          <input type="date" formControlName="date" class="form-control"
+            [ngClass]="{ 'is-invalid': submit && f['date'].errors, 'is-valid': submit && f['date'].valid }"
+            placeholder="Date" id="date">
+          <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+            <div *ngIf="f['date'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="montant">Montant: <span class="asterix mr-2">*</span></label>
+          <input type="text" [mask]="'separator'" formControlName="montant" class="form-control"
+            [ngClass]="{ 'is-invalid': submit && f['montant'].errors, 'is-valid': submit && f['montant'].valid }"
+            placeholder="Montant" id="montant">
+          <div class="invalid-feedback" *ngIf="submit && f['montant'].errors">
+            <div *ngIf="f['montant'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="mode">Mode: <span class="asterix mr-2">*</span></label>
+          <select class="form-control" id="mode" formControlName="mode"
+            [ngClass]="{ 'is-invalid': submit && f['mode'].errors, 'is-valid': submit && f['mode'].valid }">
+            <option *ngFor="let item of modeRow" [value]="item.value">{{item.label}}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="submit && f['mode'].errors">
+            <div *ngIf="f['mode'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4" *ngIf="f['mode'].value === 'CHEQUE' || f['mode'].value === 'MOBILE_MONEY' || f['mode'].value === 'VIREMENT'">
+        <div class="position-relative form-group">
+          <label for="source">{{f['mode'].value === 'CHEQUE' || f['mode'].value === 'VIREMENT' ? 'Banque': 'N°Telephone' }}: <span class="asterix mr-2">*</span></label>
+          <input type="text" formControlName="source" class="form-control"
+            [ngClass]="{ 'is-invalid': submit && f['source'].errors, 'is-valid': submit && f['source'].valid }"
+            placeholder="Source" id="source">
+          <div class="invalid-feedback" *ngIf="submit && f['source'].errors">
+            <div *ngIf="f['source'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4" *ngIf="f['mode'].value === 'CHEQUE' || f['mode'].value === 'MOBILE_MONEY' || f['mode'].value === 'VIREMENT'">
+        <div class="position-relative form-group">
+          <label for="numero">{{f['mode'].value === 'CHEQUE' ? 'N° Cheque' : f['mode'].value === 'VIREMENT' ? 'N°Virement' : 'N°Transaction'}}: <span class="asterix mr-2">*</span></label>
+          <input type="text" formControlName="numero" class="form-control"
+            [ngClass]="{ 'is-invalid': submit && f['numero'].errors, 'is-valid': submit && f['numero'].valid }"
+            placeholder="Numero" id="numero">
+          <div class="invalid-feedback" *ngIf="submit && f['numero'].errors">
+            <div *ngIf="f['numero'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-12">
+        <div class="position-relative form-group">
+          <label for="motif">Motif: <span class="asterix mr-2">*</span></label>
+          <textarea type="text" id="motif" class="form-control rounded-1" formControlName="motif"
+            [ngClass]="{ 'is-invalid': submit && f['motif'].errors, 'is-valid': submit && f['motif'].valid }"
+            placeholder="Motif"></textarea>
+          <div class="invalid-feedback" *ngIf="submit && f['motif'].errors">
+            <div *ngIf="f['motif'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="m-0">
+  <div class="p-3">
+    <div>
+      <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+    </div>
+    <div class="d-flex justify-content-end">
+      <button (click)="onClose()" type="button" class="btn btn-secondary me-2" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning me-2">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+        <i class="ion-md-save"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</form>

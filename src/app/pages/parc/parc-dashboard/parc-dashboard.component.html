@@ -1,0 +1,733 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs *ngIf="dashboardG" title="Tableau de bord PARC-AUTO" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="card bg-white shadow">
+    <div class="card-body py-0">
+        <div class="d-flex justify-content-between align-items-center p-3">
+            <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">TABLEAU DE BORD PARC-AUTO</h5>
+            <div class="d-flex align-items-center gap-1">
+                <button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                    <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                </button>
+            </div>
+        </div>
+        <div [collapse]="!filterCollapsed" class="p-0">
+            <app-search class="py-0 my-0" style="margin-bottom:4px;padding-bottom:0;color:#ffff"
+                [type]="true" 
+                [inputs]="inputs" 
+                [typeRow]="typeRow" 
+                (filterEvent)="onFilter($event)"
+                (typeEvent)="onChangeLoad($event)">
+            </app-search>
+        </div>
+    </div>
+</div>
+
+
+<div class="row" *ngIf="type ==='VEHICULE'">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="avatar-sm float-end">
+                    <div class="avatar-title bg-primary-subtle text-primary fs-3xl rounded">
+                        <i class="ri-roadster-fill"></i>
+                    </div>
+                </div>
+                <b class="fs-md text-uppercase text-muted mb-0">Nombre total de véhicules</b>
+                <h4 class="my-4"><span class="counter-value" [countUp]="widget?.vehicule?.total || 0" [options]="option"></span></h4>
+                <b class="text-success fs-sm mb-0">
+                    <i class="bi bi-arrow-up me-1"></i> Véhicules actifs
+                </b>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="avatar-sm float-end">
+                    <div class="avatar-title bg-primary-subtle text-primary fs-3xl rounded">
+                        <i class="ri-truck-fill"></i>
+                    </div>
+                </div>
+                <b class="fs-md text-uppercase text-muted mb-0">Age moyen</b>
+                <h4 class="my-4"><span class="counter-value" [countUp]="widget?.vehicule?.ageAnnee" [options]="option"></span> an(s)</h4>
+                <b class="text-success fs-sm mb-0">
+                    <i class="bi bi-arrow-up me-1"></i> Véhicules âgés actifs
+                </b>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="avatar-sm float-end">
+                    <div class="avatar-title bg-primary-subtle text-primary fs-3xl rounded">
+                        <i class="ri-pin-distance-fill"></i>
+                    </div>
+                </div>
+                <b class="fs-md text-uppercase text-muted mb-0">Distance parcourue</b>
+                <h4 class="my-4"><span class="counter-value" [countUp]="widget?.vehicule?.totalDistance || 0" [options]="option"></span></h4>
+                <b class="text-success fs-sm mb-0">
+                    <i class="bi bi-arrow-up me-1"></i> Distances actifs
+                </b>
+            </div>
+        </div>
+    </div>
+    <!--2ème etage-->
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="bold m-0 p-0">Coût total des assurances</div>
+              <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                  <span class="text-warning">{{widget?.vehicule?.totalAssurance | number}}</span>
+                  <small class="text-muted ml-2"> XOF</small>
+                </h5>
+              </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+              <i class="ri-coin-fill"></i>
+            </div>
+          </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="bold m-0 p-0">Coût total des vidanges</div>
+              <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                  <span class="text-warning">{{widget?.vehicule?.totalVidange | number}}</span>
+                  <small class="text-muted ml-2"> XOF</small>
+                </h5>
+              </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+              <i class="ri-coin-fill"></i>
+            </div>
+          </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="bold m-0 p-0">Coût total des visites</div>
+              <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                  <span class="text-warning">{{widget?.vehicule?.totalVisite | number}}</span>
+                  <small class="text-muted ml-2"> XOF</small>
+                </h5>
+              </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+              <i class="ri-coin-fill"></i>
+            </div>
+          </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="bold m-0 p-0">Coût total des réparations</div>
+              <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                  <span class="text-warning">{{widget?.vehicule?.totalReparation | number}}</span>
+                  <small class="text-muted ml-2"> XOF</small>
+                </h5>
+              </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+              <i class="ri-coin-fill"></i>
+            </div>
+          </div>
+        </div>
+    </div>
+    <div class="col-xxl-3 col-lg-6">
+        <div class="card card-height-100">
+            <div class="card-header align-items-center d-flex">
+                <h4 class="card-title mb-0 flex-grow-1">Disponibitlité des véhicules du parc auto</h4>
+            </div>
+            <div class="card-body">
+                <div id="contract_chart" class="apex-charts" dir="ltr">
+                    <apx-chart 
+                        [chart]="{type: 'pie', height: '280'}" 
+                        [colors]="['#1bc943', '#f4772e', '#3b3e66', '#d1d2db', '#ec0d07', '#3c44b1']"
+                        [labels]="['DISPONIBLES', 'INDISPONIBLES', 'MISSIONS', 'EN PANNE', 'OCCUPES', 'REFORMES']" 
+                        [series]="[widget?.vehicule?.disponibles || 0, widget?.vehicule?.indisponibles || 0, widget?.vehicule?.missions || 0, widget?.vehicule?.pannes || 0, widget?.vehicule?.occupes || 0, widget?.vehicule?.reformes || 0]" 
+                        [legend]="{
+                            show: true,
+                            position: 'bottom',
+                            horizontalAlign: 'center'
+                        }"
+                        [dataLabels]="{enabled: true, style: {fontSize: '12px'}}">
+                    </apx-chart>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xxl-9">
+        <div class="card card-height-100">
+            <div class="card-header align-items-center d-flex">
+                <h4 class="card-title mb-0 flex-grow-1">Liste des véhicules</h4>
+                <div class="flex-shrink-0">
+                    <span class="badge bg-warning-subtle text-warning">{{widget?.vehicule?.total || 0}} demandes</span>
+                </div>
+            </div>
+            <!--<tr *ngFor="let item of widget?.vehicule?.tout" class="cursor-pointer">
+                <td></td>
+                <td>{{item?.parc?.title}}</td>
+                <td class="align-middle">
+                    <p class="m-0 d-inline-block align-middle font-16">
+                        <span class="text-primary">{{item?.immatriculation}}</span>
+                        <br /> Marque: {{item?.marque}}
+                    </p>
+                </td>
+                <td>{{item?.modele}}</td>
+                <td>{{item?.serie?.libelle}}</td>
+                <td>
+                    <span class="badge" [ngClass]="{
+                        'bg-success text-white' : item?.etat === 'DISPONIBLE',
+                        'bg-dark text-white' : item?.etat === 'REFORMES',
+                        'bg-danger text-white' : item?.etat === 'REPARATION' || item?.etat === 'EN PANNE',
+                        'bg-warning text-dark' : item?.etat === 'MISSION' || item?.etat === 'OCCUPE'
+                    }">{{item?.etat}}</span>
+                </td>
+            </tr>-->
+            <div class="card-body">
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-borderless table-centered align-middle table-nowrap mb-0" style="min-width: 600px;">
+                        <thead class="text-muted table-light" style="position: sticky; top: 0; background: #f8f9fa; z-index: 1;">
+                            <tr>
+                                <!--<th scope="col">N°</th>-->
+                                <th scope="col">AFFECTATION</th>
+                                <th scope="col">MARQUE</th>
+                                <th scope="col">IMMATRICULATION</th>
+                                <th scope="col">MISE EN CIRCULATION</th>
+                                <th scope="col">LOCALISATION</th>
+                                <th scope="col">N°CHASSIS</th>
+                                <th style="width: 150px;">ETAT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            
+                            <tr *ngFor="let item of widget?.vehicule?.tout" class="cursor-pointer">
+                                <!--<td>{{i + 1}}</td>-->
+                                <td>{{item?.affectation || item?.parc?.libelle || item?.parc?.title}}</td>
+                                <td>{{item?.marque}}</td>
+                                <td>{{item?.immatriculation}}</td>
+                                <td>{{item?.date | date:'dd/MM/yyyy'}}</td>
+                                <td>{{item?.parc?.libelle || item?.parc?.title}}</td>
+                                <td>{{item?.chassis}}</td>
+                                <td>
+                                    <span class="badge" [ngClass]="{
+                                        'bg-success text-white' : item?.etat === 'DISPONIBLE',
+                                        'bg-dark text-white' : item?.etat === 'REFORMES',
+                                        'bg-danger text-white' : item?.etat === 'REPARATION' || item?.etat === 'EN PANNE',
+                                        'bg-warning text-dark' : item?.etat === 'MISSION' || item?.etat === 'OCCUPE'
+                                    }">{{item?.etat}}</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div *ngIf="widget?.vehicule?.tout.length === 0" class="text-center py-4">
+                        <div class="avatar-sm mx-auto mb-3">
+                            <div class="avatar-title bg-light text-muted rounded-circle">
+                                <i class="ti ti-file-x"></i>
+                            </div>
+                        </div>
+                        <b class="text-muted">Aucune demande d'explication</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row" *ngIf="type ==='ASSURANCE'">
+   <!--2ème etage-->
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Coût total des assurances</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.assurance?.totalMontant | number}}</span>
+                <small class="text-muted ml-2"> XOF</small>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-coin-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Assurance actives</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.assurance?.actifs | number}}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-folder-shield-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Assurance inactives</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.assurance?.inactifs | number}}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-folder-info-line"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Assurances expirées</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.assurance?.expires || 0 }}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-folder-forbid-line"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-xxl-12">
+        <div class="card card-height-100">
+            <div class="card-header align-items-center d-flex">
+                <h4 class="card-title mb-0 flex-grow-1">Liste des assurances</h4>
+                <div class="flex-shrink-0">
+                    <span class="badge bg-warning-subtle text-warning">{{widget?.assurance?.total || 0}} assurances</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-borderless table-centered align-middle table-nowrap mb-0" style="min-width: 600px;">
+                        <thead class="text-muted table-light" style="position: sticky; top: 0; background: #f8f9fa; z-index: 1;">
+                            <tr>
+                                <th scope="col">MONTANT</th>
+                                <th scope="col">COMPAGNIE</th>
+                                <th scope="col">EXPIRE LE</th>
+                                <th scope="col">ETAT</th>
+                                <th>NOMBRE DE VEHICULES</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of widget?.assurance?.tout" [routerLink]="">
+                                <td>{{item?.montant | number}}</td>
+                                <td>{{item?.compagnie?.nom}}</td>
+                                <td>{{item?.dateF | date: "d MMMM y "}}</td>
+                                <td>
+                                  <span class="badge" [ngClass]="{
+                                      'bg-success text-white' : item?.etat === 'ACTIF',
+                                      'bg-warning text-dark' : item?.etat === 'INACTIF',
+                                      'bg-danger text-white' : item?.etat === 'EXPIRE'
+                                  }">{{item?.etat}}</span>
+                                </td>
+                                <td>{{item?.vehicules?.length}} </td>
+                              </tr>
+                        </tbody>
+                    </table>
+                    <div *ngIf="widget?.assurance?.tout.length === 0" class="text-center py-4">
+                        <div class="avatar-sm mx-auto mb-3">
+                            <div class="avatar-title bg-light text-muted rounded-circle">
+                                <i class="ti ti-file-x"></i>
+                            </div>
+                        </div>
+                        <b class="text-muted">Aucune assurance trouvé</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> 
+</div>
+
+<div class="row" *ngIf="type ==='VISITE'">
+    <!--2ème etage-->
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Coût total des visites</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.visite?.totalMontant | number}}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-coin-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Visites actives</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.visite?.actifs | number}}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class=" ri-file-upload-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Visites inactives</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.visite?.inactifs | number}}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-file-warning-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Visites expirées</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.visite?.expires || 0 }}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-file-forbid-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-xxl-12">
+        <div class="card card-height-100">
+            <div class="card-header align-items-center d-flex">
+                <h4 class="card-title mb-0 flex-grow-1">Liste des visites</h4>
+                <div class="flex-shrink-0">
+                    <span class="badge bg-warning-subtle text-warning">{{widget?.visite?.total || 0}} visites</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-borderless table-centered align-middle table-nowrap mb-0" style="min-width: 600px;">
+                        <thead class="text-muted table-light" style="position: sticky; top: 0; background: #f8f9fa; z-index: 1;">
+                            <tr>
+                                <th scope="col">N° DE LA VISITE</th>
+                                <th scope="col">VEHICULE</th>
+                                <th scope="col">A RENOUVELER LE</th>
+                                <th scope="col">MONTANT</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of widget?.visite?.tout" [routerLink]="">
+                                <td>{{item?.numero}}</td>
+                                <td>{{item?.vehicule?.immatriculation}} {{item?.vehicule?.detail}}</td>
+                                <td>{{item?.dateRen | date: "d MMMM y "}}</td>
+                                <td>{{item?.facture?.montant | number}} XOF</td>
+                                <td>
+                                  <span class="badge" [ngClass]="{
+                                      'bg-success text-white' : item?.etat === 'ACTIF',
+                                      'bg-warning text-dark' : item?.etat === 'INACTIF',
+                                      'bg-danger text-white' : item?.etat === 'EXPIRE'
+                                  }">{{item?.etat}}</span>
+                                </td>
+                              </tr>
+                        </tbody>
+                    </table>
+                    <div *ngIf="widget?.visite?.tout.length === 0" class="text-center py-4">
+                        <div class="avatar-sm mx-auto mb-3">
+                            <div class="avatar-title bg-light text-muted rounded-circle">
+                                <i class="ti ti-file-x"></i>
+                            </div>
+                        </div>
+                        <b class="text-muted">Aucune visite trouvé</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> 
+</div>
+
+<div class="row" *ngIf="type ==='VIDANGE'">
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Coût total des vidanges</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.vidange?.totalMontant | number}}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-coin-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Vidange actives</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.vidange?.actifs | number}}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-coin-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Vidange inactives</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.vidange?.inactifs | number}}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-coin-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Vidanges expirées</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.vidange?.expires || 0 }}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-coin-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-xxl-12">
+        <div class="card card-height-100">
+            <div class="card-header align-items-center d-flex">
+                <h4 class="card-title mb-0 flex-grow-1">Liste des vidanges</h4>
+                <div class="flex-shrink-0">
+                    <span class="badge bg-warning-subtle text-warning">{{widget?.vidange?.total || 0}} vidanges</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-borderless table-centered align-middle table-nowrap mb-0" style="min-width: 600px;">
+                        <thead class="text-muted table-light" style="position: sticky; top: 0; background: #f8f9fa; z-index: 1;">
+                            <tr>
+                                <th scope="col">N° DE LA VIDANGE</th>
+                                <th scope="col">VEHICULE</th>
+                                <th scope="col">A RENOUVELER LE</th>
+                                <th scope="col">MONTANT</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of widget?.vidange?.tout" [routerLink]="">
+                                <td>{{item?.numero}}</td>
+                                <td>{{item?.vehicule?.immatriculation}} {{item?.vehicule?.detail}}</td>
+                                <td>{{item?.dateRen | date: "d MMMM y "}}</td>
+                                <td>{{item?.facture?.montant | number}} XOF</td>
+                                <td>
+                                  <span class="badge" [ngClass]="{
+                                      'bg-success text-white' : item?.etat === 'ACTIF',
+                                      'bg-warning text-dark' : item?.etat === 'INACTIF',
+                                      'bg-danger text-white' : item?.etat === 'EXPIRE'
+                                  }">{{item?.etat}}</span>
+                                </td>
+                              </tr>
+                        </tbody>
+                    </table>
+                    <div *ngIf="widget?.vidange?.tout.length === 0" class="text-center py-4">
+                        <div class="avatar-sm mx-auto mb-3">
+                            <div class="avatar-title bg-light text-muted rounded-circle">
+                                <i class="ti ti-file-x"></i>
+                            </div>
+                        </div>
+                        <b class="text-muted">Aucune vidange trouvé</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row" *ngIf="type ==='CHAUFFEUR'">
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Tous les chauffeurs</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.chauffeur?.total || 0}}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-coin-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Disponibles</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.chauffeur?.disponibles || 0}}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-coin-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">Indisponibles</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.chauffeur?.indisponibles || 0}}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-coin-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+            <div class="bold m-0 p-0">En mission</div>
+            <div class="bold mt-3 p-0">
+                <h5 class="mb-0">
+                <span class="text-warning">{{widget?.chauffeur?.missions || 0 }}</span>
+                </h5>
+            </div>
+            </div>
+            <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="ri-coin-fill"></i>
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-xxl-12">
+        <div class="card card-height-100">
+            <div class="card-header align-items-center d-flex">
+                <h4 class="card-title mb-0 flex-grow-1">Liste des chauffeurs</h4>
+                <div class="flex-shrink-0">
+                    <span class="badge bg-warning-subtle text-warning">{{widget?.chauffeur?.total || 0}} chauffeurs</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-borderless table-centered align-middle table-nowrap mb-0" style="min-width: 600px;">
+                        <thead class="text-muted table-light" style="position: sticky; top: 0; background: #f8f9fa; z-index: 1;">
+                            <tr>
+                                <th scope="col">MATRICULE</th>
+                                <th scope="col">NOM</th>
+                                <th scope="col">PERMIS</th>
+                                <th scope="col">VEHICULE</th>
+                                <th>DISPONIBILITE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of widget?.chauffeur?.tout" [routerLink]="">
+                                <td>{{item?.agent?.matricule}}</td>
+                                <td>{{item?.agent?.nom}}</td>
+                                <td>{{item?.permis}}</td>
+                                <td class="align-middle">
+                                    <p class="m-0 d-inline-block align-middle font-16">
+                                        <span class="text-primary">{{item?.vehicule?.immatriculation}}</span>
+                                        <br /> Marque: {{item?.vehicule?.marque}}
+                                    </p>
+                                </td>
+                                <td>
+                                  <span class="badge" [ngClass]="{
+                                      'bg-success text-white' : item?.disponibilite === 'DISPONIBLE',
+                                      'bg-warning text-dark' : item?.disponibilite === 'INDISPONIBLE',
+                                      'bg-danger text-white' : item?.disponibilite === 'MISSION'
+                                  }">{{item?.disponibilite}}</span>
+                                </td>
+                              </tr>
+                        </tbody>
+                    </table>
+                    <div *ngIf="widget?.chauffeur?.tout.length === 0" class="text-center py-4">
+                        <div class="avatar-sm mx-auto mb-3">
+                            <div class="avatar-title bg-light text-muted rounded-circle">
+                                <i class="ti ti-file-x"></i>
+                            </div>
+                        </div>
+                        <b class="text-muted">Aucune chauffeur trouvé</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

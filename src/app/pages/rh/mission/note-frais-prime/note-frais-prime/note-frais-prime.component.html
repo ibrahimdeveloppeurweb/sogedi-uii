@@ -1,0 +1,90 @@
+
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+<form autocomplete="off" [formGroup]="form">
+  <div class="modal-body">
+     <div formArrayName="primes">
+          <div class="row">
+            <div class="col-md-3 mb-2">
+              <label for="participant">Participant</label>
+            </div>
+            <div class="col mb-2">
+              <label for="responsabilite">Responsabilité: </label>
+            </div>
+            <div class="col mb-2">
+              <label for="prime">Prime/jour: </label>
+            </div>
+            <div class="col-md-1 mb-2">
+              <label for="jour">Nbre jour(s): </label>
+            </div>
+            <div class="col mb-2">
+              <label for="forfait">Forfait: </label>
+            </div>
+            <div class="col mb-2">
+              <label for="retenu">Retenu: </label>
+            </div>
+            <div class="col mb-2">
+              <label for="total">Montat total: </label>
+            </div>
+          </div>
+          <div class="row" *ngFor="let item of primes.controls; let i=index" [formGroupName]="i">
+            <div class="col-md-3 mb-2">
+              <div class="position-relative form-group">
+                <input type="text" id="nom" formControlName="nom" class="form-control text-center" readonly>
+              </div>
+            </div>
+            <div class="col mb-2">
+              <input type="text" id="responsabilite" formControlName="responsabilite" class="form-control" readonly>
+            </div>
+            <div class="col mb-2">
+              <input type="text" id="montantU" formControlName="montantU" class="form-control" readonly>
+            </div>
+            <div class="col-md-1 mb-2">
+              <input type="number" id="nbJ" formControlName="nbJ" class="form-control" readonly>
+            </div>
+            <div class="col mb-2">
+              <input type="number" id="forfait" min="0" (ngModelChange)="onCalcul(item)" formControlName="forfait"
+                class="form-control">
+            </div>
+            <div class="col mb-2">
+              <input type="number" id="retenu" min="0" (ngModelChange)="onCalcul(item)" formControlName="retenu"
+                class="form-control">
+            </div>
+            <div class="col mb-2">
+              <input type="text" id="montant" formControlName="montant" class="form-control" placeholder="Total" readonly>
+            </div>
+          </div>
+      </div>
+      <div class="border rounded p-2 mt-3">
+          <div class="d-flex justify-content-between align-items-center rounded-sm p-2 bg-light">
+              <h3 class="m-0">TOTAL :</h3>
+              <div class="d-flex justify-content-between align-items-center">
+                  <div class="bold text-success"><h3 class="m-0">{{ f['montant'].value }}</h3></div>
+                  <div class="text-muted ml-3"><h3 class="m-0">XOF</h3></div>
+              </div>
+          </div>
+      </div>
+    
+  </div>
+<hr class="my-3" />
+  <div class="d-flex justify-content-between align-items-center modal-footer">
+    <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+        <i class="ri-close-circle-line"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+        <i class="ri-brush-line"></i> Vider
+      </button>
+      <button (click)="onConfirm()" type="submit" class="btn btn-primary m-1">
+        <i class="ri-save-line"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+
+</form>
+
+

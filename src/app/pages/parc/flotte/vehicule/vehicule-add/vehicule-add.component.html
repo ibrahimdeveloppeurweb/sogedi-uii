@@ -1,0 +1,360 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<form autocomplete="off" [formGroup]="form">
+    <div class="modal-body p-0">
+        <div class="d-flex p-3 align-items-center border-bottom">
+        <ng-container *ngFor="let s of [1, 2]; let last = last">
+            <div class="d-flex align-items-center">
+            <div class="rounded-circle border fw-bold me-2 d-flex justify-content-center align-items-center"
+                [ngClass]="step === s ? 'bg-primary text-white' : 'bg-light text-muted'"
+                style="width: 35px; height: 35px; cursor: pointer;"
+                (click)="step = s">
+                {{ s }}
+            </div>
+            <span class="me-3" style="cursor: pointer;" (click)="step = 1">
+                <ng-container *ngIf="s === 1">Informations générales</ng-container>
+                <ng-container *ngIf="s === 2">Documents</ng-container>
+            </span>
+            <span *ngIf="!last" class="mx-2 fs-4 text-muted">→</span>
+            </div>
+        </ng-container>
+        </div>
+        <!-- Etape 1 -->
+        <div [hidden]="step !== 1">
+            <div class="p-3">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                Renseigner les informations générales
+                </h6>
+                <div class="row g-3 my-1 mb-4">
+                    <div class="col-md-3">
+                        <label class="form-label">Type d'usage <span class="text-danger">*</span></label>
+                        <ng-select
+                            [items]="types"
+                            bindLabel="label"
+                            bindValue="value"
+                            placeholder="Sélectionnez un type"
+                            formControlName="type"
+                            [clearable]="false"
+                            [ngClass]="{ 'is-invalid': submit && f['type'].errors }">
+                        </ng-select>
+                        <div class="invalid-feedback" *ngIf="submit && f['type'].errors">
+                            {{ validation.required }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-3" *ngIf="f['type'].value !== 'LOCATION'">
+                        <label class="block font-medium mb-1">Catégorie</label>
+                        <ng-select
+                            [items]="categories"
+                            bindLabel="libelle"
+                            bindValue="uuid"
+                            placeholder="Sélectionner une catégorie"
+                            formControlName="categorie"
+                            [clearable]="true">
+                        </ng-select>
+                    </div>
+
+                    <div class="col-md-3" *ngIf="f['type'].value !== 'LOCATION'">
+                        <label class="block font-medium mb-1">Parc <span class="text-danger">*</span></label>
+                        <ng-select
+                            [items]="parcs"
+                            bindLabel="libelle"
+                            bindValue="uuid"
+                            placeholder="Sélectionner un parc"
+                            formControlName="parc"
+                            [disabled]="type"
+                            [clearable]="false"
+                            [ngClass]="{ 'is-invalid': submit && f['parc'].errors }">
+                        </ng-select>
+                        <div class="invalid-feedback" *ngIf="submit && f['parc'].errors">
+                            <div *ngIf="f['parc'].errors['required']">{{validation.required}}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3" *ngIf="f['type'].value !== 'LOCATION'">
+                        <label class="block font-medium mb-1">Marque <span class="text-danger">*</span></label>
+                        <ng-select
+                            [items]="marques"
+                            bindLabel="libelle"
+                            bindValue="uuid"
+                            placeholder="Sélectionner une marque"
+                            formControlName="marque"
+                            [clearable]="false"
+                            [ngClass]="{ 'is-invalid': submit && f['marque'].errors }">
+                        </ng-select>
+                        <div class="invalid-feedback" *ngIf="submit && f['marque'].errors">
+                            <div *ngIf="f['marque'].errors['required']">{{validation.required}}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                       <label class="block font-medium mb-1">Type<span class="text-danger">*</span></label>
+                       <ng-select
+                        [items]="modeles"
+                        bindLabel="libelle"
+                        bindValue="uuid"
+                        placeholder="Sélectionner un type"
+                        formControlName="modele"
+                        [clearable]="false"
+                        [ngClass]="{ 'is-invalid': submit && f['modele'].errors }">
+                        </ng-select>
+                        <div class="invalid-feedback" *ngIf="submit && f['modele'].errors">
+                            <div *ngIf="f['modele'].errors['required']">{{validation.required}}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="block font-medium mb-1">Série</label>
+                        <ng-select
+                        [items]="series"
+                        bindLabel="libelle"
+                        bindValue="uuid"
+                        placeholder="Sélectionner une série"
+                        formControlName="serie"
+                        [clearable]="true">
+                        </ng-select>
+                    </div>
+
+                        <div class="col-md-3">
+                            <div class="position-relative form-group">
+                                <label for="immatriculation">Immatriculation <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="immatriculation" formControlName="immatriculation" [disabled]="type"
+                                    placeholder="Immatriculation"
+                                    [ngClass]="{ 'is-invalid': submit && f['immatriculation'].errors, 'is-valid': submit && f['immatriculation'].valid }">
+                                <div class="invalid-feedback" *ngIf="submit && f['immatriculation'].errors">
+                                    <div *ngIf="f['immatriculation'].errors['required']">{{validation.required}}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="position-relative form-group">
+                                <label for="chassis">N° du chassis<span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="chassis" formControlName="chassis" [disabled]="type"
+                                    placeholder="N° du chassis"
+                                    [ngClass]="{ 'is-invalid': submit && f['chassis'].errors, 'is-valid': submit && f['chassis'].valid }">
+                                <div class="invalid-feedback" *ngIf="submit && f['chassis'].errors">
+                                    <div *ngIf="f['chassis'].errors['required']">{{validation.required}}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="position-relative form-group">
+                                <label for="carte">N° de la carte grise <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="carte" formControlName="carte" [disabled]="type"
+                                    placeholder="N° de la carte grise"
+                                    [ngClass]="{ 'is-invalid': submit && f['carte'].errors, 'is-valid': submit && f['carte'].valid }">
+                                <div class="invalid-feedback" *ngIf="submit && f['carte'].errors">
+                                    <div *ngIf="f['carte'].errors['required']">{{validation.required}}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3" *ngIf="f['type'].value != 'LOCATION'">
+                            <div class="position-relative form-group">
+                            <label for="date">Date d'acquisition <span class="text-danger">*</span></label>
+                            <div class="input-group input-group">
+                            <input type="date" id="date" formControlName="date" class="form-control bg-transparent"
+                                [ngClass]="{ 'is-invalid': submit && f['date'].errors, 'is-valid': submit && f['date'].valid }">
+
+                                <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+                                <div *ngIf="f['date'].errors['required']">{{validation.required}}</div>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="position-relative form-group">
+                            <label for="carburant">Carburant <span class="text-danger">*</span></label>
+                            <ng-select
+                                [items]="carburants"
+                                bindLabel="libelle"
+                                bindValue="uuid"
+                                placeholder="Sélectionner un carburant"
+                                formControlName="carburant"
+                                [disabled]="type"
+                                [clearable]="false"
+                                [ngClass]="{ 'is-invalid': submit && f['carburant'].errors }">
+                            </ng-select>
+                            <div class="invalid-feedback" *ngIf="submit && f['carburant'].errors">
+                                <div *ngIf="f['carburant'].errors['required']">{{validation.required}}</div>
+                            </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="position-relative form-group">
+                            <label for="couleur">Couleur <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="couleur" formControlName="couleur" placeholder="Couleur" [disabled]="type"
+                                [ngClass]="{ 'is-invalid': submit && f['couleur'].errors, 'is-valid': submit && f['couleur'].valid }">
+                            <div class="invalid-feedback" *ngIf="submit && f['couleur'].errors">
+                                <div *ngIf="f['couleur'].errors['required']">{{validation.required}}</div>
+                            </div>
+                            </div>               
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group position-relative">
+                                <label for="place">Nombre de places <span class="text-danger">*</span></label>
+                                <input type="number" min="0" class="form-control" id="place" formControlName="place"
+                                placeholder="Nombre de places"
+                                [ngClass]="{ 'is-invalid': submit && f['place'].errors, 'is-valid': submit && f['place'].valid }">
+                                <div class="invalid-feedback" *ngIf="submit && f['place'].errors">
+                                <div *ngIf="f['place'].errors['required']">{{ validation.required }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3"  *ngIf="f['type'].value === 'LOCATION'">                            
+                            <div class="form-group position-relative">
+                                <label for="cout">Coût utilisation (par jour) <span class="asterix mr-2">*</span></label>
+                                <input type="number" min="0" class="form-control" id="cout" formControlName="cout"
+                                placeholder="Coût utilisation (par jour)"
+                                [ngClass]="{ 'is-invalid': submit && f['cout'].errors, 'is-valid': submit && f['cout'].valid }">
+                                <div class="invalid-feedback" *ngIf="submit && f['cout'].errors">
+                                <div *ngIf="f['cout'].errors['required']">{{ validation.required }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3" *ngIf="f['type'].value !== 'LOCATION'">
+                            <div class="form-group position-relative">
+                                <label for="kilometrage">Kilométrage compteur (Km/h) <span class="asterix mr-2">*</span></label>
+                                <input type="number" min="0" class="form-control" id="kilometrage" formControlName="kilometrage"
+                                placeholder="Kilométrage compteur"
+                                [ngClass]="{ 'is-invalid': submit && f['kilometrage'].errors, 'is-valid': submit && f['kilometrage'].valid }">
+                                <div class="invalid-feedback" *ngIf="submit && f['kilometrage'].errors">
+                                <div *ngIf="f['kilometrage'].errors['required']">{{ validation.required }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group position-relative">
+                                <label for="conso">Consommation / 100 KM <span class="asterix mr-2">*</span></label>
+                                <input type="number" min="0" class="form-control" id="conso" formControlName="conso"
+                                placeholder="Consommation"
+                                [ngClass]="{ 'is-invalid': submit && f['conso'].errors, 'is-valid': submit && f['conso'].valid }">
+                                <div class="invalid-feedback" *ngIf="submit && f['conso'].errors">
+                                <div *ngIf="f['conso'].errors['required']">{{ validation.required }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3" *ngIf="f['type'].value !== 'LOCATION'">
+                            <label for="annee">Année du véhicule <span class="asterix mr-2">*</span></label>
+                            <input (onShown)="onOpenCalendar($event)" type="text" bsDatepicker
+                                [bsConfig]="{ containerClass: 'theme-primary', isAnimated: true, dateInputFormat: 'YYYY' }"
+                                [daysDisabled]="[6,0]" id="annee" formControlName="annee" class="form-control"
+                                placeholder="Année du véhicule"
+                                [ngClass]="{ 'is-invalid': submit && f['date'].errors, 'is-valid': submit && f['date'].valid }">                                
+
+                            <div class="invalid-feedback" *ngIf="submit && f['annee'].errors">
+                               <div *ngIf="f['annee'].errors['required']">{{ validation.required }}</div>
+                            </div>
+                        </div>
+
+                         <div class="col-md-3" *ngIf="f['type'].value !== 'LOCATION'">
+                            <label for="dateMiseC">Date de mise en circulation <span class="asterix mr-2">*</span></label>
+                            <input type="date" id="dateMiseC" formControlName="dateMiseC" class="form-control"
+                                placeholder="Date de mise en circulation">                                
+                            <div class="invalid-feedback" *ngIf="submit && f['dateMiseC'].errors">
+                               <div *ngIf="f['dateMiseC'].errors['required']">{{ validation.required }}</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3" *ngIf="f['type'].value !== 'LOCATION'">
+                        <div class="form-group position-relative">
+                            <label for="agent">Agent</label>
+                            <ng-select
+                                [items]="agents"
+                                bindLabel="nom"
+                                bindValue="uuid"
+                                placeholder="Sélectionner un agent"
+                                formControlName="agent"
+                                [clearable]="true">
+                            </ng-select>
+                        </div>
+                        </div>
+
+                        <div class="col-md-3" *ngIf="f['type'].value === 'LOCATION'">
+                            <label class="block font-medium mb-1">Chauffeur <span class="text-danger">*</span></label>
+                            <input class="form-input" formControlName="nomChauffeur" type="text" placeholder="Nom & prénom">
+                        </div>
+                        <div class="col-md-3" *ngIf="f['type'].value !== 'LOCATION'">
+                            <label class="block font-medium mb-1">Chauffeur</label>
+                            <ng-select
+                                [items]="chauffeurs"
+                                bindLabel="title"
+                                bindValue="uuid"
+                                placeholder="Sélectionner un chauffeur"
+                                formControlName="chauffeur"
+                                [clearable]="true">
+                            </ng-select>
+                        </div>
+                        <div class="col-md-3" *ngIf="edit && f['type'].value !== 'LOCATION'">
+                            <label class="block font-medium mb-1">Etat</label>
+                            <ng-select
+                                [items]="disponibiliteRow"
+                                bindLabel="label"
+                                bindValue="value"
+                                placeholder="Sélectionner un état"
+                                formControlName="etat"
+                                [clearable]="true">
+                            </ng-select>
+                        </div>
+                </div>
+                <hr class="my-3" />
+                <div class="justify-content-end py-2 d-flex"  *ngIf="f['type'].value != 'LOCATION'">
+                    <button (click)="goToNextStep()"[disabled]="form.invalid" class="btn btn-subtle-primary" type="button">
+                        Suivant <i class="ri-arrow-right-line ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Etape 2 -->
+        <div [hidden]="step !== 2">
+            <div class="p-3">
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                    Photo véhicule et carte grise
+                    </h6>
+                    <div class="row g-3 my-1 mb-4">
+                    <br>
+                        <div class="row">
+                        <div class="col-md-4">
+                            <app-file-upload [file]="file" [inFile]="inFile"></app-file-upload>
+                        </div>
+                        <div class="col-md-8">
+                            <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                        </div>
+                        </div>
+                    <hr class="my-3" />
+                    <div class="d-flex justify-content-between align-items-center px-4 py-3">
+                        <button type="button" (click)="goToPreviousStep()" class="btn btn-primary d-flex align-items-center" [disabled]="step === 1">
+                        <i class="ri-arrow-left-line me-2"></i> Précédent
+                        </button>
+                    </div>  
+                </div>  
+            </div>        
+        </div>
+        <hr class="my-3" />
+        <div class="d-flex justify-content-between align-items-center modal-footer">
+            <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+            <div>
+            <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            <button (click)="form.reset()"type="button" class="btn btn-warning m-1">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+            <button (click)="onSubmit()" type="submit" class="btn btn-primary m-1">
+                <i class="ri-save-line"></i> Enregistrer
+            </button>
+            </div>
+        </div>
+    </div>
+</form>

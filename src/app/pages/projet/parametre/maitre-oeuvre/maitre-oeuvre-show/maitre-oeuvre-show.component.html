@@ -1,0 +1,46 @@
+<div class="modal-header p-3 bg-info-subtle border-bottom">
+    <h5 class="modal-title" id="exampleModalLabel">{{maitre.libelle}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<div class="modal-body">
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item px-0">
+            <div>
+                <span>Nom:</span>
+                <span class="fw-bold ms-1 text-muted">{{maitre.libelle}}</span>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div>
+                <span>créé le:</span>
+                <span class="fw-bold ms-1 text-muted">{{maitre.createdAt|date: "d MMMM y hh:m:s" : '' : 'fr-FR'}}</span>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div>
+                <span>créé par:</span>
+                <span class="fw-bold ms-1 text-muted">{{maitre.create}}</span>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div>
+                <span>Modifié le:</span>
+                <span class="fw-bold ms-1 text-muted">{{maitre.updatedAt|date: "d MMMM y hh:m:s" : '' : 'fr-FR'}}</span>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div>
+                <span>Modifié par:</span>
+                <span class="fw-bold ms-1 text-muted">{{maitre.update}}</span>
+            </div>
+        </li>
+    </ul>
+    
+</div>
+<div class="modal-footer">
+    <div class="hstack gap-2 justify-content-end">
+        <button type="button" class="btn btn-{{theming.buttons.closeModal}}" [disabled]="loading" data-bs-dismiss="modal" (click)="close()">
+            <i class="ri-close-line align-bottom"></i> Fermer
+        </button>
+    </div>
+</div>

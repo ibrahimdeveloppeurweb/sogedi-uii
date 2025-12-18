@@ -1,0 +1,210 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onSubmit()" autocomplete="off">
+    <div class="modal-body">
+      <!-- SECTION 1 -->
+      <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+        INFORMATIONS SUR LE STATIONNEMENT
+      </h6>
+      <div class="row gy-3">
+        <!-- Fournisseur -->
+        <div class="col-md-3">
+          <label for="customer">Fournisseur</label>
+          <ng-select
+            placeholder="Compagnie"
+            formControlName="compagnie"
+            (change)="setCompagnieUuid($event)">
+            <ng-option *ngFor="let item of compagnies" [value]="item.uuid">
+              {{ item.type }} : {{ item.nom }}
+            </ng-option>
+          </ng-select>
+        </div>
+        <!-- Facture -->
+        <div class="col-md-3">
+          <label>Facture</label>
+          <app-entity-finder
+            class="FactureParc"
+            [params]="[{ type: [{ type: 'STATIONNEMENT' }] }]"
+            [namespace]="'Sapmod'"
+            [groups]="['facture']"
+            [required]="true"
+            (uuid)="setFactureUuid($event)"
+            [selected]="factureSelected">
+          </app-entity-finder>
+        </div>
+        <div class="col-md-3">
+          <div class="position-relative form-group">
+            <label for="date">Date d'achat: <span class="asterix mr-2">*</span></label>
+            <input 
+              [readonly]="edit"
+              type="date"
+              class="form-control"
+              id="date"
+              formControlName="date"
+              [ngClass]="{ 'is-invalid': submit && f['date'].errors, 'is-valid': submit && f['date'].valid }"
+            >
+            <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+              <div *ngIf="f['date'].errors?.['required']">{{ validation['novide'] }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="position-relative form-group">
+            <label for="dateD">Date de début: <span class="asterix mr-2">*</span></label>
+            <input 
+              [readonly]="edit || f['date'].value == null"
+              [min]="f['date'].value | date:'yyyy-MM-dd'"
+              type="date"
+              class="form-control"
+              id="dateD"
+              formControlName="dateD"
+              [ngClass]="{ 'is-invalid': submit && f['dateD'].errors, 'is-valid': submit && f['dateD'].valid }"
+            >
+            <div class="invalid-feedback" *ngIf="submit && f['dateD'].errors">
+              <div *ngIf="f['dateD'].errors?.['required']">{{ validation['novide'] }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="position-relative form-group">
+            <label for="dateF">Date de fin: <span class="asterix mr-2">*</span></label>
+            <input 
+              [readonly]="edit || f['dateD'].value == null"
+              [min]="f['dateD'].value | date:'yyyy-MM-dd'"
+              type="date"
+              class="form-control"
+              id="dateF"
+              formControlName="dateF"
+              [ngClass]="{ 'is-invalid': submit && f['dateF'].errors, 'is-valid': submit && f['dateF'].valid }"
+            >
+            <div class="invalid-feedback" *ngIf="submit && f['dateF'].errors">
+              <div *ngIf="f['dateF'].errors?.['required']">{{ validation['novide'] }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="position-relative form-group">
+            <label for="dateRen">Date de renouvellement: <span class="mr-2"></span></label>
+            <input 
+              [readonly]="edit || f['dateF'].value == null"
+              [min]="f['dateF'].value | date:'yyyy-MM-dd'"
+              type="date"
+              class="form-control"
+              id="dateRen"
+              formControlName="dateRen"
+            >
+          </div>
+        </div>
+        <!-- Etat -->
+        <div class="col-md-3">
+          <label for="etat">Activer la carte <span class="asterix">*</span></label>
+          <select class="form-control" id="etat" formControlName="etat"
+            [ngClass]="{ 'is-invalid': submit && f['etat'].errors, 'is-valid': submit && f['etat'].valid }">
+            <option value="ACTIF">Activé</option>
+            <option value="INACTIF">Désactivé</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="submit && f['etat'].errors">
+            <div *ngIf="f['etat'].errors?.['required']">{{ validation['novide'] }}</div>
+          </div>
+        </div>
+        <!-- Description -->
+        <div class="col-md-6">
+          <label for="description">Description</label>
+          <textarea class="form-control" rows="2" formControlName="description"></textarea>
+        </div>
+      </div>
+      <br>
+      <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+        INFORMATION SUR LE VEHICULE
+      </h6>
+      <div formArrayName="vehicules">
+        <form [formGroup]="vehiculeForm">
+          <div class="row gy-3">
+            <div class="col-md-6">
+              <label>Véhicule <span class="asterix">*</span></label>
+              <app-entity-finder
+                class="Vehicule"
+                [namespace]="'Parc'"
+                [groups]="['vehicule']"
+                [required]="true"
+                (uuid)="setImmatriculationUuid($event)"
+                [selected]="vehiculeSelected">
+              </app-entity-finder>
+            </div>
+            <div class="col-md-6">
+              <label>N° d'enregistrement</label>
+              <input type="text" class="form-control" formControlName="numero" placeholder="N° d'enregistrement"
+                [ngClass]="{ 'is-invalid': submit && v['numero'].errors, 'is-valid': submit && v['numero'].valid }">
+              <div class="invalid-feedback" *ngIf="submit && v['numero'].errors">
+                <div *ngIf="v['numero'].errors?.['required']">{{ validation['novide'] }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="text-end mt-3">
+            <button type="button" class="btn btn-primary" (click)="addVehicule()">Ajouter</button>
+          </div>
+        </form>
+      </div>
+      <br>
+      <!-- Liste des véhicules -->
+      <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+        LISTE DES VÉHICULES
+      </h6>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead style="background-color: #D9EDE5">
+            <tr>
+              <th>Véhicule</th>
+              <th>N° d'enregistrement</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of vehicules.value; let i = index">
+              <td>{{ item.description }}</td>
+              <td>{{ item.numero }}</td>
+              <td class="text-center">
+                <button type="button" class="btn btn-icon btn-subtle-danger waves-effect rounded-circle fs-35" tooltip="Supprimer" (click)="onDeleteVehicule(item, i)">
+                  <i class="ri-delete-bin-6-line"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Pièces justificatives -->
+      <accordion class="accordion" id="accordionFlushExample">
+        <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+            <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                <button class="accordion-button" type="button">Documents joints</button>
+            </h2>
+            <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                <div class="accordion-body p-2">
+                    @if(!isLoading) {
+                        <div class="col-12">
+                            <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                        </div>
+                    }
+                </div>
+            </div>
+        </accordion-group>
+      </accordion>
+    </div>
+    <!-- Footer -->
+    <div class="modal-footer d-flex justify-content-between">
+      <p class="text-danger m-0">L'étoile (*) signifie que ce champ est obligatoire.</p>
+      <div>
+        <button type="button" class="btn btn-danger" (click)="close()">
+          <i class="ri-close-circle-line"></i> Fermer
+        </button>
+        <button type="button" class="btn btn-warning ms-2" (click)="form.reset()">
+          <i class="ri-brush-line"></i> Vider
+        </button>
+        <button type="submit" class="btn btn-primary ms-2" [disabled]="form.invalid || vehicules.value.length === 0">
+          <i class="ri-save-3-line"></i> Enregistrer
+        </button>
+      </div>
+    </div>
+</form>

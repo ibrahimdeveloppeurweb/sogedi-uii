@@ -1,0 +1,396 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<div class="modal-body p-3">
+
+<div class="row">
+    <div class="col-12">
+        <form [formGroup]="form">
+            <div class="card border-0 bg-white">
+                <div class="card-body p-0">
+                    <div class="text-center my-4">
+                        <div class="form-divider position-relative">
+                            <h5 class="fs-sm title rounded text-uppercase">Détails concernant le marché</h5>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <label for="typeAO" class="form-label mb-1">Type de d'appel d'offre <span class="text-danger">*</span></label>
+                            <select class="form-control bg-transparent" id="typeAO" formControlName="typeAO" [ngClass]="{ 'is-invalid': submitted && f['typeAO'].errors }">
+                                @for (item of typeAO; track $index) {
+                                    <option [value]="item?.value">{{item?.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['typeAO'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['typeAO'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <label for="numero" class="form-label mb-1">Numéro de l'appel d'offre <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control bg-transparent" id="numero" formControlName="numero" [ngClass]="{ 'is-invalid': submitted && f['numero'].errors }" placeholder="Numéro du marché" />
+                            @if(submitted && f['numero'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['numero'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <label for="mode" class="form-label mb-1">Mode de passation <span class="text-danger">*</span></label>
+                            <select class="form-control bg-transparent" id="mode" formControlName="mode" [ngClass]="{ 'is-invalid': submitted && f['mode'].errors }" (change)="onChangeMode($event)">
+                                @for (item of modePassationRow; track $index) {
+                                    <option [value]="item?.value">{{item?.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['mode'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['mode'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <label for="titre" class="form-label mb-1">Désignation de l'appel d'offre  <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control bg-transparent" id="titre" formControlName="titre" [ngClass]="{ 'is-invalid': submitted && f['titre'].errors }" placeholder="Désignation du marché" />
+                            @if(submitted && f['titre'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['titre'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-md-3 mb-2">
+                            <label for="categorieAppel" class="form-label mb-1">Objet du budget <span class="text-danger">*</span></label>
+                            <select class="form-control bg-transparent" id="categorieAppel" formControlName="categorieAppel" [ngClass]="{ 'is-invalid': submitted && f['categorieAppel'].errors }" (change)="onChangeCategorieAO($event)">
+                                @for (item of categorieRow; track $index) {
+                                    <option [value]="item?.value">{{item?.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['categorieAppel'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['categorieAppel'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-md-3 mb-2">
+                            <label for="phase" class="form-label mb-1">Phase de l'appel d'offre <span class="text-danger">*</span></label>
+                            <select class="form-control bg-transparent" id="phase" formControlName="phase" [ngClass]="{ 'is-invalid': submitted && f['phase'].errors }">
+                                @for (item of phases; track $index) {
+                                    <option [value]="item?.value">{{item?.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['phase'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['phase'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-12 mb-2">
+                            <label for="objet" class="form-label mb-1">Objet de l'appel d'offre</label>
+                            <angular-editor id="objet" formControlName="objet" [config]="editorConfig"></angular-editor>
+                        </div>
+                    </div>
+
+                    <div class="text-center my-4">
+                        <div class="form-divider position-relative">
+                            <h5 class="fs-sm title rounded text-uppercase">Autres informations</h5>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <label for="liaisonGroupeProjet" class="form-label mb-1">Lié à un groupe de projets ? <span class="text-danger">*</span></label>
+                            <select class="form-control bg-transparent" id="liaisonGroupeProjet" formControlName="liaisonGroupeProjet" [ngClass]="{ 'is-invalid': submitted && f['liaisonGroupeProjet'].errors }">
+                                @for (item of boolResponse; track $index) {
+                                    <option [value]="item?.value">{{item?.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['liaisonGroupeProjet'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['liaisonGroupeProjet'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        @if (f['liaisonGroupeProjet']?.value === 'OUI') {
+                            <div class="col-md-4 mb-2">
+                                <label for="groupeProjet" class="form-label mb-1">Groupe de projets</label>
+                                <app-entity-finder
+                                        id="groupeProjet"
+                                        [class]="'GroupeProjet'"
+                                        [namespace]="'Projet'"
+                                        [groups]="['groupeProjet']"
+                                        [required]="true"
+                                        (uuid)="setGroupeProjetUuid($event)"
+                                        [selected]="groupeProjetSelected"
+                                        [disabled]="edit && groupeProjetSelected ? true : false">
+                                </app-entity-finder>
+                            </div>
+                        }
+
+                        <!--<div class="col-md-4 mb-2">
+                            <label for="typePlan" class="form-label mb-1">Type planification <span class="text-danger">*</span></label>
+                            <select class="form-control bg-transparent" id="typePlan" formControlName="typePlan" [ngClass]="{ 'is-invalid': submitted && f['typePlan'].errors }">
+                                @for (item of typePlanification; track $index) {
+                                    <option [value]="item?.value">{{item?.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['typePlan'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['typePlan'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        @if (f['typePlan']?.value === 'PLANIFIE') {
+                            <div class="col-md-4 mb-2">
+                                <label for="programme" class="form-label mb-1">Planning de passation</label>
+                                <app-entity-finder
+                                        id="programme"
+                                        [class]="'Planification'"
+                                        [namespace]="'Rh'"
+                                        [groups]="['Planification']"
+                                        [required]="true"
+                                        [params]="[{ type: [{type : 'PLAN_OFFRE'}]}]" (uuid)="setProgrammeUuid($event)"
+                                        [selected]="programmeSelected"
+                                        [disabled]="edit && programmeSelected ? true : false">
+                                </app-entity-finder>
+                            </div>
+                        }-->
+
+                        <div class="col-md-4 mb-2">
+                            <label for="groupe" class="form-label mb-1">Groupe</label>
+                            <app-entity-finder
+                                    id="groupe"
+                                    [class]="'Groupe'"
+                                    [namespace]="'Setting'"
+                                    [groups]="['groupe']"
+                                    [required]="true"
+                                    (uuid)="setGroupeUuid($event)"
+                                    [selected]="groupeSelected"
+                                    [disabled]="edit && groupeSelected ? true : false">
+                            </app-entity-finder>
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <label for="part" class="form-label mb-1">Part réservée au PME ou PMI ? <span class="text-danger">*</span></label>
+                            <select class="form-control bg-transparent" id="part" formControlName="part" [ngClass]="{ 'is-invalid': submitted && f['part'].errors }">
+                                @for (item of boolResponse; track $index) {
+                                    <option [value]="item?.value">{{item?.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['part'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['part'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        @if(f['part']?.value === 'OUI') {
+                            <div class="col-md-4 mb-2">
+                                <label for="pourcentage" class="form-label mb-1">Pourcentage <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control bg-transparent" id="pourcentage" formControlName="pourcentage" [ngClass]="{ 'is-invalid': submitted && f['pourcentage'].errors }" placeholder="Pourcentage" />
+                                @if(submitted && f['pourcentage'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['pourcentage'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        @if(showMontantAO) {
+                            <div class="col-md-4 mb-2">
+                                <label for="montant" class="form-label mb-1">Montant du dossier d'appel d'offre <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control bg-transparent" id="montant" formControlName="montant" [ngClass]="{ 'is-invalid': submitted && f['montant'].errors }" placeholder="Montant du dossier d'appel d'offre" />
+                                @if(submitted && f['montant'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['montant'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        <div class="col-md-6 mb-2">
+                            <label for="ligne" class="form-label mb-1">Ligne budgetaire</label>
+                            <app-entity-finder
+                                    id="ligne"
+                                    [class]="'Ligne'"
+                                    [namespace]="'Budget'"
+                                    [groups]="['ligne']"
+                                    [required]="true"
+                                    (uuid)="setLigneUuid($event)"
+                                    [selected]="ligneSelected"
+                                    [disabled]="edit && ligneSelected ? true : false">
+                            </app-entity-finder>
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <label for="autorite" class="form-label mb-1">Autorité contractante</label>
+                            <app-entity-finder
+                                    id="autorite"
+                                    [class]="'Ministere'"
+                                    [namespace]="'Sapmod'"
+                                    [groups]="['ministere']"
+                                    [required]="true"
+                                    (uuid)="setAutoriteUuid($event)"
+                                    [selected]="autoriteSelected"
+                                    [disabled]="edit && autoriteSelected ? true : false">
+                            </app-entity-finder>
+                        </div>
+
+                        <div class="col-md-12 mb-2 mt-2">
+                            <div class="position-relative form-group">
+                                <label for="bailleurs">Bailleur(s) <span class="text-danger">*</span></label>
+                                <ng-select id="bailleurs" class="custom" formControlName="bailleurs" [multiple]="true" [(ngModel)]="dataOfBailleurs"
+                                           [virtualScroll]="true" [ngClass]="{ 'is-invalid': submitted && f['bailleurs'].errors, 'is-valid': submitted && f['bailleurs'].valid }">
+                                    <ng-option *ngFor="let item of bailleurs" [value]="item.uuid">{{ item.nom }}</ng-option>
+                                </ng-select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center my-4">
+                        <div class="form-divider position-relative">
+                            <h5 class="fs-sm title rounded text-uppercase">Personnes à contacter</h5>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 mb-2">
+                            @if(personnes.length > 0) {
+                                <div formArrayName="personnes">
+                                    @for (item of personnes.controls; let i = $index; track i) {
+                                        <div [formGroupName]="i">
+                                            <div class="row g-2">
+                                                <div class="col-xl-1 mb-2">
+                                                    <label for="numero{{i}}">N°</label>
+                                                    <input type="text" class="form-control text-center" value="{{i + 1}}" disabled>
+                                                </div>
+                                                <div class="col-xl-4 mb-2">
+                                                    <label for="agent{{i}}">Nom et prénom(s)</label>
+                                                    @if(!edit || !item?.value?.id) {
+                                                        <app-entity-finder
+                                                                [placeholder]="'Nom et prénom(s)'"
+                                                                [class]="'Agent'"
+                                                                [namespace]="'Rh'"
+                                                                [groups]="['agent']"
+                                                                [required]="true"
+                                                                (uuid)="setAgentUuid($event, item)"
+                                                                [selected]="selectedAgent">
+                                                        </app-entity-finder>
+                                                    }
+                                                    @if(edit && item?.value?.id) {
+                                                        <input type="text" id="personne{{i}}" placeholder="Nom et prénom(s)" class="form-control p-2 text-center" formControlName="personne" readonly>
+                                                    }
+
+                                                </div>
+                                                <div class="col-xl-2 mb-2">
+                                                    <label for="fonction{{i}}">Fonction</label>
+                                                    <input type="text" id="fonction{{i}}" formControlName="fonction" placeholder="Fonction" class="form-control" readonly>
+                                                </div>
+                                                <div class="col-xl-2 mb-2">
+                                                    <label for="contact{{i}}">Contact</label>
+                                                    <input type="text" id="contact{{i}}" formControlName="contact" placeholder="Contact" class="form-control" readonly>
+                                                </div>
+                                                <div class="col-xl-2 mb-2">
+                                                    <label for="email{{i}}">Email</label>
+                                                    <input type="text" id="email{{i}}" formControlName="email" placeholder="Adresse e-mail" class="form-control" readonly>
+                                                </div>
+                                                <div class="col-xl-1 text-end mb-2">
+                                                    <button type="button" title="Supprimer" (click)="onDeletePersonne(i)" class="btn btn-icon btn-danger">
+                                                        <i class="ri-delete-bin-6-line"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            } @else {
+                                <div class="p-4 text-center">
+                                    <i class="bi bi-people display-6"></i>
+                                    <h6>Aucun membre ajouté</h6>
+                                    <small>Cliquez sur le bouton <span class="fw-bold">« Ajouter un membre »</span> pour en créer un.</small>
+                                </div>
+                            }
+                        </div>
+                        <div class="card-footer p-2 text-center">
+                            <button type="button" class="btn btn-success" (click)="addPersonnes()">
+                                <i class="ri-add-fill align-bottom"></i> Ajouter un membre
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-center my-4">
+                            <div class="form-divider position-relative">
+                                <h5 class="fs-sm title rounded text-uppercase">Documents joints</h5>
+                            </div>
+                        </div>
+                        <accordion class="accordion" id="accordionFlushExample">
+                            <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                                <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                                    <button class="accordion-button" type="button">Documents joints</button>
+                                </h2>
+                                <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                                    <div class="accordion-body p-2">
+                                        @if(!isLoading) {
+                                            <div class="col-12">
+                                                <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </accordion-group>
+                        </accordion>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center modal-footer">
+                    <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+                    <div>
+                        <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+                            <i class="ri-close-circle-line"></i> Fermer
+                        </button>
+                        <button type="button" class="btn btn-warning m-1">
+                            <i class="ri-brush-line"></i> Vider
+                        </button>
+                        <button (click)="onConfirm()" type="submit" class="btn btn-primary m-1">
+                            <i class="ri-save-line"></i> Enregistrer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+</div>

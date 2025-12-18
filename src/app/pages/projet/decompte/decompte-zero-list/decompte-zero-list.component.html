@@ -1,0 +1,125 @@
+<!--<div class="card p-3">
+  <div class="table-responsive m-0">
+    <table
+      datatable
+      [dtOptions]="dtOptions"
+      class="table table-hover text-nowrap m-0 table-with-100-percent"
+    >
+      <thead>
+        <tr>
+          <th>Libéllé</th>
+          <th>Dévis quantitatif</th>
+          <th>Pourcentage</th>
+          <th>Montant HT</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of decomptes">
+          <td>
+            <span class="font-weight-bold text-black">{{item?.libelle}}</span>
+          </td>
+          <td>
+            <span class="font-weight-bold text-black"
+              >{{item?.devisQuantitatif?.libelle}}</span
+            >
+          </td>
+          <td>
+            <span class="font-weight-bold text-black"
+              >{{item?.pourcentage}}</span
+            >
+          </td>
+          <td>
+            <span
+              >{{ (item.pourcentage * item.devisQuantitatif.montantT)/100 |
+              number}}</span
+            >
+            <span class="text-muted ml-2">XOF</span>
+          </td>
+          <td>
+            <span class="bold">le : </span>
+            <span
+              >{{item?.date |date: "d MMMM y 'à' H:mm:ss " : '' :
+              'fr-FR'}}</span
+            >
+          </td>
+          <td>
+            <button
+              placement="auto"
+              tooltip="Modifier le décompte"
+              class="btn d-40 p-0 btn-pill mr-1 btn-primary"
+              type="button"
+              (click)="edit(item)"
+            >
+              <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>-->
+@if (decomptes && decomptes?.length > 0) {
+    <div class="card bg-white shadow">
+        <div class="card-body p-0">
+            <div [ngStyle]="{ padding: '10px' }">
+                <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="decomptes"
+                    [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                    <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                    <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                    <dxo-filter-row [visible]="true"></dxo-filter-row>
+                    <dxo-search-panel [visible]="true"></dxo-search-panel>
+                    <dxo-group-panel [visible]="true"></dxo-group-panel>
+                    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                    <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                    <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                    <dxo-paging [pageSize]="25"> </dxo-paging>
+                    <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                        [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                    </dxo-pager>
+    
+                    <dxi-column dataField="libelle" caption="Libéllé" cellTemplate="libelle_template"></dxi-column>
+                    <dxi-column dataField="devisq" caption="Dévis quantitatif" cellTemplate="devisq_template"></dxi-column>
+                    <dxi-column dataField="pourcentage" caption="Pourcentage" cellTemplate="pourcentage_template"></dxi-column>
+                    <dxi-column dataField="montant" caption="Montant HT" cellTemplate="montant_template"></dxi-column>
+                    <dxi-column dataField="date" caption="Date" cellTemplate="date_template"></dxi-column>
+                    <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+    
+                    <div *dxTemplate="let cell of 'libelle_template'">
+                        {{ cell.data?.libelle }}
+                    </div>
+                    <div *dxTemplate="let cell of 'devisq_template'">
+                        {{cell.data?.devisQuantitatif?.libelle}}
+                    </div>
+                    <div *dxTemplate="let cell of 'pourcentage_template'">
+                        {{ cell.data?.pourcentage }}
+                    </div>
+                    <div *dxTemplate="let cell of 'montant_template'">
+                        {{ (cell.data?.pourcentage * cell.data?.devisQuantitatif.montantT)/100 |
+                            number }}
+                    </div>
+                    <div *dxTemplate="let cell of 'date_template'">
+                        {{ cell.data?.date |date: "d MMMM y 'à' H:mm:ss " : '' :
+                        'fr-FR' }}
+                    </div>
+                   
+                    <div *dxTemplate="let cell of 'actions_template'">
+                        <div class="d-flex align-items-center gap-1">
+                            
+                            <!--<button type="button" title="Détails" ngbTooltip="Détails"
+                                (click)="showMission(cell.data)" class="btn btn-icon btn-subtle-info">
+                                <i class="ri-eye-line"></i>
+                            </button>-->
+                            <button type="button" title="Modifier" ngbTooltip="Modifier" (click)="editDecompteZ(cell.data)" class="btn btn-icon btn-subtle-primary waves-effect rounded-circle fs-35">
+                                <i class="ri-edit-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                </dx-data-grid>
+            </div>
+        </div>
+    </div>
+} @else {
+    <app-no-data></app-no-data>
+}

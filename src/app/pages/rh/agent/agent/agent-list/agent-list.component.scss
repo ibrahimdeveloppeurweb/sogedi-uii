@@ -1,0 +1,23 @@
+button[ngbDropdownToggle]::after {
+  display: none !important;
+}
+
+.badge-primary {
+    background-color: #007bff !important; /* Bleu */
+    color: white !important;
+  }
+  
+  .badge-success {
+    background-color: #28a745 !important; /* Vert */
+    color: white !important;
+  }
+  
+  .badge-warning {
+    background-color: #ffc107 !important; /* Jaune */
+    color: black !important;
+  }
+  
+  .badge-secondary {
+    background-color: #6c757d !important; /* Gris */
+    color: white !important;
+  }

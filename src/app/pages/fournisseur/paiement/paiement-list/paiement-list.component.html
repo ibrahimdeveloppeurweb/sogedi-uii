@@ -1,0 +1,79 @@
+<div class="section-subtitle text-white">Liste des paiements</div>
+<br>
+<div>
+    <ng-container>
+        @if (paiements && paiements.length > 0) {
+            <div class="card bg-white shadow">
+                <div class="card-body p-0">
+                    <div [ngStyle]="{ padding: '10px' }">
+                        <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="paiements"
+                            [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                            <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                            <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                            <dxo-filter-row [visible]="true"></dxo-filter-row>
+                            <dxo-search-panel [visible]="true"></dxo-search-panel>
+                            <dxo-group-panel [visible]="true"></dxo-group-panel>
+                            <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                            <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                            <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                            <dxo-paging [pageSize]="25"> </dxo-paging>
+                            <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                            </dxo-pager>
+        
+                            <dxi-column dataField="code" caption="Reférence" cellTemplate="code_template"></dxi-column>
+                            <dxi-column dataField="commande" caption="Commande" cellTemplate="commande_template"></dxi-column>
+                            <dxi-column dataField="num" caption="N° facture" cellTemplate="num_template"></dxi-column>
+                            <dxi-column dataField="facture" caption="Facture concernée" cellTemplate="facture_template"></dxi-column>
+                            <dxi-column dataField="datepaie" caption="Date" cellTemplate="datepaie_template"></dxi-column>
+                            <dxi-column dataField="montant" caption="Montant" cellTemplate="montant_template"></dxi-column>
+                            <dxi-column dataField="etat" caption="Etat" cellTemplate="etat_template"></dxi-column>
+                            <dxi-column dataField="date" caption="Crée le" cellTemplate="date_template"></dxi-column>
+                            <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+        
+                            <div *dxTemplate="let cell of 'code_template'">
+                                {{ cell.data?.code }}
+                            </div>
+                            <div *dxTemplate="let cell of 'commande_template'">
+                                {{ cell.data?.facture?.commande?.libelle }}
+                            </div>
+                            <div *dxTemplate="let cell of 'num_template'">
+                                {{ cell.data?.facture?.code }}
+                            </div>
+                            <div *dxTemplate="let cell of 'facture_template'">
+                                {{ cell.data?.facture?.libelle }}
+                            </div>
+                            <div *dxTemplate="let cell of 'datepaie_template'">
+                                {{cell.data?.datePaiement| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                            </div>
+                            <div *dxTemplate="let cell of 'montant_template'">
+                                {{ cell.data?.montant|number }} FCFA
+                            </div>
+                            <div *dxTemplate="let cell of 'etat_template'">
+                                <span *ngIf="cell.data?.etat === 'BROUILLON'" class="badge bg-dark">{{cell.data?.etat}}</span>
+                                <span *ngIf="cell.data?.etat === 'PAYER'" class="badge bg-success">{{cell.data?.etat}}</span>
+                                <span *ngIf="cell.data?.etat === 'ATTENTE'" class="badge bg-warning">{{cell.data?.etat}}</span>
+                            </div>
+                            <div *dxTemplate="let cell of 'date_template'">
+                              {{cell.data?.createdAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                            </div>
+                            <div *dxTemplate="let cell of 'actions_template'">
+                                <div class="d-flex align-items-center gap-1">
+                                    <button (click)="show(cell.data)" placement="auto"  tooltip="Plus d'infos"  class="btn btn-icon btn-subtle-primary waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button">
+                                        <i class="ri-eye-line"></i>
+                                    </button>
+                                    <button placement="auto" tooltip="Imprimer le paiement"
+                                        class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button" (click)="print(cell.data)">
+                                        <i class="ri-printer-line"></i>
+                                    </button>
+                                </div>
+                          </div>
+                        </dx-data-grid>
+                    </div>
+                </div>
+            </div>
+        }@else {
+            <app-no-data *ngIf="paiements && paiements.length === 0" [title]="'Aucune paiement trouvé'"></app-no-data>
+        }
+    </ng-container>
+</div>

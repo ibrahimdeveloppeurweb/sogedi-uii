@@ -1,0 +1,166 @@
+<app-breadcrumbs [title]="'PARC-AUTO'" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des rapports</h5>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Récharger" [tooltip]="'Recharger'" class="btn btn-icon btn-{{theming.buttons.refreshData}}" (click)="getData()">
+                        <i class="ri-refresh-line"></i>
+                        </button>
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                        <div ngbDropdown>
+                            <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                                <i class="ri-tools-line align-bottom"></i> Outils <i class="bi bi-chevron-down align-bottom"></i>
+                            </button>
+                            <div ngbDropdownMenu aria-labelledby="btnAction">
+                                <button ngbDropdownItem type="button" *ngxPermissionsOnly="'RAPPORT:VEHICULE:PRINTER:LIST'" (click)="onPrinterList()">
+                                    <i class="bi bi-file-earmark-text"></i> Imprimer
+                                </button>
+                                <button ngbDropdownItem type="button" *ngxPermissionsOnly="'RAPPORT:VEHICULE:EXPORT:LIST'" (click)="onExportList()">
+                                    <i class="bi bi-file-earmark-text"></i> Exporter
+                                </button>
+                            </div>
+                        </div>
+                        <button *ngxPermissionsOnly="'RAPPORT:VEHICULE:NEW'" type="button" class="btn btn-primary" id="btnAction" (click)="add()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top p-3">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm">
+        <div class="row g-2">
+            <div class="col-md-3">
+                <label for="libelle" class="form-label mb-1">Immatriculation</label>
+                <input type="text" id="libelle" formControlName="libelle" class="form-control bg-transparent" placeholder="Immatriculation">
+            </div>
+            <div class="col-md-3">
+                <label for="name" class="form-label mb-1">Libellé</label>
+                <input type="text" id="libelle" formControlName="name" class="form-control bg-transparent" placeholder="Libellé">
+            </div>
+            <div class="col-md-3">
+                <label for="marque" class="form-label mb-1">Marque </label>
+                <input type="text" id="marque" formControlName="marque" class="form-control bg-transparent" placeholder="Marque ">
+            </div>
+            <div class="col-md-3">
+                <label for="etat" class="form-label mb-1">État </label>
+                <select id="etat" formControlName="etat" class="form-control bg-transparent">
+                    @for (item of etatsRow; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="dateD" class="form-label mb-1">Date de début </label>
+                <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+            </div>
+            <div class="col-md-3">
+                <label for="dateF" class="form-label mb-1">Date de fin </label>
+                <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+            </div>
+
+            <div class="col-md-3">
+                <label for="user" class="form-label mb-1">Crée par </label>
+                <input type="text" id="user" formControlName="user" class="form-control bg-transparent" placeholder="Crée par">
+            </div>
+            <div class="col-md-3">
+                <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+    
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="button" (click)="onFilter()" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>
+@if (rapports && rapports.length > 0) {
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div [ngStyle]="{'padding':'10px'}">
+                    <dx-data-grid
+                        keyExpr="uuid"
+                        [width]="'100%'"
+                        id="gridContainer"
+                        [showBorders]="true"
+                        [dataSource]="rapports"
+                        [allowColumnReordering]="true"
+                        [columnAutoWidth]="true"
+                        [rowAlternationEnabled]="true">
+        
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager
+                            [visible]="true"
+                            [displayMode]="'full'"
+                            [showPageSizeSelector]="true"
+                            [showInfo]="true"
+                            [showNavigationButtons]="true"
+                            [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+                        
+                        <dxi-column dataField="vehicule" caption="Véhicule" cellTemplate="vehicule_template"></dxi-column>
+                        <dxi-column dataField="type" caption="Type" cellTemplate="type_template"></dxi-column>
+                        <dxi-column dataField="date" caption="Crée le" cellTemplate="date_template"></dxi-column>
+                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                        
+                        <div *dxTemplate="let cell of 'vehicule_template'">Immatriculation: {{cell.data?.vehicule?.immatriculation}}
+                            <br /> Marque: {{cell.data?.vehicule?.detail}}
+                        </div>
+                        <div *dxTemplate="let cell of 'type_template'">{{ cell.data?.type }}</div>
+                        <div *dxTemplate="let cell of 'date_template'">{{cell.data?.createdAt|date: "dd MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+                        
+                        <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" *ngxPermissionsOnly="'RAPPORT:VEHICULE:SHOW'" title="Détails" ngbTooltip="Détails" (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                                    <i class="ri-eye-line"></i>
+                                </button> 
+                                    <button type="button" *ngxPermissionsOnly="'RAPPORT:VEHICULE:EDIT'" title="Modifier" ngbTooltip="Modifier" (click)="edit(cell.data)" class="btn btn-icon btn-subtle-primary">
+                                        <i class="ri-edit-line"></i>
+                                    </button>
+                                
+                                    <button type="button" *ngxPermissionsOnly="'RAPPORT:VEHICULE:DELETE'" title="Supprimer" ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                        <i class="ri-delete-bin-6-line"></i>
+                                    </button>
+                            </div>
+                        </div>
+                    </dx-data-grid>
+                </div>
+            </div>
+        </div>
+} @else {
+        <app-no-data></app-no-data>
+    }

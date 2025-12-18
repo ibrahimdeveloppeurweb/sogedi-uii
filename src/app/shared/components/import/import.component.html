@@ -1,0 +1,23 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+<div class="modal-body">
+    
+    <div class="mb-2">
+        <label for="formFile" class="form-label">Veuillez joindre un fichier excel (.xls)</label>
+        <input class="form-control" type="file" id="formFile" accept=".xlsx, .xls, .csv" (change)="onFileChangeOne($event)">
+    </div>
+    <p class="m-0">{{fileName}}</p>
+</div>
+<div class="modal-footer">
+    <div class="hstack gap-2 justify-content-end">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal" (click)="onClose()">
+            <i class="ri-close-line align-bottom"></i> Fermer
+        </button>
+        <button type="button" class="btn btn-subtle-primary" [disabled]="showButton" (click)="onSubmit()">
+            <div class="d-flex justify-content-center align-items-center gap-1">
+            <i class="ri-save-3-line"></i>Enregistrer</div>
+        </button>
+    </div>
+</div>

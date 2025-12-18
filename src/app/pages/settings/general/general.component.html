@@ -1,0 +1,154 @@
+
+<div class="card bg-white shadow">
+  <div class="card-body p-3">
+    <div class="d-flex justify-content-between align-items-center">
+      <h4 class="m-0 text-black">{{ title }}</h4>
+      @if(edit) {
+        <button type="button" class="btn btn-{{theming.buttons.add}}" (click)="onEdit(false)">
+          <i class="ri-close-circle-line align-bottom"></i> Annuler
+        </button>
+      } @else {
+        <button type="button" class="btn btn-{{theming.buttons.add}}" (click)="onEdit(true)">
+          <i class="ri-edit-line align-bottom"></i> Modifier
+        </button>
+      }
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card bg-white shadow">
+      <form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="card-body p-3">
+          <div class="row">
+            <div class="col-md-3 mb-3">
+              <label for="nom">Entreprise </label>
+                  <input [attr.disabled]="!edit ? edit : null" type="text" formControlName="entreprise"
+                  [class]="!edit ? 'form-control p-2' : 'form-control'" id="entreprise"
+                  placeholder="Nom entreprise">
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="position-relative form-group">
+                <label for="nom">Nom et prénom(s) du DG </label>
+                  <input [attr.disabled]="!edit ? edit : null" type="text" formControlName="dg"
+                  [class]="!edit ? 'form-control p-2' : 'form-control'" id="dg"
+                  placeholder="Nom et prénom">
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="position-relative form-group">
+                  <label for="contact">Contact</label>
+                  <input [attr.disabled]="!edit ? edit : null" type="text" formControlName="contact"
+                  id="contact" placeholder="225XXXXXXXXXX" [class]="!edit ? 'form-control p-2' : 'form-control'">
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="position-relative form-group">
+                <label for="email">E-mail</label>
+                  <input [attr.disabled]="!edit ? edit : null" type="email" formControlName="email"
+                  id="email" placeholder="E-mail" [class]="!edit ? 'form-control p-2' : 'form-control'">
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="position-relative form-group">
+                <div class="position-relative form-group">
+                  <label for="nrc">Numéro registre de commerce</label>
+                  <input [attr.disabled]="!edit ? edit : null" type="text" formControlName="nrc"
+                  id="nrc" placeholder="N°NRC" [class]="!edit ? 'form-control p-2' : 'form-control'">
+              </div>
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="position-relative form-group">
+                  <label for="ncc">Numéro compte contribuable</label>
+                  <input [attr.disabled]="!edit ? edit : null" type="text" formControlName="ncc"
+                  id="ncc" placeholder="N°NCC" [class]="!edit ? 'form-control p-2' : 'form-control'">
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="position-relative form-group">
+                    <label for="adresse">Adresse postale</label>
+                    <input [attr.disabled]="!edit ? edit : null" type="text" formControlName="adresse"
+                    id="adresse" placeholder="Adresse postale" [class]="!edit ? 'form-control p-2' : 'form-control'">
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="position-relative form-group">
+                  <label for="faxe">Fax</label>
+                  <input [attr.disabled]="!edit ? edit : null" type="text" formControlName="fax"
+                  id="fax" placeholder="Fax" [class]="!edit ? 'form-control p-2' : 'form-control'">
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="position-relative form-group">
+                  <label for="domicile">Siege</label>
+                  <input [attr.disabled]="!edit ? edit : null" type="text" formControlName="siege" 
+                  [class]="!edit ? 'form-control p-2' : 'form-control'" id="domicile" placeholder="Siège">
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="position-relative form-group">
+                  <label for="capital">Capital</label>
+                  <input [attr.disabled]="!edit ? edit : null" type="number" min="0" formControlName="capital"
+                  id="capital" placeholder="Capital" [class]="!edit ? 'form-control p-2' : 'form-control'">
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="position-relative form-group">
+                  <label for="sender">Sender</label>
+                  <input [attr.disabled]="!edit ? edit : null" type="text" formControlName="sender"
+                  id="sender" placeholder="Sender" [class]="!edit ? 'form-control p-2' : 'form-control'">
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="position-relative form-group">
+                  <label for="nom">Notification</label>
+                  <select [attr.disabled]="!edit ? edit : null" nom="etat" id="etat" formControlName="etat"
+                    class="form-control">
+                    <option [value]="'ACTIVE'">ACTIVE</option>
+                    <option [value]="'DESACTIVE'">DESACTIVE</option>
+                  </select>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="position-relative form-group">
+                  <label for="entete">ENTETE DE DOCUMENT</label>
+                  <textarea [attr.disabled]="!edit ? edit : null" class="form-control border border p-2" id="entete" formControlName="entete" rows="3"></textarea>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="position-relative form-group">
+                  <label for="piedPage">PIEDS DE DOCUMENT</label>
+                  <textarea [attr.disabled]="!edit ? edit : null" class="form-control border border p-2" id="piedPage"
+                  formControlName="piedPage" rows="3"></textarea>
+              </div>
+            </div>
+            <div class="col-md-12 text-center my-3">
+                <div class="form-divider position-relative">
+                  <h5 class="fs-sm title rounded">PHOTO DE L'AGENCE</h5>
+                </div>
+            </div>
+            <div class="col-12">
+              <app-file-upload
+                [showBrowse]="false"
+                [showRemove]="false"
+                [showCaption]="false"
+                [extensions]="['jpg', 'png', 'gif', 'svg', 'jpeg']">
+              </app-file-upload>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end mt-3"> 
+            <button type="submit" (click)="onSubmit()" class="btn btn-primary">
+              <i class="ri-save-3-line"></i> Enregistrer
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div> 
+
+
+  

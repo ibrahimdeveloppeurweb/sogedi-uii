@@ -1,0 +1,900 @@
+<!-- PAGE TITLE -->
+<app-page-title 
+    [titleIcon]="'pe-7s-graph3'" 
+    [titleHeading]="'Tableau de bord suivi évaluation'"
+    [titleDescription]="'Statistiques générals'">
+</app-page-title>
+
+<!-- FILTER -->
+<app-search 
+    [type]="true" 
+    [inputs]="inputs" 
+    [typeRow]="typeRow" 
+    (filterEvent)="onFilter($event)"
+    (typeEvent)="onChangeLoad($event)">
+</app-search>
+
+<div>
+    <div class="my-3 text-right bold">
+        <span class="mr-2">Légende</span>
+        <span
+            class="text-warning" 
+            container="body" 
+            triggers="mouseenter:mouseleave" 
+            placement="auto" 
+            popover="TEP:Taux d'Évolution Physique, TMCD: Taux Moyen de Consommation de Délai,TEPPA:Taux d'Évolution Physique Prévisionnel Atteint,TEPPNA:Taux d'Évolution Physique Prévisionnel Non Atteint" 
+            popoverTitle="Légende">
+            <i class="pe-7s-help1"></i>
+        </span>
+    </div>
+    <div class="form-row">
+        <div class="col-md-6">
+            <div class="card p-3 mb-3">
+                <div class="mb-3">
+                    <span class="text bold">
+                        Évolution de la performance globale du portefeuille de projet sur l'année 2022
+                    </span>
+                </div>
+                <div>
+                    <div>
+                        <canvas 
+                            [chartType]="'line'"
+                            style="height: 250px"
+                            [colors]="chartColor1"
+                            [datasets]="chartDataset1"
+                            [labels]="chartLabels1"
+                            [options]="chartOptions1"
+                            baseChart>
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3 mb-3">
+                <div class="mb-3">
+                    <span class="text bold">
+                        Évolution des travaux selon les entités de supervision
+                    </span>
+                </div>
+                <div>
+                    <div>
+                        <canvas 
+                            [chartType]="'line'"
+                            style="height: 250px"
+                            [colors]="chartColor2"
+                            [datasets]="chartDataset2"
+                            [labels]="chartLabels2"
+                            [options]="chartOptions2"
+                            baseChart>
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<tabset class="tabs-animated tabs-rm-padding tabs-responsive tabs-animated-shadow" type="tabs">
+    <tab customClass="pl-0 pr-1 py-2">
+        <ng-template tabHeading>
+            <span><i class="pe-7s-wallet mr-1"></i>Portefeuille global</span>
+        </ng-template>
+        <div class="text-uppercase mb-3"><b>Synthèse de l'exécution physique des projets</b></div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card p-3 mb-3">
+                    <div class="mb-3">Diagramme par nature des travaux</div>
+                    <apx-chart
+                        [chart]="{
+                            type: 'bar',
+                            height: '260',
+                            sparkline: {
+                                enabled: false
+                            },
+                            toolbar: {
+                                show: false
+                            }
+                        }"
+                        [colors]="['#f4772e', '#4191ff']"
+                        [dataLabels]="{enabled: false}"
+                        [fill]="{
+                            opacity: 0.85, 
+                            colors: ['#f4772e', '#4191ff']
+                        }"
+                        [grid]="{
+                            strokeDashArray: '5',
+                            borderColor: 'rgba(125, 138, 156, 0.3)'
+                        }"
+                        [labels]="['Route neuves', 'Route renforcées', 'Ouvrage', 'Voirie']"
+                        [legend]="{ show: false }"
+                        [series]="[
+                            {
+                                name: 'TEP Attendu',
+                                data: [12, 44, 22, 100]
+                            },
+                            {
+                                name: 'TEP Réalisé',
+                                data: [16, 50, 101, 44]
+                            }
+                        ]"
+                        [stroke]="{
+                            show: true,
+                            width: 2,
+                            colors: ['transparent']
+                        }"
+                    ></apx-chart>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="card p-3 mb-3">
+                    <div class="mb-3">Diagramme par status des travaux</div>
+                    <div>
+                        <canvas 
+                            [chartType]="'line'"
+                            style="height: 260px"
+                            [colors]="chartColor3"
+                            [labels]="chartLabels3"
+                            [datasets]="chartDataset3"
+                            [options]="chartOptions3"
+                            baseChart>
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 mb-3">
+                    <h6 class="text-center font-weight-bold mb-0">TEP réalisé</h6>
+                    <div class="mt-3" style="display: block">
+                        <canvas
+                            width="100"
+                            height="100"
+                            baseChart
+                            [colors]="pieChart.colors"
+                            [data]="pieChart.tepRealise.datas ? pieChart.tepRealise.datas : []"
+                            [labels]="pieChart.tepRealise.labels"
+                            [chartType]="pieChart.type">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-uppercase mb-3"><b><b>Performance budgétaire</b></b></div>
+        <div class="row">
+            <div class="col-md-5">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="bold m-0 p-0">Montant total mobilisé</div>
+                                    <h2 class="my-2 mb-0 text-primary">
+                                        <i class="fas fa-coins"></i>
+                                    </h2>
+                                    <div class="bold m-0 p-0">{{3 | number}} <small class="text-muted">XOF</small></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="bold m-0 p-0">Montant des engagements</div>
+                                    <h2 class="my-2 mb-0 text-warning">
+                                        <i class="fas fa-coins"></i>
+                                    </h2>
+                                    <div class="bold m-0 p-0">{{3 | number}} <small class="text-muted">XOF</small></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="bold m-0 p-0">Taux d'engagements</div>
+                                    <h2 class="my-2 mb-0 text-success">
+                                        <i class="fas fa-coins"></i>
+                                    </h2>
+                                    <div class="bold m-0 p-0">{{3 | number}}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="bold mb-0 p-0">Taux de decaissement</div>
+                                    <h2 class="my-2 mb-0 text-danger">
+                                        <i class="fas fa-coins"></i>
+                                    </h2>
+                                    <div class="bold m-0 p-0">{{3 | number}}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="card p-3 mb-3">
+                    <div class="mb-3">Taux d'engagement et le taux de decaisement par entité de supervision</div>
+                    <apx-chart
+                        [chart]="{
+                            type: 'bar',
+                            height: '250',
+                            sparkline: {
+                                enabled: false
+                            },
+                            toolbar: {
+                                show: false
+                            }
+                        }"
+                        [colors]="['#f4772e', '#4191ff']"
+                        [dataLabels]="{enabled: false}"
+                        [fill]="{
+                            opacity: 0.85, 
+                            colors: ['#f4772e', '#4191ff']
+                        }"
+                        [grid]="{
+                            strokeDashArray: '5',
+                            borderColor: 'rgba(125, 138, 156, 0.3)'
+                        }"
+                        [labels]="['DTZ', 'Coordinations', 'Ouvrages']"
+                        [legend]="{ show: true }"
+                        [series]="[
+                            {
+                                name: 'Taux d\'engagement',
+                                data: [12, 44, 100]
+                            },
+                            {
+                                name: 'Taux de decaissement',
+                                data: [50, 101, 44]
+                            }
+                        ]"
+                        [stroke]="{
+                            show: true,
+                            width: 2,
+                            colors: ['transparent']
+                        }"
+                    ></apx-chart>
+                </div>
+            </div>
+        </div>
+    </tab>
+
+    <tab customClass="pl-0 pr-1 py-2">
+        <ng-template tabHeading>
+            <span><i class="pe-7s-config mr-1"></i>Entité de supervision</span>
+        </ng-template>
+        <div class="text-uppercase mb-3"><b>Synthèse de l'exécution physique des projets</b></div>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card py-4 px-3 mb-3">
+                    <h6 class="text-center font-weight-bold mb-0">DTZ</h6>
+                    <div class="my-4" style="display: block">
+                        <canvas
+                            width="100"
+                            height="100"
+                            baseChart
+                            [colors]="pieChart.colors"
+                            [data]="pieChart.dtz.datas ? pieChart.dtz.datas : []"
+                            [labels]="pieChart.dtz.labels"
+                            [chartType]="pieChart.type">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card py-4 px-3 mb-3">
+                    <h6 class="text-center font-weight-bold mb-0">COORDINATION</h6>
+                    <div class="my-4" style="display: block">
+                        <canvas
+                            width="100"
+                            height="100"
+                            baseChart
+                            [colors]="pieChart.colors"
+                            [data]="pieChart.coordination.datas ? pieChart.coordination.datas : []"
+                            [labels]="pieChart.coordination.labels"
+                            [chartType]="pieChart.type">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card py-4 px-3 mb-3">
+                    <h6 class="text-center font-weight-bold mb-0">DIRECTION DES OUVRAGES</h6>
+                    <div class="my-4" style="display: block">
+                        <canvas
+                            width="100"
+                            height="100"
+                            baseChart
+                            [colors]="pieChart.colors"
+                            [data]="pieChart.ouvrage.datas ? pieChart.ouvrage.datas : []"
+                            [labels]="pieChart.ouvrage.labels"
+                            [chartType]="pieChart.type">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card py-4 px-3 mb-3">
+                    <h6 class="text-center font-weight-bold mb-0">PROJET</h6>
+                    <div class="my-4" style="display: block">
+                        <canvas
+                            width="100"
+                            height="100"
+                            baseChart
+                            [colors]="pieChart.colors"
+                            [data]="pieChart.projet.datas ? pieChart.projet.datas : []"
+                            [labels]="pieChart.projet.labels"
+                            [chartType]="pieChart.type">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-uppercase mb-3"><b><b>Performance budgétaire</b></b></div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card py-4 px-3 mb-3">
+                <h6 class="text-center font-weight-bold mb-0">DTZ</h6>
+                    <div class="my-4" style="display: block">
+                        <canvas
+                            width="100"
+                            height="100"
+                            baseChart
+                            [colors]="pieChart.colors"
+                            [data]="pieChart.performance.dtz.datas ? pieChart.performance.dtz.datas : []"
+                            [labels]="pieChart.performance.dtz.labels"
+                            [chartType]="pieChart.type">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card py-4 px-3 mb-3">
+                <h6 class="text-center font-weight-bold mb-0">COORDINATIONS</h6>
+                    <div class="my-4" style="display: block">
+                        <canvas
+                            width="100"
+                            height="100"
+                            baseChart
+                            [colors]="pieChart.colors"
+                            [data]="pieChart.performance.coordination.datas ? pieChart.performance.coordination.datas : []"
+                            [labels]="pieChart.performance.coordination.labels"
+                            [chartType]="pieChart.type">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card py-4 px-3 mb-3">
+                <h6 class="text-center font-weight-bold mb-0">OUVRAGES</h6>
+                    <div class="my-4" style="display: block">
+                        <canvas
+                            width="100"
+                            height="100"
+                            baseChart
+                            [colors]="pieChart.colors"
+                            [data]="pieChart.performance.ouvrage.datas ? pieChart.performance.ouvrage.datas : []"
+                            [labels]="pieChart.performance.ouvrage.labels"
+                            [chartType]="pieChart.type">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card p-3 mb-3">
+            <div class="mb-3">
+                <span class="text-uppercase bold">Liste des projets dont e taux d'engagement n'a pas varié entre t et t+1</span>
+            </div>
+            <div class="table-responsive m-0">
+                <table class="table table-bordered m-0">
+                    <thead>
+                        <tr>
+                            <th>Intitulé</th>
+                            <th>Montant</th>
+                            <th>Taux d'engagement</th>
+                            <th>Date debut</th>
+                            <th>Date de fin</th>
+                            <th>TEP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Projet 1</td>
+                            <td>{{1000000000 | number}}</td>
+                            <td>23 %</td>
+                            <td>01/01/2022</td>
+                            <td>01/01/2025</td>
+                            <td>77</td>
+                        </tr>
+                        <tr>
+                            <td>Projet 1</td>
+                            <td>{{1000000000 | number}}</td>
+                            <td>23 %</td>
+                            <td>01/01/2022</td>
+                            <td>01/01/2025</td>
+                            <td>77</td>
+                        </tr>
+                        <tr>
+                            <td>Projet 1</td>
+                            <td>{{1000000000 | number}}</td>
+                            <td>23 %</td>
+                            <td>01/01/2022</td>
+                            <td>01/01/2025</td>
+                            <td>77</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </tab>
+</tabset>
+
+<div>
+    <span class="bold badge badge-primary my-2 f-14 width">PROJETS EN DEPASSEMENT DE DÉLAI</span>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <div class="mb-3"><b>DTZ</b></div>
+                <div class="card card-box shadow-none rounded-sm p-3 mb-3">
+                    <div class="d-flex align-items-center">
+                        <ngx-gauge 
+                            backgroundColor="#edeef1" 
+                            cap="round" 
+                            class="img-fluid mr-2"
+                            foregroundColor="#f83245"
+                            max="100" 
+                            min="0" 
+                            size="54"
+                            thick="4"
+                            append="%" 
+                            type="full" 
+                            value="63">
+                        </ngx-gauge>
+                        <div class="pb-1">
+                            <div class="font-weight-bold text-black">Routes neuves</div>
+                            <div>
+                                <span class="badge badge-neutral-dark">{{ 122 | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-box shadow-none rounded-sm p-3 mb-3">
+                    <div class="d-flex align-items-center">
+                        <ngx-gauge 
+                            backgroundColor="#edeef1" 
+                            cap="round" 
+                            class="img-fluid mr-2"
+                            foregroundColor="#4491ff"
+                            max="100" 
+                            min="0" 
+                            size="54"
+                            thick="4"
+                            type="full"
+                            append="%" 
+                            value="34">
+                        </ngx-gauge>
+                        <div class="pb-1">
+                            <div class="font-weight-bold text-black">Renforcement</div>
+                            <div>
+                                <span class="badge badge-neutral-dark">{{ 122 | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-box shadow-none rounded-sm p-3 mb-3">
+                    <div class="d-flex align-items-center">
+                        <ngx-gauge 
+                            backgroundColor="#edeef1" 
+                            cap="round" 
+                            class="img-fluid mr-2"
+                            foregroundColor="#1bc943"
+                            max="100" 
+                            min="0" 
+                            size="54"
+                            thick="4"
+                            type="full" 
+                            append="%" 
+                            value="76">
+                        </ngx-gauge>
+                        <div class="pb-1">
+                            <div class="font-weight-bold text-black">Ouvrage</div>
+                            <div>
+                                <span class="badge badge-neutral-dark">{{ 122 | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-box shadow-none rounded-sm p-3">
+                    <div class="d-flex align-items-center">
+                        <ngx-gauge 
+                            backgroundColor="#edeef1" 
+                            cap="round" 
+                            class="img-fluid mr-2"
+                            foregroundColor="#4491ff"
+                            max="100" 
+                            min="0" 
+                            size="54"
+                            thick="4"
+                            type="full" 
+                            append="%" 
+                            value="61">
+                        </ngx-gauge>
+                        <div class="pb-1">
+                            <div class="font-weight-bold text-black">Voirie</div>
+                            <div>
+                                <span class="badge badge-neutral-dark">{{ 122 | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <div class="mb-3"><b>COORDINATION</b></div>
+                <div class="card card-box shadow-none rounded-sm p-3 mb-3">
+                    <div class="d-flex align-items-center">
+                        <ngx-gauge 
+                            backgroundColor="#edeef1" 
+                            cap="round" 
+                            class="img-fluid mr-2"
+                            foregroundColor="#f83245"
+                            max="100" 
+                            min="0" 
+                            size="54"
+                            thick="4"
+                            append="%" 
+                            type="full" 
+                            value="63">
+                        </ngx-gauge>
+                        <div class="pb-1">
+                            <div class="font-weight-bold text-black">Routes neuves</div>
+                            <div>
+                                <span class="badge badge-neutral-dark">{{ 122 | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-box shadow-none rounded-sm p-3 mb-3">
+                    <div class="d-flex align-items-center">
+                        <ngx-gauge 
+                            backgroundColor="#edeef1" 
+                            cap="round" 
+                            class="img-fluid mr-2"
+                            foregroundColor="#4491ff"
+                            max="100" 
+                            min="0" 
+                            size="54"
+                            thick="4"
+                            type="full"
+                            append="%" 
+                            value="34">
+                        </ngx-gauge>
+                        <div class="pb-1">
+                            <div class="font-weight-bold text-black">Renforcement</div>
+                            <div>
+                                <span class="badge badge-neutral-dark">{{ 122 | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-box shadow-none rounded-sm p-3 mb-3">
+                    <div class="d-flex align-items-center">
+                        <ngx-gauge 
+                            backgroundColor="#edeef1" 
+                            cap="round" 
+                            class="img-fluid mr-2"
+                            foregroundColor="#1bc943"
+                            max="100" 
+                            min="0" 
+                            size="54"
+                            thick="4"
+                            type="full" 
+                            append="%" 
+                            value="76">
+                        </ngx-gauge>
+                        <div class="pb-1">
+                            <div class="font-weight-bold text-black">Ouvrage</div>
+                            <div>
+                                <span class="badge badge-neutral-dark">{{ 122 | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-box shadow-none rounded-sm p-3">
+                    <div class="d-flex align-items-center">
+                        <ngx-gauge 
+                            backgroundColor="#edeef1" 
+                            cap="round" 
+                            class="img-fluid mr-2"
+                            foregroundColor="#4491ff"
+                            max="100" 
+                            min="0" 
+                            size="54"
+                            thick="4"
+                            type="full" 
+                            append="%" 
+                            value="61">
+                        </ngx-gauge>
+                        <div class="pb-1">
+                            <div class="font-weight-bold text-black">Voirie</div>
+                            <div>
+                                <span class="badge badge-neutral-dark">{{ 122 | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <div class="mb-3"><b>OUVRAGE</b></div>
+                <div class="card card-box shadow-none rounded-sm p-3 mb-3">
+                    <div class="d-flex align-items-center">
+                        <ngx-gauge 
+                            backgroundColor="#edeef1" 
+                            cap="round" 
+                            class="img-fluid mr-2"
+                            foregroundColor="#f83245"
+                            max="100" 
+                            min="0" 
+                            size="54"
+                            thick="4"
+                            append="%" 
+                            type="full" 
+                            value="63">
+                        </ngx-gauge>
+                        <div class="pb-1">
+                            <div class="font-weight-bold text-black">Routes neuves</div>
+                            <div>
+                                <span class="badge badge-neutral-dark">{{ 122 | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-box shadow-none rounded-sm p-3 mb-3">
+                    <div class="d-flex align-items-center">
+                        <ngx-gauge 
+                            backgroundColor="#edeef1" 
+                            cap="round" 
+                            class="img-fluid mr-2"
+                            foregroundColor="#4491ff"
+                            max="100" 
+                            min="0" 
+                            size="54"
+                            thick="4"
+                            type="full"
+                            append="%" 
+                            value="34">
+                        </ngx-gauge>
+                        <div class="pb-1">
+                            <div class="font-weight-bold text-black">Renforcement</div>
+                            <div>
+                                <span class="badge badge-neutral-dark">{{ 122 | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-box shadow-none rounded-sm p-3 mb-3">
+                    <div class="d-flex align-items-center">
+                        <ngx-gauge 
+                            backgroundColor="#edeef1" 
+                            cap="round" 
+                            class="img-fluid mr-2"
+                            foregroundColor="#1bc943"
+                            max="100" 
+                            min="0" 
+                            size="54"
+                            thick="4"
+                            type="full" 
+                            append="%" 
+                            value="76">
+                        </ngx-gauge>
+                        <div class="pb-1">
+                            <div class="font-weight-bold text-black">Ouvrage</div>
+                            <div>
+                                <span class="badge badge-neutral-dark">{{ 122 | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-box shadow-none rounded-sm p-3">
+                    <div class="d-flex align-items-center">
+                        <ngx-gauge 
+                            backgroundColor="#edeef1" 
+                            cap="round" 
+                            class="img-fluid mr-2"
+                            foregroundColor="#4491ff"
+                            max="100" 
+                            min="0" 
+                            size="54"
+                            thick="4"
+                            type="full" 
+                            append="%" 
+                            value="61">
+                        </ngx-gauge>
+                        <div class="pb-1">
+                            <div class="font-weight-bold text-black">Voirie</div>
+                            <div>
+                                <span class="badge badge-neutral-dark">{{ 122 | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <span class="bold badge badge-primary my-2 f-14 width text-uppercase">Présentation du portefeuille de projet</span>
+    <div class="card p-3 mb-3">
+        <div class="table-responsive m-0">
+            <table class="table table-bordered m-0">
+                <thead>
+                    <tr style="background-color: #ffc000;">
+                        <th rowspan="2"></th>
+                        <th rowspan="2">ROUTES NEUVES</th>
+                        <th rowspan="2">ROUTES RENFORCEES</th>
+                        <th rowspan="2">VOIRIE</th>
+                        <th rowspan="2">OUVRAGES D'ART</th>
+                        <th rowspan="2">TOTAL</th>
+                        <th rowspan="2">POURCENTAGE PAR RAPPORT A L'ENSEMBLE DU PORTEFEUILLE</th>
+                        <th colspan="3">STATUT DES PROJETS</th>
+                    </tr>
+                    <tr>
+                        <th>TRAVAUX ACHEVES</th>
+                        <th>TRAVAUX EN COURS</th>
+                        <th>RESILIES</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of directions">
+                        <td>{{ item.label }}</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+                    <tr style="background-color: #d9d9d9; font-weight: bold;">
+                        <td>Sous total DTZ</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+    
+                    <tr *ngFor="let item of coordinations">
+                        <td>{{ item.label }}</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+                    <tr style="background-color: #d9d9d9; font-weight: bold;">
+                        <td>Sous total Coordination</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr> 
+    
+                    <tr style="background-color: #ffc000;">
+                        <td>TOTAL</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <span class="bold badge badge-primary my-2 f-14 width text-uppercase">Récapitulatif de la performance global du portefeuille de projet</span>
+    <div class="card p-3 mb-3">
+        <div>
+            <div class="table-responsive m-0">
+                <table class="table table-bordered m-0">
+                    <tbody>
+                        <tr>
+                            <td></td>
+                            <td>TEP attendu à fin mars (t1)</td>
+                            <td>Réalisation à fin mars</td>
+                            <td>TEP attendu à fin juin  (t2)</td>
+                            <td>Réalisation à fin juin(TEP T2)</td>
+                            <td>TEP attendu à fin sept  (t3)</td>
+                            <td>Réalisation à fin sept (TEP T3)</td>
+                            <td>TEP attendu à fin déc ( t4)</td>
+                            <td>Réalisation à fin déc (TEP T4)</td>
+                        </tr>
+                        <tr>
+                            <td>SITUATION GLOBALE</td>
+                            <td>10 %</td>
+                            <td>10 %</td>
+                            <td>10 %</td>
+                            <td>10 %</td>
+                            <td>10 %</td>
+                            <td>10 %</td>
+                            <td>10 %</td>
+                            <td>10 %</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <span class="bold badge badge-primary my-2 f-14 width text-uppercase">CADRE DE RESULTATS</span>
+    <div class="card p-3 mb-3">
+        <perfect-scrollbar [autoPropagation]="true" class="scroll-area shadow-overflow" style="height: 600px;">
+            <div class="table-responsive m-0">
+                <table class="table table-bordered m-0">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">INDICATEURS</th>
+                            <th colspan="2">ANNEE N-1</th>
+                            <th colspan="2">ANNEE N</th>
+                            <th colspan="2">ANNEE N+1</th>
+                            <th colspan="2">ANNEE N+2</th>
+                        </tr>
+                        <tr>
+                            <th>Prevu</th>
+                            <th>Réalisé</th>
+                            <th>Prevu</th>
+                            <th>Réalisé</th>
+                            <th>Prevu</th>
+                            <th>Réalisé</th>
+                            <th>Prevu</th>
+                            <th>Réalisé</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of resultats">
+                            <td>{{ item?.label }}</td>
+                            <td>{{ item?.annneeN_1?.prevu }}</td>
+                            <td>{{ item?.annneeN_1?.realise }}</td>
+                            <td>{{ item?.annneeN?.prevu }}</td>
+                            <td>{{ item?.annneeN?.realise }}</td>
+                            <td>{{ item?.annneeN1?.prevu }}</td>
+                            <td>{{ item?.annneeN1?.realise }}</td>
+                            <td>{{ item?.annneeN2?.prevu }}</td>
+                            <td>{{ item?.annneeN2?.realise }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </perfect-scrollbar>
+    </div>
+</div>

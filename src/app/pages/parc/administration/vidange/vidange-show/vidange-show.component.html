@@ -1,0 +1,74 @@
+<div class="modal-header bg-gradient-primary text-white">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="onClose()"></button>
+</div>
+
+<div class="modal-body">
+  <!-- Informations principales -->
+  <div class="card border-0 shadow-sm mb-4">
+    <h6 class="badge badge-sm bg-primary text-white mb-2">INFORMATIONS SUR LA VIDANGE</h6>
+    <div class="card card-height-100">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <p class="border-bottom">Code : <span class="ms-2 fw-bold">{{ vidange?.code }}</span></p> 
+            <p class="border-bottom">N° de la vidange : <span class="ms-2 fw-bold">{{ vidange?.numero }}</span></p>
+            <p class="border-bottom">Montant de la vidange : <span class="ms-2 fw-bold">{{ vidange?.facture ? vidange?.facture?.montant : 0 | number }} XOF</span></p>
+            <p class="border-bottom">Kilométrage actuel : <span class="ms-2 fw-bold">{{ vidange?.kmDebut  }}</span></p>
+            <p class="border-bottom">Prochain kilométrage : <span class="ms-2 fw-bold">{{ vidange?.kmFin }}</span></p>
+            <p class="border-bottom">Véhicule : <span class="ms-2 fw-bold">{{vidange?.vehicule?.immatriculation}} {{vidange?.vehicule?.detail}}</span></p>
+          </div>
+          <div class="col-md-6">
+            <p class="border-bottom">Date de la vidange  : <span class="ms-2 fw-bold">{{ vidange?.date | date: "d MMMM y " : '' : 'fr-FR' }}</span></p>
+            <p class="border-bottom">Date de debut de la vidange : <span class="ms-2 fw-bold">{{ vidange?.dateD | date: "d MMMM y " : '' : 'fr-FR' }}</span></p>
+            <p class="border-bottom">Date de renouvellement : <span class="ms-2 fw-bold">{{ vidange?.dateRen | date: "d MMMM y " : '' : 'fr-FR' }}</span></p>
+            <p class="border-bottom">Crée le :<span class="ms-2 fw-bold">{{vidange?.createdAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</span></p> <p class="border-bottom"> Par : <span class="ms-2 fw-bold">{{ vidange?.create }}</span></p>
+            <p class="border-bottom">Modifié le : <span class="ms-2 fw-bold">{{ vidange?.updatedAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</span></p> <p class="border-bottom">Par :<span class="ms-2 fw-bold">{{ vidange?.update }}</span></p>
+            <p class="border-bottom">
+              Statut : 
+              <span 
+                class="badge"
+                [ngClass]="{
+                  'badge bg-success text-white': vidange?.etat === 'ACTIF',
+                  'badge-danger text-white': vidange?.etat === 'INACTIF' || vidange?.etat === 'EXPIRE'
+                }"
+              >
+                {{ vidange?.etat }}
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="badge badge-sm bg-primary text-white mb-2">DOCUMENTS JOINTS</div>
+      <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+        <accordion-group class="card card-box shadow-none">
+          <button accordion-heading class="btn btn-link d-flex justify-content-between align-items-center w-100 text-start"  type="button">
+            <span class="d-flex align-items-center">
+              <i class="ri-upload-line text-primary font-size-lg me-2"></i>Cliquer pour voir les pièces justificatives
+            </span>
+                <i class="ri-arrow-up-s-line ms-auto"></i>
+          </button>
+          <div class="row m-2">
+            <div class="col-md-12">
+                <app-folder-upload [isAdd]="false" [files]="files" [inFiles]="inFiles"></app-folder-upload>
+            </div>
+        </div>
+        </accordion-group>
+      </accordion>
+    </div>
+  </div>
+</div>
+<!-- Footer -->
+<div class="modal-footer border-top mt-3">
+  <button (click)="onClose()" class="btn btn-danger">
+    <i class="ri-close-circle-line"></i> Fermer
+  </button>
+  <button (click)="editVidange(vidange)" class="btn btn-primary">
+    <i class="ri-edit-box-line"></i> Modifier
+  </button>
+  <button (click)="printerVidange(vidange)" class="btn btn-warning">
+    <i class="ri-printer-line"></i> Imprimer
+  </button>
+</div>

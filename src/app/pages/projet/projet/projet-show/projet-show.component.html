@@ -1,0 +1,943 @@
+<app-breadcrumbs title="Détails de projet" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-{{theming.buttons.goBack}} mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-2">
+                    <h5 class="flex-shrink-0 fw-bold text-uppercase m-0">
+                        Projet : <span class="text-primary fw-bold">{{projet?.numero}} {{projet?.libelle}}</span>
+                    </h5>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Modifier" tooltip="Modifier" (click)="onEdit(projet)" class="btn btn-icon btn-{{theming.buttons.edit}}">
+                            <i class="ri-edit-line"></i>
+                        </button>
+                        <button type="button" title="Modifier" tooltip="Modifier" (click)="onDelete(projet)" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                            <i class="ri-delete-bin-6-line"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if(!isCompated) {
+            <div class="bg-light rounded p-1">
+                @for (tab of onGetTabMenus(); track tab.id) {
+                    <button type="button" class="btn btn-{{selectedTabs === tab.id ? 'primary' : 'link'}} rounded" (click)="onSelectTab(tab.id)" [disabled]="tab.disabled">
+                        <div class="d-flex gap-1 align-items-center">
+                            <i class="{{tab.icon}} me-1"></i>
+                            <span>{{tab.label}}</span>
+                            @if (tab.itemCount > 0) {
+                                <span class="badge bg-secondary-subtle text-secondary ms-3">{{ tab.itemCount }}</span>
+                            }
+                        </div>
+                    </button>
+                }
+            </div>
+        } @else {
+            <div class="card bg-white shadow p-3">
+                <p class="m-0 d-flex align-items-center gap-2">
+                    <span>Projet : {{projet?.numero}}</span>
+                    <i class="ri-arrow-right-line"></i>
+                    <span>Suivi contrôle technique</span>
+                    <i class="ri-arrow-right-line"></i>
+                    <span class="fw-bold text-primary">Fiches de suivi hebdomadaire</span>
+                </p>
+            </div>
+        }
+
+        <div class="mt-3">
+            @if(projet) {
+                <ng-container [ngSwitch]="selectedTabs">
+                    <ng-container *ngSwitchCase="'DASHBOARD'" [ngTemplateOutlet]="DASHBOARD"></ng-container>
+                    <ng-container *ngSwitchCase="'PRESENTATION'" [ngTemplateOutlet]="PRESENTATION"></ng-container>
+                    <app-chantier *ngSwitchCase="'CHANTIER'" [projet]="projet" (reload)="getProjet()"></app-chantier>
+                    <app-suivi-projet *ngSwitchCase="'SUIVI'" [projet]="projet" (reload)="getProjet()"></app-suivi-projet> 
+                    <app-attachement-list *ngSwitchCase="'ATTACHEMENT'" [projet]="projet" (reload)="getProjet()"></app-attachement-list>
+                    <ng-container *ngSwitchCase="'CONTRAT'" [ngTemplateOutlet]="CONTRAT"></ng-container>
+                    <app-decompte-list *ngSwitchCase="'DECOMPTE'" [projet]="projet" (reload)="getProjet()"></app-decompte-list>
+                    <ng-container *ngSwitchCase="'DECOMPTE_Z'" [ngTemplateOutlet]="DECOMPTEZERO"></ng-container>
+                    <app-dossier-paiement-list *ngSwitchCase="'DOSSIER'" [projet]="projet" (reload)="getProjet()"></app-dossier-paiement-list>
+                    <app-evaluation-projet-show *ngSwitchCase="'EVALUATION'" [projet]="projet" (reload)="getProjet()"></app-evaluation-projet-show>
+                    <app-ordre-service-list *ngSwitchCase="'OS'" [projet]="projet" (reload)="getProjet()"></app-ordre-service-list>
+                    <app-impact-list *ngSwitchCase="'IMPACT'" [projet]="projet" (reload)="getProjet()"></app-impact-list> 
+                    <ng-container *ngSwitchCase="'MISSION'" [ngTemplateOutlet]="MISSION"></ng-container>
+                    <app-document-projet-list *ngSwitchCase="'DOCUMENT'" [projet]="projet" (reload)="getProjet()"></app-document-projet-list>
+                </ng-container>
+            }
+        </div>
+
+    </div>
+</div>
+
+<!-- TABLEAU DE BORD -->
+<ng-template #DASHBOARD>
+    <!-- Wideget principal -->
+    <div class="row">
+        @for (item of firstWidgets; track $index) {
+            <div class="col-xxl col-sm-6">
+                <a href="javascript:void(0)" (click)="onWidgetClick(item.id)" class="card bg-{{item.cardBg}} card-animate card-height-100 border-0 card-shadow-1 overflow-hidden text-decoration-none">
+                    <div class="card-body">
+                        <div class="avatar-sm float-end">
+                            <div class="avatar-title bg-{{ item?.avatarBg }} text-{{ item?.iconColor }} fs-3xl rounded">
+                                <i class="{{ item?.icon }}"></i>
+                            </div>
+                        </div>
+                        <span class="h6 fw-bold">{{ item?.value|number }}</span>
+                        @if (item?.isAmount) {
+                            <small class="ms-1 text-{{item?.cardBg !== 'white' ? 'text-dark' : 'muted'}}">{{ currency }}</small>
+                        }
+                        <p class="text-{{item?.cardBg ? 'text-dark' : 'muted'}} m-0">{{ item?.title }}</p>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>  
+
+    <!-- Taux d'execution -->
+    <div class="row">
+        @for (item of tauxWidgets; track $index) {
+            <div class="col-xxl col-sm-6">
+                <a href="javascript:void(0)" (click)="onWidgetClick(item.id)" class="card bg-white card-animate card-height-100 border-0 card-shadow-1 text-decoration-none">
+                    <div class="card-body">
+                        <apx-chart 
+                            [series]="[item?.value ? truncated(item?.value) : 0]" 
+                            [chart]="{ type: 'radialBar', height: '200' }" 
+                            [plotOptions]="{radialBar: {
+                                hollow: {size: '70%', margin: 0,},
+                                dataLabels: {name: {show: false}, value: {fontSize: '13px', show: true, offsetY: 5}}
+                            }}" 
+                            [labels]="['Taux']" 
+                            [colors]="[getChartDynamiqColor(item?.value)]" 
+                            dir="ltr">
+                        </apx-chart>
+                        <div class="text-center">
+                            <h6>{{ item?.title }}</h6>
+                            @if(item?.description) {
+                                <span class="cursor-pointer h6 m-0 text-warning" container="body" triggers="mouseenter:mouseleave" placement="auto" [popover]="item?.description">
+                                    <i class="ri-information-line"></i>
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- Rapports projet -->
+    <div class="row">
+        @for (item of rapportWidgets; track $index) {
+            <div class="col-xxl col-sm-6">
+                <a href="javascript:void(0)" (click)="onWidgetClick(item.id)" class="card card-animate bg-{{item.cardBg}} card-height-100 border-0 card-shadow-1 overflow-hidden text-decoration-none">
+                    <div class="card-body">
+                        <div class="avatar-sm float-end">
+                            <div class="avatar-title bg-{{ item?.avatarBg }} text-{{ item?.iconColor }} fs-3xl rounded">
+                                <i class="{{ item?.icon }}"></i>
+                            </div>
+                        </div>
+                        <span class="h6 fw-bold">{{ item?.value|number }}</span>
+                        <p class="text-{{item?.cardBg ? 'text-dark' : 'muted'}} m-0">{{ item?.title }}</p>
+                    </div>
+                </a>
+            </div>
+        }
+    </div> 
+
+    <!-- Reunion - Visite - Accident de travail - Avenant -->
+    <div class="row">
+        @for (item of reunionVisiteAccidentAvenantWigets; track $index) {
+            <div class="col-xxl col-sm-6">
+                <a href="javascript:void(0)" (click)="onWidgetClick(item.id)" class="card card-animate bg-white card-height-100 border-0 card-shadow-1 text-decoration-none">
+                    <div class="card-body">
+                        @if(item.isChartWidget) {
+                            <apx-chart 
+                                [series]="item.series" 
+                                [chart]="{ height: 350, type: 'donut'}" 
+                                [labels]="item.labels" 
+                                [legend]="{position: 'bottom' }" 
+                                [dataLabels]="{dropShadow: { enabled: false }}" 
+                                [colors]="item.colors" dir="ltr">
+                            </apx-chart>
+                        } @else {
+                            @for (data of item?.datas; track $index) {
+                                <div class="py-3 border-bottom border-bottom-dashed">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="flex-shrink-0">
+                                            <div class="avatar-sm float-end">
+                                                <div class="avatar-title fs-3xl rounded">
+                                                    <i class="ph-files-thin"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">{{data.value|number}} <span class="ms-2 text-muted">{{currency}}</span></h6>
+                                            <p class="fs-13 text-muted mb-0">{{data?.title}}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </a>
+            </div> 
+        }
+    </div> 
+
+    <!-- Travaux -->
+    <div class="row">
+        @for (item of travauxWidgets; track $index) {
+            <div class="col-xxl col-sm-6">
+                <a href="javascript:void(0)" (click)="onWidgetClick(item.id)" class="card card-animate bg-white card-height-100 border-0 card-shadow-1 text-decoration-none">
+                    <div class="card-body text-center">
+                        <i class="{{item.icon}} text-{{item?.color}} fs-1"></i>
+                        <h6>{{item.value|number}}</h6>
+                        <p class="m-0 text-muted">{{item?.title}}</p>
+                    </div>
+                </a>
+            </div>
+        }
+    </div> 
+
+    <!-- Incident -->
+    <div class="row">
+        @for (item of incidentWigets; track $index) {
+            <div class="col-xxl col-sm-6">
+                <a href="javascript:void(0)" (click)="onWidgetClick(item.id)" class="card card-animate bg-white card-height-100 border-0 card-shadow-1 text-decoration-none">
+                    <div class="card-body text-center">
+                        <i class="{{item.icon}} text-{{item?.color}} fs-1"></i>
+                        <h6>{{item.value|number}}</h6>
+                        <p class="m-0 text-muted">{{item?.title}}</p>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+    
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-5">Position géographique</h6>
+    <!-- Impact social  -->
+    <div class="row">
+        @for (item of impactSoccialWigets; track $index) {
+            <div class="col-xxl col-sm-6">
+                @if(item.isChartWidget) {
+                    <a href="javascript:void(0)" (click)="onWidgetClick(item.id)" class="card card-animate bg-white card-height-100 border-0 card-shadow-1 text-decoration-none">
+                        <div class="card-body p-0">
+                            <div class="p-3 border-bottom">
+                                <h6 class="m-0">{{item?.title}}</h6>
+                            </div>
+                            <div class="p-3 text-center">
+                                <apx-chart 
+                                    [series]="item.series" 
+                                    [chart]="{ height: 350, type: 'donut'}" 
+                                    [labels]="item.labels" 
+                                    [legend]="{position: 'bottom' }" 
+                                    [dataLabels]="{dropShadow: { enabled: false }}" 
+                                    [colors]="item.colors" dir="ltr">
+                                </apx-chart>
+                            </div>
+                        </div>
+                    </a>
+                } @else {
+                    <div class="card bg-white card-height-100 border-0 card-shadow-1 text-decoration-none">
+                        <div class="card-body">
+                            <div class="row">
+                                @for (data of item?.datas; track $index) {
+                                    <div class="col-12">
+                                        <a href="javascript:void(0)" (click)="onWidgetClick(item.id)"  class="card card-animate border-4 border-bottom border-{{data?.color}} mb-3 text-decoration-none">
+                                            <div class="card-body p-3 text-center">
+                                                <i class="{{data?.icon}} text-{{data?.color}} fs-3"></i>
+                                                <h5>{{data.value|number}}</h5>
+                                                <p class="m-0 text-muted">{{data?.title}}</p>
+                                            </div>
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+    <div class="card bg-white card-height-100 border-0 card-shadow-1 text-decoration-none">
+        <div class="card-body p-0">
+            <div class="p-3 border-bottom">
+                <h6 class="m-0">Statistiques emplois jeunes</h6>
+            </div>
+            <div class="p-3">
+                <div class="table-responsive m-0">
+                    <table class="table table-bordered m-0">
+                        <thead class="bg-light">
+                            <tr class="align-middle">
+                                <th rowspan="2">Genre</th>
+                                <th colspan="2" class="text-center">Nbre de jeunes employés (17-40 ans)</th>
+                                <th colspan="2" class="text-center">Nbre d'employés de plus de 40 ans</th>
+                                <th colspan="2" class="text-center">Nbre d'emplois total</th>
+                            </tr>
+                            <tr class="align-middle">
+                                <th class="text-center">Ivoirien</th>
+                                <th class="text-center">Non Ivoirien</th>
+                                <th class="text-center">Ivoirien</th>
+                                <th class="text-center">Non Ivoirien</th>
+                                <th class="text-center">Ivoirien</th>
+                                <th class="text-center">Non Ivoirien</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="align-middle">
+                                <td>MASCULIN</td>
+                                <td class="text-center">{{nbrJeuneIvoirienEmployeH}}</td>
+                                <td class="text-center">{{nbrJeuneNonIvoirienEmployeH}}</td>
+                                <td class="text-center">{{nbrVieuxIvoirienEmployeH}}</td>
+                                <td class="text-center">{{nbrVieuxNonIvoirienEmployeH}}</td>
+                                <td class="text-center">{{totalEmploisMasculinI}}</td>
+                                <td class="text-center">{{totalEmploisMasculinNI}}</td>
+                            </tr>
+                            <tr class="align-middle">
+                                <td>FEMINN</td>
+                                <td class="text-center">{{nbrJeuneIvoirienEmployeF}}</td>
+                                <td class="text-center">{{nbrJeuneNonIvoirienEmployeF}}</td>
+                                <td class="text-center">{{nbrVieuxIvoirienEmployeF}}</td>
+                                <td class="text-center">{{nbrVieuxNonIvoirienEmployeF}}</td>
+                                <td class="text-center">{{totalEmploisFemininI}}</td>
+                                <td class="text-center">{{totalEmploisFemininNI}}</td>
+                            </tr>
+                            <tr class="align-middle">
+                                <td rowspan="2">TOTAL</td>
+                                <td class="text-center"><b>{{totalJeuneI}}</b></td>
+                                <td class="text-center"><b>{{totalJeuneNI}}</b></td>
+                                <td class="text-center"><b>{{totalVieuxI}}</b></td>
+                                <td class="text-center"><b>{{totalVieuxNI}}</b></td>
+                                <td class="text-center"><b>{{totalEmploisI}}</b></td>
+                                <td class="text-center"><b>{{totalEmploisNI}}</b></td>
+                            </tr>
+                            <tr class="align-middle">
+                                <td colspan="2" class="text-center">
+                                    <h2 class="m-0">
+                                        <b>{{totalJeuneE}}</b>
+                                    </h2>
+                                </td>
+                                <td colspan="2" class="text-center">
+                                    <h2 class="m-0">
+                                        <b>{{totalVieuxE}}</b>
+                                    </h2>
+                                </td>
+                                <td colspan="2" class="text-center">
+                                    <h2 class="m-0">
+                                        <b>{{totalEmplois}}</b>
+                                    </h2>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+<!-- PRESENTATION DU PROJET -->
+<ng-template #PRESENTATION>
+    <div class="card bg-white shadow">
+        <div class="card-body p-3">
+            <div class="row">
+                <div class="col-lg-6 col-12">
+                    <div class="border-bottom py-2">
+                        <span>Groupe de projet: </span>
+                        @if(projet?.groupe) {
+                            <a href="javaScript:void(0);" class="fw-bold" [routerLink]="['/admin/projet/groupe/show/'+projet?.groupe?.uuid]" target="_blank">{{projet?.groupe?.libelle}}</a>
+                        } @else {
+                            <span class="fw-bold">N/A</span>
+                        }
+                    </div>
+                    <div class="border-bottom py-2">
+                        <span>Numero: </span>
+                        <span class="fw-bold">{{projet?.numero ?? 'N/A'}}</span>
+                    </div>
+                    <div class="border-bottom py-2">
+                        <span>Type: </span>
+                        <span class="fw-bold">{{TYPE_PROJET(projet?.type) ?? 'N/A'}}</span>
+                    </div>
+                    <div class="border-bottom py-2">
+                        <span>Montant de base marché: </span>
+                        <span class="fw-bold">{{(projet?.budget|number) ?? 0}} FCCFA</span>
+                    </div>
+                    <div class="border-bottom py-2">
+                        <span>Date de début: </span>
+                        <span class="fw-bold">{{projet?.dateD|date: "d MMMM y ":"":"fr-FR"}}</span>
+                    </div>
+                    <div class="border-bottom py-2">
+                        <span>Date de fin: </span>
+                        <span class="fw-bold">{{projet?.dateD|date: "d MMMM y ":"":"fr-FR"}}</span>
+                    </div>
+                    <div class="border-bottom py-2">
+                        <span>Statut: </span>
+                        <span class="badge bg-{{getEtatBadgeColor(projet?.etat)}}">{{ETAT_PROJET(projet?.etat)}}</span>
+                    </div>
+                    <div class="border-bottom py-2">
+                        <span>Qualificatif: </span>
+                        <span class="fw-bold">{{projet?.nouveau === "OUI" ? "NOUVEAU PROJET" : "ANCIEN PROJET"}}</span>
+                    </div>
+                    @if(projet?.type === 'ROUTE') {
+                        <div class="border-bottom py-2">
+                            <span>Nature travaux: </span>
+                            <span class="fw-bold">{{projet?.nature ?? 'N/A'}}</span>
+                        </div>
+                        @if(projet?.nature === 'ART') {
+                            <div class="border-bottom py-2">
+                                <span>Hauteur (m): </span>
+                                <span class="fw-bold">{{projet?.hauteur ?? 'N/A'}}</span>
+                            </div>
+                        }
+                        <div class="border-bottom py-2">
+                            <span>Kilometrage(Km): </span>
+                            <span class="fw-bold">{{projet?.kilometrage ?? 'N/A'}}</span>
+                        </div>
+                        <div class="border-bottom py-2">
+                            <span>Point de départ: </span>
+                            <span class="fw-bold">{{projet?.pointD ?? 'N/A'}}</span>
+                        </div>
+                        <div class="border-bottom py-2">
+                            <span>Point d'arrivée: </span>
+                            <span class="fw-bold">{{projet?.pointA ?? 'N/A'}}</span>
+                        </div>
+                    }
+                </div>
+                <div class="col-lg-6 col-12">
+                    <div class="border-bottom py-2">
+                        <span>Libellé: </span>
+                        <span class="fw-bold">{{projet?.libelle ?? 'N/A'}}</span>
+                    </div>
+                    @if(projet?.nature === 'BATIMENT') {
+                        <div class="border-bottom py-2">
+                            <span>Surface(m²): </span>
+                            <span class="fw-bold">{{projet?.surface ?? 'N/A'}}</span>
+                        </div>
+                        <div class="border-bottom py-2">
+                            <span>Longitude: </span>
+                            <span class="fw-bold">{{projet?.longitude ?? 'N/A'}}</span>
+                        </div>
+                        <div class="border-bottom py-2">
+                            <span>Latitude: </span>
+                            <span class="fw-bold">{{projet?.latitude ?? 'N/A'}}</span>
+                        </div>
+                    }
+                    @if(projet?.structure === 'DIRECTION') {
+                        <div class="border-bottom py-2">
+                            <span>Direction: </span>
+                            <span class="fw-bold">{{DIRECTION(projet?.direction?.libelle) ?? 'N/A'}}</span>
+                        </div>
+                    }
+                    <div class="border-bottom py-2">
+                        <span>Priorité: </span>
+                        <span class="badge bg-{{getPrioriteBadgeColor(projet?.priorite)}}">{{projet?.priorite ?? 'N/A'}}</span>
+                    </div>
+                    <div class="border-bottom py-2">
+                        <span>Chef de projet: </span>
+                        @if(projet?.chef) {
+                            <a href="javaScript:void(0);" class="fw-bold" [routerLink]="['/admin/rh/agents/show/'+projet?.chef?.uuid]" target="_blank">{{projet?.chef?.nom}}</a>
+                        } @else {
+                            <span class="fw-bold">N/A</span>
+                        }
+                    </div>
+                    <div class="border-bottom py-2">
+                        <span>Assistant Chef de projet: </span>
+                        @if(projet?.assistant) {
+                            <a href="javaScript:void(0);" class="fw-bold" [routerLink]="['/admin/rh/agents/show/'+projet?.assistant?.uuid]" target="_blank">{{projet?.assistant?.nom}}</a>
+                        } @else {
+                            <span class="fw-bold">N/A</span>
+                        }
+                    </div>
+                    <div class="border-bottom py-2">
+                        <span>Structure: </span>
+                        <span class="fw-bold">{{projet?.structure ?? 'N/A'}}</span>
+                    </div>
+                    @if(projet?.structure === 'DEPARTEMENT') {
+                        <div class="border-bottom py-2">
+                            <span>Département: </span>
+                            <span class="fw-bold">{{projet?.departement ? projet?.departement?.libelle : 'N/A'}}</span>
+                        </div>
+                    }
+                    <div class="border-bottom py-2">
+                        <span>Crée le: </span>
+                        <span class="fw-bold">{{projet?.createdAt|date: "d MMMM y 'à' H:mm:ss ":"":"fr-FR"}}</span>
+                    </div>
+                    <div class="border-bottom py-2">
+                        <span>Crée par: </span>
+                        <span class="fw-bold">{{projet?.create ?? 'N/A'}}</span>
+                    </div>
+                    <div class="border-bottom py-2">
+                        <span>Modifié le: </span>
+                        <span class="fw-bold">{{projet?.updatedAt|date: "d MMMM y 'à' H:mm:ss ":"":"fr-FR"}}</span>
+                    </div>
+                    <div class="border-bottom py-2">
+                        <span>Modifié par: </span>
+                        <span class="fw-bold">{{projet?.update ?? 'N/A'}}</span>
+                    </div>
+                </div>
+            </div>
+
+            @if(projet?.folder && projet?.folder?.files.length > 0) {
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-5">Documents joints</h6>
+
+                <div class="row">
+                    @if(projet?.file) {
+                        <div class="col-sm-6 col-xl-2">
+                            <app-doc-tile [file]="projet?.file" [viewType]="'card'"></app-doc-tile>
+                        </div>
+                    }
+                    @for (item of projet?.folder?.files; track $index) {
+                        <div class="col-sm-6 col-xl-2">
+                            <app-doc-tile [file]="item" [viewType]="'card'"></app-doc-tile>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Contexte de projet -->
+        <div class="col-lg-6 col-12">
+            <div class="card card-height-100 bg-white shadow">
+                <div class="card-header border-bottom bg-white p-3">
+                    <h6 class="card-title m-0">Contexte de projet</h6>
+                </div>
+                <div class="card-body p-3">
+                    <p class="m-0"[innerHTML]="projet?.contexte ?? 'N/A'"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description de projet -->
+        <div class="col-lg-6 col-12">
+            <div class="card card-height-100 bg-white shadow">
+                <div class="card-header border-bottom bg-white p-3">
+                    <h6 class="card-title m-0">Description de projet</h6>
+                </div>
+                <div class="card-body p-3">
+                    <p class="m-0"[innerHTML]="projet?.description ?? 'N/A'"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des membres -->
+        <div class="col-12">
+            <div class="card card-height-100 bg-white shadow">
+                <div class="card-header border-bottom bg-white d-flex justify-content-between align-items-center p-3">
+                    <h6 class="card-title m-0 text-uppercase">Liste des membres</h6>
+                    <button type="button" (click)="onAddMembre(projet)" class="btn btn-{{theming.buttons.add}}">
+                        <i class="ri-add-fill align-bottom"></i> Ajouter un membre
+                    </button>
+                </div>
+                <div class="card-body p-3">
+                    @if(membreInterns && membreInterns.length > 0) {
+                        <app-membre-projet-list
+                            [membres]="membreInterns" 
+                            (refreshEvent)="getProjet()">
+                        </app-membre-projet-list>
+                    } @else {
+                        <div class="p-4 text-center">
+                            <i class="bi bi-people display-6"></i>
+                            <h6>Aucun membre de projet ajouté</h6>
+                            <small>Cliquez sur le bouton <span class="fw-bold">« Ajouter un membre »</span> pour en créer un.</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Localités -->
+        <div class="col-12">
+            <div class="card card-height-100 bg-white shadow">
+                <div class="card-header border-bottom bg-white d-flex justify-content-between align-items-center p-3">
+                    <h6 class="card-title m-0 text-uppercase">Localités</h6>
+                </div>
+                <div class="card-body p-3">
+                    @if(projet?.localisations && projet?.localisations.length > 0) {
+                        <div class="table-responsive m-0">
+                            <table class="table">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>District</th>
+                                        <th>Département</th>
+                                        <th>Région</th>
+                                        <th>ville</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (item of projet?.localisations; let i = $index; track i) {
+                                        <tr class="align-middle">
+                                            <td>{{ i + 1 }}</td>
+                                            <td>{{ item?.district?.libelle ?? 'N/A' }}</td>
+                                            <td>{{ item?.departement?.libelle ?? 'N/A' }}</td>
+                                            <td>{{ item?.region?.libelle ?? 'N/A' }}</td>
+                                            <td>{{ item?.ville ?? 'N/A' }}</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    } @else {
+                        <div class="p-5 text-center">
+                            <i class="ri-route-line display-6"></i>
+                            <h6>Aucune localité trouvée</h6>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Itinéraires du projet -->
+        <div class="col-12">
+            <div class="card card-height-100 bg-white shadow">
+                <div class="card-header border-bottom bg-white d-flex justify-content-between align-items-center p-3">
+                    <h6 class="card-title m-0 text-uppercase">Itinéraires du projet</h6>
+                </div>
+                <div class="card-body p-3">
+                    @if(projet?.itineraires && projet?.itineraires.length > 0) {
+                        <div class="table-responsive m-0">
+                            <table class="table">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>Nom de l'itinéraire</th>
+                                        <th>Lieu de départ</th>
+                                        <th>Lieu Arrivée</th>
+                                        <th>Distance (Km)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (item of projet?.itineraires; let i = $index; track i) {
+                                        <tr class="align-middle">
+                                            <td>{{ i + 1 }}</td>
+                                            <td>{{ item?.libelle ?? 'N/A' }}</td>
+                                            <td>{{ item?.depart ?? 'N/A' }}</td>
+                                            <td>{{ item?.arrive ?? 'N/A' }}</td>
+                                            <td>{{ item?.distance ?? 'N/A' }}</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    } @else {
+                        <div class="p-5 text-center">
+                            <i class="ri-route-line display-6"></i>
+                            <h6>Aucun itinéraire trouvé</h6>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Géolocationdu projet -->
+        <div class="col-12">
+            <div class="card card-height-100 bg-white shadow">
+                <div class="card-header border-bottom bg-white d-flex justify-content-between align-items-center p-3">
+                    <h6 class="card-title m-0 text-uppercase">Géolocationdu projet</h6>
+                </div>
+                <div class="card-body p-3">
+                    <google-map height="600px" width="100%" [center]="center" [zoom]="zoom">
+                        @for (item of mapData; track $index) {
+                            <!-- Marqueurs Origine -->
+                            <map-marker [position]="item.origin" [label]="{ text: 'D', color: 'white' }" [title]="item.lieuDepart"></map-marker>
+
+                            <!-- Marqueurs Destination -->
+                            <map-marker [position]="item.destination" [label]="{ text: 'F', color: 'white' }" [title]="item.lieuArrive"></map-marker>
+
+                            <!-- Directions -->
+                            <map-directions-renderer [directions]="item.directions" [options]="item.renderOptions"></map-directions-renderer>
+                        }
+                    </google-map>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>  
+
+<!-- CONTRAT -->
+<ng-template #CONTRAT>
+    <div class="section-subtitle text-white mb-2">Liste des Contrats</div>
+    <div class="d-flex justify-content-end mb-2">
+        <div ngbDropdown>
+            <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                <i class="ri-tools-line align-bottom"></i> Outils <i class="bi bi-chevron-down align-bottom"></i>
+            </button>
+            <div ngbDropdownMenu aria-labelledby="btnAction">
+                <button ngbDropdownItem type="button"  (click)="onPrinter('CONTRAT')">
+                    <i class="bi bi-file-earmark-text"></i> Imprimer
+                </button>
+                <button ngbDropdownItem type="button" (click)="onExport('CONTRAT')">
+                    <i class="bi bi-file-earmark-text"></i> Exporter
+                </button>
+            </div>
+        </div>
+    </div>
+    @if (contrats && contrats?.length > 0) {
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div [ngStyle]="{ padding: '10px' }">
+                    <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="contrats"
+                        [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                            [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+        
+                        <dxi-column dataField="numero" caption="Numéro de contrat" cellTemplate="numero_template"></dxi-column>
+                        <dxi-column dataField="type" caption="type" cellTemplate="type_template"></dxi-column>
+                        <dxi-column dataField="attributaire" caption="Attributaire(s)" cellTemplate="attributaire_template"></dxi-column>
+                        <dxi-column dataField="dateD" caption="Date Début" cellTemplate="dateD_template"></dxi-column>
+                        <dxi-column dataField="dateF" caption="Date Fin" cellTemplate="dateF_template"></dxi-column>
+                        <dxi-column dataField="montant" caption="Montant" cellTemplate="montant_template"></dxi-column>
+                        <dxi-column dataField="status" caption="Status" cellTemplate="status_template"></dxi-column>
+                        <dxi-column dataField="validation" caption="Validation" cellTemplate="validation_template"></dxi-column>
+                        <dxi-column dataField="creation" caption="Crée le" cellTemplate="creation_template"></dxi-column>
+                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+        
+                        <div *dxTemplate="let cell of 'numero_template'">
+                            {{ cell.data?.numero }}
+                        </div>
+                        <div *dxTemplate="let cell of 'type_template'">
+                            {{  onReturnLibelle(cell.data?.type ) }}
+                        </div>
+                        <div *dxTemplate="let cell of 'attributaire_template'">
+                            <span *ngFor="let t of cell.data?.tiers">{{ t?.nom }}</span>
+                        </div>
+                        <div *dxTemplate="let cell of 'dateD_template'">
+                            {{ cell.data?.dateD | date : "dd MMMM y 'à' H:mm:ss" : "" : "fr-FR" }}
+                        </div>
+                        <div *dxTemplate="let cell of 'dateF_template'">
+                            {{ cell.data?.dateF | date : "dd MMMM y 'à' H:mm:ss" : "" : "fr-FR" }}
+                        </div>
+                        <div *dxTemplate="let cell of 'montant_template'">
+                            {{ cell.data?.montant }}
+                        </div>
+                        <div *dxTemplate="let cell of 'status_template'">
+                            <span [ngClass]="{
+                                'badge': true,
+                                'bg-success': cell.data?.etat === 'ACTIF',
+                                'bg-warning': cell.data?.etat === 'INACTIF',
+                                'bg-danger': cell.data?.etat === 'EXPIRER'
+                            }">
+                                {{cell.data?.etat}}
+                            </span>
+                        </div>
+                        <div *dxTemplate="let cell of 'validation_template'">
+                            <div class="d-flex align-items-center">
+                                <div>
+                                  <span class="text-black-50 d-block">
+                                    Niveau :
+                                    <span class="badge bg-success">
+                                        {{ cell.data?.etatCourant?.libelle }}
+                                    </span>
+                                  </span>
+                                  <span class="text-black-50 d-block">
+                                    Etat :
+                                    <span class="badge" [ngClass]="{
+                                        'bg-danger': cell.data?.etatCourant?.etat === 'REJETE',
+                                        'bg-success': cell.data?.etatCourant?.etat === 'VALIDE',
+                                        'bg-warning': cell.data?.etatCourant?.etat === 'ATTENTE'
+                                      }">{{ cell.data?.etatCourant?.etat }}</span>
+                                  </span>
+                                </div>
+                              </div>
+                        </div>
+                        <div *dxTemplate="let cell of 'creation_template'">
+                            {{ cell.data?.createdAt | date : "dd MMMM y 'à' H:mm:ss" : "" : "fr-FR" }}
+                        </div>
+                        <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" title="Détails" ngbTooltip="Détails"
+                                    (click)="showContrat(cell.data)" class="btn btn-icon btn-subtle-info">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                                <!--<button type="button" *ngxPermissionsOnly="'PAIEMENT:PRINTER:SHOW'" title="Imprimer"
+                                    ngbTooltip="Imprimer" (click)="print(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                    <i class="ri-printer-line"></i>
+                                </button>-->
+                                <!--<button type="button" *ngxPermissionsOnly="'PAIEMENT:DELETE'" title="Supprimer"
+                                    ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                    <i class="ri-delete-bin-6-line"></i>
+                                </button>-->
+                            </div>
+                        </div>
+                    </dx-data-grid>
+                </div>
+            </div>
+        </div>
+    } @else {
+        <app-no-data *ngIf="contrats && contrats.length === 0" [title]="'Aucun contrat  trouvé'"></app-no-data> 
+    }
+</ng-template>
+
+<!-- MISSION -->
+<ng-template #MISSION>
+    <div class="section-subtitle text-white mb-2">Liste des Missions</div>
+    @if (missions && missions?.length > 0) {
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div [ngStyle]="{ padding: '10px' }">
+                    <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="missions"
+                        [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                            [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+        
+                        <dxi-column dataField="numero" caption="N°" cellTemplate="numero_template"></dxi-column>
+                        <dxi-column dataField="type" caption="type" cellTemplate="type_template"></dxi-column>
+                        <dxi-column dataField="structure" caption="Direction / Département" cellTemplate="structure_template"></dxi-column>
+                        <dxi-column dataField="demandeur" caption="Demandeur" cellTemplate="demandeur_template"></dxi-column>
+                        <dxi-column dataField="projet" caption="Projet" cellTemplate="projet_template"></dxi-column>
+                        <dxi-column dataField="participant" caption="Nbre participants" cellTemplate="participant_template"></dxi-column>
+                        <dxi-column dataField="periode" caption="Période de mission" cellTemplate="periode_template"></dxi-column>
+                        <dxi-column dataField="coût" caption="Coût" cellTemplate="coût_template"></dxi-column>
+                        <dxi-column dataField="creation" caption="Crée le" cellTemplate="creation_template"></dxi-column>
+                        <dxi-column dataField="status" caption="Status" cellTemplate="status_template"></dxi-column>
+                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+        
+                        <div *dxTemplate="let cell of 'numero_template'">
+                            {{ cell.data?.list?.code }}
+                        </div>
+                        <div *dxTemplate="let cell of 'type_template'">
+                            <span class="badge" [ngClass]="{
+                                'bg-success' : cell.data?.list?.type === 'PLANIFIE',
+                                'bg-warning' : cell.data?.list?.type === 'SPONTANEE'
+                              }">{{cell.data?.list?.type === 'PLANIFIE' ? 'PLANIFIÉE' : 'NON PLANIFIÉE'}}</span>
+                        </div>
+                        <div *dxTemplate="let cell of 'structure_template'">
+                            {{ cell.data?.list?.text }}
+                        </div>
+                        <div *dxTemplate="let cell of 'demandeur_template'">
+                            {{ cell.data?.list?.agent }}
+                        </div>
+                        <div *dxTemplate="let cell of 'projet_template'">
+                            {{ cell.data?.list?.projet }}
+                        </div>
+                        <div *dxTemplate="let cell of 'participant_template'">
+                            {{ cell.data?.list?.nbP }}
+                        </div>
+                        <div *dxTemplate="let cell of 'periode_template'">
+                            <div class="d-flex align-items-center">
+                                <div>
+                                  <span class="text-black-50 d-block">
+                                    Départ : {{cell.data?.list?.debut|date: "d MMMM y" : '' : 'fr-FR'}}
+                                  </span>
+                                  <span class="text-black-50 d-block">
+                                    Retour : {{cell.data?.list?.fin|date: "d MMMM y" : '' : 'fr-FR'}}
+                                  </span>
+                                </div>
+                              </div>
+                        </div>
+                        <div *dxTemplate="let cell of 'coût_template'">
+                            {{ cell.data?.list?.montant | number }}
+                        </div>
+                        <div *dxTemplate="let cell of 'creation_template'">
+                            {{ cell.data?.list?.createdAt | date : "dd MMMM y 'à' H:mm:ss" : "" : "fr-FR" }}
+                        </div>
+                        <div *dxTemplate="let cell of 'status_template'">
+                            <div class="d-flex align-items-center">
+                                <div *ngIf="cell.data?.list?.annuler !== 'OUI'">
+                                  <div *ngIf="(cell.data?.list?.typeV === 'PARC' && cell.data?.list?.assignation === 'ASSIGNER') ||  cell.data?.list?.typeV !== 'PARC'">
+                                    <span class="text-black-50 d-block">
+                                      Niveau : <span class="badge" [ngClass]="{
+                                        'bg-danger' : cell.data?.list?.etatCourant === 'REJETE',
+                                        'bg-success' : cell.data?.list?.etatCourant === 'VALIDE',
+                                        'bg-warning' : cell.data?.list?.etatCourant === 'ATTENTE',
+                                        'bg-primary' : cell.data?.list?.etatCourant === 'REVISION'
+                                      }">{{cell.data?.list?.libelle}}</span>
+                                    </span>
+                                    <span class="text-black-50 d-block">
+                                      Etat : <span class="badge" [ngClass]="{
+                                        'bg-danger' : cell.data?.list?.etatCourant === 'REJETE',
+                                        'bg-success' : cell.data?.list?.etatCourant === 'VALIDE',
+                                        'bg-warning' : cell.data?.list?.etatCourant === 'ATTENTE',
+                                        'bg-primary' : cell.data?.list?.etatCourant === 'REVISION'
+                                      }">{{cell.data?.list?.etatCourant}}</span>
+                                    </span>
+                                  </div>
+                                  <div *ngIf="cell.data?.list?.typeV === 'PARC' && cell.data?.list?.assignation !== 'ASSIGNER'">
+                                    <span class="text-black-50 d-block">
+                                      Niveau : <span class="badge bg-warning">Parc Auto</span>
+                                    </span>
+                                    <span class="text-black-50 d-block">
+                                      Etat : <span class="badge bg-warning">ATTENTE</span>
+                                    </span>
+                                  </div>
+                                  <span class="text-black-50 d-block">
+                                    CLÔTURÉ : <span class="badge" [ngClass]="{
+                                      'bg-danger' : cell.data?.list?.clot === 'NON',
+                                      'bg-success' : cell.data?.list?.clot === 'OUI'
+                                    }">{{cell.data?.list?.clot}}</span>
+                                  </span>
+                                </div>
+                                <div *ngIf="cell.data?.list?.annuler === 'OUI'">
+                                  <span class="text-black-50 d-block"> <span class="badge badge-danger">ANNULER</span></span>
+                                  <span class="text-black-50 d-block"> Annuler le : {{cell.data?.list?.annulerAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</span>
+                                  <span class="text-black-50 d-block"> Annuler par : {{cell.data?.list?.annule}}</span>
+                                </div>
+                              </div>
+                        </div>
+                        <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" title="Détails" ngbTooltip="Détails"
+                                    (click)="showMission(cell.data)" class="btn btn-icon btn-subtle-info">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                                <!--<button type="button" *ngxPermissionsOnly="'PAIEMENT:PRINTER:SHOW'" title="Imprimer"
+                                    ngbTooltip="Imprimer" (click)="print(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                    <i class="ri-printer-line"></i>
+                                </button>-->
+                                <!--<button type="button" *ngxPermissionsOnly="'PAIEMENT:DELETE'" title="Supprimer"
+                                    ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                    <i class="ri-delete-bin-6-line"></i>
+                                </button>-->
+                            </div>
+                        </div>
+                    </dx-data-grid>
+                </div>
+            </div>
+        </div>
+    }
+</ng-template>
+
+<!-- DECOMPTE-ZERO -->
+<ng-template #DECOMPTEZERO>
+    <div class="section-subtitle text-white mb-2">Liste des décomptes zero</div>
+    <div class="d-flex justify-content-end mb-2">
+        <button type="button" class="btn btn-primary" (click)="addDecompteZero(projet)">
+            <i class="ri-add-fill align-bottom"></i> Ajouter
+        </button>
+    </div>
+    <div *ngIf="decompteszero && decompteszero.length > 0 && projet.nouveau != 'NON'">
+        <app-decompte-zero-list [decomptes]="decompteszero"></app-decompte-zero-list>
+    </div>
+    <div class="card p-3" *ngIf="
+      (!decompteszero) ||
+      (decompteszero.length === 0)
+    ">
+    <app-no-data [title]="'Aucun décompte zero trouvé'"></app-no-data>
+  </div>
+</ng-template>

@@ -1,0 +1,59 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs [title]="'Tableau de bord directeur général'" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+ <div class="col-12">
+        <div class="card">
+            <div class="card-body py-3">
+             <tabset class="nav nav-pills nav-primary " role="tablist">
+                    <tab customClass="pl-0 pr-1 ">
+                        <ng-template tabHeading>
+                            <span class="bold" (click)="onChangeTab('PROJET')" style="font-size: 14px">PROJET</span>
+                        </ng-template>
+                      
+                    </tab>
+
+                    <tab customClass="pl-0 pr-1 ">
+                        <ng-template tabHeading>
+                            <span class="bold" (click)="onChangeTab('RH')" style="font-size: 14px"> RH </span>
+                        </ng-template>
+                       
+                    </tab>
+                     <tab customClass="pl-0 pr-1 ">
+                        <ng-template tabHeading>
+                            <span class="bold" (click)="onChangeTab('DCPM')" style="font-size: 14px"> DCPM </span>
+                        </ng-template>
+                       
+                    </tab>
+                     <tab customClass="pl-0 pr-1 ">
+                        <ng-template tabHeading>
+                            <span class="bold" (click)="onChangeTab('PARC_AUTO')" style="font-size: 14px"> PARC AUTO </span>
+                        </ng-template>
+                    </tab>
+                    <tab customClass="pl-0 pr-1 ">
+                        <ng-template tabHeading>
+                            <span class="bold" (click)="onChangeTab('MISSION')" style="font-size: 14px"> MISSION </span>
+                        </ng-template>
+                       
+                    </tab>
+            </tabset>
+            </div>
+        </div>
+</div>
+ <div *ngIf="tab === 'PROJET'" >
+    <app-dashbaord-projet [dashboardG]="false"></app-dashbaord-projet>
+</div>
+ <div *ngIf="tab === 'RH'" >
+    <app-rh-dashboard [dashboardG]="false"></app-rh-dashboard>
+</div>
+ <div *ngIf="tab === 'PARC_AUTO'" >
+    <app-parc-dashboard [dashboardG]="false"></app-parc-dashboard>
+</div>
+ <div *ngIf="tab === 'DCPM'" >
+    <app-dmcdashboard [dashboardG]="false"></app-dmcdashboard>
+</div>
+ <div *ngIf="tab === 'MISSION'" >
+    <app-dashbaord-mission [dashboardG]="false"></app-dashbaord-mission>
+</div>
+
+
+

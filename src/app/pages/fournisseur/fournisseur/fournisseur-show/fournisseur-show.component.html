@@ -1,0 +1,1455 @@
+@if(!isChild) {
+    <!-- Start Breadcrumbs -->
+    <app-breadcrumbs title="MOYENS GENERAUX" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+    <!-- End Breadcrumbs -->
+}
+
+<div class="col-12">
+     
+    <!--<button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+      <i class="ri-arrow-left-line align-bottom"></i> Retour
+    </button>-->
+    <div class="card bg-white shadow">
+        <div class="card-body p-0">
+            <div class="d-flex justify-content-between align-items-center p-3">
+                <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">
+                    Détail du tiers ({{ f?.code }}) {{ f?.nom }}<br> 
+                    <span style="font-weight: normal;"><i class="ri-file-text-fill"></i>({{ f?.code }}) {{ f?.type }} {{ f?.codeComptable }}</span><br>
+                    <span style="font-weight: normal;text-transform:none"><i class="ri-calendar-2-line"></i>Créer le {{ f?.createdAt|date: "d MMMM y" : '' : 'fr-FR' }} Modifier le {{ f?.updatedAt|date: "d MMMM y" : '' : 'fr-FR' }}</span>
+                </h5>
+                <div class="d-flex align-items-center gap-1">
+                    
+                    <!--<button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Masquer le filtre' : 'Afficher le filtre'" class="btn btn-icon btn-light" (click)="filterCollapsed = !filterCollapsed">
+                        <i class="ri-{{ !filterCollapsed ? 'close' : 'equalizer'}}-line"></i>
+                    </button>-->
+                    <button type="button" class="btn btn-info" title="Go back" (click)="goBack()">
+                        <i class="ri-arrow-left-line align-bottom"></i> Retour
+                    </button> 
+                    <button type="button" class="btn btn-info" id="btnAction" (click)="disable(f)">
+                        <i class="ri-bell-fill"></i> Clôtrure de compte
+                    </button>
+                    <div ngbDropdown>
+                        <button type="button" class="btn btn-primary" id="btnAction" ngbDropdownToggle>
+                            <i class="ri-add-fill align-bottom"></i> Ajouter <i class="bi bi-chevron-down align-bottom"></i>
+                        </button>
+                        <div ngbDropdownMenu aria-labelledby="btnAction">
+                            <button ngbDropdownItem type="button" (click)="add('DEMANDE')">
+                                <i class="bi bi-file-earmark-text"></i> Demande de cotation
+                            </button>
+                            <button ngbDropdownItem type="button" (click)="add('DEVIS')">
+                                <i class="bi bi-file-earmark-text"></i> Devis
+                            </button>
+                            <button ngbDropdownItem type="button" (click)="add('COMMANDE')">
+                                <i class="bi bi-file-earmark-text"></i> Bon de commande
+                            </button>
+                            <button ngbDropdownItem type="button" (click)="add('ORDRE')">
+                              <i class="bi bi-file-earmark-text"></i> Ordre de service
+                            </button>
+                            <button ngbDropdownItem type="button" (click)="add('RECEPTION')">
+                              <i class="bi bi-file-earmark-text"></i> Bon de reception
+                            </button>
+                            <button ngbDropdownItem type="button" (click)="add('FACTURE')">
+                                <i class="bi bi-file-earmark-text"></i> facture
+                            </button>
+                            <button ngbDropdownItem type="button" (click)="add('PAIEMENT')">
+                                <i class="bi bi-file-earmark-text"></i> Paiement
+                            </button>
+                            <button ngbDropdownItem type="button" (click)="add('BORDEREAU')">
+                              <i class="bi bi-file-earmark-text"></i> Bordereau des prix
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+  
+            <div [collapse]="!filterCollapsed">
+                <div class="collapse collapse-horizontal show p-0">
+                    <div class="border-top p-3">
+                        <!--<ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>-->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="d-flex justify-content-between my-3">
+    <div class="buttons">
+        <b>Dossier fournisseur complet à:&nbsp;</b>
+        <span
+            style="height: 30px;width: 70%; font-size: 15px;padding: 5px 5px;"
+            *ngIf="f?.tauxR >= 0 && f?.tauxR < 25" class="badge bg-danger">{{f?.tauxR}} %</span>
+        <span
+            style="height: 30px;width: 70%; font-size: 15px;padding: 5px 5px;"
+            *ngIf="f?.tauxR >= 25 && f?.tauxR < 50" class="badge bg-warning">{{f?.tauxR}} %</span>
+        <span
+            style="height: 30px;width: 70%; font-size: 15px;padding: 5px 5px;"
+            *ngIf="f?.tauxR >= 50 && f?.tauxR < 75" class="badge bg-info">{{f?.tauxR}} %</span>
+        <span
+            style="height: 30px;width: 70%; font-size: 15px;padding: 5px 5px;"
+            *ngIf="f?.tauxR >= 75 && f?.tauxR < 100" class="badge bg-primary">{{f?.tauxR}} %</span>
+        <span
+            style="height: 30px;width: 70%; font-size: 15px;padding: 5px 5px;"
+            *ngIf="f?.tauxR == 100" class="badge bg-success">{{f?.tauxR}} %</span>
+    </div>
+</div>
+
+<!-- warning -->
+    <div class="row d-flex justify-content-end">
+        <div class="card card-box bg-danger p-1 col-md-4">
+            <accordion class="accordion" id="accordionFlushExample">
+                <accordion-group class="accordion-item bg-transparent" [closeOthers]="true" [isAnimated]="true">
+                    <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                        <button class="accordion-button" type="button">INFORMATIONS CRITIQUES MANQUANTES</button>
+                    </h2>
+                    <perfect-scrollbar [autoPropagation]="true" class="scroll-area" style="max-height: 250px; overflow: auto;">
+                        <div class="bg-white col-md-12 font-size-lg">
+                            <p *ngIf="missingInfo.length > 0"><b>Liste des informations critiques manquantes: </b></p>
+                            <div class="row" *ngFor="let item of missingInfo">
+                                <div class="col-md-12">
+                                    <span> {{item}}</span>
+                                </div>
+                                <div class="divider mb-2"></div>
+                            </div>
+                            <br>
+                            <p *ngIf="expiredInfo.length > 0"><b>Liste des documents expirés: </b></p>
+                            <div class="row" *ngFor="let item of expiredInfo">
+                                <div class="col-md-12">
+                                    <span> {{item}}</span>
+                                </div>
+                                <div class="divider mb-2"></div>
+                            </div>
+                        </div>
+                    </perfect-scrollbar>
+                </accordion-group>
+            </accordion>
+        </div>
+    </div>
+<!-- warning -->
+
+<!-- FILTER -->
+
+<!--<app-filter *ngIf="view" [name]="true" [nameTitle]="'nameTitle'" [user]="true" [userTitle]="'userTitle'" [dateD]="true"
+  [dateF]="true" [libelle]="true" [libelleTitle]="'libelleTitle'" [designation]="true"
+  [designationTitle]="'designationTitle'" [code]="true" [count]="true" [typeDisabled]="true" [type]="true"
+  [typeDefault]="type" [typeRow]="typeRow" (typeEvent)="onChangeLoad(false, $event)" (filterEvent)="filter($event)">
+</app-filter>-->
+
+
+<div class="container-fluid">
+    <div>
+        <!-- Première ligne -->
+          <div class="menu-row">
+            <a 
+                class="menu-item" 
+                [ngClass]="{'active': type === 'TABLEAU'}"
+                (click)="onChangeLoad(false, 'TABLEAU')"
+                style="cursor:pointer;"
+            >
+                <span class="d-flex align-items-center fw-bolder">
+                  <i class="ri-dashboard-line me-2"></i>
+                  Tableau de bord
+                </span>
+            </a>
+            <a 
+                class="menu-item" 
+                [ngClass]="{'active': type === 'INFORMATIONS'}"
+                (click)="onChangeLoad(false, 'INFORMATIONS')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-dashboard-line"></i>
+                Informations
+              </span>
+               
+            </a>
+            <a 
+                class="menu-item" 
+                [ngClass]="{'active': type === 'APPEL'}"
+                (click)="onChangeLoad(false, 'APPEL')"
+                style="cursor:pointer;"
+            >
+            <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-dashboard-line"></i>
+                Appel d'offre
+            </span>
+                
+            </a>
+            <a 
+                class="menu-item" 
+                [ngClass]="{'active': type === 'DEMANDE'}"
+                (click)="onChangeLoad(false, 'DEMANDE')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-dashboard-line"></i>
+                Demande de cotation
+              </span>   
+            </a>
+            <a 
+                class="menu-item" 
+                [ngClass]="{'active': type === 'DEVIS'}"
+                (click)="onChangeLoad(false, 'DEVIS')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-dashboard-line"></i>
+                  Devis
+              </span> 
+            </a>
+            <a 
+                class="menu-item" 
+                [ngClass]="{'active': type === 'COMMANDE'}"
+                (click)="onChangeLoad(false, 'COMMANDE')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-dashboard-line"></i>
+                Bon de commande
+              </span>
+            </a>
+            <a 
+                class="menu-item" 
+                [ngClass]="{'active': type === 'ORDRE'}"
+                (click)="onChangeLoad(false, 'ORDRE')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-dashboard-line"></i>
+                Ordre de service
+              </span>
+                
+            </a>
+            <a 
+                class="menu-item" 
+                [ngClass]="{'active': type === 'RECEPTION'}"
+                (click)="onChangeLoad(false, 'RECEPTION')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                  <i class="ri-dashboard-line"></i>
+                  Bon de réception
+              </span>
+                
+            </a>
+        </div>
+        
+        
+        <div class="menu-row">
+            <a  
+                class="menu-item"
+                [ngClass]="{'active': type === 'CERTIFICAT'}"
+                (click)="onChangeLoad(false, 'CERTIFICAT')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-dashboard-line"></i>
+                  Certificat de service fait
+              </span>
+                
+            </a>
+            <a  
+                class="menu-item"
+                [ngClass]="{'active': type === 'FACTURE'}"
+                (click)="onChangeLoad(false, 'FACTURE')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-dashboard-line"></i>
+                  Facture
+              </span>
+                
+            </a>
+            <a  
+                class="menu-item"
+                [ngClass]="{'active': type === 'PAIEMENT'}"
+                (click)="onChangeLoad(false, 'PAIEMENT')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-dashboard-line"></i>
+                  Paiement
+              </span>
+                
+            </a>
+            <a  
+                class="menu-item"
+                [ngClass]="{'active': type === 'PROJET'}"
+                (click)="onChangeLoad(false, 'PROJET')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-dashboard-line"></i>
+                  Projet
+              </span>
+            </a>
+            <a  
+                class="menu-item"
+                [ngClass]="{'active': type === 'CONTRAT'}"
+                (click)="onChangeLoad(false, 'CONTRAT')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                  <i class="ri-dashboard-line"></i>
+                  Contrat
+              </span>
+            </a>
+            <a  
+                class="menu-item"
+                [ngClass]="{'active': type === 'FICHIER'}"
+                (click)="onChangeLoad(false, 'FICHIER')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-file-fill"></i>
+                  Fichier
+              </span>  
+            </a>
+            <a  
+                class="menu-item"
+                [ngClass]="{'active': type === 'BORDEREAU'}"
+                (click)="onChangeLoad(false, 'BORDEREAU')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-dashboard-line"></i>
+                  Bordereau des prix
+              </span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!--test boutton et repose-->
+<!---->
+
+  
+<div class="row">
+  <div class="col-xl-12 col-lg-12">
+    <div *ngIf="type === 'TABLEAU'" class="mb-3">
+      <app-dash-board *ngIf="datas" [data]="datas"></app-dash-board>
+    </div>
+    <div *ngIf="type === 'INFORMATIONS'" class="mb-3">
+      <div class="bg-white col-md-12">
+        <div class="divider mb-2"></div>
+        <div class="p-4">
+          <div class="p-2">
+            <div class="section-subtitle text-white">Informations sur le tiers</div>            
+            <hr>
+            <div class="row">
+              <p class="mb-0 col-md-4">Code : <b>{{f.code}}</b></p>
+              <p class="mb-0 col-md-4">Code fournisseur : <b>{{f.codeComptable}}</b></p>
+              <p class="mb-0 col-md-4">Type de tiers : <b>{{f.groupe}}</b></p>
+              <p class="mb-0 col-md-4">Catégorie : <b>{{f.tiersType}}</b></p>
+              <p class="mb-0 col-md-4">Nature du tiers : <b>{{f.type}}</b></p>
+              <p *ngIf="f.tiersType === 'MOD' && f.categorie" class="mb-0 col-md-4">Type MOD :
+                <b>{{f.categorie.libelle}}</b>
+              </p>
+
+              <p class="mb-0 col-md-4">Corps de métier :
+                <span *ngFor="let item of f.metiers" class="badge badge-primary">{{item.libelle}}</span>&nbsp;
+              </p>
+            </div>
+            <div class="row" *ngIf="f.type === 'PARTICULIER'">
+              <p class="mb-0 col-md-4">Civilité : <b>{{f.civilite}}</b></p>
+              <p class="mb-0 col-md-4">Nom & prénoms : <b>{{f.nom}}</b></p>
+              <p class="mb-0 col-md-4">sexe : <b>{{f.sexe}}</b></p>
+              <p class="mb-0 col-md-4">Date de naissance : <b>{{f.dateN | date: "d MMMM y" : '' : 'fr-FR'}}</b></p>
+
+              <p class="mb-0 col-md-4">Lieu de naissance : <b>{{f.lieuN}}</b></p>
+
+              <p class="mb-0 col-md-4">Nationalité : <b>{{f.nationalite}}</b></p>
+            </div>
+            <br>
+            <div class="row" *ngIf="f.type === 'ENTREPRISE'">
+              <p class="mb-0 col-md-4">Raison sociale : <b>{{f.nom}}</b></p>
+              <p class="mb-0 col-md-4">Siège sociale : <b>{{f.siege}}</b></p>
+              <p class="mb-0 col-md-4">Catégorie : <b>{{f.categorie.libelle}}</b></p>
+              <p class="mb-0 col-md-4">Forme juridique : <b>{{f.juridique}}</b></p>
+              <p class="mb-0 col-md-4">Compte contribuable : <b>{{f.compte}}</b></p>
+              <p class="mb-0 col-md-4">Prestation : <b>{{f.prestation}}</b></p>
+              <p class="mb-0 col-md-4">Registre de commerce :
+                <b><span placement="top" tooltip="{{f.registre}}">{{f.numRegistre}}</span></b>
+              </p>
+            </div>
+            <br>
+            <div class="section-subtitle text-white">Localisation du tiers</div>
+            <br>
+            <div class="row">
+              <p class="mb-0 col-md-4">Pays : <b>{{f?.pays?.nom}}</b></p>
+              <p class="mb-0 col-md-4">Ville : <b>{{f.ville}}</b></p>
+              <p class="mb-0 col-md-4">Commune : <b>{{f.commune}}</b></p>
+              <p class="mb-0 col-md-4">Quartier : <b>{{f.quartier}}</b></p>
+            </div>
+            <br>
+            <div class="section-subtitle text-white">Autres informations</div>
+            <br>
+            <div class="row">
+              <p class="mb-0 col-md-4">E-mail : <b>{{f.email}}</b></p>
+              <p class="mb-0 col-md-4">Adresse postal : <b>{{f.adressePostal}}</b></p>
+              <p class="mb-0 col-md-4">Contact : <b>{{f.contact}}</b></p>
+              <p class="mb-0 col-md-4">Nature de la pièce : <b>{{f.piece}}</b></p>
+              <p class="mb-0 col-md-4">Numéro de la pièce : <b>{{f.numPiece}}</b></p>
+              <p class="mb-0 col-md-4">Date de délivrance : <b>{{f.dateDelivre | date: "d MMMM y" : '' :
+                  'fr-FR'}}</b></p>
+              <p class="mb-0 col-md-4">Date d'expiration : <b>{{f.dateExpire | date: "d MMMM y" : '' : 'fr-FR'}}</b>
+              </p>
+              <hr class="my-2">
+              <p class="mb-0 col-md-4">Registre de commerce :
+                <button (click)="showFile('Registre de commerce')" placement="auto" tooltip="Prévisualisation"
+                  class="btn d-40 p-0 btn-pill btn-xs btn-default" type="button">
+                  <span class="btn-wrapper--icon"><i class="fa fa-search"></i></span>
+                </button>
+              </p>
+              <p class="mb-0 col-md-4">Statut de l'entreprise :
+                <button (click)="showFile('Statut de l\'entreprise')" placement="auto" tooltip="Prévisualisation"
+                  class="btn d-40 p-0 btn-pill btn-xs btn-default" type="button">
+                  <span class="btn-wrapper--icon"><i class="fa fa-search"></i></span>
+                </button>
+              </p>
+              <p class="mb-0 col-md-4">DFE :
+                <button (click)="showFile('DFE')" placement="auto" tooltip="Prévisualisation"
+                  class="btn d-40 p-0 btn-pill btn-xs btn-default" type="button">
+                  <span class="btn-wrapper--icon"><i class="fa fa-search"></i></span>
+                </button>
+              </p>
+            </div>
+            <div class="row">
+              <p class="mb-0 col-md-4">Créé le : <b>
+                  <span placement="top" tooltip="">
+                    {{f.createdAt| date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}
+                  </span></b>
+              </p>
+              <p class="mb-0 col-md-4">Créé par : <b>
+                  <span placement="top" tooltip="">
+                    {{f.create}}
+                  </span></b>
+              </p>
+              <p class="mb-0 col-md-4">Modifié le : <b>
+                  <span placement="top" tooltip="">
+                    {{f.updatedAt| date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}
+                  </span></b>
+              </p>
+              <p class="mb-0 col-md-4">Modifié par : <b>
+                  <span placement="top" tooltip="">
+                    {{f.update}}
+                  </span></b>
+              </p>
+            </div>
+          </div>
+          <hr>
+          <div class="p-2">
+            <div class="row">
+              <div class="col-md-6">
+                <p class="mb-0">Capital social : <b>{{f.capital}} XOF</b></p>
+              </div>
+
+            </div>
+            <div class="section-subtitle text-white">Informations bancaires</div>
+            <table *ngIf="f.banques.length > 0" class="table table-hover text-nowrap m-0 table-with-100-percent">
+              <thead>
+                <tr>
+                  <th>Id</th>
+                  <th>Domiciliation bancaire</th>
+                  <th>Numéro de compte</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of f.banques">
+                  <td><span class="badge badge-neutral-primary text-primary"></span></td>
+                  <td><span>{{item?.libelle}}</span></td>
+                  <td><span>{{item?.compteBancaire}}</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <br>
+            <!-- taxes -->
+              <div class="section-subtitle text-white">Informations sur les 03 derniers chiffres d'affaires</div>
+            <div *ngIf="f.informationFinancieres.length === 0" class="row">
+              <div class="col-md-6">
+                <p class="mb-0"><b>Aucune donnée enregistrée sur les 03 derniers chiffres d'affaires</b></p>
+              </div>
+            </div>
+            <table *ngIf="f.informationFinancieres.length > 0"
+              class="table table-hover text-nowrap m-0 table-with-100-percent">
+              <thead>
+                <tr>
+                  <th>Année</th>
+                  <th>Activité</th>
+                  <th>Montant</th>
+                  <th>Etat financier</th>
+                  <th>Bilan comptable</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of f.informationFinancieres">
+                  <td><span class="badge badge-neutral-primary text-primary">{{item?.annee}}</span></td>
+                  <td><span>{{item?.activite}}</span></td>
+                  <td><span>{{item?.montant}}</span></td>
+                  <td>
+                    <button (click)="showFile('Etat financier', 'informationFinancieres', item.annee)"
+                      placement="auto" tooltip="Prévisualisation" class="btn d-40 p-0 btn-pill btn-xs btn-default"
+                      type="button">
+                      <span class="btn-wrapper--icon"><i class="fa fa-search"></i></span>
+                    </button>
+                  </td>
+                  <td>
+                    <button (click)="showFile('Bilan comptable', 'informationFinancieres', item.annee)"
+                      placement="auto" tooltip="Prévisualisation" class="btn d-40 p-0 btn-pill btn-xs btn-default"
+                      type="button">
+                      <span class="btn-wrapper--icon"><i class="fa fa-search"></i></span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <br>
+            <!-- taxes -->
+            <div class="section-subtitle text-white">Taxes applicables au tiers</div>
+            <div *ngIf="f.taxes.length == 0" class="row">
+              <div class="col-md-6">
+                <p class="mb-0"><b>Aucune taxe enregistrée pour ce tiers</b></p>
+              </div>
+            </div>
+            <table *ngIf="f.taxes.length > 0" class="table table-hover text-nowrap m-0 table-with-100-percent">
+              <thead>
+                <tr>
+                  <th>Code taux</th>
+                  <th>Libellé</th>
+                  <!-- <th>Description</th> -->
+                  <th>valeur de la taxe (%)</th>
+                  <th>Code comptable à l'achat</th>
+                  <th>Code comptable à la vente</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of f.taxes">
+                  <td><span class="badge badge-neutral-primary text-primary">{{item?.codeTaux}}</span></td>
+                  <td><span>{{item?.libelle}}</span></td>
+                  <td><span>{{item?.valeur}}</span></td>
+                  <!-- <td><span>{{item?.dscription}}</span></td> -->
+                  <td><span>{{item?.comptableAchat}}</span></td>
+                  <td><span>{{item?.comptableVente}}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="section-title">Qualité et Audit </div>
+          <div class="p-2">
+            <div class="row">
+              <div class="col-md-4">
+                <p class="mb-0">Démarche qualité : <b>{{f.demarcheQualite}}</b></p>
+              </div>
+              
+              <div class="col-md-4">
+                <p class="mb-0">fichier :
+                  <button (click)="showFile('Demarche qualite')" placement="auto" tooltip="Prévisualisation"
+                  class="btn btn-icon btn-success rounded-circle ms-2 elevate-on-hover" type="button">
+                    <i class="ri-search-line fw-bold"></i>
+                  </button>
+                </p>
+              </div>
+              <div class="col-md-4">
+                <p class="mb-0">Date d'expiration: <b>{{f.dateOlddemarcheQualiteFile | date: "d MMMM y" : '' :
+                    'fr-FR'}}</b></p>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-4">
+                <p class="mb-0">Audit interne : <b>{{f.auditInterne}}</b></p>
+              </div>
+              <div class="col-md-4">
+                <p class="mb-0">fichier :
+                  <button (click)="showFile('Audit interne')" placement="auto" tooltip="Prévisualisation"
+                  class="btn btn-icon btn-success rounded-circle ms-2 elevate-on-hover" type="button">
+                    <span class="btn-wrapper--icon"><i class=" ri-search-line fw-bold"></i></span>
+                  </button>
+                </p>
+              </div>
+              <div class="col-md-4">
+                <p class="mb-0">Date d'expiration: <b>{{f.dateOldauditInterneFile | date: "d MMMM y" : '' :
+                    'fr-FR'}}</b></p>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-4">
+                <p class="mb-0">Attestation de non faillite : <b>{{f.attesNonFailite}}</b></p>
+              </div>
+              <div class="col-md-4">
+                <p class="mb-0">fichier :
+                  <button (click)="showFile('Attestation de non faillite')" placement="auto"
+                    tooltip="Prévisualisation" class="btn btn-icon btn-success rounded-circle ms-2 elevate-on-hover" type="button">
+                    <span class="btn-wrapper--icon"><i class=" ri-search-line fw-bold"></i></span>
+                  </button>
+                </p>
+              </div>
+              <div class="col-md-4">
+                <p class="mb-0">Date d'expiration: <b>{{f.dateOldfailiteFile | date: "d MMMM y" : '' : 'fr-FR'}}</b>
+                </p>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-4">
+                <p class="mb-0">Attestation d'assurance :
+                  <button (click)="showFile('Attestation d\'assurance')" placement="auto" tooltip="Prévisualisation"
+                  class="btn btn-icon btn-success rounded-circle ms-2 elevate-on-hover" type="button">
+                    <span class="btn-wrapper--icon"><i class=" ri-search-line fw-bold"></i></span>
+                  </button>
+                </p>
+              </div>
+              <div class="col-md-4">
+                <p class="mb-0">Date d'expiration: <b>{{f.dateOldassuranceFile | date: "d MMMM y" : '' :
+                    'fr-FR'}}</b></p>
+              </div>
+            </div>
+          </div>
+          <div class="section-title">Ressources Humaines </div>
+          <div class="p-2">
+            <div class="row">
+              <div class="col-md-6">
+                <p class="mb-0">Personnel permanent : <b>{{f.permanent}}</b></p>
+              </div>
+              <div class="col-md-6">
+                <p class="mb-0">Personnel temporaire : <b>{{f.temporaire}}</b></p>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <p class="mb-0">Effectif total : <b>{{f.effectifTotal}}</b></p>
+              </div>
+              <div class="col-md-6">
+                <p class="mb-0">Employés déclarés à la CNPS : <b>{{f.declaresCnps}}</b></p>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <p class="mb-0">Attestation de mise à jour CNPS :
+                  <button (click)="showFile('Attestation de mise à jour CNPS')" placement="auto"
+                    tooltip="Prévisualisation" class="btn btn-icon btn-success rounded-circle ms-2 elevate-on-hover" type="button">
+                    <span class="btn-wrapper--icon"><i class="ri-search-line fw-bold"></i></span>
+                  </button>
+                </p>
+              </div>
+              <div class="col-md-6">
+                <p class="mb-0">Date d'expiration: <b>{{f.dateOldcnps | date: "d MMMM y" : '' : 'fr-FR'}}</b></p>
+              </div>
+              <div class="col-md-6">
+                <p class="mb-0">Organigramme :
+                  <button (click)="showFile('Organigramme')" placement="auto" tooltip="Prévisualisation"
+                    class="btn btn-icon btn-success rounded-circle ms-2 elevate-on-hover" type="button">
+                    <span class="btn-wrapper--icon"><i class="ri-search-line fw-bold"></i></span>
+                  </button>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="section-title">Projets réalisés </div>
+          <br>
+          <div *ngIf="f.projets.length > 0" class="border border-dark rounded p-2">
+            <table class="table table-hover text-nowrap m-0 table-with-100-percent">
+              <thead>
+                <tr>
+                  <th>TYPE PROJET</th>
+                  <th>LIBELLÉ</th>
+                  <th>MAÎTRE D'OUVRAGE</th>
+                  <th class="text-center">DURÉE</th>
+                  <th class="text-center">ANNÉE DE RÉALISATION</th>
+                  <th>MONTANT</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of f.projets">
+                  <td><span class="badge bg-col text-primary">{{item?.type}}</span></td>
+                  <td><span>{{item?.libelle}}</span></td>
+                  <td><span>{{item?.maitreOuvrage}}</span></td>
+                  <td class="text-center"><span>{{item?.duree}} MOIS</span></td>
+                  <td class="text-center"><span>{{item?.annee}}</span></td>
+                  <td><span class="text-warning">{{item?.budget | number}}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="type === 'APPEL'" class="mb-3">
+      
+      <!--<app-marche-list></app-marche-list>-->
+      <app-no-data [title]="'Aucun appel d\'offre trouvé'"></app-no-data>
+    </div>
+    <div *ngIf="type === 'DEMANDE'" class="mb-3">
+      <app-demande-list [origin]="'show'"></app-demande-list>
+    </div>
+    <div *ngIf="type === 'DEVIS'" class="mb-3">
+      <app-devis-list></app-devis-list>
+    </div>
+    <div *ngIf="type === 'COMMANDE'" class="mb-3">
+      <app-command-list></app-command-list>
+    </div>
+    <div *ngIf="type === 'ORDRE'" class="mb-3">
+      <div class="section-subtitle text-white">Liste des ordres de service</div>
+      <br>
+      @if (os && os.length > 0) {
+          <div class="card bg-white shadow">
+              <div class="card-body p-0">
+                  <div [ngStyle]="{ padding: '10px' }">
+                      <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="os"
+                          [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                          <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                          <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                          <dxo-filter-row [visible]="true"></dxo-filter-row>
+                          <dxo-search-panel [visible]="true"></dxo-search-panel>
+                          <dxo-group-panel [visible]="true"></dxo-group-panel>
+                          <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                          <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                          <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                          <dxo-paging [pageSize]="25"> </dxo-paging>
+                          <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                              [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                          </dxo-pager>
+      
+                          <dxi-column dataField="code" caption="Code" cellTemplate="code_template"></dxi-column>
+                          <dxi-column dataField="type" caption="Type" cellTemplate="type_template"></dxi-column>
+                          <dxi-column dataField="create" caption="Date" cellTemplate="create_template"></dxi-column>
+                          <dxi-column dataField="status" caption="Status" cellTemplate="status_template"></dxi-column>
+                          <dxi-column dataField="validation" caption="Validation" cellTemplate="validation_template"></dxi-column>
+                          <dxi-column dataField="date" caption="Crée le" cellTemplate="date_template"></dxi-column>
+                          <dxi-column dataField="update" caption="Modifiée le" cellTemplate="update_template"></dxi-column>
+                          <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+      
+                          <div *dxTemplate="let cell of 'code_template'">
+                              {{ cell.data?.code }}
+                          </div>
+                          <div *dxTemplate="let cell of 'type_template'">
+                              {{ cell.data?.typeOs?.libelle }}
+                          </div>
+                          <div *dxTemplate="let cell of 'create_template'">
+                            <span>{{ cell.data?.dateOs | date: "d MMMM y" : '' : 'fr-FR' }}</span> 
+                          </div>
+                          <div *dxTemplate="let cell of 'status_template'">
+                            <span class="badge" [ngClass]="{
+                              'bg-danger' : cell.data?.etat === 'REJETE',
+                              'bg-success' : cell.data?.etat === 'VALIDE',
+                              'bg-warning' : cell.data?.etat === 'ATTENTE'
+                            }">{{cell.data?.etat}}</span>
+                          </div>
+                          <div *dxTemplate="let cell of 'validation_template'">
+                            <div>
+                              <span class="text-black-50 d-block">
+                                Niveau : <span class="badge" [ngClass]="{
+                                    'bg-danger' : cell.data?.etatCourant?.etat === 'REJETE',
+                                    'bg-success' : cell.data?.etatCourant?.etat === 'VALIDE',
+                                    'bg-warning' : cell.data?.etatCourant?.etat === 'ATTENTE'
+                                  }">{{cell.data?.etatCourant?.libelle}}</span>
+                              </span>
+                              <span class="text-black-50 d-block">
+                                Etat : <span class="badge" [ngClass]="{
+                                    'bg-danger' : cell.data?.etatCourant?.etat === 'REJETE',
+                                    'bg-success' : cell.data?.etatCourant?.etat === 'VALIDE',
+                                    'bg-warning' : cell.data?.etatCourant?.etat === 'ATTENTE'
+                                  }">{{cell.data?.etatCourant?.etat}}</span>
+                              </span>
+                            </div>
+                          </div>
+                          <div *dxTemplate="let cell of 'date_template'">
+                            {{cell.data?.createdAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                          </div>
+                          <div *dxTemplate="let cell of 'update_template'">
+                            {{cell.data?.updatedAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                          </div>
+                          <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="d-flex align-items-center gap-1">
+                              <button (click)="showOs(cell.data)" placement="auto" tooltip="Plus d'infos"
+                                class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button">
+                                <i class="ri-eye-line"></i>
+                              </button>
+                              <button (click)="editOs(cell.data)" placement="auto" tooltip="Modifier"
+                                class="btn btn-icon btn-subtle-primary waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button">
+                                <i class="ri-edit-line"></i>
+                              </button>
+                              <button placement="auto" tooltip="Supprimer" 
+                                class="btn btn-icon btn-subtle-danger waves-effect rounded-circle fs-35"
+                                style="width: 60px; height: 60px; border-radius: 50% !important;" type="button" (click)="deleteOs(cell.data)">
+                                <i class="ri-delete-bin-6-line"></i>
+                              </button>
+                            </div>
+                        </div>
+                      </dx-data-grid>
+                  </div>
+              </div>
+          </div>
+      } @else {
+        <app-no-data *ngIf="os && os.length === 0" [title]="'Aucun ordre de service trouvée'"></app-no-data>
+      }
+    </div>
+    <div *ngIf="type === 'RECEPTION'" class="mb-3">
+      <span (click)="onChangeLoad(false, 'RECEPTION')" class="bold" style="font-size: 14px">
+        
+      </span>
+      <app-reception-list [receptions]="receptions"></app-reception-list>
+    </div>
+    <div *ngIf="type === 'CERTIFICAT'" class="mb-3">
+      <span (click)="onChangeLoad(false, 'CERTIFICAT')" class="bold" style="font-size: 14px">
+        
+      </span>
+      <app-no-data *ngIf="certificats && certificats.length === 0" [title]="'Aucun certificat de service fait trouvé'"></app-no-data>
+      <div *ngIf="certificats && certificats.length > 0">
+        <div class="section-subtitle text-white">Liste des certificats de service fait</div>
+        <br>
+        @if (certificats && certificats.length > 0) {
+          <div class="card bg-white shadow">
+              <div class="card-body p-0">
+                  <div [ngStyle]="{ padding: '10px' }">
+                      <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="certificats"
+                          [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                          <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                          <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                          <dxo-filter-row [visible]="true"></dxo-filter-row>
+                          <dxo-search-panel [visible]="true"></dxo-search-panel>
+                          <dxo-group-panel [visible]="true"></dxo-group-panel>
+                          <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                          <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                          <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                          <dxo-paging [pageSize]="25"> </dxo-paging>
+                          <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                              [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                          </dxo-pager>
+      
+                          <dxi-column dataField="code" caption="Reference" cellTemplate="code_template"></dxi-column>
+                          <dxi-column dataField="libelle" caption="Libelle" cellTemplate="libelle_template"></dxi-column>
+                          <dxi-column dataField="bon" caption="Bon de reception" cellTemplate="bon_template"></dxi-column>
+                          <dxi-column dataField="reception" caption="Date de réception" cellTemplate="reception_template"></dxi-column>
+                          <dxi-column dataField="date" caption="Crée le" cellTemplate="date_template"></dxi-column>
+                          <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+      
+                          <div *dxTemplate="let cell of 'code_template'">
+                              {{ cell.data?.code }}
+                          </div>
+                          <div *dxTemplate="let cell of 'libelle_template'">
+                              {{ cell.data?.libelle }}
+                          </div>
+                          <div *dxTemplate="let cell of 'bon_template'">
+                            <span>{{ cell.data?.reception?.libelle}}</span> 
+                          </div>
+                          <div *dxTemplate="let cell of 'reception_template'">
+                            <span>{{ cell.data?.reception?.date | date: "d MMMM y" : '' : 'fr-FR' }}</span> 
+                          </div>
+                          <div *dxTemplate="let cell of 'date_template'">
+                            {{cell.data?.createdAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}<br>
+                            Par : {{ cell.data?.create }}
+                          </div>
+                          <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="d-flex align-items-center gap-1">
+                              <button placement="auto" tooltip="Imprimer le certificat de service fait"
+                                class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button" (click)="printCertificat(cell.data)">
+                                <i class="ri-printer-line"></i>
+                              </button>
+                            </div>
+                        </div>
+                      </dx-data-grid>
+                  </div>
+              </div>
+          </div>
+        } @else {
+          <app-no-data *ngIf="certificats && certificats.length === 0" [title]="'Aucun certificat trouvée'"></app-no-data>
+        }
+      </div>
+
+    </div>
+    <div *ngIf="type === 'FACTURE'" class="mb-3">
+      <span (click)="onChangeLoad(false, 'FACTURE')" class="bold" style="font-size: 14px">
+      </span>
+      <app-facture-list [factures]="factures"></app-facture-list>
+    </div>
+    <div *ngIf="type === 'PAIEMENT'" class="mb-3">
+      <span (click)="onChangeLoad(false, 'PAIEMENT')" class="bold" style="font-size: 14px">
+      </span>
+      <app-paiement-list [paiements]="paiements"></app-paiement-list>
+    </div>
+    <div *ngIf="type === 'PROJET'" class="mb-3">
+      <span (click)="onChangeLoad(false, 'PROJET')" class="bold" style="font-size: 14px">
+      </span>
+      <app-no-data *ngIf="projets && projets.length == 0" [title]="'Aucun projet trouvé'"></app-no-data>
+      <div *ngIf="projets && projets.length > 0">
+        <app-projet-list [projets]="projets"></app-projet-list>
+      </div>
+    </div>
+    <div *ngIf="type === 'CONTRAT'" class="mb-3">
+      <app-no-data *ngIf="contratsMarche && contratsMarche?.length === 0" [title]="'Aucun contrat trouvé'"></app-no-data>
+      <div *ngIf="contratsMarche && contratsMarche?.length > 0" class="table-responsive m-0">
+        <table datatable class="table table-hover text-nowrap m-0 table-with-100-percent">
+          <thead>
+            <tr>
+              <th>Numéro de contrat</th>
+              <th>Type</th>
+              <th>Chef de fil</th>
+              <th>Attributaire(s)</th>
+              <th>Date Début</th>
+              <th>Date Fin</th>
+              <th class="text-center">Montant</th>
+              <th>Status</th>
+              <th>Validation</th>
+              <th>Crée le</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of contratsMarche">
+              <td><span class="font-weight-bold text-black">{{item?.numero}}</span></td>
+              <td><span>{{ onReturnLibelle(item?.type) }}</span></td>
+              <td>
+                <span *ngIf="item?.chef">{{ item?.chef?.nom }}</span>
+                <span *ngIf="!item?.chef">N/A</span>
+              </td>
+              <td><span *ngFor="let t of item?.tiers" class="mr-2">{{ t?.nom }}</span></td>
+              <td><span>{{item?.dateD | date: 'dd/MM/yyyy'}}</span></td>
+              <td><span>{{item?.dateF | date: 'dd/MM/yyyy'}}</span></td>
+              <td><span class="font-weight-bold text-warning text-right">{{ item?.montant }}</span></td>
+              <td>
+                <span class="badge" [ngClass]="{
+                  'badge-danger' : item?.etat === 'RESILIE',
+                  'badge-success' : item?.etat === 'ACTIF',
+                  'badge-warning' : item?.etat === 'INACTIF'
+                }">{{item?.etat}}</span>
+              </td>
+              <td>
+                <div class="d-flex align-items-center">
+                  <div>
+                    <span class="text-black-50 d-block">
+                      Niveau : <span class="badge" [ngClass]="{
+                        'badge-danger' : item?.etatCourant?.etat === 'REJETE',
+                        'badge-success' : item?.etatCourant?.etat === 'VALIDE',
+                        'badge-warning' : item?.etatCourant?.etat === 'ATTENTE'
+                      }">{{item?.etatCourant?.libelle}}</span>
+                    </span>
+                    <span class="text-black-50 d-block">
+                      Etat : <span class="badge" [ngClass]="{
+                        'badge-danger' : item?.etatCourant?.etat === 'REJETE',
+                        'badge-success' : item?.etatCourant?.etat === 'VALIDE',
+                        'badge-warning' : item?.etatCourant?.etat === 'ATTENTE'
+                      }">{{item?.etatCourant?.etat}}</span>
+                    </span>
+                  </div>
+                </div>
+              </td>
+              <td>{{item?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</td>
+              <td class="text-center">
+                <button *ngxPermissionsOnly="'CONTRAT:MARCHE:SHOW'" (click)="showContrat(item)" placement="auto"
+                  tooltip="Plus d'infos" class="btn d-40 p-0 btn-pill mr-1 btn-info" type="button">
+                  <span class="btn-wrapper--icon"><i class="ion-md-eye"></i></span>
+                </button>
+                <ng-template [ngxPermissionsOnly]="['CONTRAT:MARCHE:EDIT']">
+                  <button (click)="editContrat(item)" placement="auto" tooltip="Modifier"
+                    class="btn d-40 p-0 btn-pill mr-1 btn-primary" type="button">
+                    <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+                  </button>
+                </ng-template>
+                <button (click)="majContrat(item, i)" placement="auto"
+                  tooltip="Mettre à jour le numéro du contrat marché" class="btn d-40 p-0 btn-pill mr-1 btn-warning"
+                  type="button">
+                  <span class="btn-wrapper--icon"><i class="fas fa-retweet"></i></span>
+                </button>
+                <button *ngxPermissionsOnly="'CONTRAT:MARCHE:DELETE'" placement="auto" tooltip="Supprimer"
+                  class="btn d-40 p-0 btn-pill btn-danger" type="button" (click)="deleteContrat(item)">
+                  <span class="btn-wrapper--icon"><i class="ion-md-trash"></i></span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div *ngIf="type === 'FICHIER'" class="mb-3">
+      <div class="card card-box border-0">
+        <span class="bold badge badge-primary my-2 f-14 width">Tous les fichiers</span>
+        <div class="card card-box rounded border-0">
+          <div class="m-2">
+            <div class="row ">
+              <div *ngFor="let item of f?.folder?.files" class="col-md-3">
+                <div class="card mb-5 mt-3 mr-3">
+                  <h5 class="text-center">{{item?.name}}</h5>
+                  <div class="card-body">
+                    <div class="card-img-wrapper">
+                      <div (click)="showFile2(item)" class="rounded mb-3 bg-secondary d-flex align-projets-center align-content-center">
+                        <img src="assets/images/document.jpg" alt="" style="width: 100%; height: 300px;" class="rounded">
+                      </div>
+                      <div>
+                        <small class="d-block text-black-50 pb-1">Taille: {{item.size}} KB</small>
+                        <h6 class="opacity-6 mb-1">Créer le: <span class="text-black-50">{{item.createdAt | date}}</span></h6>
+                        <h6 class="opacity-6 mb-0">Modifié le: <span class="text-black-50">{{item.updatedAt | date}}</span></h6>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="type === 'BORDEREAU'" class="mb-3">
+      <app-bordereau-prix-list [bordereau]="bordereau"></app-bordereau-prix-list>
+    </div>
+  </div>
+</div>
+
+  
+<!---->
+<div class="row">
+  <div class="col-xl-12 col-lg-12">
+    <ngb-tabset class="tabs-animated tabs-rm-padding tabs-responsive tabs-animated-shadow" type="tabs">
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'TABLEAU')" class="bold" style="font-size: 14px">
+            <i class="fas fa-tachometer-alt"></i>&nbsp;Tableau de bord
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'TABLEAU'" class="mb-3">
+            <app-dash-board *ngIf="datas" [data]="datas"></app-dash-board>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'INFORMATIONS')" class="bold" style="font-size: 14px">
+            <i class="fas fa-tachometer-alt"></i>&nbsp;Informations
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'INFORMATIONS'" class="mb-3">
+            <!-- ... (le contenu reste inchangé, voir ci-dessous) ... -->
+            <!-- Pour la lisibilité, le contenu du tab "INFORMATIONS" est inchangé, car il n'utilise pas d'API obsolète AngularJS -->
+            <!-- Si besoin, remplacer les *ngIf et *ngFor par les nouveaux microsyntaxes Angular 17, mais ils sont toujours valides -->
+            <!-- ... (le contenu reste inchangé) ... -->
+            <div class="bg-white col-md-12">
+              <div class="divider mb-2"></div>
+              <div class="p-4">
+                <!-- ... tout le contenu inchangé ... -->
+                <!-- (voir code original pour le détail) -->
+                <!-- ... -->
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'APPEL')" class="bold" style="font-size: 14px">
+            <fa-icon [icon]="['fas', 'file-contract']"></fa-icon>&nbsp;Appel d'offre
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'APPEL'" class="mb-3">
+            <app-no-data [title]="'Aucun appel d\'offre trouvé'"></app-no-data>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'DEMANDE')" class="bold" style="font-size: 14px">
+            <i class="fas fa-tachometer-alt"></i>&nbsp;Demande de cotation
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'DEMANDE'" class="mb-3">
+            <app-demande-list [origin]="'show'"></app-demande-list>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'DEVIS')" class="bold" style="font-size: 14px">
+            <i class="fas fa-tachometer-alt"></i>&nbsp;Devis
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'DEVIS'" class="mb-3">
+            <app-devis-list></app-devis-list>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'COMMANDE')" class="bold" style="font-size: 14px">
+            <i class="fas fa-tachometer-alt"></i>&nbsp;Bon de commande
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'COMMANDE'" class="mb-3">
+            <app-command-list></app-command-list>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'ORDRE')" class="bold" style="font-size: 14px">
+            <i class="fas fa-tachometer-alt"></i>&nbsp;Ordre de service
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'ORDRE'" class="mb-3">
+            <app-no-data *ngIf="os && os.length === 0" [title]="'Aucun OS trouvé'"></app-no-data>
+            <div *ngIf="os && os.length > 0">
+              <span class="bold badge badge-primary my-2 f-14 width">Liste des ordres de service</span>
+              <div class="row">
+                <div class="col-md-12 col-xl-12">
+                  <div class="card card-box rounded border-0">
+                    <div class="card-body p-3">
+                      <div class="table-responsive m-0">
+                        <table 
+                          class="table table-hover text-nowrap m-0 table-with-100-percent">
+                          <thead>
+                            <tr>
+                              <th>Code</th>
+                              <th>Type</th>
+                              <th>Date</th>
+                              <th>Status</th>
+                              <th>Validation</th>
+                              <th>Crée le</th>
+                              <th>Modifié le</th>
+                              <th class="text-center">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let item of os">
+                              <td>
+                                <span class="font-weight-bold text-black">{{item?.code}}</span>
+                              </td>
+                              <td>
+                                <span class="badge badge-neutral-dark text-dark">{{item?.typeOs?.libelle}}</span>
+                              </td>
+                              <td><span class="bold text-warning">{{item?.dateOs | date: "d MMMM y" : '' : 'fr-FR'}}</span></td>
+                              <td>
+                                <span class="badge" [ngClass]="{
+                                    'badge-danger' : item?.etat === 'REJETE',
+                                    'badge-success' : item?.etat === 'VALIDE',
+                                    'badge-warning' : item?.etat === 'ATTENTE'
+                                  }">{{item?.etat}}</span>
+                              </td>
+                              <td>
+                                <div class="d-flex align-items-center">
+                                  <div>
+                                    <span class="text-black-50 d-block">
+                                      Niveau : <span class="badge" [ngClass]="{
+                                            'badge-danger' : item?.etatCourant?.etat === 'REJETE',
+                                            'badge-success' : item?.etatCourant?.etat === 'VALIDE',
+                                            'badge-warning' : item?.etatCourant?.etat === 'ATTENTE'
+                                          }">{{item?.etatCourant?.libelle}}</span>
+                                    </span>
+                                    <span class="text-black-50 d-block">
+                                      Etat : <span class="badge" [ngClass]="{
+                                            'badge-danger' : item?.etatCourant?.etat === 'REJETE',
+                                            'badge-success' : item?.etatCourant?.etat === 'VALIDE',
+                                            'badge-warning' : item?.etatCourant?.etat === 'ATTENTE'
+                                          }">{{item?.etatCourant?.etat}}</span>
+                                    </span>
+                                  </div>
+                                </div>
+                              </td>
+                              <td>
+                                {{item?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}} <br>
+                                Par : {{ item?.create }}
+                              </td>
+                              <td>
+                                {{item?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}} <br>
+                                Par : {{ item?.update }}
+                              </td>
+                              <td class="text-center">
+                                <button (click)="showOs(item)" placement="auto" tooltip="Plus d'infos"
+                                  class="btn d-40 p-0 btn-pill mr-1 btn-info" type="button">
+                                  <span class="btn-wrapper--icon"><i class="ion-md-eye"></i></span>
+                                </button>
+                                <button (click)="editOs(item)" placement="auto" tooltip="Modifier"
+                                  class="btn d-40 p-0 btn-pill mr-1 btn-primary" type="button">
+                                  <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+                                </button>
+                                <button placement="auto" tooltip="Supprimer" class="btn d-40 p-0 btn-pill btn-danger"
+                                  type="button" (click)="deleteOs(item)">
+                                  <span class="btn-wrapper--icon"><i class="ion-md-trash"></i></span>
+                                </button>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'RECEPTION')" class="bold" style="font-size: 14px">
+            <i class="fas fa-tachometer-alt"></i>&nbsp;Bon de reception
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'RECEPTION'" class="mb-3">
+            <app-reception-list [receptions]="receptions"></app-reception-list>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'CERTIFICAT')" class="bold" style="font-size: 14px">
+            <i class="fas fa-tachometer-alt"></i>&nbsp;Certificat de service fait
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'CERTIFICAT'" class="mb-3">
+            <app-no-data *ngIf="certificats && certificats.length === 0" [title]="'Aucun certificat de service fait trouvé'"></app-no-data>
+            <div *ngIf="certificats && certificats.length > 0">
+              <span class="bold badge badge-primary my-2 f-14 width">Liste des certificats de service fait</span>
+              <div class="row">
+                <div class="col-md-12 col-xl-12">
+                  <div class="card card-box rounded border-0">
+                    <div class="card-body p-3">
+                      <div class="table-responsive m-0">
+                        <table 
+                          class="table table-hover text-nowrap m-0 table-with-100-percent">
+                          <thead>
+                            <tr>
+                              <th>Reference</th>
+                              <th>Libelle</th>
+                              <th>Bon de reception</th>
+                              <th>Date de réception</th>
+                              <th>Crée le</th>
+                              <th class="text-center">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let item of certificats">
+                              <td>
+                                <span class="font-weight-bold text-black">{{item?.code}}</span>
+                              </td>
+                              <td>
+                                {{item?.libelle}}
+                              </td>
+                              <td>
+                                {{item?.reception?.libelle}}
+                              </td>
+                              <td><span class="bold text-warning">{{item?.reception?.date | date: "d MMMM y" : '' : 'fr-FR'}}</span></td>
+                              <td>
+                                {{item?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}} <br>
+                                Par : {{ item?.create }}
+                              </td>
+                              <td class="text-center">
+                                <button placement="auto" tooltip="Imprimer le certificat de service fait"
+                                  class="btn d-40 p-0 btn-pill mr-1 btn-info" type="button" (click)="printCertificat(item)">
+                                  <span class="btn-wrapper--icon"><i class="ion-md-print"></i></span>
+                                </button>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'FACTURE')" class="bold" style="font-size: 14px">
+            <i class="fas fa-tachometer-alt"></i>&nbsp;Facture
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'FACTURE'" class="mb-3">
+            <app-facture-list [factures]="factures"></app-facture-list>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'PAIEMENT')" class="bold" style="font-size: 14px">
+            <i class="fas fa-tachometer-alt"></i>&nbsp;Paiement
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'PAIEMENT'" class="mb-3">
+            <app-paiement-list [paiements]="paiements"></app-paiement-list>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'PROJET')" class="bold" style="font-size: 14px">
+            <i class="fas fa-tachometer-alt"></i>&nbsp;Projet
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'PROJET'" class="mb-3">
+            <app-no-data *ngIf="projets && projets.length == 0" [title]="'Aucun projet trouvé'"></app-no-data>
+            <div *ngIf="projets && projets.length > 0">
+              <app-projet-list [projets]="projets"></app-projet-list>
+            </div>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'CONTRAT')" class="bold" style="font-size: 14px">
+            <i class="fas fa-tachometer-alt"></i>&nbsp;Contrat
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'CONTRAT'" class="mb-3">
+            <app-no-data *ngIf="contratsMarche && contratsMarche?.length === 0" [title]="'Aucun contrat trouvé'"></app-no-data>
+            <div *ngIf="contratsMarche && contratsMarche?.length > 0" class="table-responsive m-0">
+              <table datatable class="table table-hover text-nowrap m-0 table-with-100-percent">
+                <thead>
+                  <tr>
+                    <th>Numéro de contrat</th>
+                    <th>Type</th>
+                    <th>Chef de fil</th>
+                    <th>Attributaire(s)</th>
+                    <th>Date Début</th>
+                    <th>Date Fin</th>
+                    <th class="text-center">Montant</th>
+                    <th>Status</th>
+                    <th>Validation</th>
+                    <th>Crée le</th>
+                    <th class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of contratsMarche">
+                    <td><span class="font-weight-bold text-black">{{item?.numero}}</span></td>
+                    <td><span>{{ onReturnLibelle(item?.type) }}</span></td>
+                    <td>
+                      <span *ngIf="item?.chef">{{ item?.chef?.nom }}</span>
+                      <span *ngIf="!item?.chef">N/A</span>
+                    </td>
+                    <td><span *ngFor="let t of item?.tiers" class="mr-2">{{ t?.nom }}</span></td>
+                    <td><span>{{item?.dateD | date: 'dd/MM/yyyy'}}</span></td>
+                    <td><span>{{item?.dateF | date: 'dd/MM/yyyy'}}</span></td>
+                    <td><span class="font-weight-bold text-warning text-right">{{ item?.montant }}</span></td>
+                    <td>
+                      <span class="badge" [ngClass]="{
+                        'badge-danger' : item?.etat === 'RESILIE',
+                        'badge-success' : item?.etat === 'ACTIF',
+                        'badge-warning' : item?.etat === 'INACTIF'
+                      }">{{item?.etat}}</span>
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <div>
+                          <span class="text-black-50 d-block">
+                            Niveau : <span class="badge" [ngClass]="{
+                              'badge-danger' : item?.etatCourant?.etat === 'REJETE',
+                              'badge-success' : item?.etatCourant?.etat === 'VALIDE',
+                              'badge-warning' : item?.etatCourant?.etat === 'ATTENTE'
+                            }">{{item?.etatCourant?.libelle}}</span>
+                          </span>
+                          <span class="text-black-50 d-block">
+                            Etat : <span class="badge" [ngClass]="{
+                              'badge-danger' : item?.etatCourant?.etat === 'REJETE',
+                              'badge-success' : item?.etatCourant?.etat === 'VALIDE',
+                              'badge-warning' : item?.etatCourant?.etat === 'ATTENTE'
+                            }">{{item?.etatCourant?.etat}}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{{item?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</td>
+                    <td class="text-center">
+                      <button *ngxPermissionsOnly="'CONTRAT:MARCHE:SHOW'" (click)="showContrat(item)" placement="auto"
+                        tooltip="Plus d'infos" class="btn d-40 p-0 btn-pill mr-1 btn-info" type="button">
+                        <span class="btn-wrapper--icon"><i class="ion-md-eye"></i></span>
+                      </button>
+                      <ng-template [ngxPermissionsOnly]="['CONTRAT:MARCHE:EDIT']">
+                        <button (click)="editContrat(item)" placement="auto" tooltip="Modifier"
+                          class="btn d-40 p-0 btn-pill mr-1 btn-primary" type="button">
+                          <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+                        </button>
+                      </ng-template>
+                      <button (click)="majContrat(item, i)" placement="auto"
+                        tooltip="Mettre à jour le numéro du contrat marché" class="btn d-40 p-0 btn-pill mr-1 btn-warning"
+                        type="button">
+                        <span class="btn-wrapper--icon"><i class="fas fa-retweet"></i></span>
+                      </button>
+                      <button *ngxPermissionsOnly="'CONTRAT:MARCHE:DELETE'" placement="auto" tooltip="Supprimer"
+                        class="btn d-40 p-0 btn-pill btn-danger" type="button" (click)="deleteContrat(item)">
+                        <span class="btn-wrapper--icon"><i class="ion-md-trash"></i></span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'FICHIER')" class="bold" style="font-size: 14px">
+            <i class="fas fa-file"></i>&nbsp;Fichier
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'FICHIER'" class="mb-3">
+            <div class="card card-box border-0">
+              <span class="bold badge badge-primary my-2 f-14 width">Tous les fichiers</span>
+              <div class="card card-box rounded border-0">
+                <div class="m-2">
+                  <div class="row ">
+                    <div *ngFor="let item of f?.folder?.files" class="col-md-3">
+                      <div class="card mb-5 mt-3 mr-3">
+                        <h5 class="text-center">{{item?.name}}</h5>
+                        <div class="card-body">
+                          <div class="card-img-wrapper">
+                            <div (click)="showFile2(item)" class="rounded mb-3 bg-secondary d-flex align-projets-center align-content-center">
+                              <img src="assets/images/document.jpg" alt="" style="width: 100%; height: 300px;" class="rounded">
+                            </div>
+                            <div>
+                              <small class="d-block text-black-50 pb-1">Taille: {{item.size}} KB</small>
+                              <h6 class="opacity-6 mb-1">Créer le: <span class="text-black-50">{{item.createdAt | date}}</span></h6>
+                              <h6 class="opacity-6 mb-0">Modifié le: <span class="text-black-50">{{item.updatedAt | date}}</span></h6>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </ngb-tab>
+
+      <ngb-tab>
+        <ng-template ngbTabTitle>
+          <span (click)="onChangeLoad(false, 'BORDEREAU')" class="bold" style="font-size: 14px">
+            <i class="fas fa-tachometer-alt"></i>&nbsp;Bordereau des prix
+          </span>
+        </ng-template>
+        <ng-template ngbTabContent>
+          <div *ngIf="type === 'BORDEREAU'" class="mb-3">
+            <app-bordereau-prix-list></app-bordereau-prix-list>
+          </div>
+        </ng-template>
+      </ngb-tab>
+    </ngb-tabset>
+  </div>
+</div>

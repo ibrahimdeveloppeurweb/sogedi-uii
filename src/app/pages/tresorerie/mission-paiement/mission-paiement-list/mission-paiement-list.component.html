@@ -1,0 +1,266 @@
+<!-- Cards de résumé en haut -->
+<br>
+<div class="row">
+  <div class="col-md-6 col-xl-4">
+    <div class="card p-3 mb-3" style="background-color: #FDFDFF;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="bold m-0 p-0">Nombre de mission {{ nombreMissions }}</div>
+          <h4 class="bold text-success my-2 mb-0">  {{coutTotalMissions | number }}  XOF <span class="text-black-50" tooltip="Coût total des missions"><i class="ri-information-line"></i></span></h4>          
+        </div>
+        <div class="d-flex rounded justify-content-center align-items-center p-3 bg-success text-white">
+          <i class="ri-calendar-line"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-4" >
+    <div class="card p-3 mb-3" style="background-color: #FDFDFF;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="bold m-0 p-0">Montant Per diem à régler</div>
+          <h4 class="bold text-warning my-2 mb-0">{{ montantPerDiem }} XOF</h4>         
+        </div>
+        <div class="d-flex rounded justify-content-center align-items-center p-3 bg-warning text-white">
+          <i class="ri-money-dollar-circle-line"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-4" >
+    <div class="card p-3 mb-3" style="background-color: #FDFDFF;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="bold m-0 p-0">Montant Autres options à régler</div>
+          <h4 class="bold text-primary my-2 mb-0">{{ montantAutresOptions }} XOF</h4>          
+        </div>
+        <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+          <i class="ri-settings-line"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!--<span class="bold badge badge-primary my-2 f-14 width">Liste des missions à régler</span>-->
+<div class="card bg-white">
+  <div class="card-body p-2">
+    <dx-data-grid
+        keyExpr="list.uuid"
+        [width]="'100%'"
+        id="missionsGridContainer"
+        [showBorders]="true"
+        [dataSource]="missions"
+        [allowColumnReordering]="true"
+        [columnAutoWidth]="true"
+        [rowAlternationEnabled]="true">
+
+        <!-- Configuration DataGrid -->
+        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+        <dxo-filter-row [visible]="true"></dxo-filter-row>
+        <dxo-search-panel [visible]="true"></dxo-search-panel>
+        <dxo-group-panel [visible]="true"></dxo-group-panel>
+        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+        <dxo-paging [pageSize]="25"></dxo-paging>
+        <dxo-pager
+            [visible]="true"
+            [displayMode]="'full'"
+            [showPageSizeSelector]="true"
+            [showInfo]="true"
+            [showNavigationButtons]="true"
+            [allowedPageSizes]="[10, 25, 50, 100]">
+        </dxo-pager>
+        
+        <!-- Définition des colonnes -->
+        <dxi-column dataField="numero" caption="N°" cellTemplate="numero_template" width="80"></dxi-column>        
+        <dxi-column dataField="type" caption="Type" cellTemplate="type_template" width="80"></dxi-column>        
+        <dxi-column dataField="planification" caption="Planification" cellTemplate="planification_template"></dxi-column>        
+        <dxi-column dataField="direction" caption="Direction / Département" cellTemplate="direction_template"></dxi-column>
+        <dxi-column dataField="demandeur" caption="Demandeur" cellTemplate="demandeur_template"></dxi-column>
+        <dxi-column dataField="projet" caption="Projet" cellTemplate="projet_template"></dxi-column>
+        <dxi-column dataField="nbParticipants" caption="Nbre participants" cellTemplate="participants_template" width="120"></dxi-column>
+        <dxi-column dataField="periode" caption="Période de mission" cellTemplate="periode_template" width="200"></dxi-column>
+        <dxi-column dataField="cout" caption="Coût de la mission" cellTemplate="cout_template" width="150"></dxi-column>
+        <dxi-column dataField="aRegler" caption="À régler" cellTemplate="aRegler_template" width="180"></dxi-column>
+        <dxi-column dataField="statut" caption="Statut" cellTemplate="statut_template" width="200"></dxi-column>
+        <dxi-column dataField="cree" caption="Crée le" cellTemplate="cree_template" width="180"></dxi-column>
+        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template" width="150" [allowSorting]="false"></dxi-column>
+
+        <!-- Templates pour chaque colonne -->
+        
+        <!-- Template N° -->
+        <div *dxTemplate="let cell of 'numero_template'">
+          <span class="text-center">{{cell?.data?.list?.code}}</span>
+        </div>
+
+        <!-- Template type -->
+        <div *dxTemplate="let cell of 'type_template'">
+          <div class="d-flex align-items-center gap-3 py-3 px-3">
+            <span 
+            class="badge"
+            [ngClass]="{
+              'bg-success text-white': cell?.data?.list?.type === 'PLANIFIE',
+              'bg-warning text-dark': cell?.data?.list?.type === 'SPONTANEE' || cell?.data?.list?.type === 'NON PLANIFIÉE'
+            }"
+            style="font-size: 1em;"
+            >
+              {{ cell.data?.list?.type === 'PLANIFIE' ? 'PLANIFIÉE' : 'NON PLANIFIÉE' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Template N° -->
+        <div *dxTemplate="let cell of 'planification_template'">
+          <span class="text-center">{{cell?.data?.list?.planification}}</span>
+        </div>
+                                 
+        <!-- Template Direction -->
+        <div *dxTemplate="let cell of 'direction_template'">
+          <span class="text-black-50 d-block">
+            <b>{{cell?.data?.list?.text}}</b>
+          </span>
+        </div>
+        
+        <!-- Template Demandeur -->
+        <div *dxTemplate="let cell of 'demandeur_template'">
+          {{ cell?.data?.list?.agent }}
+        </div>
+        
+        <!-- Template Projet -->
+        <div *dxTemplate="let cell of 'projet_template'">
+          <b>{{ cell?.data?.list?.projet}}</b>
+        </div>
+        
+        <!-- Template Participants -->
+        <div *dxTemplate="let cell of 'participants_template'">
+          <span class="badge bg-primary text-center">{{ cell?.data?.list?.nbP }}</span>
+        </div>
+        
+        <!-- Template Période -->
+        <div *dxTemplate="let cell of 'periode_template'">
+          <div class="d-flex align-items-center">
+            <div>
+              <span class="text-black-50 d-block">
+                <i class="ri-flight-takeoff-line me-1"></i>Départ : {{cell?.data?.list?.debut|date: "d MMMM y" : '' : 'fr-FR'}}
+              </span>
+              <span class="text-black-50 d-block">
+                <i class="ri-flight-land-line me-1"></i>Retour : {{cell?.data?.list?.fin|date: "d MMMM y" : '' : 'fr-FR'}}
+              </span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Template Coût -->
+        <div *dxTemplate="let cell of 'cout_template'">
+          <span class="fw-bold text-warning">
+            {{cell?.data?.list?.cout | currency : 'XOF' : 'symbol':'1.0-0' }}
+          </span>
+        </div>
+        
+        <!-- Template À régler -->
+        <div *dxTemplate="let cell of 'aRegler_template'">
+          <div class="d-flex align-items-center">
+            <div>
+              <span class="d-block">
+                <i class="ri-money-dollar-circle-line me-1"></i>Per diem : <b class="text-warning">{{cell?.data?.list?.montantPrime| number }} XOF</b>
+              </span>
+              <span class="d-block">
+<<<<<<< HEAD
+                <i class="ri-settings-line me-1"></i>Autres : <b class="text-warning">{{cell?.data?.list?.note?.montantOption| number }} XOF</b>
+=======
+                <i class="ri-settings-line me-1"></i>Autres : <b class="text-warning">{{cell?.data?.list?.montantOption | currency : 'XOF' : 'symbol':'1.0-0' }}</b>
+>>>>>>> f406a389e (update)
+              </span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Template Statut -->
+        <div *dxTemplate="let cell of 'statut_template'">
+          <div class="d-flex align-items-center">
+            <div *ngIf="cell?.data?.list?.annuler !== 'OUI'">
+              <div *ngIf="(cell?.data?.list?.typeV === 'PARC' && cell?.data?.list?.assignation === 'ASSIGNER') ||  cell?.data?.list?.typeV !== 'PARC'">
+                <span class="text-black-50 d-block">
+                  <i class="ri-bar-chart-line me-1"></i>Niveau : 
+                  <span class="badge" [ngClass]="{
+                    'bg-danger' : cell?.data?.list?.etatCourant === 'REJETE',
+                    'bg-success' : cell?.data?.list?.etatCourant === 'VALIDE',
+                    'bg-warning' : cell?.data?.list?.etatCourant === 'ATTENTE',
+                    'bg-primary' : cell?.data?.list?.etatCourant === 'REVISION'
+                  }">{{cell?.data?.list?.libelle}}</span>
+                </span>
+                <span class="text-black-50 d-block">
+                  <i class="ri-checkbox-circle-line me-1"></i>Etat : 
+                  <span class="badge" [ngClass]="{
+                    'bg-danger' : cell?.data?.list?.etatCourant === 'REJETE',
+                    'bg-success' : cell?.data?.list?.etatCourant === 'VALIDE',
+                    'bg-warning' : cell?.data?.list?.etatCourant === 'ATTENTE',
+                    'bg-primary' : cell?.data?.list?.etatCourant === 'REVISION'
+                  }">{{cell?.data?.list?.etatCourant}}</span>
+                </span>
+              </div>
+              <div *ngIf="cell?.data?.list?.typeV === 'PARC' && cell?.data?.list?.assignation !== 'ASSIGNER'">
+                <span class="text-black-50 d-block">
+                  <i class="ri-car-line me-1"></i>Niveau : <span class="badge badge-warning">Parc Auto</span>
+                </span>
+                <span class="text-black-50 d-block">
+                  <i class="ri-time-line me-1"></i>Etat : <span class="badge badge-warning">ATTENTE</span>
+                </span>
+              </div>
+              <span class="text-black-50 d-block">
+                <i class="ri-lock-line me-1"></i>CLÔTURÉ : 
+                <span class="badge" [ngClass]="{
+                  'bg-danger' : cell?.data?.list?.clot === 'NON',
+                  'bg-success' : cell?.data?.list?.clot === 'OUI'
+                }">{{cell?.data?.list?.clot}}</span>
+              </span>
+            </div>
+            <div *ngIf="cell?.data?.list?.annuler === 'OUI'">
+              <span class="text-black-50 d-block">
+                <i class="ri-close-circle-line me-1"></i>
+                <span class="badge bg-danger">ANNULER</span>
+              </span>
+              <span class="text-black-50 d-block">
+                <i class="ri-calendar-line me-1"></i>Annuler le : {{cell?.data?.list?.annulerAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}
+              </span>
+              <span class="text-black-50 d-block">
+                <i class="ri-user-line me-1"></i>Annuler par : {{cell?.data?.list?.annule}}
+              </span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Template Crée le -->
+        <div *dxTemplate="let cell of 'cree_template'">
+          <span class="text-black-50">
+            <i class="ri-calendar-event-line me-1"></i>
+            {{cell?.data?.list?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}
+          </span>
+        </div>
+        
+        <!-- Template Actions -->
+        <div *dxTemplate="let cell of 'actions_template'" class="text-center">
+          <button 
+            placement="auto" 
+            (click)="show(cell?.data?.list?.uuid)" 
+            tooltip="Plus d'infos"
+            class="btn btn-sm btn-icon btn-subtle-info me-1" 
+            type="button">
+            <span class=""><i class="ri-eye-line"></i></span>
+          </button>
+          
+          <button 
+            (click)="payment(cell?.data?.list?.uuid)" 
+            placement="auto" 
+            tooltip="Paiement Per diem"
+            class="btn btn-sm btn-icon btn-subtle-success" 
+            type="button">
+            <span class=""><i class="ri-money-dollar-circle-line"></i></span>
+          </button>
+        </div>
+    </dx-data-grid>
+  </div>
+</div>

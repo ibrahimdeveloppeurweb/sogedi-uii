@@ -1,0 +1,36 @@
+import { Mission } from "./mission"
+
+export interface NoteFrais{
+  uuid?: any,
+  id?: any,
+  nbP?: number,
+  primes?: any[],
+  carburations?: any[],
+  supplementaires?: any[],
+  optionsV?: any[],
+  planification?: any,
+  etatCourant?: any,
+  debut?: string,
+  fin?: string,
+  distance?: number,
+  distanceM?: number,
+  distanceT?: number,
+  montantCarburationE?: number,
+  montantCarburation?: number,
+  montantPrime?: number,
+  montant?: number,
+  montantE?: number,
+  montantRemise?: number,
+  optionNotes?: any[],
+  transport?: number,
+  cout?: number,
+  mission?: Mission
+  options?: any[],
+  itineraires?: any[],
+  createdAt?: string,
+  updatedAt?: string,
+  create?: string,
+  update?: string,
+  isDelete?: boolean,
+  montantOption?: number
+}

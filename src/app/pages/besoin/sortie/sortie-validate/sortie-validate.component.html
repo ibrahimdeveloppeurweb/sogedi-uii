@@ -1,0 +1,139 @@
+<!-- sortie-validate.component.html -->
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">
+        <i class="ri-check-double-line me-2"></i>{{title}}
+    </h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onConfirm()">
+    <div class="modal-body">
+        <div class="section-header mb-3">
+            <h6 class="text-white rounded p-2 fw-bold text-center text-uppercase bg-primary m-0">
+                <i class="ri-truck-line me-2"></i>Information sur la sortie
+            </h6>
+        </div>
+        <div class="row g-3 mb-4"> 
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="demandeur">Demandeur <span class="asterix">*</span></label>
+                    <app-entity-finder 
+                        [class]="'Agent'" 
+                        [namespace]="'Rh'" 
+                        [groups]="['agent']" 
+                        [required]="true"
+                        [selected]="agentSelected"
+                        [disabled]="!edit"
+                        (uuid)="setAgentUuid($event)">
+                    </app-entity-finder>
+                    <div class="invalid-feedback" *ngIf="submit && f['demandeur'].errors?.['required']">
+                        Le demandeur est obligatoire
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="date">Date de sortie <span class="text-danger">*</span></label>
+                    <input type="date" id="date" formControlName="date" class="form-control"
+                        [ngClass]="{ 'is-invalid': submit && f['date'].errors, 'is-valid': submit && f['date'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['date'].errors?.['required']">
+                        La date de sortie est obligatoire
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <textarea class="form-control" id="description" [value]="sortie?.commentaire" readonly rows="3"></textarea>                 
+            </div>
+        </div>
+        <div class="section-header mb-3">
+            <h6 class="text-white rounded p-2 fw-bold text-center text-uppercase bg-primary m-0">
+                <i class="ri-list-check me-2"></i>Articles à sortir
+            </h6>
+        </div>
+
+        <div formArrayName="besoins">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="50">N°</th>
+                            <th>Désignation</th>
+                            <th width="80">Unité</th>
+                            <th width="100">Qté demandée</th>
+                            <th width="150">Qté à valider <span class="text-danger">*</span></th>
+                            <th width="80" class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngFor="let item of besoins.controls; let i = index" [formGroupName]="i">
+                            <tr>
+                                <td>{{i + 1}}</td>
+                                <td><strong>{{ item.get('libelle')?.value }}</strong></td>
+                                <td>{{ item.get('unite')?.value }}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ item.get('quantite')?.value }}</span>
+                                </td>
+                                <td>
+                                    <div class="input-group">
+                                        <input type="text" [mask]="'separator'" formControlName="quantiteValidee" 
+                                            class="form-control form-control-sm"
+                                            [ngClass]="{ 'is-invalid': submit && item.get('quantiteValidee')?.errors }"
+                                            min="1" [max]="item.get('quantite')?.value" 
+                                            placeholder="Qté">                                       
+                                    </div>
+                                    <div class="invalid-feedback" *ngIf="submit && item.get('quantiteValidee')?.errors?.['required']">
+                                        Quantité obligatoire
+                                    </div>
+                                    <div class="invalid-feedback" *ngIf="submit && item.get('quantiteValidee')?.errors?.['max']">
+                                        Max: {{ item.get('quantite')?.value }}
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <button *ngIf="!edit" type="button" (click)="onDeleteRessource(item.value, i)" 
+                                            class="btn btn-sm btn-danger" title="Supprimer">
+                                        <i class="ri-delete-bin-line"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </ng-container>
+                        
+                        <!-- Message si aucun article -->
+                        <tr *ngIf="besoins.length === 0">
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="ri-inbox-line fs-1 d-block mb-2"></i>
+                                Aucun article ajouté
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer bg-light">
+        <div class="d-flex justify-content-between align-items-center w-100">
+            <div>
+                <small class="text-muted">
+                    <i class="ri-information-line text-danger"></i>
+                    Les champs avec <span class="text-danger">*</span> sont obligatoires
+                </small>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" (click)="onClose()" class="btn btn-secondary">
+                    <i class="ri-close-line me-1"></i> Fermer
+                </button>
+                
+                <button type="button" (click)="form.reset()" class="btn btn-warning" *ngIf="!edit">
+                    <i class="ri-brush-line me-1"></i> Vider
+                </button>
+                
+                <button type="submit" class="btn btn-success" [disabled]="form.invalid || loading">
+                    <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                    <i class="ri-check-double-line me-1" *ngIf="!loading"></i>
+                    {{ loading ? 'Validation...' : 'Valider la sortie' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,48 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div class="form-row">
+      <div class="col-md-12">
+        <div class="position-relative form-group">
+          <label for="libelle">Niveau hiérarchique: <span class="asterix mr-2">*</span></label>
+           <select class="form-control"  id="niveau" formControlName="niveau">
+                <option *ngFor="let item of categories" value="{{item?.uuid}}">{{item?.libelle}}</option>
+            </select>
+          <div class="invalid-feedback" *ngIf="submit && f['niveau'].errors">
+            <div *ngIf="f['niveau'].errors['required']">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>  
+       <div class="col-md-12">
+        <div class="position-relative form-group">
+          <label for="prime">Prime de mission: <span class="asterix mr-2">*</span></label>
+          <input type="text" formControlName="prime" [mask]="'separator'" min="0" class="form-control"
+            [ngClass]="{ 'is-invalid': submit && f['prime'].errors, 'is-valid': submit && f['prime'].valid }"
+            placeholder="Prime" id="contactConjoint">
+          <div class="invalid-feedback" *ngIf="submit && f['prime'].errors">
+            <div *ngIf="f['prime'].errors['required']">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>   
+    </div>
+  </div>
+  <hr class="m-0">
+  <div class=" text-center p-3">
+    <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning mx-2">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+        <i class="ion-md-save"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</form>

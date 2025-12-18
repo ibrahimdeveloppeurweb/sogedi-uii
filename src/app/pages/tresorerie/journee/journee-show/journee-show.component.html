@@ -1,0 +1,416 @@
+<!--<app-page-title
+  [titleIcon]="'pe-7s-cash'"
+  [titleCode]="journee?.etat"
+  [titleOption]="true"
+  [titleHeading]="journee?.libelle"
+  [titleOptionIcon]="'fas fa-file-alt'">
+</app-page-title>
+
+<div>
+  <div class="card p-3">
+    <div class="row">
+      <div class="col-md-6">
+        <div>
+          <span class="bold">Code : </span>
+          <span style="font-size: 15px;">{{ journee?.code }}</span>
+        </div>
+        <hr class="my-2">
+        <div>
+          <span class="bold">Libellé : </span>
+          <span style="font-size: 15px;">{{ journee?.libelle }}</span>
+        </div>
+        <hr class="my-2">
+        <div>
+          <span class="bold">Montant théorique initial : </span>
+          <span style="font-size: 15px;">{{ journee?.theoriqueI|number }}</span>
+        </div>
+        <hr class="my-2">
+        <div>
+          <span class="bold">Montant théorique initial : </span>
+          <span style="font-size: 15px;">{{ journee?.theoriqueF|number }}</span>
+        </div>
+        <hr class="my-2">
+        <div>
+          <span class="bold">Montant rée initial : </span>
+          <span style="font-size: 15px;">{{ journee?.reelI|number }}</span>
+        </div>
+        <hr class="my-2">
+        <div>
+          <span class="bold">Montant rée initial : </span>
+          <span style="font-size: 15px;">{{ journee?.reelF|number }}</span>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div>
+          <span class="bold">Date : </span>
+          <span style="font-size: 15px;">{{ journee?.date|date: "d MMMM y" : '' : 'fr-FR' }}</span>
+        </div>
+        <hr class="my-2">
+        <div>
+          <span class="bold">État : </span>
+          <span style="font-size: 15px;">{{ journee?.etat }}</span>
+        </div>
+        <hr class="my-2">
+        <div>
+          <span class="bold">Date de création : </span>
+          <span style="font-size: 15px;">{{ journee?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR' }}</span>
+        </div>
+        <hr class="my-2">
+        <div>
+          <span class="bold">Créer par : </span>
+          <span style="font-size: 15px;">{{ journee?.create }}</span>
+        </div>
+        <hr class="my-2">
+        <div>
+          <span class="bold">Date de modification : </span>
+          <span style="font-size: 15px;">{{ journee?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR' }}</span>
+        </div>
+        <hr class="my-2">
+        <div>
+          <span class="bold">Modifier par : </span>
+          <span style="font-size: 15px;">{{ journee?.update }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="d-flex justify-content-end my-3">
+    <div class="d-flex align-projets-center">
+      <button class="btn btn-dark mr-1 " tooltip="Retour" type="button" (click)="back()">
+        <i class="fa fa-arrow-alt-circle-left"></i> Retour
+      </button>
+      <div class="btn-group" dropdown>
+        <button class="btn btn-success mr-2" tooltip="clôture" type="button">
+          <i class="fas fa-door-closed"></i><span>clôturée la journée</span>
+        </button>
+      </div>
+      <div class="btn-group" dropdown>
+        <button class="btn btn-warning" tooltip="Imprimer" type="button" (click)="printer(journee)">
+          <i class="ion-md-print"></i><i class="mr-1 fas fa-printer"></i><span>Imprimer</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="row">
+    <div class="col-md-4">
+      <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="bold m-0 p-0">Paiement Per diem mission</div>
+            <div class="bold my-2 p-0">55<small class="text-muted"></small></div>
+            <div class="bold m-0 p-0">100 000 <small class="text-muted"> XOF</small></div>
+          </div>
+          <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+            <i class="fas fa-road"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="bold m-0 p-0">Approvisionnement</div>
+            <div class="bold my-2 p-0">55<small class="text-muted"></small></div>
+            <div class="bold m-0 p-0">100 000 <small class="text-muted"> XOF</small></div>
+          </div>
+          <div class="d-flex rounded justify-content-center align-items-center p-3 bg-warning text-white">
+            <i class="fas fa-road"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="bold m-0 p-0">Missions</div>
+            <div class="bold my-2 p-0">55<small class="text-muted"></small></div>
+            <div class="bold m-0 p-0">100 000 <small class="text-muted"> XOF</small></div>
+          </div>
+          <div class="d-flex rounded justify-content-center align-items-center p-3 bg-success text-white">
+            <i class="fas fa-road"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card p-3">
+    <div class="table-responsive m-0">
+      <table class="table table-bordered m-0">
+        <thead>
+          <tr>
+            <th scope="col" class="long-text">numéro</th>
+            <th scope="col">Opérations</th>
+            <th scope="col">Date</th>
+            <th scope="col">Mode de paiement</th>
+            <th scope="col">Débit</th>
+            <th scope="col">Crédit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="">
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td>{{0 |number}} XOF</td>
+            <td>{{0 |number}} XOF</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>-->
+@if(!isChild) {
+  <!-- Start Breadcrumbs -->
+  <app-breadcrumbs title="JOURNEE" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+  <!-- End Breadcrumbs -->
+}
+
+<div class="col-12">
+  <button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+    <i class="ri-arrow-left-line align-bottom"></i> Retour
+  </button>
+  <!----> 
+  <div class="card bg-white shadow">
+      <div class="card-body p-0">
+          <div class="d-flex justify-content-between align-items-center p-3">
+              <div class="d-flex align-items-center">
+                <div class="d-flex align-items-center justify-content-center rounded shadow-sm me-1"
+                  style="
+                    width: 56px;
+                    height: 56px;
+                    background: linear-gradient(135deg, #018552 0%, #018552 100%);
+                    box-shadow: 0 4px 16px rgba(60,68,178,0.15);
+                  ">
+                  <i class="ri-calendar-2-line" style="font-size: 2rem; color: #fff;"></i>
+                </div>
+                <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold" style="margin-left: 7px;">
+                  {{ journee?.libelle }}<br>
+                  <span style="font-weight: normal;">
+                    <i class="ri-file-text-fill"></i>
+                    ({{ journee?.etat }})
+                  </span>
+                </h5>
+              </div>
+              <div class="d-flex align-items-center gap-1">
+                  <!--<ng-container *ngIf="tresorerie?.type === 'CAISSE' && !journee">
+                    <button class="btn btn-primary mr-2" type="button" title="Ajouter une journée" (click)="addJournee()">
+                      <i class="ri-calendar-todo-fill"></i> <span>Journée</span>
+                    </button>
+                  </ng-container>
+                  <ng-container *ngIf="journee">
+                    <button class="btn btn-primary mr-2" type="button" title="Ajouter un approvisionnement" (click)="addApprovisionnement()">
+                      <i class="ri-coins-line"></i> <span>Approvisionnement</span>
+                    </button>
+                  </ng-container>-->
+                  <div ngbDropdown>
+                      <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                          <i class="ri-tools-line align-bottom"></i> Outils <i class="bi bi-chevron-down align-bottom"></i>
+                      </button>
+                      <div ngbDropdownMenu aria-labelledby="btnAction">
+                          <button ngbDropdownItem type="button">
+                              <i class="bi bi-file-earmark-text"></i> Imprimer
+                          </button>
+                          <button ngbDropdownItem type="button">
+                              <i class="bi bi-file-earmark-text"></i> Exporter
+                          </button>
+                      </div>
+                  </div>                
+              </div>
+          </div>
+
+          <div [collapse]="!filterCollapsed">
+              <div class="collapse collapse-horizontal show p-0">
+                  <div class="border-top p-3">
+                      <!--<ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>-->
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+</div>
+
+<accordion class="accordion custom-accordionwithicon accordion-border-box mb-5" id="default-accordion-example">
+  <div class="card bg-white shadow border-0">
+    <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+      <h2 accordion-heading class="accordion-header" id="headingOne">
+          <button class="accordion-button" type="button">
+              <i class="ri-file-text-line me-3"></i>  DETAILS DE LA <b>&nbsp;  {{journee?.libelle}} </b> &nbsp; (Cliquer pour dérouler)
+          </button>
+      </h2>
+      <div class="border p-3">
+        <div class="row">
+          <div class="col-md-6">
+            <div>
+              <span class="bold">Code : </span>
+              <span style="font-size: 15px;"><b>{{ journee?.code }}</b></span>
+            </div>
+            <hr class="my-2">
+            <div>
+              <span class="bold">Libellé : </span>
+              <span style="font-size: 15px;"><b>{{ journee?.libelle }}</b></span>
+            </div>
+            <hr class="my-2">
+            <div>
+              <span class="bold">Montant théorique initial : </span>
+              <span style="font-size: 15px;"><b>{{ journee?.theoriqueI|number }}</b></span>
+            </div>
+            <hr class="my-2">
+            <div>
+              <span class="bold">Montant théorique initial : </span>
+              <span style="font-size: 15px;"><b>{{ journee?.theoriqueF|number }}</b></span>
+            </div>
+            <hr class="my-2">
+            <div>
+              <span class="bold">Montant rée initial : </span>
+              <span style="font-size: 15px;"><b>{{ journee?.reelI|number }}</b></span>
+            </div>
+            <hr class="my-2">
+            <div>
+              <span class="bold">Montant rée initial : </span>
+              <span style="font-size: 15px;"><b>{{ journee?.reelF|number }}</b></span>
+            </div>
+            <hr class="my-2">
+          </div>
+    
+          <div class="col-md-6">
+            <div>
+              <span class="bold">Date : </span>
+              <span style="font-size: 15px;"><b>{{ journee?.date|date: "d MMMM y" : '' : 'fr-FR' }}</b></span>
+            </div>
+            <hr class="my-2">
+            <div>
+              <span class="bold">État : </span>
+              <span style="font-size: 15px;"><b>{{ journee?.etat }}</b></span>
+            </div>
+            <hr class="my-2">
+            <div>
+              <span class="bold">Date de création : </span>
+              <span style="font-size: 15px;"><b>{{ journee?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR' }}</b></span>
+            </div>
+            <hr class="my-2">
+            <div>
+              <span class="bold">Créer par : </span>
+              <span style="font-size: 15px;"><b>{{ journee?.create }}</b></span>
+            </div>
+            <hr class="my-2">
+            <div>
+              <span class="bold">Date de modification : </span>
+              <span style="font-size: 15px;"><b>{{ journee?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR' }}</b></span>
+            </div>
+            <hr class="my-2">
+            <div>
+              <span class="bold">Modifier par : </span>
+              <span style="font-size: 15px;"><b>{{ journee?.update }}</b></span>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end border-top mt-1 pt-3">
+          <button (click)="printer(journee)" class="btn bg-warning text-white me-2" type="button">
+            <span class="btn-wrapper--icon text-white"><i class="ri-printer-line"></i></span> Imprimer
+          </button>
+          <button class="btn btn-success mr-2" tooltip="clôture" type="button">
+            <i class="ri-door-closed-fill"></i><span>clôturée la journée</span>
+          </button>
+        </div>
+      </div>
+    </accordion-group>
+  </div>
+</accordion>
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="card p-3 mb-3" style="background-color: #FDFDFF;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="bold m-0 p-0"><b>Per diem mission</b></div>
+          <div class="bold my-2 p-0"><b>55</b><small class="text-muted"></small></div>
+          <div class="bold m-0 p-0"><b>100 000</b><small class="text-muted"> XOF</small></div>
+        </div>
+        <div class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+        style="
+          width: 56px;
+          height: 56px;
+          background: linear-gradient(135deg, #3C44B2 0%, #3C44B2 100%);
+          box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+        ">
+          <!--<i class="ri-coins-line"></i>-->
+          <h4 class="m-0 text-primary"><i class="ri-coin-fill" style="font-size: 2rem; color: #FDFDFF;"></i></h4>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 mb-3" style="background-color: #FDFDFF;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="bold m-0 p-0"><b>Approvisionnement</b></div>
+          <div class="bold my-2 p-0"><b>55</b><small class="text-muted"></small></div>
+          <div class="bold m-0 p-0"><b>100 000</b><small class="text-muted"> XOF</small></div>
+        </div>
+        <div class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+        style="
+          width: 56px;
+          height: 56px;
+          background: linear-gradient(135deg, #F4772F 0%, #F4772F 100%);
+          box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+        ">
+          <!--<i class="ri-coins-line"></i>-->
+          <h4 class="m-0 text-primary"><i class="ri-coin-fill" style="font-size: 2rem; color: #FDFDFF;"></i></h4>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 mb-3" style="background-color: #FDFDFF;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="bold m-0 p-0"><b>Missions</b></div>
+          <div class="bold my-2 p-0"><b>55</b><small class="text-muted"></small></div>
+          <div class="bold m-0 p-0"><b>100 000</b> <small class="text-muted"> XOF</small></div>
+        </div>
+        <div class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+        style="
+          width: 56px;
+          height: 56px;
+          background: linear-gradient(135deg, #1BC943 0%, #1BC943 100%);
+          box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+        ">
+          <!--<i class="ri-coins-line"></i>-->
+          <h4 class="m-0 text-primary"><i class="ri-coin-fill" style="font-size: 2rem; color: #FDFDFF;"></i></h4>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card p-3" style="background-color: #FDFDFF;">
+  <div class="table-responsive m-0">
+    <table class="table table-bordered m-0" style="background-color: rgba(26,181,139,0.15);">
+      <thead>
+        <tr>
+          <th scope="col" class="long-text">numéro</th>
+          <th scope="col">Opérations</th>
+          <th scope="col">Date</th>
+          <th scope="col">Mode de paiement</th>
+          <th scope="col">Débit</th>
+          <th scope="col">Crédit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- <tr *ngFor="">
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td>{{0 |number}} XOF</td>
+          <td>{{0 |number}} XOF</td>
+        </tr> -->
+      </tbody>
+    </table>
+  </div>
+</div>

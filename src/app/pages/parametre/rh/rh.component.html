@@ -1,0 +1,200 @@
+<!-- rh.component.html -->
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs 
+  title="Paramètres RH" 
+  [breadcrumbItems]="breadCrumbItems">
+</app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+  <!-- Sidebar Menu -->
+  <div class="col-md-3 stretch-card">
+    <div class="card">
+      <div class="card-body p-3">
+        <div class="list-group list-group-flush list-group-fill-primary">
+          <a
+            *ngFor="let menu of menus; trackBy: trackByMenu"
+            href="javascript:void(0);"
+            (click)="onSelectMenu(menu.value)"
+            class="list-group-item list-group-item-action rounded mb-1"
+            [ngClass]="{
+              'active': isMenuActive(menu.value),
+              'disabled': menu.disabled
+            }"
+            [attr.aria-disabled]="menu.disabled ? 'true' : null">
+            <div class="d-flex align-items-center gap-2">
+              <i [class]="menu.icon + ' align-middle'"></i>
+              <span>{{ menu.label }}</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="col-md-9 stretch-card">
+    
+    <!-- PARAMETRES RH -->
+    <div *ngIf="currentType === 'PARAMETRE' && !isLoading" class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 class="card-title mb-0">
+            <i class="ri-settings-3-line me-2"></i>Configuration RH
+          </h5>
+          <button 
+            class="btn btn-primary" 
+            (click)="toggleEditParametre()">
+            <i class="ri-{{editParametre ? 'close' : 'edit'}}-line me-1"></i>
+            {{ editParametre ? 'Annuler' : 'Modifier' }}
+          </button>
+        </div>
+
+        <form [formGroup]="parametreForm" (ngSubmit)="onSubmitParametre()">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="prime" class="form-label">Prime de mission chauffeur</label>
+              <input 
+                id="prime"
+                type="text" 
+                [mask]="'separator'"
+                formControlName="prime" 
+                class="form-control" 
+                [class.is-invalid]="submitParametre && f['prime'].errors"
+                [class.is-valid]="submitParametre && f['prime'].valid"
+                [readonly]="!editParametre"
+                placeholder="Montant de la prime"
+                min="0">
+              <div *ngIf="submitParametre && f['prime'].errors" class="invalid-feedback">
+                <div *ngIf="f['prime'].errors['required']">Ce champ est requis</div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <label for="primeExterne" class="form-label">Prime de mission participant externe</label>
+              <input 
+                id="primeExterne"
+                type="text" 
+                [mask]="'separator'"
+                formControlName="primeExterne" 
+                class="form-control"
+                [class.is-invalid]="submitParametre && f['primeExterne'].errors"
+                [class.is-valid]="submitParametre && f['primeExterne'].valid"
+                [readonly]="!editParametre"
+                placeholder="Montant de la prime externe"
+                min="0">
+              <div *ngIf="submitParametre && f['primeExterne'].errors" class="invalid-feedback">
+                <div *ngIf="f['primeExterne'].errors['required']">Ce champ est requis</div>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="editParametre" class="d-flex justify-content-end mt-4">
+            <button 
+              type="submit" 
+              class="btn btn-primary"
+              [disabled]="parametreForm.invalid">
+              <i class="ri-save-line me-1"></i>
+              Enregistrer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- AUTRES SECTIONS AVEC FILTRE INTÉGRÉ -->
+    <div *ngIf="currentType !== 'PARAMETRE' && !isLoading">
+      
+      <!-- LISTE DES CIRCUITS -->
+      <div *ngIf="currentType === 'CIRCUIT'">
+        <app-circuit-list 
+          [circuits]="circuits">
+        </app-circuit-list>
+      </div>
+     
+
+      <!-- LISTE DES ANNEES -->
+      <div *ngIf="currentType === 'ANNEE'">
+        <app-annee-list 
+          [annees]="annees">
+        </app-annee-list>
+      </div>
+
+      <!-- LISTE DES FONCTIONS -->
+      <div *ngIf="currentType === 'FONCTION'">
+        <app-fonction-list [fonctions]="fonctions">
+        </app-fonction-list>
+      </div>
+
+      <!-- LISTE DES GRADES -->
+      <div *ngIf="currentType === 'GRADE'">
+        <app-grade-list 
+          [grades]="grades">
+        </app-grade-list>
+      </div>
+
+      <!-- LISTE DES CATEGORIES -->
+      <div *ngIf="currentType === 'CATEGORIE'">
+        <app-categorie-list 
+          [categories]="categories">
+        </app-categorie-list>
+      </div>
+
+      <!-- LISTE DES PROCESSUS -->
+      <div *ngIf="currentType === 'PROCESSUS'">
+        <app-processus-list 
+          [processus]="processus">
+        </app-processus-list>
+      </div>
+
+      <!-- LISTE DES MOTIFS -->
+      <div *ngIf="currentType === 'MOTIF'">        
+        <app-absence-motif-list 
+          [motifs]="motifs">
+        </app-absence-motif-list>
+      </div>
+
+      <!-- LISTE DES NATURES -->
+      <div *ngIf="currentType === 'NATURE'">
+        <app-nature-list 
+          [natures]="natures">
+        </app-nature-list>
+      </div>
+       <!-- LISTE DES VALIDEUR -->
+      <div *ngIf="currentType === 'VALIDEUR'">
+        <app-valideur-list [valideurs]="valideurs"></app-valideur-list>
+      </div>
+        
+      <!-- LISTE DES JOURS FERIES -->
+      <div *ngIf="currentType === 'FERIE'">        
+        <app-ferie-list 
+          [feries]="feries">
+        </app-ferie-list>
+      </div>
+
+       <!-- LISTE DES PRIMES-->
+      <div *ngIf="currentType === 'PRIME'">
+        <app-prime-list 
+          [primes]="primes">
+        </app-prime-list>
+      </div>
+
+         <!-- LISTE DES PRIMES CATEGORIE-->
+      <div *ngIf="currentType === 'PRIME_CATEGORIE'">
+        <app-prime-categorie-list
+          [primeCategories]="primeCategories">
+        </app-prime-categorie-list>
+      </div>
+
+    </div>
+
+    <!-- Message si aucun type sélectionné -->
+    <!-- <div *ngIf="!isLoading && currentType === 'PARAMETRE'" class="text-center py-5">
+      <div class="text-muted">
+        <i class="ri-settings-3-line fs-1 d-block mb-3"></i>
+        <p>Configuration des primes de mission</p>
+      </div>
+    </div> -->
+
+  </div>
+</div>

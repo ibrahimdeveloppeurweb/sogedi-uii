@@ -1,0 +1,328 @@
+
+<div class="card mb-3 mt-3 p-3">
+  <form [formGroup]="form">
+    <div class="d-flex justify-content-end my-3">
+      <div class="w-100">
+        <h6 *ngIf="mission?.typeV === 'SERVICE' || mission?.typeV === 'PARC' || mission?.typeV === 'LOCATION'" 
+           class="text-white rounded p-1 fw-bold text-center text-uppercase bg-success mb-0">
+               CARBURANT
+        </h6>
+        <ng-template [ngxPermissionsOnly]="['NOTE:FRAIS:CARBURATION']">
+            <div class="py-2 px-3 d-flex justify-content-end">
+                <button *ngIf="mission.list?.etat === 'ATTENTE'" (click)="editCarburation()" class="btn btn-info mr-2" type="button">
+                    <i class="fas fa-pen mr-1"></i>Modifier la carburation
+                </button>
+            </div>
+        </ng-template>        
+        <div formArrayName="carburations" *ngIf="carburations.length > 0 && (mission?.typeV === 'SERVICE' || mission?.typeV === 'PARC' || mission?.typeV === 'LOCATION')">
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead class="bg-light">
+                <tr>
+                  <th class="text-center">Vehicule</th>
+                  <th class="text-center">Kilometrage en km:</th>
+                  <th class="text-center">Type de carburant:</th>
+                  <th class="text-center">Prix unitaire (XOF):</th>
+                  <th class="text-center">Nbre Litre(s) Total
+                    <span className="btn-wrapper--icon" container="body" triggers="mouseenter:mouseleave" placement="top"
+                      popover="{{kilometrage}} Litre en 1 km">
+                      <fa-icon [icon]="['far', 'question-circle']"></fa-icon>
+                    </span>:
+                  </th>
+                  <th class="text-center">Montant total (XOF):</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of carburations.controls; let i = index" [formGroupName]="i">
+                  <td class="text-center">
+                    <div class="position-relative form-group">
+                      <input type="text" id="libelle" formControlName="libelle" class="form-control text-center" readonly>
+                    </div>
+                  </td>
+                  <td class="text-center">
+                    <input type="text" id="distance" class="form-control text-center" formControlName="distance" placeholder="Kilometrage" readonly>
+                  </td>
+                  <td class="text-center">
+                    <app-entity-finder *ngIf="item.value.carburantSelectedEdit == false" [class]="'Carburant'"
+                      [namespace]="'Parc'" [groups]="['Carburant']" [required]="true" (uuid)="setCarburantUuid($event, item)"
+                      [selected]="carburantSelected">
+                    </app-entity-finder>
+                    <input *ngIf="item.value.carburantSelectedEdit == true" type="text" id="carburantSelected"
+                      class="form-control text-center" formControlName="carburantSelected" readonly>
+                    <i *ngIf="item.value.carburantSelectedEdit == true &&  mission?.etatCourant?.libelle === 'DRH'"
+                      class="fas fa-times cursor-pointer" (click)="onEditCaburantSelect(item)"
+                      style="position: absolute;left: 87%;top: 25%;"></i>
+                  </td>
+                  <td class="text-center">
+                    <input type="text" id="prix" class="form-control text-center" formControlName="prix"
+                      placeholder="Prix unitaire du carburant" readonly>
+                  </td>
+                  <td class="text-center">
+                    <input type="text" id="kilometrage" formControlName="kilometrage" class="form-control text-center"
+                      placeholder="Litre par Kilomètre" readonly>
+                  </td>
+                  <td class="text-center">
+                    <input type="text" id="montant" formControlName="montant" class="form-control text-center" placeholder="Total" readonly>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div *ngIf="mission?.typeV === 'SERVICE' || mission?.typeV === 'PARC' || mission?.typeV === 'LOCATION'"
+          class="row">
+          <div class="col-md-6"></div>
+          <div class="col-md-6">
+            <div class="bg-light text-dark p-2 text-center fw-bold">
+              Sous-total : {{totalCarburations | number}} XOF
+            </div>
+          </div>
+        </div>
+
+         <h6 *ngIf="primesInternes.length > 0" class="text-white rounded p-1 fw-bold text-center text-uppercase bg-success my-3">
+               PRIME DE MISSION DES AGENTS INTERNES
+        </h6>
+        <div *ngIf="primesInternes.length > 0" class="alert alert-warning" role="alert">
+          <p>Pour les missions d'une journée seule la moitié la ration est <b>10000 F CFA</b>.</p>
+          <p>Pour les missions de plus d'une journée la ration est de <b>10000 F CFA</b> pour le dernier jour du séjour.</p>
+        </div>
+        <div class="py-2 px-3 d-flex justify-content-end" *ngIf="mission.list?.etat === 'ATTENTE'">
+           <button *ngxPermissionsOnly="'NOTE:FRAIS:PRIME'"
+            (click)="editPrime()" class="btn btn-info mr-2" type="button"><i class="fas fa-pen mr-1"></i>Modifier les Per diem
+          </button>
+        </div>
+       
+        <div formArrayName="primesInternes" *ngIf="primesInternes.length > 0">
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead class="bg-light">
+                <tr>
+                  <th class="text-center">Participant</th>
+                  <th class="text-center">Responsabilité:</th>
+                  <th class="text-center">Prime/jour:</th>
+                  <th class="text-center">Nbre jour(s):</th>
+                  <th class="text-center">Forfait:</th>
+                  <th class="text-center">Retenu:</th>
+                  <th class="text-center">Montat total:</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of primesInternes.controls; let i = index" [formGroupName]="i">
+                  <td class="text-center">
+                    <div class="position-relative form-group">
+                      <input type="text" id="nom" formControlName="nom" class="form-control text-center" readonly>
+                    </div>
+                  </td>
+                  <td class="text-center">
+                    <input type="text" id="responsabilite" formControlName="responsabilite" class="form-control text-center" readonly>
+                  </td>
+                  <td class="text-center">
+                    <input type="text" id="montantU" formControlName="montantU" class="form-control text-center" readonly>
+                  </td>
+                  <td class="text-center">
+                    <input type="text" id="nbJ" formControlName="nbJ" class="form-control text-center" readonly>
+                  </td>
+                  <td class="text-center">
+                    <input type="text" id="forfait" (change)="onCalculPrimeWithForfaite(item)" formControlName="forfait"
+                      class="form-control text-center" readonly>
+                  </td>
+                  <td class="text-center">
+                    <input type="text" id="retenu" (change)="onCalculPrimeWithForfaite(item)" formControlName="retenu"
+                      class="form-control text-center" readonly>
+                  </td>
+                  <td class="text-center">
+                    <input type="text" id="montant" formControlName="montant" class="form-control text-center" placeholder="Total" readonly>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+         <div *ngIf="primesInternes.length > 0" class="row">
+           <div class="col-md-6"></div>
+           <div class="col-md-6">
+             <div class="bg-light text-dark p-2 text-center fw-bold">
+               Sous-total : {{totalPrimeInternes| number}} XOF
+             </div>
+           </div>
+         </div>
+       
+
+        <span *ngIf="primesExternes.length > 0" class="bold badge badge-primary my-2 f-14 width">Prime de mission des agents externes</span>
+        <div *ngIf="primesExternes.length > 0" class="alert alert-warning" role="alert">
+          Passez le curseur sur les statistiques pour afficher tous les noms ainsi que les formules de calcul.
+        </div>
+        <ng-template [ngxPermissionsOnly]="['NOTE:FRAIS:PRIME']">
+          <div class="py-2 px-3 d-flex justify-content-end">
+            <button
+              *ngIf="mission?.etatCourant?.libelle === 'DRH' && (mission?.etatCourant?.etat === 'ATTENTE' || mission?.etatCourant?.etat === 'REVISION')"
+              (click)="editNote()" class="btn btn-info mr-2" type="button"><i class="fas fa-pen mr-1"></i>Modifier
+            </button>
+          </div>
+        </ng-template>       
+        <div formArrayName="primesExternes" *ngIf="primesExternes.length > 0">
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead class="bg-light">
+                <tr>
+                  <th class="text-center">Participant</th>
+                  <th class="text-center">Responsabilité</th>
+                  <th class="text-center">Prime/jour</th>
+                  <th class="text-center">Nbre jour(s)</th>
+                  <th class="text-center">Forfait</th>
+                  <th class="text-center">Retenu</th>
+                  <th class="text-center">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of primesExternes.controls; let i = index" [formGroupName]="i">
+                  <td class="text-center">
+                    <div class="position-relative form-group">
+                      <input type="text" id="nom" formControlName="nom" class="form-control text-center" readonly>
+                    </div>
+                  </td>
+                  <td class="text-center">
+                    <input type="text" id="responsabilite" formControlName="responsabilite" class="form-control text-center" readonly>
+                  </td>
+                  <td class="text-center">
+                    <input type="number" min="0" id="montantU" (change)="ongetPrime(item)" formControlName="montantU"
+                      class="form-control text-center" readonly placeholder="Saisir la prime par jour">
+                  </td>
+                  <td class="text-center">
+                    <input type="number" min="0" id="nbJ" formControlName="nbJ" class="form-control text-center" readonly>
+                  </td>
+                  <td class="text-center">
+                    <input type="number" min="0" id="forfait" (change)="onCalculPrimeWithForfaite(item)"
+                      formControlName="forfait" class="form-control text-center"
+                      [readonly]="(mission?.demande?.etatCourant?.libelle !== 'DRH')">
+                  </td>
+                  <td class="text-center">
+                    <input type="number" min="0" id="retenu" (change)="onCalculPrimeWithForfaite(item)" formControlName="retenu"
+                      class="form-control text-center" [readonly]="(mission?.demande?.etatCourant?.libelle !== 'DRH')">
+                  </td>
+                  <td class="text-center">
+                    <input type="number" min="0" id="montant" formControlName="montant" class="form-control text-center" placeholder="Total"
+                      readonly>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div *ngIf="primesExternes.length > 0" class="row">
+          <div class="col-md-6"></div>
+          <div class="col-md-6">
+            <div class="bg-light text-dark p-2 text-center fw-bold">
+              Sous-total : {{totalPrimeExternes | number}} XOF
+            </div>
+          </div>
+        </div>
+
+        <span *ngIf="mission?.typeV === 'TP_COMMUN' || mission?.typeV === 'AVION'"
+          class="bold badge badge-primary my-2 f-14 width">
+          {{typeTransport}}
+        </span>
+        <div *ngIf="mission?.typeV === 'TP_COMMUN' || mission?.typeV === 'AVION'">
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead class="bg-light">
+                <tr>
+                  <th class="text-center">Nombre de participants</th>
+                  <th class="text-center">Coût Aller-retour:</th>
+                  <th class="text-center">Montat total:</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="text-center">
+                    <div class="position-relative form-group">
+                      <input type="text" id="nbreP" formControlName="nbreP" class="form-control text-center" readonly>
+                    </div>
+                  </td>
+                  <td class="text-center">
+                    <input type="number" min="0" (change)="onCalculMontantTransport()" id="transport" readonly
+                      formControlName="transport" class="form-control text-center">
+                  </td>
+                  <td class="text-center">
+                    <input type="text" id="totalTransport" formControlName="totalTransport" class="form-control text-center" readonly>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div *ngIf="mission?.typeV === 'TP_COMMUN' || mission?.typeV === 'AVION'" class="row">
+          <div class="col-md-6"></div>
+          <div class="col-md-6">
+            <div class="bg-light text-dark p-2 text-center fw-bold">
+              Sous-total : {{totalAllerRetour | number}} XOF
+            </div>
+          </div>
+        </div>
+
+        <span class="bold badge badge-primary my-2 f-14 width">Option supplémentaire</span>
+
+        <div class="py-2 px-3 d-flex justify-content-end" *ngIf="mission.list?.etat === 'ATTENTE'">
+          <button *ngxPermissionsOnly="'NOTE:FRAIS:OPTION'" (click)="onAddSupplmentaires()" class="btn btn-success" type="button">
+            <i class="ion-md-add-circle"></i> Ajouter
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead class="bg-light">
+              <tr>
+                <th class="text-center">Destinataire</th>
+                <th class="text-center">Désignation</th>
+                <th class="text-center">Quantité</th>
+                <th class="text-center">Prix unitaire</th>
+                <th class="text-center">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of noteFrais?.optionNotes; let i=index">
+                <td class="text-center">
+                  <input type="text" class="form-control text-center" [value]="item?.agent" placeholder="Destinataire" readonly>
+                </td>
+                <td class="text-center">
+                  <input type="text" class="form-control text-center" [value]="item?.libelle" placeholder="Désignation" readonly>
+                </td>
+                <td class="text-center">
+                  <input type="number" class="form-control text-center" [value]="item?.qte" placeholder="Quantité" readonly>
+                </td>
+                <td class="text-center">
+                  <input type="number" class="form-control text-center" [value]="item?.prix" placeholder="Prix unitaire" readonly>
+                </td>
+                <td class="text-center">
+                  <input type="number" class="form-control text-center" [value]="item?.total" placeholder="Total" readonly>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div *ngIf="options?.length > 0" class="row">
+          <div class="col-md-6"></div>
+          <div class="col-md-6">
+            <div class="bg-light text-dark p-2 text-center fw-bold">
+              Sous-total : {{noteFrais?.montantOption | number}} XOF
+            </div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <div class="row">
+            <div class="col-md-12">
+              <div class="bg-light text-white p-3 text-center">
+                <div class="d-flex justify-content-between align-items-center">
+                  <h4 class="mb-0">MONTANT TOTAL :</h4>
+                  <div class="d-flex align-items-center">
+                    <h3 class="mb-0 text-dark me-2">{{totalNote | number}}</h3>
+                    <h4 class="mb-0 text-dark">XOF</h4>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

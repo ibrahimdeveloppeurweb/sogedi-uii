@@ -1,0 +1,93 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="onConfirm()" autocomplete="off" novalidate>
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-6">
+                <label for="libelle" class="form-label mb-1">Libellé<span class="text-danger">*</span></label>
+                <input type="text" formControlName="libelle" class="form-control"
+                       [ngClass]="{ 'is-invalid': submitted && f['libelle'].errors }"
+                       placeholder="Libellé de la zone industrielle" id="libelle">
+                @if(submitted && f['libelle'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['libelle'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            
+            <div class="col-md-6">
+                <label for="superficie" class="form-label mb-1">Superficie (m²)</label>
+                <input type="number" formControlName="superficie" class="form-control"
+                       [ngClass]="{ 'is-invalid': submitted && f['superficie'].errors }"
+                       placeholder="Superficie en mètres carrés" id="superficie" min="0" step="0.01">
+                @if(submitted && f['superficie'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['superficie'].errors['min']){
+                            <div>La superficie doit être positive</div>
+                        }
+                    </div>
+                }
+            </div>
+            
+            <div class="col-md-12">
+                <label for="description" class="form-label mb-1">Description</label>
+                <textarea formControlName="description" class="form-control"
+                          placeholder="Description de la zone industrielle" id="description" rows="3"></textarea>
+            </div>
+            
+            <div class="col-md-12">
+                <label for="adresse" class="form-label mb-1">Adresse</label>
+                <input type="text" formControlName="adresse" class="form-control"
+                       placeholder="Adresse de la zone industrielle" id="adresse">
+            </div>
+            
+            <div class="col-md-6">
+                <label for="lng" class="form-label mb-1">Longitude</label>
+                <input type="number" formControlName="lng" class="form-control"
+                       [ngClass]="{ 'is-invalid': submitted && f['lng'].errors }"
+                       placeholder="Longitude GPS" id="lng" min="-180" max="180" step="0.000001">
+                @if(submitted && f['lng'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['lng'].errors['min'] || f['lng'].errors['max']){
+                            <div>La longitude doit être comprise entre -180 et 180</div>
+                        }
+                    </div>
+                }
+            </div>
+            
+            <div class="col-md-6">
+                <label for="lat" class="form-label mb-1">Latitude</label>
+                <input type="number" formControlName="lat" class="form-control"
+                       [ngClass]="{ 'is-invalid': submitted && f['lat'].errors }"
+                       placeholder="Latitude GPS" id="lat" min="-90" max="90" step="0.000001">
+                @if(submitted && f['lat'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['lat'].errors['min'] || f['lat'].errors['max']){
+                            <div>La latitude doit être comprise entre -90 et 90</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-footer">
+        <div class="hstack gap-2 justify-content-end">
+            <button type="button" class="btn btn-light" [disabled]="loading" data-bs-dismiss="modal" (click)="close()">
+                <i class="ri-close-line align-bottom"></i> Fermer
+            </button>
+            <button type="submit" class="btn btn-subtle-primary" [disabled]="loading">
+                <div class="d-flex justify-content-center align-items-center gap-1">
+                    @if (!loading) {<i class="ri-save-3-line"></i>}
+                    @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                    <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+                </div>
+            </button>
+        </div>
+    </div>
+</form>

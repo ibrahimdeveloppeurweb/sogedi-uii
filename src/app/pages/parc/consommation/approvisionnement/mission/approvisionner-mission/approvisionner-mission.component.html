@@ -1,0 +1,315 @@
+<!-- En-tête de la modale -->
+<div class="modal-header bg-info-subtle">
+  <h5 class="modal-title fw-semibold">{{ title }}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="close()" [disabled]="loading"></button>
+</div>
+
+<!-- Indicateur de chargement global -->
+<div *ngIf="loading" class="d-flex justify-content-center my-3">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Chargement...</span>
+  </div>
+</div>
+
+<!-- Formulaire -->
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body overflow-auto" style="max-height: 75vh;">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-light-subtle py-2">
+        <h6 class="card-title mb-0">Information sur la mission</h6>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-4">
+            <div class="mb-2">
+              <span class="fw-bold text-secondary">Demandeur: </span><span>{{ mission?.agent?.nom }}</span>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-2">
+              <span class="fw-bold text-secondary">Date départ: </span><span>{{ mission?.debut | date: "d MMMM y":"":"fr-FR" }} </span>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-2">
+              <span class="fw-bold text-secondary">Date fin: </span><span>{{ mission?.fin | date: "d MMMM y":"":"fr-FR" }} </span>
+            </div>
+          </div>
+        </div>
+      <hr class="m-0 mt-2" />
+      <div class="section-title">Itinéraire de la mission</div>
+      <div class="form-row mt-3">
+        <div class="col-md-12">
+          <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-light-subtle py-2">
+              <h6 class="card-title mb-0">Itinéraire de la mission</h6>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Date</th>
+                      <th>Lieu</th>
+                      <th>Motif</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let itineraire of mission?.itineraires">
+                      <td>{{ itineraire.date | date: "d MMMM y":"":"fr-FR" }}</td>
+                      <td>{{ itineraire.lieu }}</td>
+                      <td>{{ itineraire.motif }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <span class="bold">Distance à parcourir: </span><br /><span class="f-14">{{ mission?.distance | number
+                  }} Km</span>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="mb-2">
+                <span class="bold">Majoration: </span><br /><span class="f-14">{{ mission?.distanceM | number }}
+                  Km</span>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="mb-2">
+                <span class="bold">Distance Total: </span><br /><span class="badge badge-success f-14">{{
+                  mission?.distanceT | number }} Km</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <hr />
+      <div class="section-title">Calendrier de la mission</div>
+      <div class="card card-box border-0">
+        <div class="card-body p-3">
+          <div class="form-row mt-3">
+            <div class="col-md-12">
+              <div class="row" style="margin: 0%">
+                <div class="table-responsive m-0">
+                  <table class="table table-hover m-0">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Départ</th>
+                        <th>Arrivée</th>
+                        <th>Distance/Jour</th>
+                        <th>Activité</th>
+                        <th>Observation</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="
+                          let item of mission?.calendrierMissions;
+                          let i = index
+                        ">
+                        <td>
+                          <div class="d-flex align-items-center">
+                            <div>
+                              <span class="text-black-50 d-block">
+                                Départ :
+                                {{ item?.debut | date: "d MMMM y":"":"fr-FR" }}
+                              </span>
+                              <span class="text-black-50 d-block">
+                                Retour :
+                                {{ item?.fin | date: "d MMMM y":"":"fr-FR" }}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+                        <td>{{ item?.depart }}</td>
+                        <td>{{ item?.arrive }}</td>
+                        <td>{{ item?.distance }} Km</td>
+                        <td>{{ item?.activite }}</td>
+                        <td>{{ item?.observation }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="row mt-3">
+                <div class="col-md-4">
+                  <div class="mb-2">
+                    <span class="bold">Distance à parcourir: </span><br /><span class="f-14">{{ mission?.distanceC |
+                      number }} Km</span>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="mb-2">
+                    <span class="bold">Majoration: </span><br /><span class="f-14">{{ mission?.distanceCM | number }}
+                      Km</span>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="mb-2">
+                    <span class="bold">Distance Total: </span><br /><span class="badge badge-success f-14">{{
+                      mission?.distanceCT | number }} Km</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <hr class="my-3" />
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-light-subtle py-2">
+          <h6 class="card-title mb-0">Montant en carburant requis</h6>
+        </div>
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="me-3 text-secondary">Montant requis pour la mission:</div>
+            <div class="h4 mb-0 text-primary fw-bold">{{roundToNearest(mission.note.montantCarburation, 10) | number}} XOF</div>
+          </div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="methode" class="form-label mb-1">Méthode d'approvisionnement <span class="text-danger">*</span></label>
+            <select class="form-select" id="methode" formControlName="methode" [disabled]="loading"
+                  [ngClass]="{'is-invalid': submitted && f['methode'].errors, 'is-valid': submitted && f['methode'].valid}">
+              <option *ngFor="let item of methodes" [ngValue]="item.value">{{item.label}}</option>
+            </select>
+            <div *ngIf="submitted && f['methode'].errors" class="invalid-feedback">
+              <div *ngIf="f['methode'].errors['required']">{{ validator.required }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-md-6" *ngIf="f['methode'].value == 'RECHARGEMENT'">
+          <div class="form-group">
+            <label for="typeResponsable" class="form-label">Type responsable</label>
+            <select class="form-select" id="typeResponsable" formControlName="typeResponsable">
+              <option *ngFor="let item of typeResponsable" [ngValue]="item.value">{{item.label}}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div *ngIf="f['typeResponsable'].value == 'AGENT' && f['methode'].value == 'RECHARGEMENT'" class="col-md-6">
+          <div class="form-group">
+            <label for="responsable" class="form-label">Responsable <span class="text-danger">*</span></label>
+            <app-entity-finder [disabled]="edit || loading" [class]="'Agent'" [namespace]="'Rh'" [groups]="['agent']"
+              [required]="true" (uuid)="setAgentUuid($event)" [selected]="responsableSelected" class="form-control">
+            </app-entity-finder>
+          </div>
+        </div>
+        <div *ngIf="f['typeResponsable'].value == 'SERVICE' && f['methode'].value == 'RECHARGEMENT'" class="col-md-6">
+          <div class="form-group">
+            <label for="service" class="form-label">Service <span class="text-danger">*</span></label>
+            <app-entity-finder [disabled]="edit || loading" [class]="'Service'" [namespace]="'Setting'" [groups]="['service']"
+              [required]="true" (uuid)="setServiceUuid($event)" [selected]="serviceSelected" class="form-control">
+            </app-entity-finder>
+          </div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-md-6" *ngIf="f['methode'].value == 'RECHARGEMENT'">
+          <div class="form-group">
+            <label for="carte" class="form-label mb-1">Carte carburant <span class="text-danger">*</span></label>
+            <ng-select [items]="carteList" formControlName="carte" bindLabel="libelle" bindValue="uuid" [disabled]="loading"
+                     [class.is-invalid]="submitted && f['carte'].errors">
+              <ng-template ng-label-tmp let-item="item">
+                <span class="d-flex justify-content-between align-items-center">
+                  <span>N° : {{item?.identifiant || ''}}</span>
+                  <span class="badge bg-success ms-2">Solde: {{item?.solde || 0 | number}} XOF</span>
+                </span>
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item">
+                <span class="d-flex justify-content-between align-items-center">
+                  <span>N° : {{item.identifiant}}</span>
+                  <span class="badge bg-success ms-2">Solde: {{item.solde | number}} XOF</span>
+                </span>
+              </ng-template>
+            </ng-select>
+            <div *ngIf="submitted && f['carte'].errors" class="invalid-feedback d-block">
+              <div *ngIf="f['carte'].errors['required']">{{ validator.required }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6" *ngIf="f['methode'].value == 'TRANSFERT'">
+          <div class="form-group">
+            <label for="carteDebit" class="form-label mb-1">Carte à débiter <span class="text-danger">*</span></label>
+            <ng-select formControlName="carteDebit" [disabled]="loading" [class.is-invalid]="submitted && f['carteDebit'].errors">
+              <ng-template ng-label-tmp let-item="item">
+                <span class="d-flex justify-content-between align-items-center">
+                  <span>N° : {{item?.identifiant || ''}}</span>
+                  <span class="badge bg-success ms-2">Solde: {{item?.solde || 0 | number}} XOF</span>
+                </span>
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item">
+                <span class="d-flex justify-content-between align-items-center" *ngIf="item.uuid !== f['carteCredit'].value">
+                  <span>N° : {{item.identifiant}}</span>
+                  <span class="badge bg-success ms-2">Solde: {{item.solde | number}} XOF</span>
+                </span>
+              </ng-template>
+            </ng-select>
+            <div *ngIf="submitted && f['carteDebit'].errors" class="invalid-feedback d-block">
+              <div *ngIf="f['carteDebit'].errors['required']">{{ validator.required }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6" *ngIf="f['methode'].value == 'TRANSFERT'">
+          <div class="form-group">
+            <label for="carteCredit" class="form-label mb-1">Carte à créditer <span class="text-danger">*</span></label>
+            <ng-select formControlName="carteCredit" [disabled]="loading" [class.is-invalid]="submitted && f['carteCredit'].errors">
+              <ng-template ng-label-tmp let-item="item">
+                <span class="d-flex justify-content-between align-items-center">
+                  <span>N° : {{item?.identifiant || ''}}</span>
+                  <span class="badge bg-success ms-2">Solde: {{item?.solde || 0 | number}} XOF</span>
+                </span>
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item">
+                <span class="d-flex justify-content-between align-items-center" *ngIf="item.uuid !== f['carteDebit'].value">
+                  <span>N° : {{item.identifiant}}</span>
+                  <span class="badge bg-success ms-2">Solde: {{item.solde | number}} XOF</span>
+                </span>
+              </ng-template>
+            </ng-select>
+            <div *ngIf="submitted && f['carteCredit'].errors" class="invalid-feedback d-block">
+              <div *ngIf="f['carteCredit'].errors['required']">{{ validator.required }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label for="montant" class="form-label mb-1">Montant à créditer <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <input type="number" min="1" class="form-control" 
+                id="montant" placeholder="Montant à créditer" formControlName="montant" [disabled]="loading"
+                [ngClass]="{'is-invalid': submitted && f['montant'].errors, 'is-valid': submitted && f['montant'].valid}">
+              <span class="input-group-text">XOF</span>
+            </div>
+            <div *ngIf="submitted && f['montant'].errors" class="invalid-feedback d-block">
+              <div *ngIf="f['montant'].errors['required']">{{ validator.required }}</div>
+              <div *ngIf="f['montant'].errors['min']">Le montant doit être supérieur à 0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer bg-light-subtle">
+    <button (click)="close()" type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" [disabled]="loading">
+      <i class="ri-close-line align-middle me-1"></i> Fermer
+    </button>
+    <button (click)="form.reset()" type="button" class="btn btn-outline-warning" [disabled]="loading">
+      <i class="ri-refresh-line align-middle me-1"></i> Réinitialiser
+    </button>
+    <button [disabled]="form.invalid || loading" type="submit" class="btn btn-primary">
+      <ng-container *ngIf="!loading">
+        <i class="ri-save-line align-middle me-1"></i>
+      </ng-container>
+      <ng-container *ngIf="loading">
+        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+      </ng-container>
+      {{ loading ? 'Enregistrement...' : 'Enregistrer' }}
+    </button>
+  </div>
+</form>

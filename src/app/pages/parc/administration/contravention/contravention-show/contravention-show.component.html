@@ -1,0 +1,179 @@
+<div class="modal-header bg-gradient-primary text-white">
+    <h5 class="modal-title">{{ title }}</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="onClose()"></button>
+</div>
+<div class="modal-body">
+    <div class="card border-0 shadow-sm mb-4">
+        <h6 class="badge badge-sm bg-primary text-white mb-2">INFORMATIONS SUR L'AGENT</h6>
+        <div class="border border-dark rounded p-2">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <span class="bold"><strong>Chauffeur :</strong></span>
+                            <span>{{contravention?.chauffeur?.agent?.nom}}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="bold"><strong>CONTACT :</strong></span>
+                            <span>{{contravention?.chauffeur?.agent?.contact}}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <span class="bold"><strong>MATRICULE :</strong></span>
+                            <span>{{contravention?.chauffeur?.agent?.matricule}}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="bold"><strong>EMAIL :</strong></span>
+                            <span>{{contravention?.chauffeur?.agent?.email}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br>
+        <h6 class="badge badge-sm bg-primary text-white mb-2">DESCRIPTION DE L'INFRACTION</h6>
+        <div class="border border-dark rounded p-2">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <span class="bold"><strong>NUMERO DE CONTRAVENTION :</strong></span>
+                            <span>{{contravention?.numero}}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="bold"><strong>CODE D'INFRACTION :</strong></span>
+                            <span>{{contravention?.infraction}}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="bold"><strong>VITESSE MESURÉE :</strong> </span>
+                            <span>{{contravention?.vitesse}} KM</span>
+                        </div>
+                    </div>
+                    <!-- COLONNE DE CENTRE -->
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <span class="bold"><strong>LIEU :</strong></span>
+                            <span>{{contravention?.lieu}}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="bold"><strong>DATE :</strong></span>
+                            <span>{{contravention?.date|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="bold"><strong>HEURE :</strong></span>
+                            <span>{{contravention?.heure}}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="bold"><strong>MONTANT DE L'AMMENDE :</strong></span>
+                            <span class="badge badge-success">{{contravention?.montant |number}} XOF</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br>
+        <h6 class="badge badge-sm bg-primary text-white mb-2">DETAILS DU VÉHICULE</h6>
+        <div class="border border-dark rounded p-2">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-2">
+                            <span class="bold"><strong>IMMATRICULATION :</strong></span>
+                            <span>{{contravention?.vehicule?.immatriculation}}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-2">
+                            <span class="bold"><strong>COULEUR : </strong></span>
+                            <span>{{contravention?.vehicule?.couleur}}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-2">
+                            <span class="bold"></span><strong>CATÉGORIE : </strong>
+                            <span>{{contravention?.vehicule?.categorie?.libelle}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br>
+        <h6 class="badge badge-sm bg-primary text-white mb-2" *ngIf="contravention?.folder?.files.length >0">PIÈCES JUSTIFICATIVES</h6>
+        <div class="p-2">
+            @for (item of contravention?.folder?.files; track item; let i = $index) {
+              <div class="col-md-3">
+                <div class="card mb-5">
+                  <div class="card-body">
+                    <div class="card-img-wrapper">
+                      <div class="btn-group card-tr-actions" ngbDropdown placement="bottom right">
+                        <button
+                          class="btn btn-link btn-link-primary p-0 font-size-xl dropdown-toggle no-caret"
+                          type="button"
+                          ngbDropdownToggle
+                          aria-label="Actions"
+                        >
+                          <i class="bi bi-chevron-down align-bottom"></i>
+                        </button>
+                        <div ngbDropdownMenu aria-labelledby="btnAction">
+                          <ul class="nav nav-pills flex-column p-3">
+                            <li class="nav-marche">
+                              <a
+                                (click)="showFile(item)"
+                                class="nav-link cursor-pointer"
+                                tabindex="0"
+                              >
+                                <span>
+                                  <i class="ion-md-expand mr-1"></i> Voir le fichier
+                                </span>
+                              </a>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                      <div class="rounded mb-3 bg-secondary d-flex align-projets-center align-content-center">
+                        <img
+                          [alt]="'Document ' + (i + 1)"
+                          [src]="item?.fullPath ? publicUrl + '/' + item?.fullPath : 'assets/images/1.jpg'"
+                          class="rounded"
+                          width="100%"
+                          height="200"
+                        >
+                      </div>
+                      <a>
+                        <b>Document {{ i + 1 }}</b>
+                      </a>
+                      <div>
+                        <h6 class="mb-1">
+                          Type: <span class="text-black-50">{{ item?.name }}</span>
+                        </h6>
+                        <h6 class="mb-1">
+                          Ajouté le:
+                          <span class="text-black-50">
+                            {{ item?.createdAt | date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR' }}
+                          </span>
+                        </h6>
+                        <h6 class="mb-0">
+                          Par : <span class="text-black-50">{{ item?.create }}</span>
+                        </h6>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+    </div>
+</div>
+<!-- Footer -->
+<div class="modal-footer border-top mt-3">
+    <button (click)="onClose()" class="btn btn-secondary">
+      <i class="ri-close-circle-line"></i> Fermer
+    </button>
+    <button (click)="editContravention(contravention)" class="btn btn-primary">
+      <i class="ri-edit-box-line"></i> Modifier
+    </button>
+    <button (click)="printerContravention(contravention)" class="btn btn-warning">
+      <i class="ri-printer-line"></i> Imprimer
+    </button>
+</div>

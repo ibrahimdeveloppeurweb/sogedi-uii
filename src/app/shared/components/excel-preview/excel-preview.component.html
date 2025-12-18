@@ -1,0 +1,90 @@
+<div class="excel-preview-container">
+    <div class="preview-header">
+        <h3>Aperçu du fichier Excel</h3>
+        <p class="file-info">
+            <strong>Fichier:</strong> {{ file?.name }}
+            <span class="file-size">({{ (file?.size || 0) / 1024 | number:'1.0-0' }} KB)</span>
+        </p>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="loading-container">
+        <div class="spinner"></div>
+        <p>Chargement du fichier...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="error-container">
+        <p class="error-message">{{ error }}</p>
+        <button (click)="loadPreview()" class="retry-btn">Réessayer</button>
+    </div>
+
+    <!-- Preview -->
+    <div *ngIf="preview && !isLoading && !error" class="preview-content">
+
+        <!-- Sheet selector -->
+        <div class="sheet-selector" *ngIf="preview.sheetNames.length > 1">
+            <label for="sheet-select">Feuille:</label>
+            <select
+                    id="sheet-select"
+                    [(ngModel)]="selectedSheet"
+                    (change)="onSheetChange(selectedSheet)"
+                    class="sheet-select">
+                <option *ngFor="let sheetName of preview.sheetNames" [value]="sheetName">
+                    {{ sheetName }}
+                </option>
+            </select>
+        </div>
+
+        <!-- Sheet info -->
+        <div class="sheet-info" *ngIf="sheetInfo">
+            <p>
+                <strong>Feuille:</strong> {{ sheetInfo.sheetName }} |
+                <strong>Lignes:</strong> {{ sheetInfo.rows }} |
+                <strong>Colonnes:</strong> {{ sheetInfo.cols }}
+            </p>
+            <p class="preview-note">
+                <em>Aperçu des {{ maxPreviewRows }} premières lignes</em>
+            </p>
+        </div>
+
+        <!-- Data table -->
+        <div class="table-container">
+            <table class="preview-table">
+                <thead>
+                <tr>
+                    <th class="row-header">#</th>
+                    <th *ngFor="let col of previewData[0]; let i = index" class="column-header">
+                        {{ getColumnLetter(i) }}
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let row of previewData; let rowIndex = index">
+                    <td class="row-number">{{ rowIndex + 1 }}</td>
+                    <td *ngFor="let cell of row; let colIndex = index"
+                        class="cell"
+                        [class.empty-cell]="!cell">
+                        {{ cell || '' }}
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions-container">
+            <button
+                    (click)="validateImport()"
+                    class="btn btn-primary"
+                    [disabled]="!preview">
+                Valider l'importation
+            </button>
+            <button
+                    (click)="cancelImport()"
+                    class="btn btn-secondary">
+                Annuler
+            </button>
+        </div>
+    </div>
+</div>

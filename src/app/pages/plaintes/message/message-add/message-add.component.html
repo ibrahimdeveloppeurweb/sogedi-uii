@@ -1,0 +1,59 @@
+
+<!--<form autocomplete="off" [formGroup]="form" (ngSubmit)="onFormSubmit()">
+  <div class="modal-body">
+    <div class="bg-secondary mt-3">
+      <div class="col-md-12 p-1 mb-1">
+        <h4 class="text-center">{{title}}</h4>
+      </div>
+    </div>
+    <div class="form-row">
+        <div class="col-md-12">
+            <div class="position-relative form-group">
+                <label for="indemnisation">Message </label>
+                <textarea class="form-control" formControlName="message" id="message" cols="30" rows="5"></textarea>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="position-relative form-group">
+                <label for="indemnisation">Visibilité du message</label>
+                <select class="form-control" id="status" formControlName="status">
+                    <option *ngFor="let item of TypeRow" [ngValue]="item.value">{{item.label}}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="bg-secondary mt-3">
+        <div class="col-md-12 p-1 mb-1">
+            <h4>DOCUMENT(S) JOINT(S)</h4>
+        </div>
+    </div>
+    <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+      <accordion-group class="card card-box shadow-none">
+        <button accordion-heading class="btn btn-link d-flex align-items-center justify-content-between" type="button">
+          <span>
+            <i class="pe-7s-upload nav-icon-wrapper text-primary font-size-lg mr-2"></i> Cliquer pour joindre des fichiers
+          </span>
+          <fa-icon [icon]="['fas', 'angle-up']"></fa-icon>
+        </button>
+        <div class="row">
+            <div class="col-md-12">
+              <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+            </div>
+        </div>
+        <div class="row">
+          <div class="col-md-12">
+            <h5 class="text-warning ml-1 text-center">Nb: Veuillez appuyer sur le bouton sauvegarder lorsque vous avez fini d'uploader ou de supprimer des fichiers</h5>
+          </div>
+        </div>
+      </accordion-group>
+    </accordion>
+  </div>
+  <div class="d-flex justify-content-center align-items-center modal-footer">
+    <button [disabled]="form.invalid" type="submit" class="btn btn-primary m-1">
+        <i class="ion-md-save"></i> Enregistrer
+    </button>
+    <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+      <i class="ion-md-close-circle"></i> Fermer
+    </button>
+  </div>
+</form>-->

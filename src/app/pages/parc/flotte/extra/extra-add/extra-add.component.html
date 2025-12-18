@@ -1,0 +1,33 @@
+<div class="modal-header">
+    <h5 class="modal-title">{{ title }}</h5>
+    <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close" (click)="onClose()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="col-md-12">
+          <div class="position-relative form-group">
+            <label for="kilometrage">Litre par Kilometre: </label>
+            <input type="text" class="form-control" id="kilometrage" formControlName="kilometrage" placeholder="Litre par Kilometre"
+              [ngClass]="{ 'is-invalid': submit && f['kilometrage'].errors, 'is-valid': submit && f['kilometrage'].valid }">
+            <div class="invalid-feedback" *ngIf="submit && f['kilometrage'].errors">
+              <div *ngIf="f['kilometrage'].errors['required']">{{validation.required}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button (click)="onClose()" type="button" class="btn btn-secondary text-left" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+        <i class="ion-md-save"></i> Enregistrer
+      </button>
+    </div>
+  </form>

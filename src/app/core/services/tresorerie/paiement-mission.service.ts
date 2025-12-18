@@ -1,0 +1,162 @@
+
+import { Injectable } from '@angular/core';
+import { Observable, throwError } from 'rxjs';
+import { environment } from '@env/environment';
+import { catchError, map } from 'rxjs/operators';
+import { ApiService } from '../extra/api.service';
+import { PaiementMission } from '@core/models/tresorerie/paiement-mission';
+import { NoInternetHelper } from 'src/app/global-component';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class PaiementMissionService {
+
+  paiement: PaiementMission;
+  public edit: boolean = false;
+  private urlBase = environment.publicUrl;
+  private url = 'secure/paiement/mission';
+  private namespace = "paiement";
+
+  constructor(private api: ApiService) {
+  }
+
+  setPaiement(paiement: PaiementMission) {
+    this.paiement = paiement;
+  }
+
+  getPaiement(): PaiementMission {
+    return this.paiement;
+  }
+
+  add(data: FormData): Observable<any> {
+    const form = JSON.parse(data.get('data').toString())
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return Observable.create(obs => {
+        obs.next();
+        obs.complete();
+      });
+    }
+    if (form.uuid) {
+      return this.update(data);
+    } else {
+      return this.create(data);
+    }
+  }
+
+  create(data: FormData): Observable<any> {
+    return this.api._post(`${this.url}/new`, data).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+
+  update(data: FormData): Observable<any> {
+    const uuid = JSON.parse(data.get('data').toString()).uuid;
+    return this.api._post(`${this.url}/${uuid}/edit`, data).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+
+  index(tresorerie = null, journee = null, mission = null, etat = null): Observable<PaiementMission[]> {
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return Observable.create(obs => {
+        obs.next(),
+          obs.complete()
+      });
+    }
+
+
+    return this.api._get(`${this.url}`, {
+      tresorerie: tresorerie,
+      journee: journee,
+      mission: mission,
+      etat: etat
+    }).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+
+  show(uuid: string): Observable<PaiementMission> {
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return Observable.create(obs => {
+        obs.next(),
+          obs.complete()
+      });
+    }
+
+    return this.api._post(`${this.url}/${uuid}/show`, null).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    )
+  }
+
+  delete(id: string): Observable<any> {
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return Observable.create(obs => {
+        obs.next(),
+          obs.complete()
+      });
+    }
+
+    return this.api._delete(`${this.url}/${id}/delete`).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+
+  validate(data): Observable<any> {
+    return this.api._post(`${this.url}/validate`, data).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+
+  // historique(tresorerie: string): Observable<PaiementMission[]> {
+  //   if (!navigator.onLine) {
+  //     NoInternetHelper.internet();
+  //     return Observable.create(obs => {
+  //       obs.next(),
+  //       obs.complete();
+  //     });
+  //   }
+
+  //   return this.api._get(`${this.url}/historique`, { tresorerie: tresorerie }).pipe(
+  //     map((response: any) => response),
+  //     catchError((error: any) => throwError(error))
+  //   );
+  // }
+
+  printer(type: string, userKey: string, data: any): void {
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return;
+    }
+
+    let url = 'printer/paiement/mission/' + userKey;
+    if (type === 'LISTE') {
+      if (data && data !== undefined) {
+        for (const k in data) {
+          if (data.hasOwnProperty(k)) {
+            if (k !== 'uuid') {
+              url += '/' + data[k];
+            }
+          }
+        }
+      } else {
+        url += '/PAIEMENT/MISSION/null/null/null/null/null/null/null/null/null/null/10/null'
+      }
+    }
+    if (type === 'SHOW') {
+      url = (data) ? url + '/' + data : url;
+      console.log(data, (url + '/' + data ), url)
+    }
+    window.open(`${this.urlBase}/${url}`, '_blank');
+  }
+}

@@ -1,0 +1,163 @@
+<div *ngIf="projet">
+    <div class="modal-header p-3 bg-info-subtle">
+        <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+        <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+    </div>
+    <form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="modal-body">
+        <!-- NUMEROS -->
+        <div class="row">
+          <!-- NUMERO DECOMPTE -->
+          <div class="form-group col-lg-4">
+            <label for="libelle">
+              Libéllé du décompte zero<span class="asterix ml-1">*</span>
+            </label>
+            <input
+              type="text"
+              id="libelle"
+              placeholder="Libéllé du décompte zero"
+              class="form-control"
+              formControlName="libelle"
+              [class.is-invalid]="form.get('libelle')?.invalid && (form.get('libelle')?.dirty || form.get('libelle')?.touched)"
+            />
+            <div class="invalid-feedback" *ngIf="form.get('libelle')?.invalid && (form.get('libelle')?.dirty || form.get('libelle')?.touched)">
+              <div *ngIf="form.get('libelle')?.hasError('required')">
+                {{ 'Ce champ est requis.' }}
+              </div>
+            </div>
+          </div>
+    
+          <div class="form-group col-lg-4">
+            <label for="devisQuantitatif">
+              Lier un devis quantitatif
+            </label>
+            
+            <!--<ng-select
+              [items]="devisQuantitatifs"
+              bindLabel="type"
+              bindValue="uuid"
+              placeholder="Sélectionner"
+              [multiple]="false"
+              id="devisQuantitatif"
+              formControlName="devisQuantitatif"
+              [virtualScroll]="true"
+              (change)="onSelectDevis($event)"
+            ></ng-select>-->
+            <ng-select (change)="onSelectDevis($event)" 
+              [items]="devisQuantitatifs" 
+              bindLabel="type" 
+              bindValue="uuid" 
+              placeholder="Sélectionner"
+              [multiple]="false" id="devisQuantitatif" 
+              [(ngModel)]="devisQuantitatif"
+              [ngModelOptions]="{ standalone: true }" [virtualScroll]="true"
+              [ngClass]="{ 'is-invalid': false, 'is-valid': false }">
+            </ng-select>
+          </div>
+    
+          <div class="form-group col-lg-4">
+            <label for="pourcentage">
+              Pourcentage<span class="asterix ml-1">*</span>
+            </label>
+            <input
+              type="number"
+              id="pourcentage"
+              placeholder="Pourcentage"
+              class="form-control"
+              formControlName="pourcentage"
+              (input)="onPourcentageChange($event.target['value'])"
+              [class.is-invalid]="form.get('pourcentage')?.invalid && (form.get('pourcentage')?.dirty || form.get('pourcentage')?.touched)"
+            />
+            <div class="invalid-feedback" *ngIf="form.get('pourcentage')?.invalid && (form.get('pourcentage')?.dirty || form.get('pourcentage')?.touched)">
+              <div *ngIf="form.get('pourcentage')?.hasError('required')">
+                {{ validation['novide'] }}
+              </div>
+            </div>
+          </div>
+    
+          <div class="form-group col-lg-4">
+            <label for="montant">
+              Montant HT du decompte zero
+            </label>
+            <input
+              type="text"
+              id="montant"
+              placeholder="Montant"
+              class="form-control"
+              [value]="montant ? (montant | currency: 'XOF':'FCFA') : nonDefini"
+              readonly
+            />
+          </div>
+    
+          <div class="form-group col-lg-4">
+            <label for="date">
+              Date du decompte zero<span class="asterix ml-1">*</span>
+            </label>
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <div class="input-group-prepend">
+                    <span class="input-group-text">
+                        <i class="ri-calendar-fill"></i>
+                    </span>
+                </div>
+              </div>
+              <input
+                type="date"
+                class="form-control"
+                id="date"
+                formControlName="date"
+                (onShown)="onOpenCalendar($event)"
+                placeholder="Date du decompte zero"
+                [class.is-invalid]="form.get('date')?.invalid && (form.get('date')?.dirty || form.get('date')?.touched)"
+              />
+              <div class="invalid-feedback" *ngIf="form.get('date')?.invalid && (form.get('date')?.dirty || form.get('date')?.touched)">
+                <div *ngIf="form.get('date')?.hasError('required')">
+                  {{ validation['novide'] }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+    
+        <!-- UPLOAD DE FICHIER -->
+        <div>
+          <br>
+          <div class="" style="font-size: 12px;font-weight: bold;margin-bottom: 16px;color: #008000;border: 2px solid green;border-radius: 5px;text-align: center;font-family: Heebo, sans-serif;text-transform : uppercase;">Joindre les pièces justificatives</div>
+          <div class="row">
+            <div class="col-md-12 padding-right-39">
+              <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-12">
+              <p class="text-warning ml-1">
+                Nb: Veuillez appuyer sur le bouton sauvegarder lorsque vous avez
+                fini d'uploader ou de supprimer des fichiers
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    
+      <hr class="m-0" />
+    
+      <div class="d-flex justify-content-between align-items-center p-3">
+        <div class="col-md-5">
+          <p class="text-danger mt-2">
+            L'étoile (*) signifie que ce champ est obligatoire.
+          </p>
+        </div>
+        <div class="col-md-7 buttons">
+          <button (click)="onClose()" type="button" class="btn btn-secondary text-left" data-bs-dismiss="modal">
+            <i class="ion-md-close-circle"></i> Fermer
+          </button>
+          <button (click)="form.reset()" type="button" class="btn btn-warning mx-2">
+            <i class="ion-md-brush"></i> Vider
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="form.invalid">
+            <i class="ion-md-save"></i> Enregistrer
+          </button>
+        </div>
+      </div>
+    </form>
+</div>

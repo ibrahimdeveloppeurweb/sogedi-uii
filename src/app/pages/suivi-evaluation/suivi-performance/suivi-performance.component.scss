@@ -1,0 +1,58 @@
+.table-responsive {
+    max-height: calc(100vh - 120px);
+
+    table.table {
+        position: relative;
+
+        th, td {
+            text-align: center !important;
+            vertical-align: middle !important;
+        }
+    
+        .slash {
+            margin-inline: 2px;
+        }
+    
+        thead {
+            position: sticky;
+            top: 0;
+
+            tr {
+                th {
+                    font-size: 11px !important;
+                }
+    
+                td {
+                    border-width: 0 !important;
+                    background-color: #f4b084 !important;
+                }
+            }
+        }
+    
+        tbody {
+            tr {
+    
+                td {
+                    &.item-section__title {
+                        text-align: start !important;
+                        background-color: #305496 !important;
+                        color: #ccc;
+                        font-weight: 600;
+                        text-transform: uppercase;
+                    }
+    
+                    &.long-text, .list {
+                        font-size: 14px !important;
+                        text-align: start !important;
+                    }
+    
+                    .list {
+                        li {
+                            list-style-position: inside !important;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

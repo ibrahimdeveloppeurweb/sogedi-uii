@@ -1,0 +1,117 @@
+<!-- sortie-detail.component.html -->
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+  <h5 class="modal-title">
+    <i class="ri-eye-line me-2"></i>Détails de la sortie
+  </h5>
+  <button type="button" class="btn-close" (click)="onClose()"></button>
+</div>
+
+<div class="modal-body">
+  <!-- Informations générales -->
+  <div class="section-header mb-3">
+    <h6 class="text-white rounded p-2 fw-bold text-center text-uppercase bg-primary m-0">
+      <i class="ri-information-line me-2"></i>Informations générales
+    </h6>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <label class="form-label fw-bold">Code sortie :</label>
+      <p class="form-control-plaintext">{{ sortie?.code }}</p>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-bold">Priorité :</label>
+      <span class="badge" [ngClass]="{
+        'bg-danger': sortie?.priorite === 'URGENT',
+        'bg-warning': sortie?.priorite === 'NORMAL',
+        'bg-info': sortie?.priorite === 'FAIBLE'
+      }">{{ sortie?.priorite }}</span>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-bold">État :</label>
+      <span class="badge" [ngClass]="{
+        'bg-success': sortie?.etat === 'VALIDE',
+        'bg-warning': sortie?.etat === 'ATTENTE',
+        'bg-danger': sortie?.etat === 'REJETER'
+      }">{{ sortie?.etat }}</span>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-bold">Date de création :</label>
+      <p class="form-control-plaintext">
+        {{ sortie?.createdAt | date:'dd/MM/yyyy à HH:mm' }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Demandeur -->
+  <div class="section-header mb-3">
+    <h6 class="text-white rounded p-2 fw-bold text-center text-uppercase bg-primary m-0">
+      <i class="ri-user-line me-2"></i>Demandeur
+    </h6>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <label class="form-label fw-bold">Nom et prénom :</label>
+      <p class="form-control-plaintext">{{ sortie?.agent?.title }}</p>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-bold">Direction/Département :</label>
+      <p class="form-control-plaintext">{{ sortie?.agent?.text }}</p>
+    </div>
+  </div>
+
+  <!-- Articles demandés -->
+  <div class="section-header mb-3">
+    <h6 class="text-white rounded p-2 fw-bold text-center text-uppercase bg-primary m-0">
+      <i class="ri-package-line me-2"></i>Articles demandés
+    </h6>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>N°</th>
+          <th>Désignation</th>
+          <th>Unité</th>
+          <th>Quantité demandée</th>
+          <th>Quantité validée</th>
+          <th>Prix unitaire</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let option of sortie?.optionBesoinMs; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>
+            <strong>{{ option.designation?.libelle }}</strong>
+          </td>
+          <td>{{ option.designation?.unite }}</td>
+          <td>
+            <span class="badge bg-info">{{ option.qte }}</span>
+          </td>
+          <td>
+            <span class="badge bg-success">{{ option.qteV || 0 }}</span>
+          </td>
+          <td>{{ option.prix | number:'1.0-0' }} FCFA</td>
+          <td>
+            <strong>{{ (option.qteV * option.prix) | number:'1.0-0' }} FCFA</strong>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot class="table-light">
+        <tr>
+          <th colspan="6" class="text-end">Total général :</th>
+          <th>{{ getTotalGeneral() | number:'1.0-0' }} FCFA</th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<div class="modal-footer bg-light">
+  <button type="button" class="btn btn-secondary" (click)="onClose()">
+    <i class="ri-close-line me-1"></i> Fermer
+  </button>
+</div>

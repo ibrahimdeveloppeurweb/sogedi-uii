@@ -1,0 +1,15 @@
+export interface Bailleur {
+    uuid?: any,
+    id?: any,
+    nom?: string,
+    libelle?: string,
+    createdAt?: string,
+    contact?: string,
+    email?: string,
+    code?: string,
+    responsable?: string,
+    isDelete?: string,
+    updatedAt?: string,
+    create?: string,
+    update?: string,
+};

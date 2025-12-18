@@ -1,0 +1,224 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs [title]="title" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body p-2">
+                <div class="d-flex justify-content-between">
+                    <button type="button" class="btn btn-icon btn-light" title="Retour" (click)="goBack()">
+                        <i class="ri-arrow-left-line align-bottom"></i>
+                    </button>
+                    <div>
+                        <button type="button" title="Modifier" tooltip="Modifier" (click)="onEdit()" class="btn btn-icon btn-subtle-primary">
+                            <i class="ri-edit-line"></i>
+                        </button>
+                        <button type="button" title="Voir l'alerte" tooltip="Voir l'alerte" (click)="showAlerte()" class="btn btn-icon btn-subtle-info">
+                            <i class="ri-eye-line"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rapport Content -->
+    <div class="col-12" *ngIf="rapport">
+        <accordion class="accordion custom-accordionwithicon accordion-border-box mb-5" id="default-accordion-example">
+            
+            <!-- Informations Générales -->
+            <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="headingOne">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-file-list-3-line me-3"></i> Informations Générales
+                    </button>
+                </h2>
+                <div class="accordion-collapse collapse show">
+                    <div class="accordion-body p-3">
+                        <div class="row">
+                            <div class="col-lg-6 col-12">
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Code rapport : </span>
+                                    <span>{{ rapport.code || 'AUTO' }}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Alerte : </span>
+                                    <span>{{ rapport.alerteZone?.libelle || 'Non définie' }}</span>
+                                    <button class="btn btn-sm btn-outline-primary ms-2" (click)="showAlerte()" *ngIf="rapport.alerteZone">
+                                        <i class="ri-external-link-line me-1"></i> Voir
+                                    </button>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Agent : </span>
+                                    <span>{{ rapport.agent?.nom || 'Non défini' }}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Problème résolu : </span>
+                                    <span class="badge ms-2" [ngClass]="getStatutBadgeClass()">
+                                        {{ rapport.probleme_resolu ? 'Oui' : 'Non' }}
+                                    </span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Suivi requis : </span>
+                                    <span class="badge ms-2" [ngClass]="getSuiviBadgeClass()">
+                                        {{ rapport.suivi_requis ? 'Oui' : 'Non' }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-lg-6 col-12">
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Créé le : </span>
+                                    <span>{{ rapport.createdAt | date: "d MMMM y 'à' H:mm:ss" : '' : 'fr-FR' }}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Modifié le : </span>
+                                    <span>{{ rapport.updatedAt | date: "d MMMM y 'à' H:mm:ss" : '' : 'fr-FR' }}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Début traitement : </span>
+                                    <span>{{ rapport.date_debut_traitement | date: "d MMMM y 'à' H:mm" : '' : 'fr-FR' }}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Fin traitement : </span>
+                                    <span>{{ rapport.date_fin_traitement | date: "d MMMM y 'à' H:mm" : '' : 'fr-FR' }}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Durée totale : </span>
+                                    <span>{{ calculateDuration() }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </accordion-group>
+
+            <!-- Description et Actions -->
+            <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="headingTwo">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-article-line me-3"></i> Description et Actions
+                    </button>
+                </h2>
+                <div class="accordion-collapse collapse show">
+                    <div class="accordion-body p-3">
+                        <div class="row">
+                            <div class="col-12">
+                                <h6 class="text-primary border-bottom pb-2">Description du traitement</h6>
+                                <p class="text-muted mb-4">{{ rapport.description || 'Non renseignée' }}</p>
+                                
+                                <h6 class="text-primary border-bottom pb-2">Actions entreprises</h6>
+                                <p class="text-muted mb-4" [innerHTML]="rapport.actions_entreprises || 'Non renseignées'"></p>
+                                
+                                <h6 class="text-primary border-bottom pb-2">Ressources utilisées</h6>
+                                <p class="text-muted mb-4" [innerHTML]="rapport.ressources_utilisees || 'Non renseignées'"></p>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6 class="text-primary border-bottom pb-2">Observations</h6>
+                                        <p class="text-muted mb-4" [innerHTML]="rapport.observations || 'Non renseignées'"></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="text-primary border-bottom pb-2">Recommandations</h6>
+                                        <p class="text-muted mb-4" [innerHTML]="rapport.recommandations || 'Non renseignées'"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </accordion-group>
+
+            <!-- Suivi et Évaluation -->
+            <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="headingThree">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-line-chart-line me-3"></i> Suivi et Évaluation
+                    </button>
+                </h2>
+                <div class="accordion-collapse collapse show">
+                    <div class="accordion-body p-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Coût du traitement : </span>
+                                    <span class="text-success fw-bold">{{ formatCurrency(rapport.cout_traitement) }}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Note de satisfaction : </span>
+                                    <span *ngIf="rapport.note_satisfaction; else noNote" [ngClass]="getNoteSatisfactionClass()">
+                                        {{ getNoteSatisfactionStars() }} ({{ rapport.note_satisfaction }}/5)
+                                    </span>
+                                    <ng-template #noNote>
+                                        <span class="text-muted">Non évaluée</span>
+                                    </ng-template>
+                                </div>
+                                <div class="border-bottom py-2" *ngIf="rapport.suivi_requis && rapport.date_prochaine_verification">
+                                    <span class="bold">Prochaine vérification : </span>
+                                    <span class="text-warning fw-bold">
+                                        {{ rapport.date_prochaine_verification | date: "d MMMM y" : '' : 'fr-FR' }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Respect des délais : </span>
+                                    <span [ngClass]="getDelaiStatus().class" class="fw-bold">
+                                        {{ getDelaiStatus().text }}
+                                    </span>
+                                </div>
+                                <div class="border-bottom py-2" *ngIf="rapport.alerteZone?.niveau_gravite">
+                                    <span class="bold">Niveau de gravité de l'alerte : </span>
+                                    <span class="badge bg-{{ rapport.alerteZone.niveau_gravite === 'Critique' ? 'danger' : 
+                                                             rapport.alerteZone.niveau_gravite === 'Grave' ? 'warning' : 
+                                                             rapport.alerteZone.niveau_gravite === 'Modéré' ? 'info' : 'success' }}">
+                                        {{ rapport.alerteZone.niveau_gravite }}
+                                    </span>
+                                </div>
+                                <div class="border-bottom py-2" *ngIf="rapport.alerteZone?.etat">
+                                    <span class="bold">État de l'alerte : </span>
+                                    <span class="badge bg-{{ rapport.alerteZone.etat === 'Traité' ? 'success' : 
+                                                           rapport.alerteZone.etat === 'En cours' ? 'primary' : 'warning' }}">
+                                        {{ rapport.alerteZone.etat }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </accordion-group>
+
+            <!-- Pièces justificatives -->
+             <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+                @if(rapport?.folder && rapport?.folder?.files.length > 0) {
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-5">Documents joints</h6>
+
+                <div class="row">
+                   
+                    @for (item of rapport?.folder?.files; track $index) {
+                        <div class="col-sm-6 col-xl-2">
+                            <app-doc-tile [file]="item" [viewType]="'card'"></app-doc-tile>
+                        </div>
+                    }
+                </div>
+            }
+            </accordion-group>
+
+        </accordion>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="d-flex justify-content-end" *ngIf="rapport">
+        <div class="d-flex align-items-center gap-1 mb-2">
+            <button (click)="onDelete()" placement="auto" tooltip="Supprimer" class="btn btn-danger" type="button">
+                <i class="ri-delete-bin-2-line align-bottom"></i> Supprimer
+            </button>
+            <button (click)="onEdit()" placement="auto" tooltip="Modifier" class="btn btn-primary mr-1" type="button">
+                <i class="ri-edit-line align-bottom"></i> Modifier
+            </button>
+            <button (click)="onPrint()" placement="auto" tooltip="Imprimer" class="btn btn-warning mr-1" type="button">
+                <i class="ri-printer-line align-bottom"></i> Imprimer
+            </button>
+        </div>
+    </div>
+</div>

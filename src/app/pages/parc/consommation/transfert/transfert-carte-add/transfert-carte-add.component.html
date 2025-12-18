@@ -1,0 +1,106 @@
+<!-- En-tête de la modale -->
+<div class="modal-header bg-info-subtle">
+    <h5 class="modal-title fw-semibold">{{ title }}</h5>
+    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close" (click)="close()" [disabled]="loading">
+    </button>
+</div>
+<!-- Indicateur de chargement global -->
+@if (loading) {
+    <div class="d-flex justify-content-center my-3">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Chargement...</span>
+        </div>
+    </div>
+}
+
+<!-- Formulaire -->
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onConfirm()">
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="carteDebit" class="form-label mb-1">Carte à débiter <span class="text-danger">*</span></label>
+                <ng-select formControlName="carteDebit" [class.is-invalid]="submitted && f['carteDebit'].errors" [disabled]="loading">
+                    @for (item of carteList; track item.uuid) {
+                        @if (item.uuid !== f['carteCredit'].value) {
+                            <ng-option [value]="item.uuid">
+                                N° : {{item.identifiant}} Solde: <b>{{item.solde}} XOF</b>
+                            </ng-option>
+                        }
+                    }
+                </ng-select>
+                @if (submitted && f['carteDebit'].errors) {
+                    <div class="invalid-feedback d-block">
+                        @if (f['carteDebit'].errors['required']) {
+                            {{ validator.required }}
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="carteCredit" class="form-label mb-1">Carte à créditer <span class="text-danger">*</span></label>
+                <ng-select formControlName="carteCredit" [class.is-invalid]="submitted && f['carteCredit'].errors" [disabled]="loading">
+                    @for (item of carteList; track item.uuid) {
+                        @if (item.uuid !== f['carteDebit'].value) {
+                            <ng-option [value]="item.uuid">
+                                N° : {{item.identifiant}} Solde: <b>{{item.solde}} XOF</b>
+                            </ng-option>
+                        }
+                    }
+                </ng-select>
+                @if (submitted && f['carteCredit'].errors) {
+                    <div class="invalid-feedback d-block">
+                        @if (f['carteCredit'].errors['required']) {
+                            {{ validator.required }}
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="montant" class="form-label mb-1">Montant à créditer <span class="text-danger">*</span></label>
+                <input type="number" min="1" class="form-control" id="montant" placeholder="Montant à créditer"
+                    formControlName="montant" [disabled]="loading"
+                    [ngClass]="{ 'is-invalid': submitted && f['montant'].errors, 'is-valid': submitted && f['montant'].valid }">
+                @if (submitted && f['montant'].errors) {
+                    <div class="invalid-feedback">
+                        @if (f['montant'].errors['required']) {
+                            {{ validator.required }}
+                        }
+                        @if (f['montant'].errors['min']) {
+                            Le montant doit être supérieur à 0
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="date" class="form-label mb-1">Date du transfert <span class="text-danger">*</span></label>
+                <input [readOnly]="edit" type="date" class="form-control" id="date" formControlName="date"
+                    placeholder="Date du transfert" [disabled]="loading && !edit"
+                    [ngClass]="{ 'is-invalid': submitted && f['date'].errors, 'is-valid': submitted && f['date'].valid }">
+                @if (submitted && f['date'].errors) {
+                    <div class="invalid-feedback">
+                        @if (f['date'].errors['required']) {
+                            {{ validator.required }}
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button (click)="close()" type="button" class="btn btn-light" data-dismiss="modal" [disabled]="loading">
+            <i class="ri-close-line align-middle me-1"></i> Fermer
+        </button>
+        <button (click)="form.reset()" type="button" class="btn btn-warning" [disabled]="loading">
+            <i class="ri-refresh-line align-middle me-1"></i> Réinitialiser
+        </button>
+        <button [disabled]="loading || form.invalid" type="submit" class="btn btn-primary">
+            @if (!loading) {
+                <i class="ri-save-line align-middle me-1"></i>
+            }
+            @if (loading) {
+                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+            }
+            {{ loading ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+    </div>
+</form>

@@ -1,0 +1,181 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs title="Historiques de connexion" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<ng-template [ngxPermissionsOnly]="['USER:SOGEDI:LIST']">
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-white shadow">
+                <div class="card-body p-0">
+                    <div class="d-flex justify-content-between align-items-center p-3">
+                        <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des utilisateurs connectés</h5>
+                        <div class="d-flex align-items-center gap-1">
+                            @if(selectedRowKeys.length > 1) {
+                                <button type="button" title="Delete multiple" class="btn btn-icon btn-subtle-danger me-1" (click)="deleteMultiple()">
+                                    <i class=" ri-delete-bin-6-line"></i>
+                                </button>
+                            }
+                            <button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                                <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div [collapse]="!filterCollapsed">
+                        <div class="collapse collapse-horizontal show p-0">
+                            <div class="border-top p-3">
+                                <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                                    <div class="row">
+                                        <div class="col-xl">
+                                            <label for="agent" class="form-label mb-1">Agent </label>
+                                            <ng-select id="agent" formControlName="agent" placeholder="Sélectionner">
+                                                @for (item of agents; track $index) {
+                                                    <ng-option [value]="item.key">{{item?.value}}</ng-option>
+                                                }
+                                            </ng-select>
+                                        </div>
+                                        <div class="col-xl">
+                                            <label for="dateD" class="form-label mb-1">Date de début </label>
+                                            <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+                                        </div>
+                                        <div class="col-xl">
+                                            <label for="dateF" class="form-label mb-1">Date de fin </label>
+                                            <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+                                        </div>
+                                        <div class="col-xl">
+                                            <label for="create" class="form-label mb-1">Crée par </label>
+                                            <input type="text" id="create" formControlName="create" class="form-control bg-transparent" placeholder="Crée par">
+                                        </div>
+                                        <div class="col-xl">
+                                            <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                                            <select id="count" formControlName="count" class="form-control bg-transparent">
+                                                @for (item of counts; track $index) {
+                                                    <option [value]="item.value">{{item?.label}}</option>
+                                                }
+                                            </select>
+                                        </div>
+    
+                                    </div>
+    
+                                    <div class="d-flex justify-content-end gap-2 mt-3">
+                                        <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                                            <i class="ri-brush-line align-bottom"></i> Vider les champs
+                                        </button>
+                                        <button type="submit" class="btn btn-subtle-primary">
+                                            <i class="ri-filter-line align-bottom"></i> Filtrer
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    
+            @if (sessions && sessions.length > 0) {
+                <div class="card bg-white shadow">
+                    <div class="card-body p-0">
+                        <div [ngStyle]="{'padding':'10px'}">
+                            <dx-data-grid
+                                keyExpr="id"
+                                [width]="'100%'"
+                                id="gridContainer"
+                                [showBorders]="true"
+                                [dataSource]="sessions"
+                                [allowColumnReordering]="true"
+                                [columnAutoWidth]="true"
+                                [rowAlternationEnabled]="true">
+                
+                                <!-- Autres configurations de DataGrid -->
+                                <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                                <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                <dxo-paging [pageSize]="25"> </dxo-paging>
+                                <dxo-pager
+                                    [visible]="true"
+                                    [displayMode]="'full'"
+                                    [showPageSizeSelector]="true"
+                                    [showInfo]="true"
+                                    [showNavigationButtons]="true"
+                                    [allowedPageSizes]="[10, 25, 50, 100]">
+                                </dxo-pager>
+                                
+                                <!-- Equivalence Thead -->
+                                <dxi-column dataField="nom" caption="Utilisateur" cellTemplate="nom_template"></dxi-column>
+                                <dxi-column dataField="last_login" caption="Dernière connexion" cellTemplate="last_login_template"></dxi-column>
+                                <dxi-column dataField="last_logout" caption="Dernière déconnexion" cellTemplate="last_logout_template"></dxi-column>
+                                <dxi-column dataField="ip_addres" caption="Adresse IP" cellTemplate="ip_addres_template"></dxi-column>
+                                <dxi-column dataField="browser" caption="Navigateur utilisé" cellTemplate="browser_template"></dxi-column>
+                                <!-- <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column> -->
+                
+                                <!-- Equivalence Tbody -->
+                                <div *dxTemplate="let cell of 'nom_template'">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-md img-thumbnail rounded-circle">
+                                            @if (cell.data?.photoSrc) {
+                                                <img alt="..." [src]="publicUrl+'/'+ cell.data?.file.fullPath" onerror="this.onerror=null; this.src ='assets/images/avatars/avatar.png'" class="member-img img-fluid d-block rounded-circle" />
+                                            }@else{
+                                                <div class="avatar-title rounded-circle bg-primary-subtle text-primary fs-4xl">
+                                                    {{cell.data?.nom.charAt(0)+''+cell.data?.nom.charAt(1)}}
+                                                </div>
+                                            }
+                                        </div>
+                                        <div>
+                                            <h5 class="fs-lg mb-0">{{cell.data.nom}}</h5>
+                                            <p class="text-muted fs-md member-designation mb-0">{{cell.data?.email}}</p>
+                                            <p class="text-muted fs-md member-designation mb-0">{{cell.data?.telephone}}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div *dxTemplate="let cell of 'last_login_template'">
+                                    @if (cell.data?.lastLogin !== null) {
+                                        {{cell.data?.lastLogin|date: "d MMMM y à HH:mm:ss" : '' : 'fr-FR'}}
+                                    } @else {
+                                        <span>n/a</span>
+                                    }
+                                </div>
+                                <div *dxTemplate="let cell of 'last_logout_template'">
+                                    @if (cell.data?.lastLogout !== null) {
+                                        {{cell.data?.lastLogout|date: "d MMMM y à HH:mm:ss" : '' : 'fr-FR'}}
+                                    } @else {
+                                        <span>n/a</span>
+                                    }
+                                </div>
+                                <div *dxTemplate="let cell of 'ip_addres_template'">
+                                    <div>Courante: <span class="fw-semibold">{{cell.data?.lastIpAdress}}</span></div>
+                                    <div>Précédente: <span class="fw-semibold">{{cell.data?.currentIpAdress}}</span></div>
+                                </div>
+                                <div *dxTemplate="let cell of 'browser_template'">
+                                    {{cell.data?.lastUserAgent}}
+                                </div>
+                                <!-- <div *dxTemplate="let cell of 'actions_template'">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <button *ngxPermissionsOnly="'USER:SOGEDI:SHOW'"type="button" title="Détails" tooltip="Détails" (click)="onShow(cell.data)" class="btn btn-icon btn-subtle-info">
+                                            <i class="ri-eye-line"></i>
+                                        </button>
+                                        @if(cell.data?.isLocked) {
+                                            <button type="button" title="Débloquer" tooltip="Débloquer" (click)="unLooked(cell.data)" class="btn btn-icon btn-subtle-secondary">
+                                                <i class="ri-lock-unlock-line"></i>
+                                            </button>
+                                        }
+                                        <button *ngxPermissionsOnly="'USER:SOGEDI:EDIT'" type="button" title="Modifier" tooltip="Modifier" (click)="onEdit(cell.data)" class="btn btn-icon btn-subtle-primary">
+                                            <i class="ri-edit-line"></i>
+                                        </button>
+                                    </div>
+                                </div> -->
+                            </dx-data-grid>
+                        </div>
+                    </div>
+                </div>
+            } @else {
+                <app-no-data></app-no-data>
+            }
+        </div>
+    </div>
+</ng-template>

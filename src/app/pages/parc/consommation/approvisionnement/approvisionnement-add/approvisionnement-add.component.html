@@ -1,0 +1,212 @@
+<div class="modal-header bg-info-subtle">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="close()" [disabled]="loading"></button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onConfirm()">
+  <div class="modal-body">
+    <!-- Indicateur de chargement -->
+    @if (loading) {
+      <div class="text-center mb-3">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+        <p class="mt-2">Chargement en cours...</p>
+      </div>
+    }
+    
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="fournisseur" class="form-label mb-1">Fournisseur <span class="text-danger">*</span></label>
+        <ng-select
+          placeholder="Sélectionner un fournisseur"
+          formControlName="fournisseur"
+          (change)="setFournisseurUuid($event)"
+          [ngClass]="{'is-invalid': submitted && f['fournisseur'].errors}"
+          [disabled]="loading"
+        >
+          @for (item of fournisseurs; track item.uuid) {
+            <ng-option [value]="item.uuid">
+              {{ item.type }} : {{ item.nom }}
+            </ng-option>
+          }
+        </ng-select>
+        @if (submitted && f['fournisseur'].errors) {
+          <div class="invalid-feedback d-block">
+            @if (f['fournisseur'].errors['required']) {
+              {{ validator.required }}
+            }
+          </div>
+        }
+      </div>
+      <div class="col-md-6 mb-3">
+        <label for="facture" class="form-label mb-1">Facture <span class="text-danger">*</span></label>
+        <ng-select 
+          placeholder="Sélectionner une facture"
+          (change)="onFactureChange($event)" 
+          [items]="factureList" 
+          formControlName="factureSelect" 
+          bindValue="uuid"
+          bindLabel="code"
+          [ngClass]="{'is-invalid': submitted && f['factureSelect'].errors}"
+          [disabled]="!f['fournisseur'].value || cartes.length > 0 || loading"
+        >
+          <ng-template ng-label-tmp let-item="item">
+            {{item.code}} <b>{{item.solde | number}} XOF</b>
+          </ng-template>
+          <ng-template ng-option-tmp let-item="item" let-index="index">
+            {{item.code}} <b>{{item.solde | number}} XOF</b>
+          </ng-template>
+        </ng-select>
+        @if (submitted && f['factureSelect'].errors) {
+          <div class="invalid-feedback d-block">
+            @if (f['factureSelect'].errors['required']) {
+              {{ validator.required }}
+            }
+          </div>
+        }
+      </div>
+      <div class="col-md-12 mb-3">
+        <label for="description" class="form-label mb-1">Description</label>
+        <input type="text" class="form-control" id="description" formControlName="description"
+          placeholder="Description de l'approvisionnement" [disabled]="loading">
+      </div>
+    </div>
+    
+    <!-- Section d'ajout de carte carburant -->
+    <div class="card mt-4 mb-4 border-0 shadow-sm">
+      <div class="card-header bg-light-subtle">
+        <h5 class="card-title mb-0">Ajouter une carte carburant</h5>
+      </div>
+      <div class="card-body">
+        <div formArrayName="cartes">
+          <form [formGroup]="carteForm">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="carte" class="form-label mb-1">Carte carburant <span class="text-danger">*</span></label>
+                <ng-select 
+                  placeholder="Sélectionner une carte"
+                  (change)="onCarteChange($event)" 
+                  [items]="carteList" 
+                  formControlName="carte"
+                  bindLabel="libelle"
+                  [disabled]="!factureSelected || carteList.length === 0 || loading"
+                >
+                  <ng-template ng-label-tmp let-item="item">
+                    N° : {{item.identifiant || item.detail}} Solde: <b>{{(item.solde || item.montant) | number}} XOF</b>
+                  </ng-template>
+                  <ng-template ng-option-tmp let-item="item" let-index="index">
+                    N° : {{item.identifiant || item.detail}} Solde: <b>{{(item.solde || item.montant) | number}} XOF</b>
+                  </ng-template>
+                </ng-select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="montant" class="form-label mb-1">Montant à créditer
+                  @if (factureSelected) {
+                    <span class="text-info ms-1">
+                      (maximum : {{(montantFacture - totalCartes) | number}} XOF)
+                    </span>
+                  }
+                </label>
+                <input 
+                  type="number" 
+                  min="0" 
+                  class="form-control" 
+                  id="montant" 
+                  placeholder="Montant à créditer" 
+                  formControlName="montant"
+                  [disabled]="!carteSelected || loading"
+                >
+              </div>
+            </div>
+            <div class="d-flex justify-content-end mt-2">
+              <button 
+                type="button"
+                (click)="addCarte()" 
+                class="btn btn-primary"
+                [disabled]="!carteSelected || !carteForm.valid || carteForm.value.montant <= 0 || loading"
+              >
+                <i class="ri-add-line align-middle me-1"></i> Ajouter
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <!-- Section liste des cartes -->
+    <div class="card mt-4 border-0 shadow-sm">
+      <div class="card-header bg-light-subtle d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">Liste des cartes carburant</h5>
+        <span class="badge bg-primary">Total: {{totalCartes | number}} XOF</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-striped mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>N° de la carte</th>
+                <th class="text-end">Montant crédité</th>
+                <th class="text-end">Nouveau solde</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of cartes.value; let i = index">
+                <td>{{item.identifiant}}</td>
+                <td class="text-end">{{item.montant | number}} XOF</td>
+                <td class="text-end">{{(item.solde + item.montant) | number}} XOF</td>
+                <td class="text-center">
+                  <button 
+                    type="button"
+                    placement="auto" 
+                    tooltip="Modifier" 
+                    class="btn btn-sm btn-outline-primary me-1" 
+                    (click)="editCarte(item)"
+                    [disabled]="loading"
+                  >
+                    <i class="ri-pencil-line"></i>
+                  </button>
+                  <button 
+                    type="button"
+                    placement="auto" 
+                    tooltip="Supprimer" 
+                    class="btn btn-sm btn-outline-danger" 
+                    (click)="onDeleteCarte(item, i)"
+                    [disabled]="loading"
+                  >
+                    <i class="ri-delete-bin-line"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="cartes.length === 0">
+                <td colspan="4" class="text-center py-3">
+                  <i class="ri-information-line text-info me-2"></i>
+                  Aucune carte ajoutée. Veuillez ajouter au moins une carte.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Footer avec boutons d'action -->
+  <div class="modal-footer">
+    <button type="button" class="btn btn-light" (click)="close()">
+      <i class="ri-close-line align-middle me-1"></i> Annuler
+    </button>
+    <button 
+      type="submit" 
+      class="btn btn-primary" 
+      [disabled]="loading || cartes.length === 0"
+    >
+      @if (!loading) {
+        <i class="ri-save-line align-middle me-1"></i>
+        {{ edit ? 'Mettre à jour' : 'Enregistrer' }}
+      }
+      @if (loading) {
+        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+        Traitement en cours...
+      }
+    </button>
+  </div>
+</form>

@@ -1,0 +1,340 @@
+<div class="card card-box alert-warning mb-2 bg-info-subtle">
+  <div class="col-md-12 mt-1 text-center ">
+    <span class="fw-bold">Pour obtenir davantage d'information concernant un widget, veuillez cliquer sur le point d'interrogation
+      <i class="ri-question-line"></i> qui s'y trouve.</span>
+  </div>
+</div>
+
+<div *ngIf="prorata === true" class="row mb-3">
+    <div class="col-md-4">
+        <div class="card card-box border-0 p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="text-black">
+                            {{widget?.depreciation?.periodicite === 'ANNEE' ? 'Dépréciation Annuelle' : widget?.depreciation?.periodicite === 'MOIS' ? 'Dépréciation Mensuelle' : widget?.depreciation?.periodicite === 'JOUR' ? 'Dépréciation Journalière' : '' }}
+                            <span (click)="AfficheDepreciationt(widget?.depreciation?.periodicite, widget?.depreciation?.methode)">
+                            <i class="ri-question-line"></i>
+                            </span>
+                            <h3 class="display-4 mb-0 mt-2 text-black">
+                                <span class="text-black">{{widget?.depreciation?.valeur | number}} XOF</span>
+                            </h3>
+                </div>
+                <div class="font-weight-bold">
+                    <i class="fas fa-money-bill font-size-xxl text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-box border-0 card-shadow-success p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="text-black">
+                    Dépréciation Accumulée
+                    <span (click)="AfficheDepreciationt('ACCUMULE', widget?.depreciation?.methode)">
+                            <i class="ri-question-line"></i>
+                    </span>
+                    <h3 class="display-4 mb-0 mt-2 text-black">
+                        <span class="text-black">{{widget?.accummule?.valeur | number}} XOF</span>
+                    </h3>
+                </div>
+                <div class="font-weight-bold">
+                    <i class="fas fa-money-bill font-size-xxl text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-box border-0 card-shadow-danger p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="text-black">
+                    Valeur Nette Comptable
+                    <span (click)="AfficheDepreciationt('COMPTABLE')">
+                            <i class="ri-question-line"></i>
+                    </span>
+                    <h3 class="display-4 mb-0 mt-2 text-black">
+                        <span class="text-black">{{widget?.comptable?.valeur | number}} XOF</span>
+                    </h3>
+                </div>
+                <div class="font-weight-bold">
+                    <i class="fas fa-money-bill font-size-xxl text-warning"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+  <!-- PMP -->
+  <div class="col-md-6 col-xl-4">
+    <div class="p-4 rounded-2 shadow-sm border d-flex justify-content-between align-items-center">
+      <div>
+        <div class="text-muted text-sm">Prix Moyen Pondéré (PMP)</div>
+        <div class="h4 fw-bold mt-1">{{ widget?.ressource?.pondere | number }} XOF</div>
+      </div>
+      <i class="ri-line-chart-fill text-warning fs-1"></i>
+    </div>
+  </div>
+
+  <!-- Meilleur prix -->
+  <div class="col-md-6 col-xl-4">
+    <div class="p-4 rounded-2 shadow-sm border d-flex justify-content-between align-items-center">
+      <div>
+        <div class="text-muted text-sm">Meilleur Prix d'Achat (TTC)</div>
+        <div class="h4 fw-bold mt-1">{{ widget?.ressource?.meilleur | number }} XOF</div>
+      </div>
+      <i class="ri-price-tag-3-fill text-success fs-1"></i>
+    </div>
+  </div>
+
+  <!-- Stock -->
+  <div class="col-md-6 col-xl-4">
+    <div class="p-4 rounded-2 shadow-sm border d-flex justify-content-between align-items-center">
+      <div>
+        <div class="text-muted text-sm">Quantité Totale en Stock</div>
+        <div class="h4 fw-bold mt-1">{{ widget?.ressource?.quantiteStock | number }}</div>
+      </div>
+      <i class="ri-store-2-fill text-info fs-1"></i>
+    </div>
+  </div>
+
+  <!-- Valeur financière -->
+  <div *ngIf="service === 'PRODUIT'" class="col-md-6 col-xl-4 mt-3" >
+    <div class="p-4 rounded-2 shadow-sm border d-flex justify-content-between align-items-center">
+      <div>
+        <div class="text-muted text-sm">
+          Total Valeur Financière
+          <i class="ri-question-line ms-1" (click)="AfficheDepreciationt('FINANCIERE')" style="cursor: pointer;"></i>
+        </div>
+        <div class="h4 fw-bold mt-1">{{ widget?.ressource?.finance | number }} XOF</div>
+      </div>
+      <i class="ri-money-euro-circle-fill text-primary fs-1"></i>
+    </div>
+  </div>
+</div>
+<div class="row mt-3">
+  <!-- Quantité Commande Fournisseur -->
+  <div class="col-md-6">
+    <div class="p-4 rounded-2 shadow-sm bg-primary text-white d-flex justify-content-between align-items-center">
+      <div>
+        <div class="text-sm">Qté en Commandes Fournisseurs</div>
+        <div class="h4 fw-bold mt-1">{{ widget?.fournisseur?.quantite | number }}</div>
+      </div>
+      <i class="ri-truck-fill fs-1 text-warning"></i>
+    </div>
+  </div>
+
+  <!-- Montant Commande Fournisseur -->
+  <div class="col-md-6">
+    <div class="p-4 rounded-2 shadow-sm bg-primary text-white d-flex justify-content-between align-items-center">
+      <div>
+        <div class="text-sm">Montant en Commandes Fournisseurs</div>
+        <div class="h4 fw-bold mt-1">{{ widget?.fournisseur?.montant | number }} XOF</div>
+      </div>
+      <i class="ri-coins-fill fs-1 text-warning"></i>
+    </div>
+  </div>
+</div>
+
+<!-- Liste Prix de Vente -->
+<div class="col-xl-12 mt-3">
+  <app-no-data *ngIf="!listing?.prix?.length" [title]="'Aucun prix de vente chez les tiers enregistrés'"></app-no-data>
+  <ng-container *ngIf="listing?.prix?.length">
+    @if (listing?.prix && listing?.prix.length > 0 ) {
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">LISTE DES 5 DERNIERS PRIX DE VENTE DES RESSOURCES CHEZ LES TIERS</h6>
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div [ngStyle]="{'padding':'10px'}">
+                    <dx-data-grid
+                        keyExpr="uuid"
+                        [width]="'100%'"
+                        id="gridContainer"
+                        [showBorders]="true"
+                        [dataSource]="listing?.prix"
+                        [allowColumnReordering]="true"
+                        [columnAutoWidth]="true"
+                        [rowAlternationEnabled]="true">
+                    
+                        <!-- Autres configurations de DataGrid -->
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager
+                            [visible]="true"
+                            [displayMode]="'full'"
+                            [showPageSizeSelector]="true"
+                            [showInfo]="true"
+                            [showNavigationButtons]="true"
+                            [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+                                    
+                         <dxi-column dataField="fournisseur" caption="Fournisseur" cellTemplate="fournisseur_template"></dxi-column>
+                         <dxi-column dataField="dateP" caption="Prix" cellTemplate="dateP_template"></dxi-column>
+                         <dxi-column dataField="montant" caption="Montant" cellTemplate="montant_template"></dxi-column>
+                         <dxi-column dataField="unite" caption="Quantité Minimum acceptée / Unité" cellTemplate="unite_template"></dxi-column>
+                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                                
+                        <div *dxTemplate="let cell of 'fournisseur_template'">
+                          <span class="d-block">{{cell.data.fournisseur?.nom}} </span>
+                          <span class="d-block">
+                                <span>Type : {{cell.data.fournisseur?.type}}</span>
+                            </span>
+                        </div>
+                        
+                        <div *dxTemplate="let cell of 'dateP_template'">
+                            <div>
+                                <span class="d-block">
+                                    <span>Unitaire : <span class="text-warning">{{cell.data?.prixUnitaire | number}} XOF</span></span>
+                                </span>
+                                <span class="d-block">
+                                    <span>Ancien : <span class="text-danger">{{cell.data?.ancien | number}} XOF</span></span>
+                                </span>
+                                <span class="d-block">
+                                    <span>Date Ancien : <span class="text-danger">{{cell.data?.date | date: "d MMMM y" : '' : 'fr-FR'}}</span></span>
+                                </span>
+                                <span class="d-block">
+                                    <span>Tva : <span class="text-danger">{{cell.data?.tva | number}} %</span></span>
+                                </span>
+                            </div>
+                        </div>
+                        <div *dxTemplate="let cell of 'montant_template'">
+                          <div>
+                              <span class="d-block">
+                                  HT : <span class="text-primary">{{cell.data?.montantht | number}} XOF</span>
+                              </span>
+                              <span class="d-block">
+                                  TVA : <span class="text-primary">{{cell.data?.montanttva | number}} XOF</span>
+                              </span>
+                              <span class="d-block">
+                                  TTC : <span class="text-primary">{{cell.data?.montantttc | number}} XOF</span>
+                               </span>
+                          </div>
+                        </div> 
+                        <div *dxTemplate="let cell of 'unite_template'">
+                            <div>
+                                <span class="d-block">
+                                      <span>Quantité : {{cell.data?.qteMin | number}}</span>
+                                    </span>
+                                    <span class="d-block">
+                                      <span>Unité : {{cell.data?.unite}}</span>
+                                    </span>
+                            </div>
+                        </div>    
+                        <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" title="Détails" ngbTooltip="Détails" (click)="showPrixAchat(cell.data)" class="btn btn-icon btn-subtle-info">
+                                <i class="ri-eye-line"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </dx-data-grid>
+                </div>
+            </div>
+        </div>
+      }
+  </ng-container>
+</div>
+<!-- Liste Mouvement Stock -->
+<div class="col-xl-12">
+  <app-no-data *ngIf="!listing?.attribution?.length" [title]="'Aucun mouvement de stock enregistré'"></app-no-data>
+  <ng-container *ngIf="listing?.attribution?.length">
+    @if (listing?.attribution && listing?.attribution?.length > 0 ) {
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">LISTE DES 5 DERNIERS MOUVEMENTS DES RESSOURCES EN STOCK</h6>
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div [ngStyle]="{'padding':'10px'}">
+                    <dx-data-grid
+                        keyExpr="uuid"
+                        [width]="'100%'"
+                        id="gridContainer"
+                        [showBorders]="true"
+                        [dataSource]="listing?.attribution"
+                        [allowColumnReordering]="true"
+                        [columnAutoWidth]="true"
+                        [rowAlternationEnabled]="true">
+                    
+                        <!-- Autres configurations de DataGrid -->
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager
+                            [visible]="true"
+                            [displayMode]="'full'"
+                            [showPageSizeSelector]="true"
+                            [showInfo]="true"
+                            [showNavigationButtons]="true"
+                            [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+                         <dxi-column dataField="entrepot" caption="Entrépôt" cellTemplate="entrepot_template"></dxi-column>
+                         <dxi-column dataField="quantite" caption="Quantité / Valeur financière" cellTemplate="quantite_template"></dxi-column>
+
+                        <dxi-column dataField="unite" caption="Unité" cellTemplate="unite_template"></dxi-column>
+                        <dxi-column dataField="localisation" caption="Localisation" cellTemplate="localisation_template"></dxi-column>
+                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                               
+                        <div *dxTemplate="let cell of 'entrepot_template'">
+                          {{cell.data.entrepot?.title}}
+                            <span>Code : {{cell.data?.code}}</span>
+                        </div>
+                        <div *dxTemplate="let cell of 'quantite_template'">
+                          <div class="d-flex align-items-center">
+                            <div>
+                                <span class="d-block">
+                                    Quantité : <span class="text-primary">{{cell.data?.quantite | number}}</span>
+                                </span>
+                                <span class="d-block">
+                                    Valeur : <span class="text-warning">{{cell.data?.valeur | number}} XOF</span>
+                                </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div *dxTemplate="let cell of 'unite_template'">{{cell.data?.unite}}</div>
+                        <div *dxTemplate="let cell of 'localisation_template'"> 
+                          <span class="text-black">
+                                <div class="d-flex align-items-center">
+                                    <div>
+                                        <span class="d-block">
+                                            Ville : {{cell.data?.ville}}
+                                        </span>
+                                        <span class="d-block">
+                                            Commune : {{cell.data?.commune}}
+                                        </span>
+                                        <span class="d-block">
+                                            Quartier : {{cell.data?.quartier}}
+                                        </span>
+                                    </div>
+                                </div>
+                            </span>
+                        </div>  
+                        <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" title="Détails" ngbTooltip="Détails" (click)="showstock(cell.data)" class="btn btn-icon btn-subtle-info">
+                                <i class="ri-eye-line"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </dx-data-grid>
+                </div>
+            </div>
+    </div>
+   }
+  </ng-container>
+</div>
+
+<div class="card-footer d-flex justify-content-end mb-2">
+  <button (click)="edit()" class="btn btn-primary ms-auto">
+    <i class="ri-edit-line"></i> Modifier
+  </button>
+</div>

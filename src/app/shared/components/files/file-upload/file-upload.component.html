@@ -1,0 +1,10 @@
+@if(title) {
+  <h1 [ngStyle]="{'text-align': 'center'}">
+    <p [ngStyle]="{'font-size': '18px'}"> {{title|uppercase}}
+  </h1>
+}
+<form [formGroup]="folderForm">
+  <div class="text-center">Photo</div>
+
+  <input title="Filte input" id="input-id-file" name="file-data" formControlName="file" type="file" data-browse-on-zone-click="true" (change)="sauvegarderFile($event)">
+</form>

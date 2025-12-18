@@ -1,0 +1,397 @@
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+        <div class="card bg-white shadow">
+            <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="flex-shrink-0 fw-bold text-uppercase m-0">
+                            Détail sur  l'entrepôt: <span class="text-primary">{{stock?.libelle}}</span>
+                        </h5>
+                        <div class="d-flex align-items-center gap-1">
+
+                            <div ngbDropdown>
+                                <button type="button" class="btn btn-subtle-primary" id="btnAction" ngbDropdownToggle>
+                                    <i class="ri-add-fill align-bottom"></i> Ajouter <i class="bi bi-chevron-down align-bottom"></i>
+                                </button>
+                                <div ngbDropdownMenu aria-labelledby="btnAction">
+                                    <button ngbDropdownItem type="button" (click)="add('INVENTAIRE')">
+                                    <i class="bi bi-currency-dollar"></i> <span>&nbsp;Effectuer un inventaire</span>
+                                    </button>
+                                    <button ngbDropdownItem type="button" (click)="add('SORTIE')">
+                                    <i class="bi bi-box-seam"></i> <span>&nbsp;Effectuer une sortie de stock</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<accordion class="accordion custom-accordionwithicon accordion-border-box mb-5" id="default-accordion-example">
+        <!-- INFORMATIONS DU GROUPE DE PROJET -->
+        <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+            <h2 accordion-heading class="accordion-header" id="headingOne">
+                <button class="accordion-button" type="button">
+                    <i class="ri-file-text-line me-3"></i> CLIQUEZ POUR AFFICHER LE DÉTAIL DE LA STOCK &nbsp; <span class="text-primary">{{stock?.libelle}}</span>
+                </button>
+            </h2>
+            <div id="collapseOne" class="accordion-collapse collapse show">
+                <div class="accordion-body p-3">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="border-bottom py-2">
+                                <span>Reférence de l'entrepôt: </span>
+                                <span class="fw-bold">{{stock?.code}}</span>
+                            </div>
+                            
+                            <div class="border-bottom py-2">
+                                <span>Libellé: </span>
+                                <span class="fw-bold badge bg-{{stock?.serviceProduit === 'PRODUIT'? 'success' : 'warning'}}">
+                                   {{stock?.serviceProduit === 'PRODUIT' ? 'Produit' : 'Service'}}
+                                </span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Nom du responsable: </span>
+                                   <span class="fw-bold badge bg-{{stock?.type === 'BASE'? 'success' : 'warning'}}">
+                                   {{stock?.type === 'BASE' ? 'Ressource de base' : 'Ressource composite'}}
+                                </span>                            
+                            </div>
+                            
+                        </div>
+                        <div class="col-md-6">
+                                <div class="border-bottom py-2">
+                                    <span>Date de création: </span>
+                                    <span class="fw-bold badge bg-{{stock?.etat === 'ACHAT'? 'success' : 'warning'}}">
+                                    {{stock?.etat === 'ACHAT' ? 'En achat' : 'Hors achat'}}
+                                    </span>
+
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Créer par: </span>
+                                    <span class="fw-bold badge bg-{{stock?.immobilisation === 'CORPORELLE'? 'success' : 'warning'}}">
+                                        {{stock?.immobilisation === 'CORPORELLE' ? 'Corporelle' : 'Incorporelle'}}
+                                    </span>
+
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Date de modification: </span>
+                                    <span class="fw-bold badge bg-info">
+                                      {{stock?.residuelle}}
+                                    </span>                         
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </div>
+            </div>
+        </accordion-group>
+</accordion>
+
+<div class="row">
+  <div class="col-xl-12 col-lg-12">
+    <tabset class="tabs-animated tabs-rm-padding tabs-responsive tabs-animated-shadow" type="tabs">
+
+      <!-- Tableau de Bord -->
+      <tab customClass="pl-0 pr-1 py-2">
+        <ng-template tabHeading>
+          <span (click)="onChangeLoad(false, 'TABLEAU')">
+            <i class="ri-dashboard-line"></i>&nbsp;Tableau de Bord
+          </span>
+        </ng-template>
+
+        <div class="mb-3">
+          <div class="row g-3">
+            <!-- Nombre Total de ressources -->
+            <div class="col-md-4">
+              <div class="card card-height-100 shadow-sm cursor-pointer">
+                <div class="card-body p-3">
+                  <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="avatar-xs flex-shrink-0">
+                      <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-5">
+                        <i class="ri-database-2-line"></i>
+                      </div>
+                    </div>
+                    <div class="flex-grow-1">
+                      <p class="text-muted mb-0">Nombre Total de ressources</p>
+                    </div>
+                  </div>
+                  <h4 class="mb-0 fw-semibold">{{ stocks?.length | number }}</h4>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nombre Total de demandes -->
+            <div class="col-md-4">
+              <div class="card card-height-100 shadow-sm cursor-pointer">
+                <div class="card-body p-3">
+                  <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="avatar-xs flex-shrink-0">
+                      <div class="avatar-title bg-danger-subtle text-danger rounded-circle fs-5">
+                        <i class="ri-exchange-funds-line"></i>
+                      </div>
+                    </div>
+                    <div class="flex-grow-1">
+                      <p class="text-muted mb-0">Nombre Total de demandes de sortie</p>
+                    </div>
+                  </div>
+                  <h4 class="mb-0 fw-semibold">{{ sorties | number }}</h4>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sorties en attente -->
+            <div class="col-md-4">
+              <div class="card card-height-100 shadow-sm cursor-pointer">
+                <div class="card-body p-3">
+                  <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="avatar-xs flex-shrink-0">
+                      <div class="avatar-title bg-warning-subtle text-warning rounded-circle fs-5">
+                        <i class="ri-time-line"></i>
+                      </div>
+                    </div>
+                    <div class="flex-grow-1">
+                      <p class="text-muted mb-0">Demandes en attente de validation</p>
+                    </div>
+                  </div>
+                  <h4 class="mb-0 fw-semibold">{{ sortiesAttente | number }}</h4>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </tab>
+
+      <!-- Stock -->
+        <tab customClass="pl-0 pr-1 py-2">
+            <ng-template tabHeading>
+            <span (click)="onChangeLoad(true, 'STOCK')">
+                <i class="ri-home-4-line"></i>&nbsp;Stock
+            </span>
+            </ng-template> 
+            @if (listStocks && listStocks?.length > 0 ) {
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">LISTE DES RESSOURCES EN STOCK</h6>
+                    <div class="card bg-white shadow">
+                        <div class="card-body p-0">
+                            <div [ngStyle]="{'padding':'10px'}">
+                                <dx-data-grid
+                                    keyExpr="uuid"
+                                    [width]="'100%'"
+                                    id="gridContainer"
+                                    [showBorders]="true"
+                                    [dataSource]="listStocks"
+                                    [allowColumnReordering]="true"
+                                    [columnAutoWidth]="true"
+                                    [rowAlternationEnabled]="true">
+                                
+                                    <!-- Autres configurations de DataGrid -->
+                                    <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                    <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                    <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                    <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                    <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                    <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                                    <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                    <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                    <dxo-paging [pageSize]="25"> </dxo-paging>
+                                    <dxo-pager
+                                        [visible]="true"
+                                        [displayMode]="'full'"
+                                        [showPageSizeSelector]="true"
+                                        [showInfo]="true"
+                                        [showNavigationButtons]="true"
+                                        [allowedPageSizes]="[10, 25, 50, 100]">
+                                    </dxo-pager>
+                                    <dxi-column dataField="code" caption="Référence" cellTemplate="code_template"></dxi-column>
+                                    <dxi-column dataField="libelle" caption="Désignation" cellTemplate="libelle_template"></dxi-column>
+                                    <dxi-column dataField="quantite" caption="Quantité en stock" cellTemplate="quantite_template"></dxi-column>
+                                    <dxi-column dataField="unite" caption="Unité" cellTemplate="unite_template"></dxi-column>
+                                        
+                                    <div *dxTemplate="let cell of 'code_template'">{{cell.data?.code}}</div>
+                                    <div *dxTemplate="let cell of 'libelle_template'">{{cell.data.ressource?.libelle}}</div>
+                                    <div *dxTemplate="let cell of 'quantite_template'"> {{cell.data?.qualite}} </div>
+                                    <div *dxTemplate="let cell of 'unite_template'">{{cell.data?.unite}}</div>
+                                </dx-data-grid>
+                            </div>
+                        </div>
+                </div>
+            }@else {
+                <app-no-data></app-no-data>
+            }
+        </tab>
+
+      <!-- Sortie -->
+      <tab customClass="pl-0 pr-1 py-2">
+        <ng-template tabHeading>
+          <span (click)="onChangeLoad(true, 'SORTIE')">
+            <i class="ri-bank-card-line"></i>&nbsp;Sortie
+          </span>
+        </ng-template>
+        <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex m-2 mb-4 gap-2">
+                    <button (click)="onSelectStock('ATTENTE')" type="button" class="btn btn-primary active">
+                    <i class="ri-list-check"></i> Demandes en attente
+                    </button>
+                    <button (click)="onSelectStock('VALIDE')" type="button" class="btn btn-warning">
+                    <i class="ri-calendar-check-line"></i> Demandes validées
+                    </button>
+                </div>
+            </div>
+            <div>
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase" *ngIf="showAttente">Liste des besoins en attente</h6>
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase" *ngIf="!showAttente">Liste des besoins traités</h6>
+            </div>
+
+            @if (listSorties && listSorties?.length > 0 ) {
+                    <div class="card bg-white shadow">
+                        <div class="card-body p-0">
+                            <div [ngStyle]="{'padding':'10px'}">
+                                <dx-data-grid
+                                    keyExpr="uuid"
+                                    [width]="'100%'"
+                                    id="gridContainer"
+                                    [showBorders]="true"
+                                    [dataSource]="listSorties"
+                                    [allowColumnReordering]="true"
+                                    [columnAutoWidth]="true"
+                                    [rowAlternationEnabled]="true">
+                                
+                                    <!-- Autres configurations de DataGrid -->
+                                    <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                    <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                    <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                    <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                    <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                    <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                                    <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                    <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                    <dxo-paging [pageSize]="25"> </dxo-paging>
+                                    <dxo-pager
+                                        [visible]="true"
+                                        [displayMode]="'full'"
+                                        [showPageSizeSelector]="true"
+                                        [showInfo]="true"
+                                        [showNavigationButtons]="true"
+                                        [allowedPageSizes]="[10, 25, 50, 100]">
+                                    </dxo-pager>
+                                    <dxi-column dataField="code" caption="Référence" cellTemplate="code_template"></dxi-column>
+                                    <dxi-column dataField="direction" caption="Direction / Département" cellTemplate="direction_template"></dxi-column>
+                                    <dxi-column dataField="demandeur" caption="Demandeur" cellTemplate="demandeur_template"></dxi-column>
+                                    <dxi-column dataField="libelle" caption="Désignation" cellTemplate="libelle_template"></dxi-column>
+                                    <dxi-column dataField="unite" caption="Unité" cellTemplate="unite_template"></dxi-column>
+                                    <dxi-column dataField="priotite" caption="Priorité" cellTemplate="priotite_template"></dxi-column>
+                                    <dxi-column dataField="quantite" caption="Quantité demandée" cellTemplate="quantite_template"></dxi-column>
+                                    <dxi-column dataField="qteV" caption="Quantité validée" cellTemplate="qteV_template"></dxi-column>
+                                    <dxi-column *ngIf="!showAttente" dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                                        
+                                    <div *dxTemplate="let cell of 'code_template'">{{cell.data?.code}}</div>
+                                    <div *dxTemplate="let cell of 'direction_template'">{{cell.data?.text}}</div>
+                                    <div *dxTemplate="let cell of 'demandeur_template'">{{cell.data.agent?.title}}</div>
+                                    <div *dxTemplate="let cell of 'libelle_template'">{{cell.data?.title}}</div>
+                                    <div *dxTemplate="let cell of 'unite_template'">{{cell.data?.unite}}</div>
+                                    <div *dxTemplate="let cell of 'priotite_template'"> {{cell.data?.priorite}}
+                                        <!-- <span class="text-black-50 d-block">
+                                              <span class="badge" [ngClass]="{
+                                                  'bg-danger' : cell.data?.priorite === 'URGENT',
+                                                  'bg-warning' : cell.data?.priorite === 'NORMAL',
+                                                  'bg-info' : cell.data?.priorite === 'FAIBLE'
+                                                }">{{cell.data?.priorite}}</span>
+                                            </span> -->
+                                     </div>
+                                    <div *dxTemplate="let cell of 'quantite_template'"> {{cell.data?.quantite}} </div>
+                                    <div *dxTemplate="let cell of 'qteV_template'"> {{cell.data?.valeur}} </div>
+                                    <div *dxTemplate="let cell of 'actions_template'"> 
+                                        @if (!showAttente) {
+                                          <div class="d-flex align-items-center gap-1">
+
+                                            <button type="button" title="Détails" ngbTooltip="Détails" (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                                            <i class="ri-eye-line"></i>
+                                            </button>
+                                              <button type="button" title="Valider" ngbTooltip="Valider" (click)="valide(cell.data)" class="btn btn-icon btn-subtle-primary">
+                                                  <i class="ri-checkbox-circle-line"></i> 
+                                              </button>
+                                              <button type="button" title="Imprimer" ngbTooltip="Imprimer" (click)="imprimer(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                                  <i class="ri-printer-line"></i> 
+                                              </button>   
+                                          </div>
+                                        }
+                                    </div>
+                                </dx-data-grid>
+                            </div>
+                        </div>
+                </div>
+            }@else {
+            <app-no-data *ngIf="listSorties && listSorties.length === 0" [title]="'Aucun besoin trouvé'"></app-no-data>
+            }
+        </div>
+      </tab>
+
+      <!-- Inventaire -->
+      <tab customClass="pl-0 pr-1 py-2">
+        <ng-template tabHeading>
+          <span (click)="onChangeLoad(true, 'IVENTAIRE')">
+            <i class="ri-archive-line"></i>&nbsp;Inventaire
+          </span>
+        </ng-template>
+        <div *ngIf="type === 'STOCK'" class="mb-3">                  
+            <app-stock-list [stocks]="stocks"></app-stock-list> 
+            @if (listStocks && listStocks?.length > 0 ) {
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">LISTE DES RESSOURCES EN STOCK</h6>
+                    <div class="card bg-white shadow">
+                        <div class="card-body p-0">
+                            <div [ngStyle]="{'padding':'10px'}">
+                                <dx-data-grid
+                                    keyExpr="uuid"
+                                    [width]="'100%'"
+                                    id="gridContainer"
+                                    [showBorders]="true"
+                                    [dataSource]="listStocks"
+                                    [allowColumnReordering]="true"
+                                    [columnAutoWidth]="true"
+                                    [rowAlternationEnabled]="true">
+                                
+                                    <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                    <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                    <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                    <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                    <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                    <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                    <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                    <dxo-paging [pageSize]="25"> </dxo-paging>
+                                    <dxo-pager
+                                        [visible]="true"
+                                        [displayMode]="'full'"
+                                        [showPageSizeSelector]="true"
+                                        [showInfo]="true" 
+                                        [showNavigationButtons]="true"
+                                        [allowedPageSizes]="[10, 25, 50, 100]">
+                                    </dxo-pager>
+                                    <dxi-column dataField="code" caption="Référence" cellTemplate="code_template"></dxi-column>
+                                    <dxi-column dataField="libelle" caption="Désignation" cellTemplate="libelle_template"></dxi-column>
+                                    <dxi-column dataField="quantite" caption="Quantité en stock" cellTemplate="quantite_template"></dxi-column>
+                                    <dxi-column dataField="unite" caption="Unité" cellTemplate="unite_template"></dxi-column>
+                                    <dxi-column dataField="prix" caption="Prix unitaire" cellTemplate="prix_template"></dxi-column>
+                                        
+                                    <div *dxTemplate="let cell of 'code_template'">{{cell.data?.code}}</div>
+                                    <div *dxTemplate="let cell of 'libelle_template'">{{cell.data.stock?.libelle}}</div>
+                                    <div *dxTemplate="let cell of 'quantite_template'"> {{cell.data?.qualite}} </div>
+                                    <div *dxTemplate="let cell of 'unite_template'">{{cell.data?.unite}}</div>
+                                    <div *dxTemplate="let cell of 'prix_template'">{{cell.data.stock?.prix|number}}</div>
+                                </dx-data-grid>
+                            </div>
+                        </div>
+                </div>
+            }
+
+        </div>
+      </tab>
+    </tabset>
+  </div>
+</div>

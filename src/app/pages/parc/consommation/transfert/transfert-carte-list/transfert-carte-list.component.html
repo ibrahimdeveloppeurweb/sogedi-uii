@@ -1,0 +1,281 @@
+@if(!isChild) {
+    <app-breadcrumbs title="CONSOMMATION" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+}
+<div class="row">
+    <div class="col-md-12">
+      <div class="card bg-white shadow">
+          <div class="card-body p-0">       
+                <div class="p-3">  
+                    <div class="row align-items-center g-2">
+                        <div class="col-12 col-md">
+                            <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">
+                                Liste des Transferts Carte à Carte
+                            </h5>
+                        </div>
+                        <div class="col-12 col-md-auto">
+                            <div class="d-flex flex-wrap justify-content-center justify-content-md-end align-items-center gap-1">
+                                <button type="button" title="Afficher/Masquer le filtre" tooltip="Afficher/Masquer le filtre" 
+                                        class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                                    <i class="ri-equalizer-line"></i>
+                                </button>
+                                
+                                
+                                <!--<button 
+                                        type="button" 
+                                        title="Imprimer la sélection" 
+                                        tooltip="Imprimer la sélection" 
+                                        class="btn btn-icon btn-subtle-warning me-1" 
+                                        (click)="printer()">
+                                    <i class="ri-printer-line"></i>
+                                </button>-->
+                                
+                                <button type="button" 
+                                        title="Export" 
+                                        tooltip="Exporter" 
+                                        class="btn btn-icon btn-subtle-success me-1" 
+                                        (click)="export()">
+                                    <i class="ri-file-excel-line"></i>
+                                </button>
+                                
+                                <button
+                                        type="button" 
+                                        class="btn btn-primary" 
+                                        (click)="addTransfertCarte()">
+                                    <i class="ri-add-fill align-bottom"></i> Ajouter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div> 
+                <!-- Formulaire de filtre -->
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+          </div>
+      </div>
+        @if (transfertsCarte && transfertsCarte.length > 0) {
+            <div class="card bg-white shadow">
+                <div class="card-body p-0">
+                    <div [ngStyle]="{'padding':'10px'}">
+                        <dx-data-grid
+                        id="gridContainer"
+                        [dataSource]="transfertsCarte"
+                        [showBorders]="true"
+                        [columnAutoWidth]="true"
+                        [allowColumnResizing]="true"
+                        [showColumnLines]="true"
+                        [showRowLines]="true"
+                        [rowAlternationEnabled]="true"
+                        [hoverStateEnabled]="true"
+                        [noDataText]="'Aucun transfert disponible'"
+                        [loadPanel]="{ enabled: isLoading }"
+                        [selection]="{ mode: 'multiple' }"
+                        (onSelectionChanged)="onSelectionChanged($event)">
+                        <!-- Autres configurations de DataGrid -->
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager
+                            [visible]="true"
+                            [displayMode]="'full'"
+                            [showPageSizeSelector]="true"
+                            [showInfo]="true"
+                            [showNavigationButtons]="true"
+                            [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+
+                        <dxi-column dataField="carteDebit.identifiant" caption="Carte débitée" [allowSorting]="true" [allowFiltering]="true" cellTemplate="carteDebitTemplate"></dxi-column>
+                        <dxi-column dataField="carteCredit.identifiant" caption="Carte créditée" [allowSorting]="true" [allowFiltering]="true" cellTemplate="carteCreditTemplate"></dxi-column>
+                        <dxi-column dataField="montant" caption="Montant" [allowSorting]="true" [allowFiltering]="true" cellTemplate="montantTemplate"></dxi-column>
+                        <dxi-column dataField="mission" caption="Mission" [allowSorting]="true" [allowFiltering]="true" cellTemplate="missionTemplate"></dxi-column>
+                        <dxi-column dataField="createdAt" caption="Crée le" [allowSorting]="true" [allowFiltering]="true" cellTemplate="dateTemplate"></dxi-column>
+                        <dxi-column dataField="create" caption="Crée par" [allowSorting]="true" [allowFiltering]="true" cellTemplate="createTemplate"></dxi-column>
+                        <dxi-column caption="Actions" [width]="150" cellTemplate="actionsTemplate"></dxi-column>
+
+                        <!-- Template pour la carte débitée -->
+                        <div *dxTemplate="let data of 'carteDebitTemplate'">
+                            
+                            <!--<span class="fw-medium">{{ data.data.carteDebit.identifiant }} - {{ data.data.carteDebit.libelle }}</span>-->
+                            <span class="text-black-50 d-block">
+                                Numero : {{data.data.carteDebit.identifiant}}
+                            </span>
+                            <span class="text-black-50 d-block">
+                                Libelle: {{data.data.carteDebit.libelle}}
+                            </span>
+                            <span class="text-black-50 d-block">
+                                Solde: {{data.data.carteDebit.solde | number}} XOF
+                            </span>
+                        </div>
+
+                        <!-- Template pour la carte créditée -->
+                        <div *dxTemplate="let data of 'carteCreditTemplate'">
+                            <!--<span class="fw-medium">{{ data.data.carteCredit.identifiant }} - {{ data.data.carteCredit.libelle }}</span>-->
+                            <span class="text-black-50 d-block">
+                                Numero : {{data.data.carteCredit?.identifiant}}
+                            </span>
+                            <span class="text-black-50 d-block">
+                                Libelle: {{data.data.carteCredit?.libelle}}
+                            </span>
+                            <span class="text-black-50 d-block">
+                                Solde: {{data.data.carteCredit?.solde | number}} XOF
+                            </span>
+                        </div>
+
+                        <!-- Template pour le montant -->
+                        <div *dxTemplate="let data of 'montantTemplate'">
+                            <span class="fw-bold">{{ data.value | number:'1.0-0' }} F CFA</span>
+                        </div>
+
+                        <!-- Template pour le montant -->
+                        <div *dxTemplate="let data of 'missionTemplate'">
+                                <span class="text-black-50 d-block">
+                                    Numero : {{data.data.missionDetails?.numero}}
+                                </span>
+                                <span class="text-black-50 d-block">
+                                    Demandeur : {{data.data.missionDetails?.agent?.title}}
+                                </span>
+                                <span class="text-black-50 d-block">
+                                    Projet : {{data.data.missionDetails?.projet?.code}}
+                                </span>
+                        </div>
+                        <!-- Template pour la date -->
+                        <div *dxTemplate="let data of 'dateTemplate'">
+                            {{ data.data.createdAt | date:'dd/MM/yyyy à HH:mm' }}
+                        </div>
+
+                        <!-- Template pour la personne qui a crée -->
+                        <div *dxTemplate="let data of 'createTemplate'">
+                            {{ data.data.create }}
+                        </div>
+
+                        <!-- Template pour les actions -->
+                        <div *dxTemplate="let data of 'actionsTemplate'">
+                            <div class="d-flex gap-1">
+                                <!--<button *ngxPermissionsOnly="'TRANSFERT:CARTE:SHOW'" 
+                                        type="button" 
+                                        class="btn btn-icon btn-sm btn-subtle-info" 
+                                        (click)="showTransfertCarte(data.data)" 
+                                        tooltip="Détails">
+                                    <i class="ri-eye-line"></i>
+                                </button>-->
+                                <button *ngxPermissionsOnly="'TRANSFERT:CARTE:EDIT'" 
+                                        type="button" 
+                                        class="btn btn-icon btn-sm btn-subtle-warning" 
+                                        (click)="editTransfertCarte(data.data)" 
+                                        tooltip="Modifier">
+                                    <i class="ri-pencil-line"></i>
+                                </button>
+                                <button *ngxPermissionsOnly="'TRANSFERT:CARTE:DELETE'" 
+                                        type="button" 
+                                        class="btn btn-icon btn-sm btn-subtle-danger" 
+                                        (click)="delete(data.data)" 
+                                        tooltip="Supprimer">
+                                    <i class="ri-delete-bin-line"></i>
+                                </button>
+                                <!--<button type="button" 
+                                        class="btn btn-icon btn-sm btn-subtle-secondary" 
+                                        (click)="printerTransfertCarte(data.data)" 
+                                        tooltip="Imprimer">
+                                    <i class="ri-printer-line"></i>
+                                </button>-->
+                            </div>
+                        </div>
+                        </dx-data-grid>
+                    </div>
+                </div>
+            </div>
+        }@else {
+            <div class="card bg-white">
+                <div class="card-body text-center py-5">
+                    @if (isLoading) {
+                        <div class="d-flex justify-content-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Chargement...</span>
+                            </div>
+                        </div>
+                    } @else {
+                        <div class="text-muted">
+                            <i class="ri-gas-station-line fs-1 d-block mb-3"></i>
+                            <h5>Aucun approvisionnement trouvé</h5>
+                            <p class="mb-0">Commencez par ajouter votre premier approvisionnement</p>
+                            <button 
+                                    type="button" 
+                                    class="btn btn-primary mt-3" 
+                                    (click)="addTransfertCarte()">
+                                <i class="ri-add-fill align-bottom"></i> Ajouter un approvisionnement
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm">
+        <div class="row g-3 p-3">
+            <div class="col-md-6">
+                <label for="type" class="form-label mb-1">Type </label>
+                <select
+                    id="type"
+                    class="form-select"
+                    formControlName="type">
+                    <option value="TRANSFERT_CARTE">TRANSFERT CARTE A CARTE</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="code" class="form-label mb-1">N° Référence</label>
+                <input type="text" id="code" formControlName="code" 
+                       class="form-control bg-transparent" placeholder="Montant du transfert">
+            </div>
+            <div class="col-md-3">
+                <label for="dateD" class="form-label mb-1">Date début</label>
+                <input type="date" id="dateD" formControlName="dateD" 
+                       class="form-control bg-transparent">
+            </div>
+            <div class="col-md-3">
+                <label for="dateF" class="form-label mb-1">Date fin</label>
+                <input type="date" id="dateF" formControlName="dateF" 
+                       class="form-control bg-transparent">
+            </div>
+            <div class="col-md-2">
+                <label for="user" class="form-label mb-1">Crée par </label>
+                <input type="text" id="code" formControlName="user" class="form-control bg-transparent" placeholder="Crée par">
+            </div>
+            <div class="col-md-2">
+                <label for="ordre" class="form-label mb-1">Ordre</label>
+                <select id="ordre" formControlName="ordre" class="form-control bg-transparent">
+                    <option value="ASC">Croissant</option>
+                    <option value="DESC">Décroissant</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="count" class="form-label mb-1">Nombre</label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-light" (click)="filterForm.reset(); initFilterForm()">
+                    <i class="ri-refresh-line align-bottom"></i> Réinitialiser
+                </button>
+                <button type="button" (click)="onFilter()" class="btn btn-primary">
+                    <i class="ri-search-line align-bottom"></i> Rechercher
+                </button>
+            </div>
+        </div>
+    </form>
+</ng-template>

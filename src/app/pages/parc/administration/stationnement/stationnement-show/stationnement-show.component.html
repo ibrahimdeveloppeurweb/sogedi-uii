@@ -1,0 +1,165 @@
+<div class="modal-header bg-gradient-primary text-white">
+    <h5 class="modal-title">{{ title }}</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="onClose()"></button>
+</div>
+<div class="modal-body">
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="d-flex">
+            <!-- COL GAUCHE -->
+            <div class="flex-fill">
+              <p>
+                <span class="title-show bold "><strong>Code :</strong></span>
+                <span class="title-result-show">{{ stationnement?.code }}</span>
+              </p>
+              <p>
+                <span class="title-show bold "><strong>Fournisseur:</strong> </span>
+                <span class="title-result-show">{{stationnement?.compagnie ? stationnement?.compagnie?.nom : 'NON DEFINI'}}</span>
+              </p>
+              <p>
+                <span class="title-show bold "><strong>Montant:</strong> </span>
+                <span class="title-result-show badge badge-warning">{{ stationnement?.facture?.montant | number }} XOF</span>
+              </p>
+            </div>
+            <!-- COL MILLIEU -->
+            <div class="flex-fill">
+              <p>
+                <span class="title-show bold"><strong>Date d'achat:</strong> </span>
+                <span class="title-result-show">{{ stationnement?.date | date: "d MMMM y " : '' : 'fr-FR' }} </span>
+              </p>
+              <p>
+                <span class="title-show bold"> <strong>Date début :</strong></span>
+                <span class="title-result-show">{{ stationnement?.dateD | date: "d MMMM y " : '' : 'fr-FR' }} </span>
+              </p>
+              <p>
+                <span class="title-show bold"><strong>Date de fin :</strong></span>
+                <span class="title-result-show">{{ stationnement?.dateF | date: "d MMMM y " : '' : 'fr-FR' }} </span>
+              </p>
+            </div>
+            <!-- COL DROITE -->
+            <div class="flex-fill">
+              <p>
+                <span class="title-show bold"><strong>Date de renouvellement :</strong> </span>
+                <span class="title-result-show">{{ stationnement?.dateF | date: "d MMMM y " : '' : 'fr-FR' }} </span>
+              </p>
+              <p>
+                <span class="title-show bold "><strong>Statut :</strong></span>
+                <span
+                  [ngClass]="{'badge-neutral-success text-success': stationnement.etat=='ACTIF', 'badge-neutral-danger text-danger': stationnement.etat=='INACTIF'}"
+                  class="badge">{{stationnement?.etat}}</span>
+              </p>
+              <p>
+                <span class="title-show bold"><strong>Crée le : </strong></span>
+                <span class="title-result-show">{{stationnement?.createdAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</span>
+                <span class="title-show bold ml-5"><strong> Par : </strong></span>
+                <span class="title-result-show">{{ stationnement?.create }}</span>
+              </p>
+              <p>
+                <span class="title-show bold"><strong>Modifié le : </strong></span>
+                <span class="title-result-show">{{ stationnement?.updatedAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</span>
+                <span class="title-show bold ml-5"><strong> Par :</strong></span>
+                <span class="title-result-show">{{stationnement?.update }}</span>
+              </p>
+            </div>
+        </div>
+    </div>
+    <h6 *ngIf="stationnement?.vehicules.length > 0" class="text-white rounded p-1 fw-bold text-center bg-primary">
+        LISTE DES VÉHICULES
+    </h6>
+    <div class="p-3" *ngIf="stationnement?.vehicules.length > 0">
+        <div class="table-responsive">
+            <table class="table table-hover">
+              <thead class="bg-list-vehicules">
+                <tr>
+                  <th><strong>Véhicule</strong></th>
+                  <th><strong>N° d'enregistrement</strong></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of stationnement?.vehicules; let i = index">
+                    <td>{{item?.vehicule?.immatriculation}} {{item?.vehicule?.detail}}</td>
+                    <td>{{item?.numero}}</td>
+                </tr>
+              </tbody>
+            </table>
+        </div>
+    </div>
+    <br>
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+        PIÈCES JUSTIFICATIVES
+    </h6>
+    <div class="border border-dark rounded p-2">
+      @for (item of stationnement?.folder?.files; track item; let i = $index) {
+        <div class="col-md-3">
+          <div class="card mb-5">
+            <div class="card-body">
+              <div class="card-img-wrapper">
+                <div class="btn-group card-tr-actions" ngbDropdown placement="bottom right">
+                  <button
+                    class="btn btn-link btn-link-primary p-0 font-size-xl dropdown-toggle no-caret"
+                    type="button"
+                    ngbDropdownToggle
+                    aria-label="Actions"
+                  >
+                    <i class="bi bi-chevron-down align-bottom"></i>
+                  </button>
+                  <div ngbDropdownMenu aria-labelledby="btnAction">
+                    <ul class="nav nav-pills flex-column p-3">
+                      <li class="nav-marche">
+                        <a
+                          (click)="showFile(item)"
+                          class="nav-link cursor-pointer"
+                          tabindex="0"
+                        >
+                          <span>
+                            <i class="ion-md-expand mr-1"></i> Voir le fichier
+                          </span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="rounded mb-3 bg-secondary d-flex align-projets-center align-content-center">
+                  <img
+                    [alt]="'Document ' + (i + 1)"
+                    [src]="item?.fullPath ? publicUrl + '/' + item?.fullPath : 'assets/images/1.jpg'"
+                    class="rounded"
+                    width="100%"
+                    height="200"
+                  >
+                </div>
+                <a>
+                  <b>Document {{ i + 1 }}</b>
+                </a>
+                <div>
+                  <h6 class="mb-1">
+                    Type: <span class="text-black-50">{{ item?.name }}</span>
+                  </h6>
+                  <h6 class="mb-1">
+                    Ajouté le:
+                    <span class="text-black-50">
+                      {{ item?.createdAt | date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR' }}
+                    </span>
+                  </h6>
+                  <h6 class="mb-0">
+                    Par : <span class="text-black-50">{{ item?.create }}</span>
+                  </h6>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+</div>
+<!-- Footer -->
+<div class="modal-footer border-top mt-3">
+    <button (click)="onClose()" class="btn btn-secondary">
+    <i class="ri-close-circle-line"></i> Fermer
+    </button>
+    <button (click)="editStationnement(stationnement)" class="btn btn-primary">
+    <i class="ri-edit-box-line"></i> Modifier
+    </button>
+    <button (click)="printerStationnement(stationnement)" class="btn btn-warning">
+    <i class="ri-printer-line"></i> Imprimer
+    </button>
+</div>

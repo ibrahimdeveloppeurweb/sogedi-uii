@@ -1,0 +1,517 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs title="Agents" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+        <div class="card bg-white shadow">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="flex-shrink-0 fw-bold text-uppercase m-0">
+                        <div style="margin-left: 10px;">{{title}}</div>
+                    </h5>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="col-xl-12 mx-auto">
+                <div class="card card-height-100">
+                    <div class="card-body"></div>
+                    <form autocomplete="off" [formGroup]="form" (ngSubmit)="onConfirm()">
+                        <div class="modal-body p-0">
+                            <div class="d-flex p-3 align-items-center border-bottom">
+                                <ng-container *ngFor="let s of [1, 2]; let last = last">
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle border fw-bold me-2 d-flex justify-content-center align-items-center"
+                                            [ngClass]="step === s ? 'bg-primary text-white' : 'bg-light text-muted'"
+                                            style="width: 35px; height: 35px; cursor: pointer;" (click)="step = s">
+                                            {{ s }}
+                                        </div>
+                                        <span class="me-3" style="cursor: pointer;" (click)="step = 1">
+                                            <ng-container *ngIf="s === 1">Information</ng-container>
+                                            <ng-container *ngIf="s === 2">Fichier</ng-container>
+                                        </span>
+                                        <span *ngIf="!last" class="mx-2 fs-4 text-muted">→</span>
+                                    </div>
+                                </ng-container>
+                            </div>
+
+
+                            <!-- Etape 1 -->
+                            <div *ngIf="step === 1">
+                                <div class="p-3">
+
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                                INFORMATION SUR L'AGENT
+                                            </h6>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="civilite">Civilité <span
+                                                        class="text-danger mr-2">*</span></label>
+                                                <select (change)="onSexe()" class="form-control" id="civilite"
+                                                    formControlName="civilite"
+                                                    [ngClass]="{ 'is-invalid': submitted && f['civilite'].errors }">
+                                                    <option *ngFor="let item of civilityRow" [ngValue]="item.value">
+                                                        {{item.label}}
+                                                    </option>
+                                                </select>
+                                                @if(submitted && f['civilite'].errors){
+                                                <div class="invalid-feedback" align="left">
+                                                    @if(f['civilite'].errors['required']){
+                                                    <div>{{validation.required}}</div>
+                                                    }
+                                                </div>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="nom">Matricule <span
+                                                        class="text-danger mr-2">*</span></label>
+                                                <input type="text" class="form-control" id="nom"
+                                                    formControlName="matricule" placeholder="Matricule"
+                                                    [ngClass]="{ 'is-invalid': submitted && f['matricule'].errors }">
+                                                @if(submitted && f['matricule'].errors){
+                                                <div class="invalid-feedback" align="left">
+                                                    @if(f['matricule'].errors['required']){
+                                                    <div>{{validation.required}}</div>
+                                                    }
+                                                </div>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="nom">Nom et prénom(s) <span
+                                                        class="text-danger mr-2">*</span></label>
+                                                <input type="text" class="form-control" id="nom" formControlName="nom"
+                                                    placeholder="Nom"
+                                                    [ngClass]="{ 'is-invalid': submitted && f['nom'].errors }">
+                                                @if(submitted && f['nom'].errors){
+                                                <div class="invalid-feedback" align="left">
+                                                    @if(f['nom'].errors['required']){
+                                                    <div>{{validation.required}}</div>
+                                                    }
+                                                </div>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="sexe">Genre </label>
+                                                <input type="text" formControlName="sexe" class="form-control" id="sexe"
+                                                    placeholder="Ex: Masculin"
+                                                    [ngClass]="{ 'is-invalid': submitted && f['nom'].errors }">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-3 mb-3">
+                                            <label for="dateN" class="form-label mb-1">Date de naissance <span
+                                                    class="text-danger">*</span></label>
+
+                                            <input type="date" class="form-control" id="dateN" formControlName="dateN"
+                                                [ngClass]="{ 'is-invalid': submitted && f['dateN'].errors }"
+                                                placeholder="Date de naissance" />
+                                            @if(submitted && f['dateN'].errors){
+                                            <div class="invalid-feedback" align="left">
+                                                @if(f['dateN'].errors['required']){
+                                                <div>{{validation.required}}</div>
+                                                }
+                                            </div>
+                                            }
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="lieuN">Lieu de naissance</label>
+                                                <input type="text" formControlName="lieuN" class="form-control"
+                                                    id="lieuN" placeholder="Lieu de naissance">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="contact">Contact <span
+                                                        class="text-danger mr-2">*</span></label>
+                                                <input formControlName="contact" (change)="onCheckContact()"
+                                                    prefix="+225 " mask="00 00 00 00 00" [showMaskTyped]="true"
+                                                    placeholder="Contact" type="text" class="form-control" />
+                                                @if(submitted && f['contact'].errors){
+                                                <div class="invalid-feedback" align="left">
+                                                    @if(f['contact'].errors['required']){
+                                                    <div>{{validation.required}}</div>
+                                                    }
+                                                </div>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="email">E-mail <span
+                                                        class="text-danger mr-2">*</span></label>
+                                                <input type="email" formControlName="email" class="form-control"
+                                                    id="email" placeholder="E-mail"
+                                                    [ngClass]="{ 'is-invalid': submitted && f['email'].errors }">
+                                                @if(submitted && f['email'].errors){
+                                                <div class="invalid-feedback" align="left">
+                                                    @if(f['email'].errors['required']){
+                                                    <div>{{validation.required}}</div>
+                                                    }
+                                                </div>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="codePostal">Boîte postale</label>
+                                                <input type="text" formControlName="codePostal" class="form-control"
+                                                    id="codePostal" placeholder="Boîte postale">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="numCnps">N° CNPS</label>
+                                                <input type="text" formControlName="cnps" class="form-control"
+                                                    id="numCnps" placeholder="Numéro CNPS">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="numCmu">N° CMU</label>
+                                                <input type="text" formControlName="cmu" class="form-control"
+                                                    id="numCmu" placeholder="Numéro CMU">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="domicile">Domicile</label>
+                                                <input type="text" formControlName="domicile" class="form-control"
+                                                    id="domicile" placeholder="Domicile">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="nationalite">Nationalité <span
+                                                        class="text-danger mr-2">*</span> </label>
+                                                <input type="text" formControlName="nationalite" class="form-control"
+                                                    id="nationalite"
+                                                    [ngClass]="{ 'is-invalid': submitted && f['nationalite'].errors }"
+                                                    placeholder="Nationalité">
+                                                @if(submitted && f['nationalite'].errors){
+                                                <div class="invalid-feedback" align="left">
+                                                    @if(f['nationalite'].errors['required']){
+                                                    <div>{{validation.required}}</div>
+                                                    }
+                                                </div>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="situationMatrimoniale">Situation matrimoniale <span
+                                                        class="text-danger mr-2">*</span>
+                                                </label>
+                                                <select class="form-control" id="situationMatrimoniale"
+                                                    formControlName="situationMatrimoniale"
+                                                    [ngClass]="{ 'is-invalid': submitted && f['situationMatrimoniale'].errors }">
+                                                    <option *ngFor="let item of maritalRow" [ngValue]="item.value">
+                                                        {{item.label}}
+                                                    </option>
+                                                </select>
+                                                @if(submitted && f['situationMatrimoniale'].errors){
+                                                <div class="invalid-feedback" align="left">
+                                                    @if(f['situationMatrimoniale'].errors['required']){
+                                                    <div>{{validation.required}}</div>
+                                                    }
+                                                </div>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="nbrEnfant">Nombre d'enfant</label>
+                                                <input type="number" min="0" formControlName="nbrEnfant"
+                                                    class="form-control" id="nbrEnfant"
+                                                    [ngClass]="{ 'is-invalid': submitted && f['situationMatrimoniale'].errors }"
+                                                    placeholder="Nombre d'enfant">
+                                                @if(submitted && f['nbrEnfant'].errors){
+                                                <div class="invalid-feedback" align="left">
+                                                    @if(f['nbrEnfant'].errors['required']){
+                                                    <div>{{validation.required}}</div>
+                                                    }
+                                                </div>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="position-relative form-group">
+                                                <label for="profession">Profession  <span
+                                                        class="text-danger mr-2">*</span></label>
+                                                <input type="text" formControlName="profession" class="form-control"
+                                                    id="profession" placeholder="Profession">
+                                                @if(submitted && f['profession'].errors){
+                                                    <div class="invalid-feedback" align="left">
+                                                        @if(f['profession'].errors['required']){
+                                                        <div>{{validation.required}}</div>
+                                                        }
+                                                    </div>
+                                                    }
+                                            </div>
+                                        </div>
+                                        <div *ngIf="f['situationMatrimoniale'].value == 'MARIE'"
+                                            class="col-md-12 text-center my-3">
+                                            <div class="col-md-12 mb-2  mt-2">
+                                                <h6
+                                                    class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+                                                    Conjoint
+                                                </h6>
+                                            </div>
+
+                                        </div>
+
+                                        <div *ngIf="f['situationMatrimoniale'].value == 'MARIE'" class="row">
+                                            <div class="col-md-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="nomConjoint">Nom et prénom(s) </label>
+                                                    <input type="text" formControlName="nomConjoint"
+                                                        placeholder="Nom et prénom(s) du conjoint" class="form-control"
+                                                        id="nomConjoint">
+                                                    @if(submitted && f['nomConjoint'].errors){
+                                                    <div class="invalid-feedback" align="left">
+                                                        @if(f['nomConjoint'].errors['required']){
+                                                        <div>{{validation.required}}</div>
+                                                        }
+                                                    </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="regime">Regime</label>
+                                                    <select class="form-control" id="regime" formControlName="regime"
+                                                        [ngClass]="{ 'is-invalid': submitted && f['regime'].errors }">
+                                                        <option *ngFor="let item of regimeRow" [ngValue]="item.value">
+                                                            {{item.label}}
+                                                        </option>
+                                                    </select>
+                                                    @if(submitted && f['regime'].errors){
+                                                    <div class="invalid-feedback" align="left">
+                                                        @if(f['regime'].errors['required']){
+                                                        <div>{{validation.required}}</div>
+                                                        }
+                                                    </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label for="dateM" class="form-label mb-1">Date légale de mariage <span
+                                                        class="text-danger">*</span></label>
+                                                <input type="date" class="form-control" id="dateM"
+                                                    formControlName="dateM"
+                                                    [ngClass]="{ 'is-invalid': submitted && f['dateM'].errors }"
+                                                    placeholder="Date de mariage" />
+                                                @if(submitted && f['dateM'].errors){
+                                                <div class="invalid-feedback" align="left">
+                                                    @if(f['dateM'].errors['required']){
+                                                    <div>{{validation.required}}</div>
+                                                    }
+                                                </div>
+                                                }
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="contactConjoint">Contact</label>
+                                                    <input formControlName="contactConjoint" (change)="onCheckContact()"
+                                                        prefix="+225 " mask="00 00 00 00 00" [showMaskTyped]="true"
+                                                        type="text" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                      
+                                        <div class="col-md-12 mt-2">
+                                            <h6
+                                                class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+                                                Pièce d'identité
+                                            </h6>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="piece">Nature de la pièce <span
+                                                            class="text-danger mr-2">*</span></label>
+                                                    <select class="form-control" id="piece" formControlName="piece"
+                                                        [ngClass]="{ 'is-invalid': submitted && f['piece'].errors }">
+                                                        <option *ngFor="let item of pieceRow" [ngValue]="item.value">
+                                                            {{item.label}}
+                                                        </option>
+                                                    </select>
+                                                    @if(submitted && f['piece'].errors){
+                                                    <div class="invalid-feedback" align="left">
+                                                        @if(f['piece'].errors['required']){
+                                                        <div>{{validation.required}}</div>
+                                                        }
+                                                    </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3" *ngIf="f['numPiece'].value === 'Autres'">
+                                                <div class="position-relative form-group">
+                                                    <label for="autrePiece">Autres pieces</label>
+                                                    <input type="text" formControlName="autrePiece" class="form-control"
+                                                        id="autrePiece">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="numPiece">Numéro de la pièce <span
+                                                            class="text-danger mr-2">*</span></label>
+                                                    <input type="text" formControlName="numPiece" class="form-control"
+                                                        id="numPiece" placeholder="Numéro de la pièce"
+                                                        [ngClass]="{ 'is-invalid': submitted && f['numPiece'].errors }">
+                                                    @if(submitted && f['numPiece'].errors){
+                                                    <div class="invalid-feedback" align="left">
+                                                        @if(f['numPiece'].errors['required']){
+                                                        <div>{{validation.required}}</div>
+                                                        }
+                                                    </div>
+                                                    }
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-3 mb-3">
+                                                <label for="dateEmission" class="form-label mb-1">Date d'émission <span
+                                                        class="text-danger">*</span></label>
+                                                <input type="date" class="form-control" id="dateEmission"
+                                                    formControlName="dateEmission"
+                                                    [ngClass]="{ 'is-invalid': submitted && f['dateEmission'].errors }"
+                                                    placeholder="Date d'emission" />
+                                                @if(submitted && f['dateEmission'].errors){
+                                                <div class="invalid-feedback" align="left">
+                                                    @if(f['dateEmission'].errors['required']){
+                                                    <div>{{validation.required}}</div>
+                                                    }
+                                                </div>
+                                                }
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label for="dateExpire" class="form-label mb-1">Date d'expiration<span
+                                                        class="text-danger">*</span></label>
+                                                <input type="date" class="form-control" id="dateExpire"
+                                                    formControlName="dateExpire"
+                                                    [ngClass]="{ 'is-invalid': submitted && f['dateExpire'].errors }"
+                                                    placeholder="Date d'expiration" />
+                                                @if(submitted && f['dateExpire'].errors){
+                                                    <div class="invalid-feedback" align="left">
+                                                        @if(f['dateExpire'].errors['required']){
+                                                        <div>{{validation.required}}</div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+
+                                        </div>
+
+
+                                    </div>
+                                    <hr class="my-3" />
+                                    <div class="justify-content-end py-2 d-flex">
+                                        <button (click)="goToNextStep()" class="btn btn-subtle-primary" type="button">
+                                            Suivant <i class="ri-arrow-right-line ml-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                            <!-- Etape 3 -->
+                            <div *ngIf="step === 2">
+
+                                <div class="p-3">
+
+                                    <div class="row">
+
+                                        <div class="col-md-12 mb-2  mt-2">
+                                            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                                DOCUMENTS JOINTS
+                                            </h6>
+                                        </div>
+
+                                        <accordion class="accordion shadow-none mb-2 " [closeOthers]="true"
+                                            [isAnimated]="true">
+                                            <accordion-group class="card card-box shadow-none">
+                                                <button accordion-heading
+                                                    class="btn btn-link d-flex justify-content-between align-items-center w-100 text-start"
+                                                    type="button">
+                                                    <span class="d-flex align-items-center">
+                                                        <i
+                                                            class="pe-7s-upload nav-icon-wrapper text-primary font-size-lg mr-2"></i>
+                                                        Cliquer pour voir la liste des pièces à fournir
+                                                    </span>
+                                                    <i class="ri-arrow-up-s-line ms-auto"></i>
+                                                </button>
+                                                <div class="row alert-warning">
+                                                    <div class="col-md-12 mt-2">
+                                                        <ul>
+                                                            <li *ngFor="let item of piecesJustificatives">
+                                                                <h5>{{item?.label}}</h5>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </accordion-group>
+                                        </accordion>
+                                    </div>
+                                    <hr class="mt-2">                                        
+                                <div class="p-4">                            
+                                    <div class="border border-dark rounded p-2">
+                                        <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                                    </div>
+                                </div>
+                                </div>
+                                <hr class="my-3" />
+                                <div class="d-flex justify-content-between align-items-center px-4 py-3">
+                                    <button type="button" (click)="goToPreviousStep()"
+                                        class="btn btn-primary flex align-items-center" [disabled]="step === 1">
+                                        <i class="ri-arrow-left-line me-2"></i> Précédent
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <hr class="my-3" />
+                        <div class="d-flex justify-content-between align-items-center modal-footer">
+                            <div>
+                                <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+                            </div>
+                            <div>
+
+                                <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+                                    <i class="ri-brush-line"></i> Vider
+                                </button>
+                                <button type="submit" class="btn btn-primary m-1">
+                                    <i class="ri-save-line"></i> Enregistrer
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+
+
+        </div>
+
+    </div>
+</div>
+
+
+<!--    <div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()">
+    </button>
+</div>-->

@@ -1,0 +1,440 @@
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+    
+        <!-- Header -->
+        <div class="card bg-white shadow">
+            <div class="card-body p-3">
+                @if(isLoading) {
+                    <div class="text-center">
+                        <span class="spinner-border text-primary avatar-xxs m-auto m-0" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </span>
+                    </div>
+                } @else {
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="flex-shrink-0 fw-bold text-uppercase m-0">
+                            Demande d'absence de: <span class="text-primary">{{ absence?.list?.nom }}</span>
+                        </h5>
+                        <div class="d-flex align-items-center gap-1">
+                            @if (absence.list?.etat === 'ATTENTE') {
+                                <button type="button" *ngxPermissionsOnly="'ABSENCE:EDIT'" title="Modifier" ngbTooltip="Modifier" (click)="editAbsence(absence)" class="btn btn-icon btn-subtle-primary">
+                                    <i class="ri-edit-line"></i>
+                                </button>
+                            }
+                            @if (absence.list?.etat === 'VALIDE') {
+                                <button type="button" *ngxPermissionsOnly="'ABSENCE:PRINTER:SHOW'" title="Imprimer" ngbTooltip="Imprimer" (click)="printerAbsence(absence)" class="btn btn-icon btn-subtle-warning">
+                                    <i class="ri-printer-line"></i>
+                                </button>
+                                <button type="button" *ngxPermissionsOnly="'ABSENCE:PRINTER:SHOW'" title="Autorisation" ngbTooltip="Autorisation" (click)="printerAutorisation(absence)" class="btn btn-icon btn-subtle-warning">
+                                    <i class="ri-printer-line"></i>
+                                </button>
+                            }
+                            @if (absence.isDelete === true) {
+                                <button type="button" *ngxPermissionsOnly="'ABSENCE:DELETE'" title="Supprimer" ngbTooltip="Supprimer" (click)="deleteAbsence(absence)" class="btn btn-icon btn-subtle-danger">
+                                    <i class="ri-delete-bin-6-line"></i>
+                                </button>
+                            }
+
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Validation content -->
+        <!-- <div class="card bg-white shadow">
+            <div class="card-body p-3">
+                gfggfgfgfgfgg
+            </div>
+        </div> -->
+
+        <!-- Content -->
+        <tabset class="nav nav-pills nav-primary mb-3" role="tablist">
+            <tab class="nav-item">
+                <ng-template tabHeading>
+                    <i class="bi bi-file-earmark-text me-1"></i>
+                    <span>Fiche d'absence</span>
+                </ng-template>
+
+                <div class="tab-pane mt-3 active" id="tabs-1" role="tab">
+                    @if (absence?.agent) {
+                        <div class="card bg-white shadow">
+                            <div class="card-header border-bottom p-3">
+                                <h4 class="m-0 card-title fw-bold">AGENT DEMANDEUR</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-2">
+                                        <div class="avatar-lg img-thumbnail rounded-circle flex-shrink-0">
+                                            @if (absence?.agent?.file?.fullPath) {
+                                                <img alt="..." [src]="getAvatarImage(absence?.agent?.file)" onerror="this.onerror=null; this.src ='assets/images/avatars/avatar.png'" class="rounded-circle avatar-lg" />
+                                            }@else{
+                                                <div class="avatar-title rounded-circle bg-primary-subtle text-primary fs-4xl">
+                                                    {{absence?.agent?.nom.charAt(0)+''+absence?.agent?.nom.charAt(1)}}
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="border-bottom py-2">
+                                            <span>Agent:</span>
+                                            <span class="ms-2 fw-bold">{{ absence?.agent?.civilite }} {{ absence?.agent?.nom }}</span>
+                                        </div>
+                                        <div class="py-2">
+                                            <span>Contact:</span>
+                                            <span class="ms-2 fw-bold">{{ absence?.agent?.contact }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="border-bottom py-2">
+                                            <span>Matricule:</span>
+                                            <span class="ms-2 fw-bold">{{ absence?.agent?.matricule }}</span>
+                                        </div>
+                                        <div class="py-2">
+                                            <span>Email:</span>
+                                            <span class="ms-2 fw-bold">{{ absence?.agent?.email }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="card bg-white shadow">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="border-bottom py-2">
+                                        <span>Motif:</span>
+                                        <span class="ms-2 fw-bold">{{ absence?.motif?.libelle }}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Prélèvement:</span>
+                                        <span class="ms-2 fw-bold">{{ (absence?.prelevement || '').replace('_', ' ') }}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Date de départ:</span>
+                                        <span class="ms-2 fw-bold">{{ absence?.dateD|date: "dd MMMM y" : '' : 'fr-FR' }}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Heure de départ:</span>
+                                        <span class="ms-2 fw-bold">{{ absence?.heureD|date: "H:mm" : '' : 'fr-FR' }}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Date de retour:</span>
+                                        <span class="ms-2 fw-bold">{{ absence?.dateR|date: "dd MMMM y" : '' : 'fr-FR' }}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Heure de retour:</span>
+                                        <span class="ms-2 fw-bold">{{ absence?.heureR|date: "H:mm" : '' : 'fr-FR' }}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Date de reprise effective:</span>
+                                        <span class="ms-2 fw-bold">{{ absence?.dateRE|date: "dd MMMM y" : '' : 'fr-FR' }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="border-bottom py-2">
+                                        <span>Nombre de jours demandés:</span>
+                                        <span class="ms-2 badge bg-info">{{ absence?.jourC }}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Nombre de jours réglementaires:</span>
+                                        <span class="ms-2 badge bg-success">{{ absence?.nbJour }}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Créer le:</span>
+                                        <span class="ms-2 fw-bold">{{ absence?.createdAt|date: "dd MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Créer par:</span>
+                                        <span class="ms-2 fw-bold">{{ absence?.create }}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Modifier le:</span>
+                                        <span class="ms-2 fw-bold">{{ absence?.updatedAt|date: "dd MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Modifier par:</span>
+                                        <span class="ms-2 fw-bold">{{ absence?.update }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="fw-bold mt-2 mb-1">Description: </div>
+                                    <p class="text-muted m-0">{{absence?.description}}</p>
+                                </div>
+                            </div>
+                            
+                            @if (absence?.etatCourant && absence?.etatCourant?.etat === 'REJETE') {
+                                <div class="mt-3">
+                                    <p class="text-danger fw-bold">
+                                        Cette demande a été refuser au niveau de validation du
+                                        {{absence?.etatCourant?.niveau == 1 ? 'N + 1' : '' }}
+                                        {{absence?.etatCourant?.niveau == 2 ? 'DRH' : '' }}
+                                        {{absence?.etatCourant?.niveau == 3 ? 'DG' : '' }}
+                                        pour la raison suivante : <br>
+                                        {{absence?.etatCourant?.motif}}
+                                    </p>
+                                </div>
+                            }
+
+                            @if(absence?.folder) {
+                                <div class="mt-3">
+                                    <div class="text-center mb-4">
+                                        <div class="form-divider position-relative">
+                                            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                                   Documents joints
+                                            </h6>                                        
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        @for (item of absence?.folder?.files; track $index) {
+                                            <div class="col-sm-6 col-xl-2">
+                                                <a href="javascript:void(0)" (click)="onViewFile(item)" class="card card-height-100 text-center rounded border border-dashed shadow">
+                                                    <div class="text-center">
+                                                        <img class="card-img-top img-fluid w-50 mt-3" [src]="getFileIcon(item)" alt="Card image cap">
+                                                    </div>
+                                                    <div class="card-body p-3">
+                                                        <h4 class="card-title mb-2">{{item?.name}}</h4>
+                                                        <p class="card-text m-0">Créer le: {{item.createdAt|date}}</p>
+                                                        <p class="card-text m-0">Modifier le: {{item.updatedAt|date}}</p>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </tab>
+            @if (absence?.autorisation === 'OUI') {
+                <tab class="nav-item">
+                    <ng-template tabHeading>
+                        <i class="ri-check-double-fill me-1"></i>
+                        <span>Autorisation de sortie</span>
+                    </ng-template>
+                    <div class="tab-pane mt-3 active" id="tabs-2" role="tab">
+                        <div class="card bg-white shadow">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="border-bottom py-2">
+                                            <span>Type de véhicule:</span>
+                                            <span class="ms-2 fw-bold">{{ absence?.type === 'PARC' ? 'PARC AUTO' : 'SERVICE' }}</span>
+                                        </div>
+                                        <div class="py-2">
+                                            <span>Nombre de véhicule:</span>
+                                            <span class="ms-2 badge bg-secondary">{{ absence?.nbV ?? 0 }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="border-bottom py-2">
+                                            <span>Demande de chauffeur:</span>
+                                            <span class="ms-2 badge bg-{{ absence?.chauffeur === 'OUI' ? 'success' : 'warning' }}">
+                                                <i class="ri-{{ absence?.chauffeur === 'OUI' ? 'checkbox-circle' : 'close-circle' }}-line"></i> <span class="ms-1">{{ absence?.chauffeur }}</span>
+                                            </span>
+                                        </div>
+                                        <div class="py-2">
+                                            <span>Demande de carburant:</span>
+                                            <span class="ms-2 badge bg-{{ absence?.carburant === 'OUI' ? 'success' : 'warning' }}">
+                                                <i class="ri-{{ absence?.carburant === 'OUI' ? 'checkbox-circle' : 'close-circle' }}-line"></i> <span class="ms-1">{{ absence?.carburant }}</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Véhicules -->
+                                <div>
+                                    <div class="text-center my-4">
+                                        <div class="form-divider position-relative">
+                                            <h5 class="fs-sm title rounded text-uppercase">Véhicules</h5>
+                                        </div>
+                                    </div>
+
+                                    @for (vehicule of absence?.options; track $index) {
+                                        <div class="border shadow rounded p-3 mb-2">
+                                            <div class="row">
+                                                <div class="col-md-3">
+                                                    <h6 class="m-0 fw-bold mb-1">Véhicule</h6>
+                                                    <div class="d-flex align-items-center gap-1">
+                                                        <div class="avatar-sm flex-shrink-0">
+                                                            <div class="avatar-title bg-primary-subtle border border-primary text-primary  rounded-circle">
+                                                                <i class="ri-roadster-line"></i>
+                                                            </div>
+                                                        </div>
+                                                        <div>
+                                                            <div>{{ vehicule?.libelle }}</div>
+                                                            <div>Immatriculation: {{ vehicule?.vehicule?.immatriculation }}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <h6 class="m-0 fw-bold mb-1">Catégorie</h6>
+                                                    <div class="d-flex align-items-center gap-1">
+                                                        <div class="avatar-sm flex-shrink-0">
+                                                            <div class="avatar-title bg-secondary-subtle border border-secondary text-secondary  rounded-circle">
+                                                                <i class="ri-layout-grid-fill"></i>
+                                                            </div>
+                                                        </div>
+                                                        <div>
+                                                            <div>{{ vehicule?.categorie?.title }}</div>
+                                                            <div>{{ vehicule?.categorie?.detail }}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <h6 class="m-0 fw-bold mb-1">Carburant</h6>
+                                                    <div class="d-flex align-items-center gap-1">
+                                                        <div class="avatar-sm flex-shrink-0">
+                                                            <div class="avatar-title bg-danger-subtle border border-danger text-danger  rounded-circle">
+                                                                <i class="ri-gas-station-line"></i>
+                                                            </div>
+                                                        </div>
+                                                        <span>{{ vehicule?.carburant?.title }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <h6 class="m-0 fw-bold mb-1">Chauffeur</h6>
+                                                    <div class="d-flex align-items-center gap-1">
+                                                        <div class="avatar-sm flex-shrink-0">
+                                                            <div class="avatar-title bg-warning-subtle border border-warning text-warning  rounded-circle">
+                                                                <i class="ri-user-4-line"></i>
+                                                            </div>
+                                                        </div>
+                                                        <div>
+                                                            <div>{{ vehicule?.chauffeur?.libelle ?? 'n/a' }}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>   
+                                        </div>
+                                    }
+                                </div>
+
+                                <!-- Itinéraires -->
+                                <div>
+                                    <div class="text-center my-4">
+                                        <div class="form-divider position-relative">
+                                            <h5 class="fs-sm title rounded text-uppercase">Itinéraires</h5>
+                                        </div>
+                                    </div>
+                                    @if(absence?.itineraires.length > 0) {
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <div class="card mb-3">
+                                                    <div class="card-body p-3">
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <div class="avatar-sm flex-shrink-0">
+                                                                <div class="avatar-title bg-info-subtle text-info  rounded-circle">
+                                                                    <i class="ri-route-line"></i>
+                                                                </div>
+                                                            </div>
+                                                            <div>
+                                                                <h6 class="mb-1">Distance à faire</h6>
+                                                                <h4 class="m-0"><span class="fw-bold">{{ absence?.distance|number }}</span> Km</h4>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="card mb-3">
+                                                    <div class="card-body p-3">
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <div class="avatar-sm flex-shrink-0">
+                                                                <div class="avatar-title bg-warning-subtle text-warning  rounded-circle">
+                                                                    <i class="ri-percent-line"></i>
+                                                                </div>
+                                                            </div>
+                                                            <div>
+                                                                <h6 class="mb-1">Majoration</h6>
+                                                                <h4 class="m-0"><span class="fw-bold">{{ absence?.majoration|number }}</span> %</h4>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="card mb-3">
+                                                    <div class="card-body p-3">
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <div class="avatar-sm flex-shrink-0">
+                                                                <div class="avatar-title bg-primary-subtle text-primary  rounded-circle">
+                                                                    <i class="ri-route-line"></i>
+                                                                </div>
+                                                            </div>
+                                                            <div>
+                                                                <h6 class="mb-1">Total du parcours</h6>
+                                                                <h4 class="m-0"><span class="fw-bold">{{ absence?.distanceT|number }}</span> Km</h4>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="card mb-3">
+                                                    <div class="card-body p-3">
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <div class="avatar-sm flex-shrink-0">
+                                                                <div class="avatar-title bg-secondary-subtle text-secondary  rounded-circle">
+                                                                    <i class="ri-coin-line"></i>
+                                                                </div>
+                                                            </div>
+                                                            <div>
+                                                                <h6 class="mb-1">Coût</h6>
+                                                                <h4 class="m-0"><span class="fw-bold">{{ absence?.montant|number }}</span> XOF</h4>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="table-responsive m-0">
+                                            <table class="table table-bordered m-0">
+                                                <thead class="bg-light">
+                                                    <tr>
+                                                        <th>Départ</th>
+                                                        <th>Arrivée</th>
+                                                        <th>Distance</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @for (item of absence?.itineraires; track $index) {
+                                                        <tr class="align-middle">
+                                                            <td>{{item?.depart}}</td>
+                                                            <td>{{item?.arrive}}</td>
+                                                            <td>{{item?.distance}} Km</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        
+                                        <div class="border mt-3">
+                                            <app-itinerary-manager
+                                                [mapZoom]="2"
+                                                [diplayTemplate]="'detail'"
+                                                [initialData]="initialItineraries">
+                                            </app-itinerary-manager>
+                                        </div>
+                                    } @else {
+                                        <div class="p-4 text-center">
+                                            Aucun itinéraire n'a été sélectionné
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </tab>
+            }
+        </tabset>
+    </div>
+</div>

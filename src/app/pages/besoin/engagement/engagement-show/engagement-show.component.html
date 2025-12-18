@@ -1,0 +1,158 @@
+<!-- engagement-details.component.html -->
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose('Close')"></button>
+</div>
+
+<div class="modal-body">
+    <!-- Processus de Validation (si applicable) -->
+  
+
+    <!-- Détails de l'engagement -->
+    <h6 class="text-white rounded p-1 fw-bold text-center text-uppercase bg-primary my-3">Détails de l'engagement</h6>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="border-bottom py-2">
+                <strong>Code :</strong> {{ engagement?.code }}
+            </div>
+            <div class="border-bottom py-2">
+                <strong>Libellé :</strong> {{ engagement?.libelle }}
+            </div>
+            <div class="border-bottom py-2">
+                <strong>Description :</strong> {{ engagement?.description }}
+            </div>
+            
+        </div>
+        <div class="col-md-6">
+            <div class="border-bottom py-2">
+                <strong>Date d'engagement :</strong> {{ engagement?.date | date: "d MMMM y" : '' : 'fr-FR' }}
+            </div>
+            <div class="border-bottom py-2">
+                <strong>Date de livraison :</strong> {{ engagement?.dateLivraison | date: "d MMMM y" : '' : 'fr-FR' }}
+            </div>
+            <div class="border-bottom py-2">
+                <strong>Créé le :</strong> {{ engagement?.createdAt | date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}
+            </div>
+            <div class="border-bottom py-2">
+                <strong>Par :</strong> {{ engagement?.create }}
+            </div>
+            <div class="border-bottom py-2" *ngIf="engagement?.updatedAt">
+                <strong>Modifié le :</strong> {{ engagement?.updatedAt | date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}
+            </div>
+            <div class="border-bottom py-2" *ngIf="engagement?.update">
+                <strong>Par :</strong> {{ engagement?.update }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Fournisseurs sélectionnés -->
+    <h6 class="text-white rounded p-1 fw-bold text-center text-uppercase bg-success my-3">Fournisseurs sélectionnés</h6>
+    <div *ngIf="engagement?.tiers && engagement?.tiers.length > 0; else noTiers">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="bg-light">
+                    <tr>
+                        <th>Type</th>
+                        <th>Nom</th>
+                        <th>Contact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let tiers of engagement?.tiers">
+                        <td>
+                            <i class="ri-building-line me-2 text-primary" *ngIf="tiers?.type === 'ENTREPRISE'"></i>
+                            <i class="ri-user-line me-2 text-success" *ngIf="tiers?.type === 'PARTICULIER'"></i>
+                            <span class="badge" [ngClass]="{
+                                'bg-primary': tiers?.type === 'ENTREPRISE',
+                                'bg-success': tiers?.type === 'PARTICULIER'
+                            }">
+                                {{ tiers?.type }}
+                            </span>
+                        </td>
+                        <td>
+                            <strong>{{ tiers?.nom }}</strong>
+                        </td>
+                      
+                        <td>{{ tiers?.contact }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <ng-template #noTiers>
+        <div class="alert alert-info">
+            <i class="ri-information-line me-2"></i>
+            Aucun fournisseur sélectionné pour cet engagement.
+        </div>
+    </ng-template>
+
+    <!-- Liste des ressources/options -->
+    <h6 class="text-white rounded p-1 fw-bold text-center text-uppercase bg-primary my-3">Liste des ressources</h6>
+    
+    <div class="">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead class="bg-light">
+                    <tr>
+                        <th>Désignation</th>
+                        <th>Quantité demandée</th>
+                        <th>Unité</th>
+                        <th>Prix unitaire</th>
+                        <th>Total</th>
+                      
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of engagement?.options; let i = index">
+                        <td>
+                            <strong>{{ item?.ressource?.libelle }}</strong>
+                           
+                        </td>
+                        <td>
+                            <span class="badge bg-success">
+                                {{ item?.qte | number }}
+                            </span>
+                        </td>
+                        <td>{{ item?.unite || item?.ressource?.unite }}</td>
+                        <td>{{ item?.ressource?.prix | number }} XOF</td>
+                        
+                        <td>
+                            <strong>{{ item?.total | number }} XOF</strong>
+                        </td>
+                    
+                          
+                    </tr>
+                </tbody>
+                <tfoot class="bg-light">
+                    <tr>
+                        <th colspan="4">Total général</th>
+                        <th class="text-end">
+                            <strong>{{ getTotalEngagement() | number }} XOF</strong>
+                        </th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<hr class="my-3" />
+
+<div class="modal-footer">
+    <button (click)="modale.close('ferme')" 
+            type="button" 
+            class="btn btn-secondary text-left" 
+            data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+    </button>
+    
+    <button (click)="edit(engagement)" 
+            class="btn btn-primary">
+        <i class="fas fa-pen"></i> Modifier
+    </button>
+    
+    <button (click)="printer(engagement)" 
+            class="btn btn-warning">
+        <i class="ion-md-print"></i> Imprimer
+    </button>
+</div>

@@ -1,0 +1,149 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">INFORMATIONS GENERALES</h6>
+        <div class="card card-box alert-warning mb-3">
+          <div class="col-md-12 mt-2 text-center">
+            <h4 class="text-primary">Prix moyen pondéré (PMP): {{prixPondere | number}} XOF</h4>
+          </div>
+      </div>
+        <div class="row g-3 my-1 mb-4"> 
+          <div class="col-md-6">
+            <div class="position-relative form-group">
+              <label for="entrepot">Entrépôt <span class="asterix mr-2">*</span></label>
+              <ng-select 
+                [items]="entrepots"          
+                bindLabel="libelle"           
+                bindValue="uuid"              
+                formControlName="entrepot"    
+                placeholder="Sélectionner un entrepôt">
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && !selectedEntrepot">
+                Ce champ est obligatoire.
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="position-relative form-group">
+              <label for="qtePiece">Quantité <span class="asterix mr-2">*</span></label>
+              <input (ngModelChange)="onCalcul()" type="number" min="0" class="form-control" id="qtePiece" formControlName="qtePiece" placeholder="Qunatité"
+                [ngClass]="{ 'is-invalid': submit && f['qtePiece'].errors, 'is-valid': submit && f['qtePiece'].valid }">
+              <div class="invalid-feedback" *ngIf="submit && f['qtePiece'].errors">
+                <div *ngIf="f['qtePiece'].errors['pattern']">{{validation.required}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row g-3 my-1 mb-4">
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="valeur">Valeur financière 
+                <span (click)="AfficheStock('FINANCIERE')">
+                 <i class="ri-question-line"></i> </span><span class="asterix mr-2">*</span></label>
+              <input type="number" min="0" class="form-control" id="valeur" formControlName="valeur" placeholder="Montant"
+                [ngClass]="{ 'is-invalid': submit && f['valeur'].errors, 'is-valid': submit && f['valeur'].valid }" [disabled]="true">
+              <div class="invalid-feedback" *ngIf="submit && f['valeur'].errors">
+                <div *ngIf="f['valeur'].errors['pattern']">{{validation.required}}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="unite">Unité <span class="asterix mr-2">*</span></label>
+              <input type="text" class="form-control" id="unite" formControlName="unite" placeholder="Unité"
+              [ngClass]="{ 'is-invalid': submit && f['unite'].errors, 'is-valid': submit && f['unite'].valid }" [disabled]="true">
+              <div class="invalid-feedback" *ngIf="submit && f['unite'].errors">
+                <div *ngIf="f['unite'].errors['required']">{{validation.required}}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+                <label for="date">Date du mouvement <span class="asterix mr-2">*</span></label>
+                <div class="input-group input-group">
+                  <input type="date" id="date" formControlName="date" class="form-control" placeholder="Date Début"
+                  [ngClass]="{ 'is-invalid': submit && f['date'].errors, 'is-valid': submit && f['date'].valid }">
+                  <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+                    <div *ngIf="f['date'].errors['required']">{{validation.required}}</div>
+                  </div>
+                </div>
+            </div>
+          </div>
+        </div>
+        
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">LOCALISATION ENTREPOT</h6>
+        <div class="row g-3 my-1 mb-4">
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="ville">Ville <span class="asterix mr-2">*</span></label>
+              <input type="text" class="form-control" id="ville" formControlName="ville" placeholder="Ville"
+                [ngClass]="{ 'is-invalid': submit && f['ville'].errors, 'is-valid': submit && f['ville'].valid }" [disabled]="true">
+              <div class="invalid-feedback" *ngIf="submit && f['ville'].errors">
+                <div *ngIf="f['ville'].errors['pattern']">{{validation.required}}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="commune">Commune <span class="asterix mr-2">*</span></label>
+              <input type="text" class="form-control" id="commune" formControlName="commune" placeholder="Commune"
+                [ngClass]="{ 'is-invalid': submit && f['commune'].errors, 'is-valid': submit && f['commune'].valid }" [disabled]="true">
+              <div class="invalid-feedback" *ngIf="submit && f['commune'].errors">
+                <div *ngIf="f['commune'].errors['pattern']">{{validation.required}}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="quartier">Quartier/Village </label>
+              <input type="text" class="form-control" id="quartier" formControlName="quartier" placeholder="Quartier/Village"
+                [ngClass]="{ 'is-invalid': submit && f['quartier'].errors, 'is-valid': submit && f['quartier'].valid }" [disabled]="true">
+              <div class="invalid-feedback" *ngIf="submit && f['quartier'].errors">
+                <div *ngIf="f['quartier'].errors['pattern']">{{validation.required}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">DOCUMENT(S) JOINT(S)</h6>
+
+        <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+          <accordion-group class="card card-box shadow-none">
+            <button accordion-heading class="btn btn-link d-flex justify-content-between align-items-center w-100 text-start" type="button">
+                <span class="d-flex align-items-center">
+                  <i class="ri-upload-line text-primary font-size-lg me-2"></i>Cliquer pour joindre les
+                pièces justificatives
+              </span>
+                <i class="ri-arrow-up-s-line ms-auto"></i>
+              </button>
+              <div class="form-row">
+                  <div class="col-md-12 padding-right-39">
+                      <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                  </div>
+              </div>
+          </accordion-group>
+        </accordion>
+    </div>
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div>
+            <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+        </div>
+        <div>
+        <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+        <i class="ri-close-circle-line"></i> Fermer
+        </button>
+
+        <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+        <i class="ri-brush-line"></i> Vider
+        </button>
+
+        <button [disabled]="form.invalid" type="submit" class="btn btn-primary m-1">
+        <i class="ri-save-line"></i> Enregistrer
+        </button>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,57 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">Modèle: {{modele?.libelle}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<div class="modal-body">
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Libellé:</div>
+                <div class="col-md-8 fw-semibold">{{modele?.libelle}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Marque:</div>
+                <div class="col-md-8 fw-semibold">{{modele?.marque?.libelle}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Date de création:</div>
+                <div class="col-md-8 fw-semibold">{{modele?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Créé par:</div>
+                <div class="col-md-8 fw-semibold">{{modele?.create}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Date de modification:</div>
+                <div class="col-md-8 fw-semibold">{{modele?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0" *ngIf="modele?.update">
+            <div class="row">
+                <div class="col-md-4">Modifié par:</div>
+                <div class="col-md-8 fw-semibold">{{modele?.update}}</div>
+            </div>
+        </li>
+    </ul>
+</div>
+<div class="modal-footer">
+    <div class="hstack gap-2 justify-content-end">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal" (click)="close()">
+            <i class="ri-close-line align-bottom"></i> Fermer
+        </button>
+        <button type="button" class="btn btn-subtle-primary" (click)="editModele(modele)">
+            <i class="ri-edit-line align-bottom"></i> Modifier
+        </button>
+        <button type="button" class="btn btn-subtle-success" (click)="printerModele(modele)">
+            <i class="ri-printer-line align-bottom"></i> Imprimer
+        </button>
+    </div>
+</div>

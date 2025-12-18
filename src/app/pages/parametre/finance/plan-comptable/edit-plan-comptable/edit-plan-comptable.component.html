@@ -1,0 +1,209 @@
+<div class="modal-header">
+    <h5 class="modal-title">{{ title }}</h5>
+    <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close" (click)="onClose()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+      <div *ngIf="classe">
+        <div class="form-row">
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                    <label for="numero">Numéro de la classe <span class="asterix mr-2">*</span></label>
+                    <input type="number" class="form-control" id="numero" formControlName="numero" placeholder="Numéro de la classe"
+                    [ngClass]="{ 'is-invalid': submit && f['numero'].errors, 'is-valid': submit && f['numero'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['numero'].errors">
+                        <div *ngIf="f['numero'].errors['required']">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="position-relative form-group">
+                    <label for="libelle">Libellé de la classe <span class="asterix mr-2">*</span></label>
+                    <input type="text" class="form-control" id="libelle" formControlName="libelle" placeholder="Libellé de la classe"
+                    [ngClass]="{ 'is-invalid': submit && f['libelle'].errors, 'is-valid': submit && f['libelle'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+                        <div *ngIf="f['libelle'].errors['required']">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+      </div>
+
+      <div *ngIf="compte">
+        <div class="form-row">
+          <div class="col-md-12">
+            <div class="position-relative form-group">
+              <label for="classe">Sélectionnez la classe <span class="asterix mr-2">*</span></label>
+              <ng-select id="classe" formControlName="classe"
+                [ngClass]="{ 'is-invalid': submit && f['classe'].errors, 'is-valid': submit && f['classe'].valid }">
+                <ng-option *ngFor="let item of classes" [value]="item.uuid">{{item.code}} - {{item.libelle}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && f['classe'].errors">
+                  <div *ngIf="f['classe'].errors['pattern']">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                    <label for="numero">Numéro du compte <span class="asterix mr-2">*</span></label>
+                    <input type="number" class="form-control" id="numero" formControlName="numero" placeholder="Numéro du compte"
+                    [ngClass]="{ 'is-invalid': submit && f['numero'].errors, 'is-valid': submit && f['numero'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['numero'].errors">
+                        <div *ngIf="f['numero'].errors['required']">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="position-relative form-group">
+                    <label for="libelle">Libellé du compte <span class="asterix mr-2">*</span></label>
+                    <input type="text" class="form-control" id="libelle" formControlName="libelle" placeholder="Libellé du compte"
+                    [ngClass]="{ 'is-invalid': submit && f['libelle'].errors, 'is-valid': submit && f['libelle'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+                        <div *ngIf="f['libelle'].errors['required']">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+      </div>
+
+      <div *ngIf="souscompte">
+        <div class="form-row">
+          <div class="col-md-12">
+            <div class="position-relative form-group">
+              <label for="classe">Sélectionnez la classe <span class="asterix mr-2">*</span></label>
+              <ng-select (change)="onChange($event, 'CLASSE')" id="classe" formControlName="classe"
+                [ngClass]="{ 'is-invalid': submit && f['classe'].errors, 'is-valid': submit && f['classe'].valid }">
+                <ng-option *ngFor="let item of classes" [value]="item.uuid">{{item.code}} - {{item.libelle}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && f['classe'].errors">
+                  <div *ngIf="f['classe'].errors['pattern']">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-12">
+            <div class="position-relative form-group">
+              <label for="compte">Sélectionnez le compte principal <span class="asterix mr-2">*</span></label>
+              <ng-select id="compte" formControlName="compte"
+                [ngClass]="{ 'is-invalid': submit && f['compte'].errors, 'is-valid': submit && f['compte'].valid }">
+                <ng-option *ngFor="let item of comptes" [value]="item.uuid">{{item.code}} - {{item.libelle}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && f['compte'].errors">
+                  <div *ngIf="f['compte'].errors['pattern']">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                    <label for="numero">Numéro du sous compte <span class="asterix mr-2">*</span></label>
+                    <input type="number" class="form-control" id="numero" formControlName="numero" placeholder="Numéro du sous compte"
+                    [ngClass]="{ 'is-invalid': submit && f['numero'].errors, 'is-valid': submit && f['numero'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['numero'].errors">
+                        <div *ngIf="f['numero'].errors['required']">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="position-relative form-group">
+                    <label for="libelle">Libellé du sous compte <span class="asterix mr-2">*</span></label>
+                    <input type="text" class="form-control" id="libelle" formControlName="libelle" placeholder="Libellé du sous compte"
+                    [ngClass]="{ 'is-invalid': submit && f['libelle'].errors, 'is-valid': submit && f['libelle'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+                        <div *ngIf="f['libelle'].errors['required']">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+      </div>
+
+      <div *ngIf="compte_aux">
+        <div class="form-row">
+          <div class="col-md-12">
+            <div class="position-relative form-group">
+              <label for="classe">Sélectionnez la classe <span class="asterix mr-2">*</span></label>
+              <ng-select (change)="onChange($event, 'CLASSE')" id="classe" formControlName="classe"
+                [ngClass]="{ 'is-invalid': submit && f['classe'].errors, 'is-valid': submit && f['classe'].valid }">
+                <ng-option *ngFor="let item of classes" [value]="item.uuid">{{item.libelle}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && f['classe'].errors">
+                  <div *ngIf="f['classe'].errors['pattern']">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-12">
+            <div class="position-relative form-group">
+              <label for="compte">Sélectionnez le compte principal <span class="asterix mr-2">*</span></label>
+              <ng-select (change)="onChange($event, 'COMPTE')" id="compte" formControlName="compte"
+                [ngClass]="{ 'is-invalid': submit && f['compte'].errors, 'is-valid': submit && f['compte'].valid }">
+                <ng-option *ngFor="let item of comptes" [value]="item.uuid">{{item.code}} - {{item.libelle}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && f['compte'].errors">
+                  <div *ngIf="f['compte'].errors['pattern']">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-12">
+            <div class="position-relative form-group">
+              <label for="compte">Sélectionnez le sous compte <span class="asterix mr-2">*</span></label>
+              <ng-select (change)="onChange($event, 'COMPTE')" id="souscompte" formControlName="souscompte"
+                [ngClass]="{ 'is-invalid': submit && f['souscompte'].errors, 'is-valid': submit && f['souscompte'].valid }">
+                <ng-option *ngFor="let item of souscomptes" [value]="item.uuid">{{item.code}} - {{item.libelle}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && f['souscompte'].errors">
+                  <div *ngIf="f['souscompte'].errors['pattern']">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                    <label for="numero">Numéro du compte divisionaire <span class="asterix mr-2">*</span></label>
+                    <input type="number" class="form-control" id="numero" formControlName="numero" placeholder="Numéro du compte divisionaire"
+                    [ngClass]="{ 'is-invalid': submit && f['numero'].errors, 'is-valid': submit && f['numero'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['numero'].errors">
+                        <div *ngIf="f['numero'].errors['required']">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="position-relative form-group">
+                    <label for="libelle">Libellé du compte divisionaire <span class="asterix mr-2">*</span></label>
+                    <input type="text" class="form-control" id="libelle" formControlName="libelle" placeholder="Libellé du compte divisionaire"
+                    [ngClass]="{ 'is-invalid': submit && f['libelle'].errors, 'is-valid': submit && f['libelle'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+                        <div *ngIf="f['libelle'].errors['required']">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+      </div>
+
+    </div>
+    <hr class="m-0">
+    <div class=" text-center p-3">
+      <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+      <div>
+        <button (click)="onClose()" type="button" class="btn btn-secondary mr-2" data-dismiss="modal">
+          <i class="ion-md-close-circle"></i> Fermer
+        </button>
+        <button (click)="form.reset()" type="button" class="btn btn-warning mr-2">
+          <i class="ion-md-brush"></i> Vider
+        </button>
+        <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+          <i class="ion-md-save"></i> Enregistrer
+        </button>
+      </div>
+    </div>
+  </form>

@@ -1,0 +1,707 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs *ngIf="dashboardG" [title]="currentTitle" [isLoading]="isLoading"
+    [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+    <div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Tableau de bord chef de projet</h5>
+
+                    <div class="col-lg-auto ms-xl-auto d-flex">
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter"
+                            class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                     
+
+                    </div>
+                </div>
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>  
+
+<div class="row">
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Nombre de projets</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.all?.nb  || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.all?.mtn | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Projets bon avancement</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.avancement?.mtn  || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.avancement?.mtn | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Projets à venir</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.avenir?.mtn  || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.avenir?.mtn | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card bg-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <!-- Chart container avec taille fixe -->
+                    <div class="avatar-xl d-flex align-items-center justify-content-center"
+                        style="width: 80px; height: 80px;">
+                        <apx-chart class="apex-charts" dir="ltr" [series]="[widget?.termine?.prc || 0]"
+                            [chart]="status7.chart" [dataLabels]="status7.dataLabels"
+                            [plotOptions]="status7.plotOptions" [colors]="['#008552']" dir="ltr">
+                        </apx-chart>
+                    </div>
+
+                    <!-- Texte container avec flex-grow -->
+                    <div class="flex-grow-1 ms-3 text-end">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.termine.nb ? widget?.termine.nb : 0"
+                                [options]="option"></span></h5>
+                        <div class="bold m-0 p-0">Projets terminés</div>
+                        <h5 class="mb-0 text-primary d-flex align-items-center justify-content-end">
+                            <span class="text-warning">{{widget?.termine?.mtn | number}}</span>
+                            <small class="text-muted ms-2">XOF</small>
+                        </h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card bg-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <!-- Chart container avec taille fixe -->
+                    <div class="avatar-xl d-flex align-items-center justify-content-center"
+                        style="width: 80px; height: 80px;">
+                        <apx-chart class="apex-charts" dir="ltr" [series]="[widget?.encours?.prc || 0]"
+                            [chart]="status7.chart" [dataLabels]="status7.dataLabels"
+                            [plotOptions]="status7.plotOptions" [colors]="['#008552']" dir="ltr">
+                        </apx-chart>
+                    </div>
+
+                    <!-- Texte container avec flex-grow -->
+                    <div class="flex-grow-1 ms-3 text-end">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.encours.nb ? widget?.encours.nb : 0"
+                                [options]="option"></span></h5>
+                        <div class="bold m-0 p-0">Projets en cours</div>
+                        <h5 class="mb-0 text-primary d-flex align-items-center justify-content-end">
+                            <span class="text-warning">{{widget?.encours?.mtn | number}}</span>
+                            <small class="text-muted ms-2">XOF</small>
+                        </h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card bg-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <!-- Chart container avec taille fixe -->
+                    <div class="avatar-xl d-flex align-items-center justify-content-center"
+                        style="width: 80px; height: 80px;">
+                        <apx-chart class="apex-charts" dir="ltr" [series]="[widget?.attente?.prc || 0]"
+                            [chart]="status7.chart" [dataLabels]="status7.dataLabels"
+                            [plotOptions]="status7.plotOptions" [colors]="['#008552']" dir="ltr">
+                        </apx-chart>
+                    </div>
+
+                    <!-- Texte container avec flex-grow -->
+                    <div class="flex-grow-1 ms-3 text-end">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.attente.nb ? widget?.attente.nb : 0"
+                                [options]="option"></span></h5>
+                        <div class="bold m-0 p-0">Projets en entente</div>
+                        <h5 class="mb-0 text-primary d-flex align-items-center justify-content-end">
+                            <span class="text-warning">{{widget?.attente?.mtn | number}}</span>
+                            <small class="text-muted ms-2">XOF</small>
+                        </h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card bg-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <!-- Chart container avec taille fixe -->
+                    <div class="avatar-xl d-flex align-items-center justify-content-center"
+                        style="width: 80px; height: 80px;">
+                        <apx-chart class="apex-charts" dir="ltr" [series]="[widget?.acheve?.prc || 0]"
+                            [chart]="status7.chart" [dataLabels]="status7.dataLabels"
+                            [plotOptions]="status7.plotOptions" [colors]="['#008552']" dir="ltr">
+                        </apx-chart>
+                    </div>
+
+                    <!-- Texte container avec flex-grow -->
+                    <div class="flex-grow-1 ms-3 text-end">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.acheve.nb ? widget?.acheve.nb : 0"
+                                [options]="option"></span></h5>
+                        <div class="bold m-0 p-0">Projets achavés</div>
+                        <h5 class="mb-0 text-primary d-flex align-items-center justify-content-end">
+                            <span class="text-warning">{{widget?.acheve?.mtn | number}}</span>
+                            <small class="text-muted ms-2">XOF</small>
+                        </h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card bg-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <!-- Chart container avec taille fixe -->
+                    <div class="avatar-xl d-flex align-items-center justify-content-center"
+                        style="width: 80px; height: 80px;">
+                        <apx-chart class="apex-charts" dir="ltr" [series]="[widget?.suspendu?.prc || 0]"
+                            [chart]="status7.chart" [dataLabels]="status7.dataLabels"
+                            [plotOptions]="status7.plotOptions" [colors]="['#008552']" dir="ltr">
+                        </apx-chart>
+                    </div>
+
+                    <!-- Texte container avec flex-grow -->
+                    <div class="flex-grow-1 ms-3 text-end">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.suspendu.nb ? widget?.suspendu.nb : 0"
+                                [options]="option"></span></h5>
+                        <div class="bold m-0 p-0">Projets suspendus</div>
+                        <h5 class="mb-0 text-primary d-flex align-items-center justify-content-end">
+                            <span class="text-warning">{{widget?.suspendu?.mtn | number}}</span>
+                            <small class="text-muted ms-2">XOF</small>
+                        </h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-xxl-3 col-lg-6">
+        <div class="card  bg-white card-height-100 border-0 card-shadow-1 ">
+            <div class="card-body">
+            <div class="py-3 border-bottom border-bottom-dashed">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="flex-shrink-0">
+                        <div class="avatar-sm float-end">
+                            <div class="avatar-title fs-3xl rounded">
+                                <i class="ph-files-thin"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">{{widget?.per?.mtn | number }} <span class="ms-2 text-muted">{{currency}}</span></h6>
+                        <p class="fs-13 text-muted mb-0"><span class=" text-warning">{{widget?.per?.nb | number }}</span> PER</p>
+                    </div>
+                </div>
+            </div>
+            <div class="py-3 border-bottom border-bottom-dashed">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="flex-shrink-0">
+                        <div class="avatar-sm float-end">
+                            <div class="avatar-title fs-3xl rounded">
+                                <i class="ph-files-thin"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">{{widget?.avenant?.mtn | number }} <span class="ms-2 text-muted">{{currency}}</span></h6>
+                        <p class="fs-13 text-muted mb-0">Sommes des avenants (TTC)</p>
+                    </div>
+                </div>
+            </div>
+            <div class="py-3 border-bottom border-bottom-dashed">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="flex-shrink-0">
+                        <div class="avatar-sm float-end">
+                            <div class="avatar-title fs-3xl rounded">
+                                <i class="ph-files-thin"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">{{widget?.avenantTravaux?.mtn | number }} <span class="ms-2 text-muted">{{currency}}</span></h6>
+                        <p class="fs-13 text-muted mb-0">Sommes des avenants Entreprise des Travaux (TTC)</p>
+                    </div>
+                </div>
+            </div>
+             <div class="py-3 border-bottom border-bottom-dashed">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="flex-shrink-0">
+                        <div class="avatar-sm float-end">
+                            <div class="avatar-title fs-3xl rounded">
+                                <i class="ph-files-thin"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">{{widget?.avenantMission?.mtn | number }} <span class="ms-2 text-muted">{{currency}}</span></h6>
+                        <p class="fs-13 text-muted mb-0">Sommes des avenants Mission de Contrôle (TTC )</p>
+                    </div>
+                </div>
+            </div>
+                
+            </div>
+        </div>
+    </div>
+    <div class="col-xxl-3 col-lg-6">
+        <div class="card  bg-white card-height-100 border-0 card-shadow-1 ">
+            <div class="card-header align-items-center d-flex bg-white bg-white ">
+                <h4 class="card-title mb-0 flex-grow-1 text-center">STATISTIQUES STATUS PROJET</h4>
+            </div>
+            <div class="card-body">
+                <div id="contract_chart" class="apex-charts" dir="ltr">
+                    <apx-chart 
+                        [chart]="{type: 'pie', height: '280'}" 
+                        [colors]="['#00784a', '#f4772d']"
+                        [labels]="['Travaux neufs', 'Travaux de renforcement']" 
+                        [series]="pie?.status.value ? pie?.status.value : []" 
+                        [legend]="{
+                            show: true,
+                            position: 'bottom',
+                            horizontalAlign: 'center'
+                        }"
+                        [dataLabels]="{enabled: true, style: {fontSize: '12px'}}">
+                    </apx-chart>
+                </div>
+                  <div class="text-center">
+                    <div>
+                    <div>Montant des travaux neufs: </div>
+                    <h5 class="mb-0 text-primary d-flex align-items-center justify-content-center">
+                        <span class="text-warning">{{pie?.status?.datas ? pieStatusVal1 : 0}}</span>
+                        <small class="text-muted ms-2">XOF</small>
+                    </h5>
+                  
+                    </div>
+                    <hr class="my-2">
+                    <div>
+                    <div>Montant travaux renforcement: </div>
+                    <h5 class="mb-0 text-primary d-flex align-items-center justify-content-center">
+                        <span class="text-warning">{{pie?.status?.datas ? pieStatusVal2 : 0}}</span>
+                        <small class="text-muted ms-2">XOF</small>
+                    </h5>
+                  
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+      <div class="col-xxl-3 col-lg-6">
+        <div class="card  bg-white card-height-100 border-0 card-shadow-1 ">
+            <div class="card-header align-items-center d-flex bg-white bg-white ">
+                <h4 class="card-title mb-0 flex-grow-1 text-center">PROJET TRES EN RETARD</h4>
+            </div>
+            <div class="card-body">
+                <div id="contract_chart" class="apex-charts" dir="ltr">
+                    <apx-chart 
+                        [chart]="{type: 'pie', height: '280'}" 
+                        [colors]="['#00784a', '#f4772d']"
+                        [labels]="['Travaux neufs', 'Travaux de renforcement']" 
+                        [series]="pie?.retard.value ? pie?.retard.value : []" 
+                        [legend]="{
+                            show: true,
+                            position: 'bottom',
+                            horizontalAlign: 'center'
+                        }"
+                        [dataLabels]="{enabled: true, style: {fontSize: '12px'}}">
+                    </apx-chart>
+                </div>
+                  <div class="text-center">
+                    <div>
+                    <div>Montant des travaux neufs: </div>
+                    <h5 class="mb-0 text-primary d-flex align-items-center justify-content-center">
+                        <span class="text-warning">{{pie?.retard?.datas ? pieRetardVal1 : 0}}</span>
+                        <small class="text-muted ms-2">XOF</small>
+                    </h5>
+                  
+                    </div>
+                    <hr class="my-2">
+                    <div>
+                    <div>Montant travaux renforcement: </div>
+                    <h5 class="mb-0 text-primary d-flex align-items-center justify-content-center">
+                        <span class="text-warning">{{pie?.retard?.datas ? pieRetardVal2 : 0}}</span>
+                        <small class="text-muted ms-2">XOF</small>
+                    </h5>
+                  
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+     <div class="col-xxl-3 col-lg-6">
+        <div class="card  bg-white card-height-100 border-0 card-shadow-1 ">
+            <div class="card-header align-items-center d-flex bg-white bg-white ">
+                <h4 class="card-title mb-0 flex-grow-1 text-center">STATISTIQUES TOTAL DES DÉCOMPTES</h4>
+            </div>
+            <div class="card-body">
+                <div id="contract_chart" class="apex-charts" dir="ltr">
+                    <apx-chart 
+                        [chart]="{type: 'pie', height: '280'}" 
+                        [colors]="['#00784a', '#f4772d']"
+                        [labels]="['Décomptes émis', 'Décomptes payés']" 
+                        [series]="pie?.decompte.value ? pie?.decompte.value : []" 
+                        [legend]="{
+                            show: true,
+                            position: 'bottom',
+                            horizontalAlign: 'center'
+                        }"
+                        [dataLabels]="{enabled: true, style: {fontSize: '12px'}}">
+                    </apx-chart>
+                </div>
+                  <div class="text-center">
+                    <div>
+                    <div>Montant des décomptes émis: </div>
+                    <h5 class="mb-0 text-primary d-flex align-items-center justify-content-center">
+                        <span class="text-warning">{{pie?.decompte?.datas ? pieDecompteVal1 : 0}}</span>
+                        <small class="text-muted ms-2">XOF</small>
+                    </h5>
+                  
+                    </div>
+                    <hr class="my-2">
+                    <div>
+                    <div>Montant des décomptes payés: </div>
+                    <h5 class="mb-0 text-primary d-flex align-items-center justify-content-center">
+                        <span class="text-warning">{{pie?.decompte?.datas ? pieDecompteVal2 : 0}}</span>
+                        <small class="text-muted ms-2">XOF</small>
+                    </h5>
+                  
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+  <!-- Taux d'execution -->
+    <div class="row">
+        @for (item of tauxWidgets; track $index) {
+            <div class="col-xxl col-sm-6">
+                <a href="javascript:void(0)" (click)="onWidgetClick(item.id)" class="card bg-white card-height-100 border-0 card-shadow-1 text-decoration-none">
+                    <div class="card-body">
+                        <apx-chart 
+                            [series]="[item?.value ? truncated(item?.value) : 0]" 
+                            [chart]="{ type: 'radialBar', height: '200' }" 
+                            [plotOptions]="{radialBar: {
+                                hollow: {size: '70%', margin: 0,},
+                                dataLabels: {name: {show: false}, value: {fontSize: '13px', show: true, offsetY: 5}}
+                            }}" 
+                            [labels]="['Taux']" 
+                            [colors]="[getChartDynamiqColor(item?.value)]" 
+                            dir="ltr">
+                        </apx-chart>
+                        <div class="text-center">
+                            <h6>{{ item?.title }}</h6>
+                            @if(item?.description) {
+                                <span class="cursor-pointer h6 m-0 text-warning" container="body" triggers="mouseenter:mouseleave" placement="auto" [popover]="item?.description">
+                                    <i class="ri-information-line"></i>
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+    <!-- WIDGET SECTION 6: RAPPORT -->
+<div class="row">
+    <div class="col-xxl-3 col-lg-6">
+        <div class="card  bg-white card-height-100 border-0 card-shadow-1 ">
+            <div class="card-header align-items-center d-flex bg-white bg-white ">
+                <h4 class="card-title mb-0 flex-grow-1 text-center">RAPPORTS HEBDOMADAIRES</h4>
+            </div>
+            <div class="card-body">
+                <div id="contract_chart" class="apex-charts" dir="ltr">
+                    <apx-chart 
+                        [chart]="{type: 'pie', height: '280'}" 
+                        [colors]="['#00784a', '#f4772d', '#cccccc']"
+                        [labels]="['Validés', 'En attente de validation', 'Rejetés']" 
+                        [series]="pie?.rapport?.hebdo ? pie?.rapport?.hebdo : []" 
+                        [legend]="{
+                            show: true,
+                            position: 'bottom',
+                            horizontalAlign: 'center'
+                        }"
+                        [dataLabels]="{enabled: true, style: {fontSize: '12px'}}">
+                    </apx-chart>
+                </div>
+                <div class="col-12 mt-3">
+                    <div class="card  border-4 border-bottom border-info mb-3">
+                            <div class="card-body p-3 text-center  ">
+                                <h5>{{widget?.rapportH ? widget?.rapportH  : 0}}</h5>
+                            </div>
+                    </div>
+                 
+                   
+                </div>
+                
+            </div>
+        </div>
+    </div>
+     <div class="col-xxl-3 col-lg-6">
+        <div class="card  bg-white card-height-100 border-0 card-shadow-1 ">
+            <div class="card-header align-items-center d-flex bg-white bg-white ">
+                <h4 class="card-title mb-0 flex-grow-1 text-center">RAPPORTS MENSUELS</h4>
+            </div>
+            <div class="card-body">
+                <div id="contract_chart" class="apex-charts" dir="ltr">
+                    <apx-chart 
+                        [chart]="{type: 'pie', height: '280'}" 
+                        [colors]="['#00784a', '#f4772d', '#cccccc']"
+                        [labels]="['Validés', 'En attente de validation', 'Rejetés']" 
+                        [series]="pie?.rapport?.hebdo ? pie?.rapport?.hebdo : []" 
+                        [legend]="{
+                            show: true,
+                            position: 'bottom',
+                            horizontalAlign: 'center'
+                        }"
+                        [dataLabels]="{enabled: true, style: {fontSize: '12px'}}">
+                    </apx-chart>
+                </div>
+                <div class="col-12 mt-3">
+                    <div class="card  border-4 border-bottom border-info mb-3">
+                            <div class="card-body p-3 text-center  ">
+                                <h5>{{widget?.rapportM ? widget?.rapportM  : 0}}</h5>
+                            </div>
+                    </div>
+                 
+                   
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    <div class="col-xxl-6 col-lg-6">
+        <div class="card bg-white card-height-100 border-0 card-shadow-1 text-decoration-none">
+        <div class="card-body p-0">
+            <div class="p-3 border-bottom">
+                <h6 class="m-0">RAPPORTS EN ATTENTE DE REALISATION</h6>
+            </div>
+            <div class="p-3">
+                <div class="table-responsive m-0">
+                    <table class="table table-bordered m-0">
+                        <thead class="bg-light">
+                            <tr class="align-middle">
+                                <th  class="text-center text-uppercase">Projets</th>
+                                <th  class="text-center text-uppercase">Semaine</th>
+                                <th class="text-center text-uppercase">Etat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                                <tr *ngFor="let item of listing?.rapport?.attente">
+                                <td>
+                                <div>
+                                    <div>{{item?.projet?.libelle}}</div>
+                                    <div>{{item?.projet?.dateD}} - {{item?.projet?.dateF}}</div>
+                                </div>
+                                </td>
+                                <td>
+                                <div class="d-flex align-items-center font-size-lg">
+                                    <small class="text-black-50 d-block">{{item?.semaine}}</small>
+                                </div>
+                                </td>
+                                <td>
+                                <span class="badge badge-warning">{{item?.etat}}</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+    <!-- WIDGET SECTION 6: REUNION -->
+    <div class="row">
+        <div class="col-xxl col-sm-6">
+            <a href="javascript:void(0)"  class="card  bg-white card-height-100 border-0 card-shadow-1 overflow-hidden text-decoration-none">
+                <div class="card-body">
+                    <div class="avatar-sm float-end">
+                        <div class="avatar-title bg-primary text-white fs-3xl rounded">
+                            <i class="ri-file-list-3-line"></i>
+                        </div>
+                    </div>
+                    <span class="h6 fw-bold">{{widget?.reunion?.all | number}}</span>
+                    <p class="text-muted m-0">Nombre de réunions</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xxl col-sm-6">
+            <a href="javascript:void(0)"  class="card  bg-white card-height-100 border-0 card-shadow-1 overflow-hidden text-decoration-none">
+                <div class="card-body">
+                    <div class="avatar-sm float-end">
+                        <div class="avatar-title bg-primary text-white fs-3xl rounded">
+                            <i class="ri-file-list-3-line"></i>
+                        </div>
+                    </div>
+                    <span class="h6 fw-bold">{{widget?.reunion?.encours | number}}</span>
+                    <p class="text-muted m-0">Réunions en cours</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xxl col-sm-6">
+            <a href="javascript:void(0)"  class="card  bg-white card-height-100 border-0 card-shadow-1 overflow-hidden text-decoration-none">
+                <div class="card-body">
+                    <div class="avatar-sm float-end">
+                        <div class="avatar-title bg-primary text-white fs-3xl rounded">
+                            <i class="ri-file-list-3-line"></i>
+                        </div>
+                    </div>
+                    <span class="h6 fw-bold">{{widget?.reunion?.termine | number}}</span>
+                    <p class="text-muted m-0">Réunions terminées</p>
+                </div>
+            </a>
+        </div>
+ 
+    </div> 
+
+     <!-- WIDGET SECTION 6: VISITE -->
+    <div class="row">
+        <div class="col-xxl col-sm-6">
+            <a href="javascript:void(0)"  class="card  bg-white card-height-100 border-0 card-shadow-1 overflow-hidden text-decoration-none">
+                <div class="card-body">
+                    <div class="avatar-sm float-end">
+                        <div class="avatar-title bg-primary text-white fs-3xl rounded">
+                            <i class="ri-file-mark-line"></i>
+                        </div>
+                    </div>
+                    <span class="h6 fw-bold">{{widget?.visite?.all | number}}</span>
+                    <p class="text-muted m-0">Nombre de visites</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xxl col-sm-6">
+            <a href="javascript:void(0)"  class="card  bg-white card-height-100 border-0 card-shadow-1 overflow-hidden text-decoration-none">
+                <div class="card-body">
+                    <div class="avatar-sm float-end">
+                        <div class="avatar-title bg-primary text-white fs-3xl rounded">
+                            <i class="ri-file-mark-line"></i>
+                        </div>
+                    </div>
+                    <span class="h6 fw-bold">{{widget?.visite?.encours | number}}</span>
+                    <p class="text-muted m-0">Visites en cours</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xxl col-sm-6">
+            <a href="javascript:void(0)"  class="card  bg-white card-height-100 border-0 card-shadow-1 overflow-hidden text-decoration-none">
+                <div class="card-body">
+                    <div class="avatar-sm float-end">
+                        <div class="avatar-title bg-primary text-white fs-3xl rounded">
+                            <i class="ri-file-mark-line"></i>
+                        </div>
+                    </div>
+                    <span class="h6 fw-bold">{{widget?.visite?.termine | number}}</span>
+                    <p class="text-muted m-0">Visites terminées</p>
+                </div>
+            </a>
+        </div>
+ 
+  
+    </div>
+
+
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+        <div class="row g-3 p-3">
+             <div class="col-md-4">
+                <label for="type" class="form-label mb-1">Type </label>
+                 <ng-select id="type" formControlName="type"  >
+                    @for (item of typeRow; track $index) {
+                        <ng-option [value]="item?.value">{{ item?.label }}</ng-option>
+                    }
+                </ng-select>
+            </div>
+            <div class="col-md-4">
+                <label for="type" class="form-label mb-1">Autres Projet </label>
+                 <ng-select id="type" formControlName="autre_projet"  >
+                    @for (item of autreProjetRow; track $index) {
+                        <ng-option [value]="item?.key">{{ item?.value }}</ng-option>
+                    }
+                </ng-select>
+            </div>
+            <div class="col-md-4">
+                <label for="type" class="form-label mb-1">Type projet </label>
+                 <ng-select id="type" formControlName="type_projet"  >
+                    @for (item of typeProjetRow; track $index) {
+                        <ng-option [value]="item?.key">{{ item?.value }}</ng-option>
+                    }
+                </ng-select>
+            </div>
+            <div class="col-md-4">
+              <label for="dateD" class="form-label mb-1">Date de début </label>
+              <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+            </div>
+            <div class="col-md-4">
+                <label for="dateF" class="form-label mb-1">Date de fin </label>
+                <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+            </div>
+              <div class="col-md-4">
+                <label for="type" class="form-label mb-1">Nombre </label>
+                 <ng-select id="type" formControlName="type_projet"  >
+                    @for (item of countRow; track $index) {
+                        <ng-option [value]="item?.key">{{ item?.value }}</ng-option>
+                    }
+                </ng-select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 m-3">
+            
+            <button type="button" (click)="onFilter()" class="btn btn-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>

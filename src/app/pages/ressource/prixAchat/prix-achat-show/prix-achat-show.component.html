@@ -1,0 +1,177 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<div class="modal-body">
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">INFORMATION GENERAL SUR LE PRIX D'ACHAT</h6>
+    <div class="bg-white col-md-12">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span>Reférence </span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="bold">
+                            {{prixAchat?.code}}
+                        </span>
+                    </div>
+                </div>
+                <hr class="my-2">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span>Fournisseur </span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="bold">
+                            {{prixAchat?.fournisseur?.nom}}
+                        </span>
+                    </div>
+                </div>
+                <hr class="my-2">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span>Quantité Minimum </span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="bold">
+                            {{prixAchat?.quantite| number}}
+                        </span>
+                    </div>
+                </div>
+                <hr class="my-2">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span>Tva</span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="bold">
+                            {{prixAchat?.tva}} %
+                        </span>
+                    </div>
+                </div>
+                <hr class="my-2">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span>Tva</span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="bold">
+                            {{prixAchat?.tva}} %
+                        </span>
+                    </div>
+                </div>
+                <hr class="my-2">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span>Prix unitaire: </span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="bold">
+                            {{prixAchat?.prixUnitaire | number}} XOF
+                        </span>
+                    </div>
+                </div>
+                <hr class="my-2">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span>Date demande prix: </span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="bold">
+                            {{prixAchat?.date | date: "d MMMM y" : '' : 'fr-FR'}}
+                        </span>
+                    </div>
+                </div>
+                <hr class="my-2">
+            </div>
+            <div class="col-md-6">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span>Ancien prix : </span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="bold">
+                            {{prixAchat?.ancien | number}} XOF
+                        </span>
+                    </div>
+                </div>
+                <hr class="my-2">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span>Remise : </span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="bold">
+                            {{prixAchat?.remise | number}}
+                        </span>
+                    </div>
+                </div>
+                <hr class="my-2">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span>Delai de livraison : </span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="bold">
+                            {{prixAchat?.delai | number}}
+                        </span>
+                    </div>
+                </div>
+                <hr class="my-2">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span>Unité : </span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="bold">
+                            {{prixAchat?.unite}}
+                        </span>
+                    </div>
+                </div>
+                <hr class="my-2">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span>
+                            Date de création : <br />
+                            Créer par
+                        </span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="bold">
+                            {{prixAchat?.createdAt| date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}<br />
+                            {{prixAchat?.create}}
+                        </span>
+                    </div>
+                </div>
+                <hr class="my-2">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span>
+                            Date de modification : <br />
+                            Modifier par
+                        </span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="bold">
+                            {{prixAchat?.updatedAt| date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}<br />
+                            {{prixAchat?.update}}
+                        </span>
+                    </div>
+                </div>
+                <hr class="my-2">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+  <button (click)="printShowAchat(prixAchat)" placement="auto" tooltip="Imprimer" class="btn btn-warning me-2" type="button">
+    <i class="ri-printer-line"></i> Imprimer
+  </button>
+  <button (click)="onClose()" placement="auto" tooltip="Fermer" class="btn btn-secondary" type="button">
+    <i class="ri-close-circle-line"></i> Fermer
+  </button>
+</div>

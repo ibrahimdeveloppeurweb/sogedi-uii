@@ -1,0 +1,785 @@
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-{{theming.buttons.goBack}} mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                @if(isLoading) {
+                    <div class="text-center">
+                        <span class="spinner-border text-primary avatar-xxs m-auto m-0" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </span>
+                    </div>
+                } @else {
+                    <div class="d-flex justify-content-between align-items-center p-2">
+                        <h5 class="flex-shrink-0 fw-bold text-uppercase m-0">
+                           Groupe de projet : <span class="text-primary fw-bold">{{groupe?.libelle}}</span>
+                        </h5>
+                        <div class="d-flex align-items-center gap-1">
+                            @if(currentTabs !== 'INFOS' && (projets.length > 0 || marches.length > 0)) {
+                                <button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-{{theming.buttons.displayFilter}}" (click)="filterCollapsed = !filterCollapsed">
+                                    <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                                </button>
+                            }
+                            <button type="button" class="btn btn-{{theming.buttons.add}}" (click)="onAdd()">
+                                <i class="ri-add-fill align-bottom"></i> Ajout de documents
+                            </button>
+                            <button type="button" title="Modifier" tooltip="Modifier" (click)="onEdit(groupe)" class="btn btn-icon btn-{{theming.buttons.edit}}">
+                                <i class="ri-edit-line"></i>
+                            </button>
+                            <button type="button" title="Modifier" tooltip="Modifier" (click)="onDelete(groupe)" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                                <i class="ri-delete-bin-6-line"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    @if(currentTabs !== 'INFOS') {
+                        <div [collapse]="filterCollapsed">
+                            <div class="collapse collapse-horizontal show p-0">
+                                <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                                    <div class="border-top border-bottom p-2">
+                                        <div class="row">
+                                            <div class="col-xl-3">
+                                                <label for="code" class="form-label mb-1">Référence </label>
+                                                <input type="text" id="code" formControlName="code" class="form-control" placeholder="Référence">
+                                            </div>
+                                            @if(currentTabs === 'PROJET') {
+                                                <div class="col-xl-3">
+                                                    <label for="text" class="form-label mb-1">Nom du projet </label>
+                                                    <input type="text" id="text" formControlName="text" class="form-control" placeholder="Nom du projet">
+                                                </div>
+                                                <div class="col-xl-3">
+                                                    <label for="numero" class="form-label mb-1">Numéro du projet </label>
+                                                    <input type="text" id="numero" formControlName="numero" class="form-control" placeholder="Numéro du projet">
+                                                </div>
+                                                <div class="col-xl-3">
+                                                    <label for="region" class="form-label mb-1">Région </label>
+                                                    <ng-select id="region" formControlName="region" placeholder="Sélectionnez la région">
+                                                        @for (item of regions; track $index) {
+                                                            <ng-option [value]="item?.key">{{item?.value}}</ng-option>
+                                                        }
+                                                    </ng-select>
+                                                </div>
+                                                <div class="col-xl-3">
+                                                    <label for="departement" class="form-label mb-1">Département </label>
+                                                    <ng-select id="departement" formControlName="departement" placeholder="Sélectionnez le département">
+                                                        @for (item of departements; track $index) {
+                                                            <ng-option [value]="item?.key">{{item?.value}}</ng-option>
+                                                        }
+                                                    </ng-select>
+                                                </div>
+                                                <div class="col-xl-3">
+                                                    <label for="dtz" class="form-label mb-1">Direction territoriale </label>
+                                                    <ng-select id="dtz" formControlName="dtz" placeholder="Sélectionnez la direction territoriale">
+                                                        @for (item of dtzs; track $index) {
+                                                            <ng-option [value]="item?.key">{{item?.value}}</ng-option>
+                                                        }
+                                                    </ng-select>
+                                                </div>
+                                                <div class="col-xl-3">
+                                                    <label for="unite" class="form-label mb-1">Unité de cordination </label>
+                                                    <ng-select id="unite" formControlName="unite" placeholder="Sélectionnez l'unité de cordination">
+                                                        @for (item of unites; track $index) {
+                                                            <ng-option [value]="item?.key">{{item?.value}}</ng-option>
+                                                        }
+                                                    </ng-select>
+                                                </div>
+                                                <div class="col-xl-3">
+                                                    <label for="programme" class="form-label mb-1">Programme </label>
+                                                    <ng-select id="programme" formControlName="programme" placeholder="Sélectionnez le programme">
+                                                        @for (item of programmes; track $index) {
+                                                            <ng-option [value]="item?.key">{{item?.value}}</ng-option>
+                                                        }
+                                                    </ng-select>
+                                                </div>
+                                                <div class="col-xl-3">
+                                                    <label for="bailleur" class="form-label mb-1">Bailleur </label>
+                                                    <ng-select id="bailleur" formControlName="bailleur" placeholder="Sélectionnez le bailleur">
+                                                        @for (item of bailleurs; track $index) {
+                                                            <ng-option [value]="item?.key">{{item?.value}}</ng-option>
+                                                        }
+                                                    </ng-select>
+                                                </div>
+                                            }
+                                            <div class="col-xl-3">
+                                                <label for="dateD" class="form-label mb-1">Date de début </label>
+                                                <input type="date" id="dateD" formControlName="dateD" class="form-control" placeholder="Date de début">
+                                            </div>
+                                            <div class="col-xl-3">
+                                                <label for="dateF" class="form-label mb-1">Date de fin </label>
+                                                <input type="date" id="dateF" formControlName="dateF" class="form-control" placeholder="Date de fin">
+                                            </div>
+                                            <div class="col-xl-3">
+                                                <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                                                <select id="count" formControlName="count" class="form-control">
+                                                    @for (item of counts; track $index) {
+                                                        <option [value]="item.value">{{item?.label}}</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-end gap-2 p-2">
+                                        <button type="button" class="btn btn-{{theming.buttons.resetForm}}" (click)="onResetFilterForm()">
+                                            <i class="ri-brush-line align-bottom"></i> Vider les champs
+                                        </button>
+                                        <button type="submit" class="btn btn-{{theming.buttons.filter}}">
+                                            <i class="ri-filter-line align-bottom"></i> Filtrer
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <tabset class="nav nav-pills nav-primary mb-3" role="tablist" aria-label="Tabs">
+            <tab class="nav-item ">
+                <ng-template tabHeading>
+                    <div class="d-flex gap-1 align-items-center" (click)="onSelectTabs('INFOS')">
+                        <i class="ri-file-list-3-line"></i>
+                        <span>Informations</span>
+                    </div>
+                </ng-template>
+                <div class="tab-pane mt-3 active" id="home-1" role="tab">
+                    <ng-container [ngTemplateOutlet]="INFO"></ng-container>
+                </div>
+            </tab>
+            <tab class="nav-item ">
+                <ng-template tabHeading>
+                    <div class="d-flex gap-1 align-items-center" (click)="onSelectTabs('PROJET')">
+                        <i class="ti ti-road"></i>
+                        <span>Projets</span>
+                        <span class="badge bg-danger rounded-pill">{{groupe?.projets?.length}}</span>
+                    </div>
+                </ng-template>
+                <div class="tab-pane mt-3 active" id="home-1" role="tab">
+                    <ng-container [ngTemplateOutlet]="PROJETS"></ng-container>
+                </div>
+            </tab>
+            <tab class="nav-item ">
+                <ng-template tabHeading>
+                    <div class="d-flex gap-1 align-items-center" (click)="onSelectTabs('MARCHE')">
+                        <i class="ri-list-check-2"></i>
+                        <span>Appels d'offres</span>
+                        <span class="badge bg-danger rounded-pill">{{groupe?.marches?.length}}</span>
+                    </div>
+                </ng-template>
+                <div class="tab-pane mt-3 active" id="home-1" role="tab">
+                    <ng-container [ngTemplateOutlet]="OFFRES"></ng-container>
+                </div>
+            </tab>
+        </tabset>
+    </div>
+</div>
+
+<!-- INFORMATIONS SUR LE GROUPE DE PROJET -->
+<ng-template #INFO>
+    <div class="row">
+        <div class="col-lg">
+            <div class="card card-height-100">
+                <div class="card-header text-center">
+                    <h6 class="m-0">Exécution physique</h6>
+                </div>
+                <div class="card-body p-0">
+                    <apx-chart 
+                        [series]="[groupe?.tauxP ? truncated(groupe?.tauxP) : 0]" 
+                        [chart]="{ type: 'radialBar', height: '200' }" 
+                        [plotOptions]="{radialBar: {
+                            hollow: {size: '70%', margin: 0,},
+                            dataLabels: {name: {show: false}, value: {fontSize: '13px', show: true, offsetY: 5}}
+                        }}" 
+                        [labels]="['Taux']" 
+                        [colors]="[getChartDynamiqColor(groupe?.tauxP)]" 
+                        dir="ltr">
+                    </apx-chart>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg">
+            <div class="card card-height-100">
+                <div class="card-header text-center">
+                    <h6 class="m-0">Consommation de délai</h6>
+                </div>
+                <div class="card-body p-0">
+                    <apx-chart 
+                        [series]="[groupe?.tauxCD ? truncated(groupe?.tauxCD) : 0]" 
+                        [chart]="{ type: 'radialBar', height: '200' }" 
+                        [plotOptions]="{radialBar: {
+                            hollow: {size: '70%', margin: 0,},
+                            dataLabels: {name: {show: false}, value: {fontSize: '13px', show: true, offsetY: 5}}
+                        }}" 
+                        [labels]="['Taux']" 
+                        [colors]="[getChartDynamiqColor(groupe?.tauxCD)]" 
+                        dir="ltr">
+                    </apx-chart>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg">
+            <div class="card card-height-100">
+                <div class="card-header text-center">
+                    <h6 class="m-0">Vitesse d'exécution</h6>
+                </div>
+                <div class="card-body p-0">
+                    <apx-chart 
+                        [series]="[groupe?.tauxVE ? truncated(groupe?.tauxVE) : 0]" 
+                        [chart]="{ type: 'radialBar', height: '200' }" 
+                        [plotOptions]="{radialBar: {
+                            hollow: {size: '70%', margin: 0,},
+                            dataLabels: {name: {show: false}, value: {fontSize: '13px', show: true, offsetY: 5}}
+                        }}" 
+                        [labels]="['Taux']" 
+                        [colors]="[getChartDynamiqColor(groupe?.tauxVE)]" 
+                        dir="ltr">
+                    </apx-chart>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg">
+            <div class="card card-height-100">
+                <div class="card-header text-center">
+                    <h6 class="m-0">Exécution financier</h6>
+                </div>
+                <div class="card-body p-0">
+                    <apx-chart 
+                        [series]="[groupe?.tauxF ? truncated(groupe?.tauxF) : 0]" 
+                        [chart]="{ type: 'radialBar', height: '200' }" 
+                        [plotOptions]="{radialBar: {
+                            hollow: {size: '70%', margin: 0,},
+                            dataLabels: {name: {show: false}, value: {fontSize: '13px', show: true, offsetY: 5}}
+                        }}" 
+                        [labels]="['Taux']" 
+                        [colors]="[getChartDynamiqColor(groupe?.tauxF)]" 
+                        dir="ltr">
+                    </apx-chart>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg">
+            <div class="card card-height-100">
+                <div class="card-header text-center">
+                    <h6 class="m-0">Indicateur de performance</h6>
+                </div>
+                <div class="card-body p-0">
+                    <apx-chart 
+                        [series]="[groupe?.indicateur ? truncated(groupe?.indicateur) : 0]" 
+                        [chart]="{ type: 'radialBar', height: '200' }" 
+                        [plotOptions]="{radialBar: {
+                            hollow: {size: '70%', margin: 0,},
+                            dataLabels: {name: {show: false}, value: {fontSize: '13px', show: true, offsetY: 5}}
+                        }}" 
+                        [labels]="['Taux']" 
+                        [colors]="[getChartDynamiqColor(groupe?.indicateur)]" 
+                        dir="ltr">
+                    </apx-chart>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <accordion class="accordion custom-accordionwithicon accordion-border-box mb-5" id="default-accordion-example">
+        <!-- INFORMATIONS DU GROUPE DE PROJET -->
+        <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+            <h2 accordion-heading class="accordion-header" id="headingOne">
+                <button class="accordion-button" type="button">
+                    <i class="ri-file-text-line me-3"></i> INFORMATIONS DU GROUPE DE PROJET
+                </button>
+            </h2>
+            <div id="collapseOne" class="accordion-collapse collapse show">
+                <div class="accordion-body p-3">
+                    <div class="row">
+                        <div class="col-lg-6 col-12">
+                            <div class="border-bottom py-2">
+                                <span>Numero: </span>
+                                <span class="fw-bold">{{groupe?.code}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Libellé: </span>
+                                <span class="fw-bold">{{groupe?.libelle}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Programme: </span>
+                                <span class="fw-bold">{{groupe?.programme?.libelle}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>PND: </span>
+                                <span class="fw-bold">{{groupe?.pnd?.libelle}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Groupe: </span>
+                                <span class="fw-bold">{{groupe?.groupe?.libelle}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Maître d'ouvrage: </span>
+                                <span class="fw-bold">{{groupe?.maitreO?.libelle}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Coût estimatif global TTC: </span>
+                                <span class="fw-bold">{{groupe?.cout|number}} XOF</span>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 col-12">
+                            @if(groupe?.avenant?.montant) {
+                                <div class="border-bottom py-2">
+                                    <span>Avenant global TTC: </span>
+                                    <span class="fw-bold">{{groupe?.avenant?.montant}} XOF</span>
+                                </div>
+                            }
+                            <div class="border-bottom py-2">
+                                <span>Date début: </span>
+                                <span class="fw-bold">{{groupe?.dateD|date: "d MMMM y" : '' : 'fr-FR'}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Date fin: </span>
+                                <span class="fw-bold">{{groupe?.dateF|date: "d MMMM y" : '' : 'fr-FR'}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Date de création: </span>
+                                <span class="fw-bold">{{groupe?.createdAt|date: "d MMMM y h:m:s" : '' : 'fr-FR'}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Créer par: </span>
+                                <span class="fw-bold">{{groupe?.create}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Année de fin: </span>
+                                <span class="fw-bold">{{groupe?.updatedAt|date: "d MMMM y h:m:s" : '' : 'fr-FR'}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Modifier par: </span>
+                                <span class="fw-bold">{{groupe?.update}}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">Membre du groupe de projets</h6>
+
+                    @if(groupe?.membres && groupe?.membres.length > 0) {
+                        <div class="table-responsive m-0">
+                            <div class="table-responsive m-0">
+                                <table class="table text-nowrap m-0">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th>Nom et prénom</th>
+                                            <th>Fonction</th>
+                                            <th>Contact</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (item of groupe?.membres; track $index) {
+                                            <tr>
+                                                <td>{{item?.agent?.nom}}</td>
+                                                <td>{{item?.agent?.fonction}}</td>
+                                                <td>{{item?.agent?.contact}}</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    } @else {
+                        <app-no-data></app-no-data>
+                    }
+
+                    @if(financement) {
+                        <div class="text-center my-4">
+                            <div class="form-divider position-relative">
+                                <h5 class="fs-sm title rounded-3 text-uppercase text-primary border">Accord de financement</h5>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="row">
+                                <div class="col-lg-6 col-12">
+                                    <div class="border-bottom py-2">
+                                        <span>Numero: </span>
+                                        <span class="fw-bold">{{financement?.numero}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Libellé: </span>
+                                        <span class="fw-bold">{{financement?.libelle}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Objectif du projet: </span>
+                                        <span class="fw-bold">{{financement?.objectif}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Model AMI: </span>
+                                        <span class="fw-bold">{{financement?.ami ? financement?.ami : 'n/a'}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Model MOD: </span>
+                                        <span class="fw-bold">{{financement?.mod ? financement?.mod : 'n/a'}}</span>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 col-12">
+                                    <div class="border-bottom py-2">
+                                        <span>Prestation MOD: </span>
+                                        <span class="fw-bold">
+                                            @for (item of financement?.prestations; track $index) {
+                                              {{item?.libelle}}  
+                                            }
+                                        </span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Date de signature: </span>
+                                        <span class="fw-bold">{{financement?.date | date: "d MMMM y hh:mm:ss":"":"fr-FR" }}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Montant: </span>
+                                        <span class="fw-bold">{{financement?.montant|number}} XOF</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Dévise: </span>
+                                        <span class="fw-bold">{{financement?.devise}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span>Valeur convertie par dévise: </span>
+                                        <span class="fw-bold">
+                                            {{ financement?.valeur | number }} 
+                                            {{ financement?.devise === "DOLLARS" ? "$" : financement?.devise === "EURO" ? "€" : "XOF"}}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @if(groupe?.folder && groupe?.folder?.files.length > 0) {
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">Documents joints</h6>
+
+                        <div class="row">
+                            @if(groupe?.file) {
+                                <div class="col-sm-6 col-xl-2">
+                                    <app-doc-tile [file]="groupe?.file" [viewType]="'card'"></app-doc-tile>
+                                </div>
+                            }
+                            @for (item of groupe?.folder?.files; track $index) {
+                                <div class="col-sm-6 col-xl-2">
+                                    <app-doc-tile [file]="item" [viewType]="'card'"></app-doc-tile>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </accordion-group>
+
+        <!-- CONVENTION MOD -->
+        <!-- <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+            <h2 accordion-heading class="accordion-header" id="headingTwo">
+                <button class="accordion-button" type="button">
+                    <i class="ri-file-text-line me-3"></i> CONVENTION MOD
+                </button>
+            </h2>
+            <div id="collapseTwo" class="accordion-collapse collapse show">
+                <div class="accordion-body p-3">
+                    <div>
+                        <div class="text-center mb-4">
+                            <div class="form-divider position-relative">
+                                <h5 class="fs-sm title rounded-3 text-uppercase text-primary border">Detail du titulaire</h5>
+                            </div>
+                        </div>
+    
+                        <div class="row">
+                            <div class="col-lg-6 col-12">
+                                <div class="border-bottom py-2">
+                                    <span>Nom: </span>
+                                    <span class="fw-bold">{{convention?.titulaire?.nom ? convention?.titulaire?.nom : 'n/a'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Ville: </span>
+                                    <span class="fw-bold">{{convention?.titulaire?.ville ? convention?.titulaire?.ville : 'n/a'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Commune: </span>
+                                    <span class="fw-bold">{{convention?.titulaire?.commune ? convention?.titulaire?.commune : 'n/a'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Quartier: </span>
+                                    <span class="fw-bold">{{convention?.titulaire?.quartier ? convention?.titulaire?.quartier : 'n/a'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Batiment: </span>
+                                    <span class="fw-bold">{{convention?.titulaire?.batiment ? convention?.titulaire?.batiment : 'n/a'}}</span>
+                                </div>
+                            </div>
+                            <div class="col-lg-6 col-12">
+                                <div class="border-bottom py-2">
+                                    <span>Registre de commerce et du credit mobiler: </span>
+                                    <span class="fw-bold">{{convention?.titulaire?.nrc ? convention?.titulaire?.nrc : 'n/a'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Forme juridique: </span>
+                                    <span class="fw-bold">{{convention?.titulaire?.formeJuridique ? convention?.titulaire?.formeJuridique : 'n/a'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Compte comptable: </span>
+                                    <span class="fw-bold">{{convention?.titulaire?.compteComptable ? convention?.titulaire?.compteComptable : 'n/a'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Banque: </span>
+                                    <span class="fw-bold">{{convention?.titulaire?.banque ? convention?.titulaire?.banque : 'n/a'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Compte bancaire: </span>
+                                    <span class="fw-bold">{{convention?.titulaire?.compteBancaire ? convention?.titulaire?.compteBancaire : 'n/a'}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-center my-4">
+                            <div class="form-divider position-relative">
+                                <h5 class="fs-sm title rounded-3 text-uppercase text-primary border">Montant de la convention</h5>
+                            </div>
+                        </div>
+                        <div class="table-responsive m-0">
+                            <table class="table table-stripped table-bordered m-0">
+                                <tbody>
+                                    <tr class="bg-light">
+                                        <td colspan="4">
+                                            <div class="d-flex">
+                                                <div class="m-0">Montant de la convention en XOF: </div>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div class="ms-3">
+                                                        <span>HT</span>= <span class="bold text-warning">{{groupe?.convention?.montantHt | number}}</span>
+                                                    </div>
+                                                    <div class="ms-3">
+                                                        <span>TVA</span>= <span class="bold text-warning">{{groupe?.convention?.montantTva | number}}</span>
+                                                    </div>
+                                                    <div class="ms-3">
+                                                        <span>TTC</span>= <span class="bold text-warning">{{groupe?.convention?.montantTtc | number}}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4">Cautionnement definitif: <span class="fw-bold ml-3">{{groupe?.convention?.cautionnement}}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4">Imputation budgetaire: <span class="fw-bold ml-3 text-warning">{{groupe?.convention?.imputation | number}}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Source de financement</td>
+                                        <td>TRESOR</td>
+                                        <td>DONS</td>
+                                        <td>EMPRUNTS</td>
+                                    </tr>
+                                    <tr>
+                                        <td>XOF</td>
+                                        <td class="fw-bold">{{ groupe?.convention?.montantTva | number }}</td>
+                                        <td class="fw-bold">{{ groupe?.convention?.montantDons | number }}</td>
+                                        <td class="fw-bold">{{ groupe?.convention?.montantEmprunt | number }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-center my-4">
+                            <div class="form-divider position-relative">
+                                <h5 class="fs-sm title rounded-3 text-uppercase text-primary border">Source de financement</h5>
+                            </div>
+                        </div>
+                        <div class="table-responsive m-0">
+                            <table class="table table-stripped table-bordered m-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Bailleur</th>
+                                        <th>Emprunt</th>
+                                        <th>Dons</th>
+                                        <th>TVA</th>
+                                        <th>Montant TVA</th>
+                                        <th>Financeur TVA</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of financement?.options">
+                                        <td class="fw-bold">{{ item?.bailleur?.nom }}</td>
+                                        <td class="fw-bold text-warning">{{ item?.emprunts | number }}</td>
+                                        <td class="fw-bold text-warning">{{ item?.dons | number }}</td>
+                                        <td class="fw-bold">{{ item?.tva }}</td>
+                                        <td class="fw-bold text-warning">{{ item?.montantTva | number }}</td>
+                                        <td class="fw-bold">{{ item?.paimentTva }}</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                <tr>
+                                    <th class="bold">TOTAL</th>
+                                    <th class="bold text-primary">{{ dons | number }}</th>
+                                    <th class="bold text-primary">{{ emprunts | number }}</th>
+                                    <th></th>
+                                    <th class="bold text-primary">{{ montantTva | number }}</th>
+                                    <th></th>
+                                </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-center my-4">
+                            <div class="form-divider position-relative">
+                                <h5 class="fs-sm title rounded-3 text-uppercase text-primary border">Engagement couvrant les années du projet</h5>
+                            </div>
+                        </div>
+                        <div class="table-responsive m-0">
+                            <table class="table table-stripped table-bordered m-0">
+                                <tbody>
+                                    <tr>
+                                        <th>Engagement couvrant les périodes suivantes:</th>
+                                        <th>Sur TRESOR</th>
+                                        <th>Sur DONS</th>
+                                        <th>Sur EMPRUNTS</th>
+                                    </tr>
+                                    <tr>
+                                        <th>Ordonnancement prévu sur CP Année Courante 2022</th>
+                                        <th class="bold text-warning">{{ 0 | number }}</th>
+                                        <th class="bold text-warning">{{ 0 | number }}</th>
+                                        <th class="bold text-warning">{{ 0 | number }}</th>
+                                    </tr>
+                                    <tr *ngFor="let item of groupe?.convention?.options">
+                                        <td class="bold">{{ item?.libelle }}</td>
+                                        <td class="bold text-warning">{{ item?.engagementTresor | number }}</td>
+                                        <td class="bold text-warning">{{ item?.dons | number }}</td>
+                                        <td class="bold text-warning">{{ item?.emprunt | number }}</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th class="bold">TOTAL</th>
+                                        <th class="bold text-primary">{{ groupe?.convention?.montantTtc | number }}</th>
+                                        <th class="bold text-primary">{{ groupe?.convention?.montantDons | number }}</th>
+                                        <th class="bold text-primary">{{ groupe?.convention?.montantEmprunt | number }}</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    @if(convention?.folder) {
+                        <div>
+                            <div class="text-center my-4">
+                                <div class="form-divider position-relative">
+                                    <h5 class="fs-sm title rounded-3 text-uppercase text-primary border">Document joint</h5>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                @for (item of convention?.folder?.files; track $index) {
+                                    <div class="col-sm-6 col-xl-2">
+                                        <a href="javascript:void(0)" (click)="onViewFile(item)" class="card card-height-100 text-center rounded border border-dashed shadow">
+                                            <div class="text-center">
+                                                <img class="card-img-top img-fluid w-50 mt-3" [src]="getFileIcon(item)" alt="Card image cap">
+                                            </div>
+                                            <div class="card-body p-3">
+                                                <h4 class="card-title mb-2">{{item?.name}}</h4>
+                                                <p class="card-text m-0">Créer le: {{item.createdAt|date}}</p>
+                                                <p class="card-text m-0">Modifier le: {{item.updatedAt|date}}</p>
+                                            </div>
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </accordion-group> -->
+    </accordion>
+</ng-template>
+
+<!-- LISTE DES PROJETS -->
+<ng-template #PROJETS>
+    <app-projet-list [projets]="projets" [isChild]="true" [parent]="'GROUPE_PROJET'"></app-projet-list>
+</ng-template>
+
+<!-- LISTE DES APPELS D'OFFRES -->
+<ng-template #OFFRES>
+    <div>
+        @if (marches && marches.length > 0) {
+            <div class="card bg-white">
+                <div class="card-body p-2">
+                    <dx-data-grid
+                        keyExpr="id"
+                        [width]="'100%'"
+                        id="gridContainer"
+                        [showBorders]="true"
+                        [dataSource]="marches"
+                        [allowColumnReordering]="true"
+                        [columnAutoWidth]="true"
+                        [rowAlternationEnabled]="true">
+        
+                        <!-- Autres configurations de DataGrid -->
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager
+                            [visible]="true"
+                            [displayMode]="'full'"
+                            [showPageSizeSelector]="true"
+                            [showInfo]="true"
+                            [showNavigationButtons]="true"
+                            [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+                        
+                        <!-- Equivalence Thead -->
+                        <dxi-column dataField="numero" caption="Numero" cellTemplate="numero_template"></dxi-column>
+                        <dxi-column dataField="autorite" caption="Autorité" cellTemplate="autorite_template"></dxi-column>
+                        <dxi-column dataField="titre" caption="Titre" cellTemplate="titre_template"></dxi-column>
+                        <dxi-column dataField="montantDao" caption="Montant DAO HT" cellTemplate="montantDao_template"></dxi-column>
+                        <dxi-column dataField="mode" caption="Mode de passation" cellTemplate="mode_template"></dxi-column>
+                        <dxi-column dataField="phase" caption="Phase" cellTemplate="phase_template"></dxi-column>
+                        <dxi-column dataField="etat" caption="Etat" cellTemplate="etat_template"></dxi-column>
+                        <dxi-column dataField="dateC" caption="Date clôture" cellTemplate="dateC_template"></dxi-column>
+                        <dxi-column dataField="heureC" caption="Heure clôture" cellTemplate="heureC_template"></dxi-column>
+                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+        
+                        <!-- Equivalence Tbody -->
+                        <div *dxTemplate="let cell of 'numero_template'">{{cell?.data?.code}}</div>
+                        <div *dxTemplate="let cell of 'autorite_template'">{{cell?.data?.autorite?.libelle}}</div>
+                        <div *dxTemplate="let cell of 'titre_template'">
+                            <a href="javascript:void(0)" class="fw-semibold" (click)="onShow('MARCHE', cell.data)">{{cell?.data?.titre}}</a>
+                        </div>
+                        <div *dxTemplate="let cell of 'montantDao_template'">{{cell?.data?.montant|number}} XOF</div>
+                        <div *dxTemplate="let cell of 'mode_template'">
+                            <span class="badge bg-secondary">{{cell?.data?.mode}}</span>
+                        </div>
+                        <div *dxTemplate="let cell of 'phase_template'">
+                            <span class="badge bg-{{getMarchePhaseColor(cell?.data?.phase)}}">{{cell?.data?.phase}}</span>
+                        </div>
+                        <div *dxTemplate="let cell of 'etat_template'">
+                            <span class="badge bg-{{cell?.data?.etat === 'VALIDE' ? 'success' : cell?.data?.etat === 'BROUILLON' ? 'danger' : 'dark'}}">{{cell?.data?.etat}}</span>
+                        </div>
+                        <div *dxTemplate="let cell of 'dateC_template'">{{cell?.data?.dateC|date: "dd/MM/yyyy"}}</div>
+                        <div *dxTemplate="let cell of 'heureC_template'">{{cell?.data?.heureC|date: "H:mm:ss ":"":"fr-FR"}}</div>
+                        <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" title="Détails" tooltip="Détails" (click)="onShow('MARCHE', cell.data)" class="btn btn-sm btn-icon btn-subtle-info">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </dx-data-grid>
+                </div>
+            </div>
+        } @else {
+            <app-no-data></app-no-data>
+        }
+    </div>
+</ng-template>

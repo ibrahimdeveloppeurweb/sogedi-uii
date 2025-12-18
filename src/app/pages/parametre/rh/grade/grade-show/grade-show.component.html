@@ -1,0 +1,38 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal"  (click)="modale.close('ferme')">
+    </button>
+</div>
+
+  <div class="modal-body">
+    <div class="d-flex">
+      <!-- COL MILLIEU -->
+      <div class="flex-fill">
+        <p><span class="title-show bold">Libellé: </span> {{ grade?.libelle }}</p>
+        <p>
+          <span class="title-show bold">Crée le: </span>
+          <span class="title-result-show">{{grade?.createdAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</span>
+          <span class="title-show bold ml-5">Par: </span>
+          <span class="title-result-show">{{ grade?.create }}</span>
+        </p>
+        <p>
+          <span class="title-show bold">Modifié le: </span>
+          <span class="title-result-show">{{ grade?.updatedAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</span>
+          <span class="title-show bold ml-5">Par: </span>
+          <span class="title-result-show">{{grade?.update }}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+  <hr class="m-0">
+  <div class=" text-center p-3">
+    <button (click)="modale.close('ferme')" type="button" class="btn btn-secondary" data-dismiss="modal">
+      <i class="ion-md-close-circle"></i> Fermer
+    </button>
+    <button (click)="edit(grade)" class="btn btn-primary mx-2">
+      <i class="fas fa-pen"></i> Modifier
+    </button>
+    <button (click)="printer(grade)" class="btn btn-warning">
+      <i class="ion-md-print"></i> Imprimer
+    </button>
+  </div>

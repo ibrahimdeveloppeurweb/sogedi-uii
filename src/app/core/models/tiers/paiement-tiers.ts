@@ -1,0 +1,17 @@
+export interface PaiementTiers {
+  uuid?: string,
+  id?: number,
+  code?: string,
+  libelle?: string,
+  mode?: string,
+  description?: string,
+  datePaiement?: string,
+  montant?: number,
+  etat?: string,
+  facture?: any,
+  tiers?: any,
+  createdAt?: string,
+  updatedAt?: string,
+  create?: string,
+  update?: string,
+}

@@ -1,0 +1,67 @@
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+    </div>
+</div>
+
+<div *ngIf="demande?.etat === 'ATTENTE'" class="row">
+  <div class="col-12">
+    <div class="card bg-white shadow">
+      <div class="card-body p-0">
+        <div class="d-flex justify-content-between align-items-center p-3">
+          <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">
+            REMPLISSAGE DU BORDERAUX DE LA DEMANDE {{demande.libelle}}
+          </h5>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="demande?.etat === 'TRANSMIS'" class="row">
+  <div class="col-12">
+    <div class="card bg-white shadow">
+      <div class="card-body p-0">
+        <div class="d-flex justify-content-between align-items-center p-3">
+          <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">
+            AFFICHAGE DU BORDERAUX DE LA DEMANDE {{demande.libelle}}
+          </h5>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="container-fluid">
+    <!-- <div class="d-flex {{origin === 'VALIDATION' ?  'justify-content-between' : 'justify-content-end'}} my-3"> -->
+    <div class="d-flex justify-content-between my-3">
+        <div class="d-flex justify-content-start">
+          <div *ngIf="demande?.etat === 'ATTENTE'" class="d-flex align-items-center">
+            <button tooltip="Soumettre la demande de cotation en validation" class="btn btn-primary" type="button" (click)="validationCotation()">
+              <i class="ri-send-plane-fill"></i> Soumettre
+            </button>
+          </div>
+          <div *ngIf="origin === 'VALIDATION' && (demande?.etat === 'ATTENTE' && demande?.etat === 'EN COURS' && demande?.etat === 'REVISION')" class="d-flex align-projets-center">
+            <button tooltip="Valider la demande de cotation" class="btn btn-success" type="button" (click)="soumettre()">
+              <i class="fas fa-check"></i> Valider
+            </button>
+          </div>
+
+          <div *ngIf="demande?.etat === 'VALIDE'" class="d-flex align-projets-center">
+            <button tooltip="Transmettre la demande de cotation aux tiers" class="btn btn-warning" type="button" (click)="emettre()">
+              <i class="fas fa-check"></i> Transmettre
+            </button>
+          </div>
+        </div>
+    </div>
+    <!-- <button (click)="back()" class="btn bg-mtn-white text-primary" type="button">
+      <i class="fas fa-arrow-left color-icon mr-1 p-2"></i><span style="font-size: 20px; color: #28629F;">Retour</span>
+    </button> -->
+</div>
+<hr class="border-1">
+
+
+<app-dx-gnatt-ressource [type]="type"></app-dx-gnatt-ressource>

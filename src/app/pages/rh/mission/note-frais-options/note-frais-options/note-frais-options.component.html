@@ -1,0 +1,77 @@
+
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+<form autocomplete="off" [formGroup]="form">
+  <div class="modal-body">
+        <div class="py-2 px-3 d-flex justify-content-end">
+            <button (click)="onAdd()" class="btn btn-info mr-2" type="button">
+                <i class="fas fa-add mr-1"></i>Ajouter
+            </button>
+        </div>
+        <div formArrayName="options">
+            <div class="row">
+                <div class="col-md-3 mb-2"><label for="designation">Destinataire</label></div>
+                <div class="col-md-3 mb-2"><label for="designation">Désignation</label></div>
+                <div class="col mb-2"><label for="quantite">Quantité</label> </div>
+                <div class="col mb-2"><label for="prix">Prix unitaire</label></div>
+                <div class="col mb-2"><label for="total">Total</label></div>
+                <div class="col-md-1 mb-2"></div>
+            </div>
+            <div class="row" *ngFor="let props of options.controls; let i=index" [formGroupName]="i">
+                <div class="col-md-3 mb-1">
+                  <select class="form-control" id="participant{{i}}" formControlName="participant">
+                    <option *ngFor="let item of participants" [ngValue]="item.uuid">{{item?.nom}}</option>
+                  </select>
+                </div>
+                <div class="col-md-3 mb-1">
+                    <input type="text" class="form-control" id="libelle{{i}}" formControlName="libelle" placeholder="Désignation">
+                </div>
+                <div class="col mb-1">
+                    <input type="number" class="form-control" (change)="onCalculSupplementaire()" id="qte{{i}}" formControlName="qte" placeholder="Quantité">
+                </div>
+                <div class="col mb-1">
+                    <input type="number" class="form-control" (change)="onCalculSupplementaire()" id="prix{{i}}" formControlName="prix" placeholder="Prix unitaire">
+                </div>
+                <div class="col mb-1">
+                    <input type="number" class="form-control" (change)="onCalculSupplementaire()" id="total{{i}}" formControlName="total" placeholder="Total" readonly>
+                </div>
+                <div class="col-md-1 text-right">
+                    <button (click)="onDelete(i)"   placement="auto"  class="btn btn-icon d-40 p-0 btn-pill btn-danger" type="button">
+                        <span class="   "><i class="ri-delete-bin-6-line"></i></span>
+                    </button>
+                   
+                </div>
+            </div>
+        </div>
+        <div class="border rounded p-2 mt-3">
+            <div class="d-flex justify-content-between align-items-center rounded-sm p-2 bg-light">
+                <h3 class="m-0">TOTAL :</h3>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="bold text-success"><h3 class="m-0">{{totalSupplementaire}}</h3></div>
+                    <div class="text-muted ml-3"><h3 class="m-0">XOF</h3></div>
+                </div>
+            </div>
+        </div>
+    </div>
+<hr class="my-3" />
+  <div class="d-flex justify-content-between align-items-center modal-footer">
+    <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+        <i class="ri-close-circle-line"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+        <i class="ri-brush-line"></i> Vider
+      </button>
+      <button (click)="onConfirm()" type="submit" class="btn btn-primary m-1">
+        <i class="ri-save-line"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+
+</form>
+
+

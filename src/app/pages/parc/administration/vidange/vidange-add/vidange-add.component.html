@@ -1,0 +1,155 @@
+<div class="modal-header p-3 bg-info-subtle">
+  <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+  <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onSubmit()" autocomplete="off" novalidate>
+  <div class="modal-body">
+    <div class="col-md-12 text-center mb-1">
+      <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+        INFORMATIONS SUR LE VIDANGE
+      </h6>
+    </div>
+    <div class="row">
+      <div class="col-md-3">
+        <label for="carte">Véhicule <span class="asterix">*</span></label>
+        <app-entity-finder 
+          [class]="'Vehicule'" 
+          [namespace]="'Parc'" 
+          [groups]="['vehicule']" 
+          [required]="true"
+          (uuid)="setImmatriculationUuid($event)" [selected]="vehiculeSelected">
+        </app-entity-finder>
+      </div>
+      <div class="col-md-3">
+          <label for="facture">Facture de la vidange</label>
+          <app-entity-finder 
+            [class]="'FactureParc'" 
+            [namespace]="'Sapmod'" 
+            [groups]="['facture']" 
+            [required]="false"
+            [params]="[{ type: [{ type: 'VIDANGE' }] }]" 
+            (uuid)="setFactureUuid($event)" 
+            [selected]="factureSelected">
+          </app-entity-finder>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="numero">N° de la vidange: <span class="asterix mr-2">*</span></label>
+          <input  [readOnly]="edit" type="text" class="form-control" id="numero" formControlName="numero"
+          [ngClass]="{ 'is-invalid': submit && f['numero'].errors, 'is-valid': submit && f['numero'].valid }" placeholder="N° de la numero">
+          <div class="invalid-feedback" *ngIf="submit && f['numero'].errors">
+            <div *ngIf="f['numero'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+         <div class="position-relative form-group">
+          <label for="date">Date de la vidange: <span class="asterix mr-2">*</span></label>
+          <input [readOnly]="f['etat'].value === 'ACTIF'" type="date" class="form-control" id="date" formControlName="date"
+            [class.is-invalid]="submit && f['date'].errors"
+            [class.is-valid]="submit && f['date'].valid">
+          <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+            <div *ngIf="f['date'].errors?.['required']">{{validation['required']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="dateD">Date de début de la vidange: <span class="asterix mr-2">*</span></label>
+          <input type="date" class="form-control" id="dateD" [min]="f['date'].value | date:'yyyy-MM-dd'" formControlName="dateD"
+            placeholder="Date debut de la vidange"
+            [class.is-invalid]="submit && f['dateD'].errors"
+            [class.is-valid]="submit && f['dateD'].valid">
+          <div class="invalid-feedback" *ngIf="submit && f['dateD'].errors">
+            <div *ngIf="f['dateD'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="dateRen">Date de renouvellement: <span class="mr-2"></span></label>
+          <input [readonly]="f['etat'].value === 'ACTIF' || !f['date'].value" type="date" class="form-control" id="dateRen"
+            formControlName="dateRen" placeholder="Date renouvellement" [min]="f['dateD'].value | date:'yyyy-MM-dd'">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="kmDebut">Kilométrage actuel: <span class="asterix mr-2">*</span></label>
+          <input [readonly]="f['etat'].value === 'ACTIF'" type="number" class="form-control" id="kmDebut" formControlName="kmDebut" min="0"
+            placeholder="Kilométrage actuel"
+            [class.is-invalid]="submit && f['kmDebut'].errors"
+            [class.is-valid]="submit && f['kmDebut'].valid">
+          <div class="invalid-feedback" *ngIf="submit && f['kmDebut'].errors">
+            <div *ngIf="f['kmDebut'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="kmFin">Kilométrage prochain: <span class="asterix mr-2">*</span></label>
+          <input [readonly]="f['etat'].value === 'ACTIF'" type="number" class="form-control" id="kmFin" formControlName="kmFin" min="0"
+            placeholder="Kilométrage prochain"
+            [class.is-invalid]="submit && f['kmFin'].errors"
+            [class.is-valid]="submit && f['kmFin'].valid">
+          <div class="invalid-feedback" *ngIf="submit && f['kmFin'].errors">
+            <div *ngIf="f['kmFin'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="etat">Activer la vidange: <span class="asterix mr-2">*</span></label>
+          <select class="form-control" id="etat" formControlName="etat"
+            [class.is-invalid]="submit && f['etat'].errors"
+            [class.is-valid]="submit && f['etat'].valid">
+            <option value="ACTIF">Activé</option>
+            <option value="INACTIF">Désactivé</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="submit && f['etat'].errors">
+            <div *ngIf="f['etat'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="description">Description: <span class="mr-2"></span></label>
+          <textarea cdkTextareaAutosize rows="2" class="form-control" id="description" formControlName="description"></textarea>
+        </div>
+      </div>
+    </div>
+    <br>
+    <accordion class="accordion" id="accordionFlushExample">
+      <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+          <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+              <button class="accordion-button" type="button">Documents joints</button>
+          </h2>
+          <div id="flush-collapseOne" class="accordion-collapse collapse show">
+              <div class="accordion-body p-2">
+                  @if(!isLoading) {
+                      <div class="col-12">
+                          <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                      </div>
+                  }
+              </div>
+          </div>
+      </accordion-group>
+    </accordion>
+  </div>
+  <hr class="m-0">
+  <div class="d-flex justify-content-between align-items-center p-3">
+    <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+    <div>
+      <button (click)="close()" type="button" class="btn btn-secondary m-1" data-bs-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button type="submit" class="btn btn-subtle-primary m-1" [disabled]="loading">
+        @if (!loading) {<i class="ri-save-3-line"></i>}
+        @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+        <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+      </button>
+    </div>
+  </div>
+</form>

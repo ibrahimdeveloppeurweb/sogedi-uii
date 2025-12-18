@@ -1,0 +1,256 @@
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-{{theming.buttons.goBack}} mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+
+        <div class="card bg-white shadow">
+            <div class="card-header d-flex align-items-center border-bottom gap-2 p-3">
+                <h6 class="card-title text-uppercase m-0">{{title}}</h6>
+            </div>
+            <div class="card-body p-3">
+                @if(isLoading) {
+                    <div class="text-center">
+                        <span class="spinner-border text-primary avatar-xxs m-auto m-0" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </span>
+                    </div>
+                }
+                <form [formGroup]="form" (ngSubmit)="onConfirm()">
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label for="libelle" class="form-label mb-1">Nom du groupe de projet <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="libelle" formControlName="libelle" [ngClass]="{ 'is-invalid': submitted && f['libelle'].errors }" placeholder="Nom du groupe de projet" />
+                            @if(submitted && f['libelle'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['libelle'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label for="programme" class="form-label mb-1">Programme projet <span class="text-danger">*</span></label>
+                              <ng-select (change)="setProgrammeUuid($event)" class="bg-transparent" id="programme" formControlName="programme">
+                                @for (item of programmes; track $index) {
+                                    <ng-option [value]="item?.uuid">{{ item?.libelle }}</ng-option>
+                                }
+                            </ng-select>
+                           
+                            @if(submitted && f['programme'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['programme'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label for="liaisonPnd" class="form-label mb-1">Lié à un PND <span class="text-danger">*</span></label>
+                            <select id="liaisonPnd" formControlName="liaisonPnd" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['liaisonPnd'].errors }" (change)="onSelectIsPnd($event)">
+                                @for (item of boolResponse; track $index) {
+                                    <option [value]="item?.value">{{item?.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['liaisonPnd'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['liaisonPnd'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        @if (f['liaisonPnd']?.value === 'OUI') {
+                            <div class="col-md-3 mb-2">
+                                <label for="pnd" class="form-label mb-1">PND <span class="text-danger">*</span></label>
+                                  <ng-select (change)="setPndUuid($event)" class="bg-transparent" id="pnd" formControlName="pnd">
+                                        @for (item of pnds; track $index) {
+                                            <ng-option [value]="item?.uuid">{{ item?.libelle }}</ng-option>
+                                          }
+                                    </ng-select>
+                              
+                                @if(submitted && f['pnd'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['pnd'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        <div class="col-md-3 mb-2">
+                            <label for="maitreO" class="form-label mb-1">Maître d'ouvrage <span class="text-danger">*</span></label>
+                            <ng-select (change)="setMaitreOuvrageUuid($event)" class="bg-transparent" id="maitreO" formControlName="maitreO">
+                                        @for (item of ministeres; track $index) {
+                                            <ng-option [value]="item?.uuid">{{ item?.libelle }}</ng-option>
+                                          }
+                             </ng-select>
+                           
+                            @if(submitted && f['maitreO'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['maitreO'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-{{f['liaisonPnd']?.value === 'NON' ? 6 : 3}} mb-2">
+                            <label for="groupe" class="form-label mb-1">Groupe (Sogedi, Unité de coordination, ...) <span class="text-danger">*</span></label>
+                             <ng-select (change)="setGroupeUuid($event)" class="bg-transparent" id="groupe" formControlName="groupe">
+                                        @for (item of groupes; track $index) {
+                                            <ng-option [value]="item?.uuid">{{ item?.libelle }}</ng-option>
+                                          }
+                             </ng-select>
+                            
+                            @if(submitted && f['groupe'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['groupe'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="dateD" class="form-label mb-1">Date de début <span class="text-danger">*</span></label>
+                            <input 
+                                type="date" 
+                                class="form-control" 
+                                id="dateD" 
+                                formControlName="dateD" 
+                                [ngClass]="{ 'is-invalid': submitted && f['dateD'].errors }" 
+                                placeholder="Date de début"
+                                (ngModelChange)="onSelectDate()"
+                            />
+                            @if(submitted && f['dateD'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['dateD'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="dateF" class="form-label mb-1">Date de fin <span class="text-danger">*</span></label>
+                            <input 
+                                id="dateF" 
+                                type="date" 
+                                class="form-control" 
+                                formControlName="dateF"
+                                placeholder="Date de fin"
+                                [ngClass]="{ 'is-invalid': submitted && f['dateF'].errors }" 
+                                (ngModelChange)="onSelectDate()"
+                            />
+                            @if(submitted && f['dateF'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['dateF'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label for="cout" class="form-label mb-1">Coût estimatif global <span class="text-danger">*</span></label>
+                            <input type="text" [mask]="'separator'" class="form-control" id="cout" formControlName="cout" [ngClass]="{ 'is-invalid': submitted && f['cout'].errors }" placeholder="Coût estimatif global" />
+                            @if(submitted && f['cout'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['cout'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div>
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">Membre du groupe de projets</h6>
+                        @if (membres.length > 0) {
+                            <div formArrayName="membres">
+                                <div class="row mb-2">
+                                    <div class="col-md-1">
+                                        <label for="numero" class="form-label mb-1">N°</label>
+                                    </div>
+                                    <div class="col">
+                                        <label for="agent" class="form-label mb-1">Nom et prénom(s) </label>
+                                    </div>
+                                    <div class="col">
+                                        <label for="fonction" class="form-label mb-1">Fonction </label>
+                                    </div>
+                                    <div class="col">
+                                        <label for="contact" class="form-label mb-1">Contact </label>
+                                    </div>
+                                    <div class="col-md-1"></div>
+                                </div>
+                                <div *ngFor="let item of membres.controls; let i = index" [formGroupName]="i" class="row">
+                                    <div class="col-md-1 mb-2">
+                                        <input type="text" class="form-control p-2 text-center" [value]="i + 1" disabled placeholder="1">
+                                    </div>
+                                    <div class="col mb-2">
+                                        <ng-select id="agent" formControlName="agent" placeholder="Nom et prénom(s)" (change)="onSelectAgent($event, item)">
+                                            @for (agent of agents; track $index) {
+                                                <ng-option [value]="agent?.uuid" [disabled]="isAgentAlreadySelected(agent?.uuid) && item.get('agent').value !== agent?.uuid">{{agent?.title}}</ng-option>
+                                            }
+                                        </ng-select>
+                                    </div>
+                                    <div class="col mb-2">
+                                        <input type="text" id="fonctionName" formControlName="fonctionName" class="form-control" placeholder="Fonction" readonly>
+                                    </div>
+                                    <div class="col mb-2">
+                                        <input type="text" id="contact" formControlName="contact" class="form-control" placeholder="Contact" readonly>
+                                    </div>
+                                    <div class="col-md-1 mb-2 text-end">
+                                        <button type="button" title="Supprimer" tooltip="Supprimer" (click)="onDeleteMenbre(i)" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                                            <i class="ri-delete-bin-6-line"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        <div class="text-end border-top py-2">
+                            <button type="button" class="btn btn-{{theming.buttons.add}}" (click)="addMembres()">
+                                <i class="ion-md-add-circle"></i> Ajouter un mambre
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">Documents joints</h6>
+                        <accordion class="accordion" id="accordionFlushExample">
+                            <accordion-group class="accordion-item" [isOpen]="true">
+                                <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                                    <button class="accordion-button" type="button">Documents joints</button>
+                                </h2>
+                                <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                                    <div class="accordion-body p-2">
+                                        @if(!isLoading) {
+                                            <div class="row">
+                                                <div class="col-3">
+                                                    <app-file-upload [file]="file" [inFile]="inFile"></app-file-upload>
+                                                </div>
+                                                <div class="col-9">
+                                                    <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </accordion-group>
+                        </accordion>
+                    </div>
+
+                    <div class="text-end mt-3">
+                        <button type="button" class="btn btn-{{theming.buttons.goBack}}" [disabled]="loading" data-bs-dismiss="modal" (click)="goBack()">
+                            <i class="ri-close-line align-bottom"></i> Quitter
+                        </button>
+                        <button type="submit" class="btn btn-{{theming.buttons.save}} ms-2" [disabled]="loading">
+                            <div class="d-flex justify-content-center align-items-center gap-1">
+                                @if (!loading) {<i class="ri-save-3-line"></i>}
+                                @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                                <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+                            </div>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

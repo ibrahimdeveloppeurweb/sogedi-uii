@@ -1,0 +1,103 @@
+<div class="payment">
+  <div class="payment__header">
+    <span>Paiement N°{{ index + 1 }}</span>
+
+    <button
+      tooltip="Supprimer"
+      class="btn d-40 p-0 btn-pill btn-danger"
+      type="button"
+      (click)="onDelete()"
+    >
+      <span class="btn-wrapper--icon"><i class="ion-md-trash"></i></span>
+    </button>
+  </div>
+  <div [formGroup]="paymentForm" class="list-paiements__row row">
+    <div class="position-relative form-group col-lg-4">
+      <label [for]="'montant' + index"
+        >Montant du paiement: <span class="asterix mr-2">*</span></label
+      >
+      <input
+        type="number"
+        class="form-control"
+        placeholder="Montant paiement"
+        formControlName="montant"
+        [id]="'montant' + index"
+        (blur)="onTouched()"
+      />
+    </div>
+
+    <div class="position-relative form-group col-lg-4">
+      <label [for]="'numero' + index"
+        >Numéro du paiement: <span class="asterix mr-2">*</span></label
+      >
+      <input
+        type="text"
+        class="form-control"
+        placeholder="N° paiement"
+        formControlName="numero"
+        [id]="'numero' + index"
+        (blur)="onTouched()"
+      />
+    </div>
+
+    <div class="position-relative form-group col-lg-4">
+      <label [for]="'mode' + index"
+        >Mode de paiement: <span class="asterix mr-2">*</span></label
+      >
+      <select
+        class="form-control uppercase"
+        formControlName="mode"
+        [id]="'mode' + index"
+        (blur)="onTouched()"
+      >
+        <option [selected]="getControl('mode').value == null" hidden
+          >Choisir</option
+        >
+        <option value="ESPECE">Espèce</option>
+        <option value="CHEQUE">Chèque</option>
+        <option value="MOBILE">Mobile</option>
+      </select>
+    </div>
+
+    <div class="form-group col-lg-6">
+      <label [for]="'date' + index"
+        >Date du paiement: <span class="asterix mr-2">*</span></label
+      >
+      <div class="input-group">
+        <div class="input-group-prepend">
+          <span class="input-group-text"
+            ><fa-icon [icon]="['far', 'calendar-alt']" class="mx-auto"></fa-icon
+          ></span>
+        </div>
+        <input
+          type="text"
+          class="form-control"
+          [bsConfig]="{
+            containerClass: 'theme-primary',
+            isAnimated: true,
+            dateInputFormat: 'DD/MM/YYYY'
+          }"
+          bsDatepicker
+          placeholder="Date paiement"
+          formControlName="date"
+          [id]="'date' + index"
+          (blur)="onTouched()"
+        />
+      </div>
+    </div>
+
+    <div class="position-relative form-group col-lg-6">
+      <label [for]="'piece' + index"
+        >Pièce jointe: <span class="asterix mr-2">*</span></label
+      >
+      <input
+        type="file"
+        accept=".pdf,.png,.jpg,.jpeg"
+        class="form-control"
+        formControlName="piece"
+        [id]="'piece' + index"
+        (blur)="onTouched()"
+      />
+    </div>
+  </div>
+</div>

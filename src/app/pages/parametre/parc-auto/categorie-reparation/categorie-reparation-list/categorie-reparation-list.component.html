@@ -1,0 +1,118 @@
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body p-2">
+                <div class="row align-items-center">
+                     <div class="col-lg-6">                    
+                        <h5 class="d-flex flex-shrink-0 text-uppercase m-0 fw-bold">
+                            Liste des catégories de réparation
+                        </h5>
+                    </div>                   
+                    <div class="col-lg-auto ms-xl-auto">
+                        @if(selectedRowKeys.length > 1) {
+                            <button type="button" title="Delete multiple" class="btn btn-icon btn-subtle-danger me-1" (click)="deleteMultiple()">
+                                <i class=" ri-delete-bin-6-line"></i>
+                            </button>
+                        }                        
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter" 
+                                class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                        <button type="button" title="Imprimer" tooltip="Imprimer" class="btn btn-icon btn-subtle-success me-1" (click)="onPrinter()">
+                            <i class="ri-printer-line"></i>
+                        </button>
+                        <button type="button" title="Export" tooltip="Exporter" class="btn btn-icon btn-subtle-success me-1" (click)="onExport()">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                        <button type="button" title="Import model" tooltip="Générer un model d'importation" class="btn btn-icon btn-light me-1" (click)="onModel()">
+                            <i class="ri-file-text-line"></i>
+                        </button>
+                        <button type="button" title="Import" tooltip="Importer" class="btn btn-icon btn-light me-1" (click)="onImportation()">
+                            <i class="ri-upload-2-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'CATEGORIE:REPARATION:NEW'" type="button" class="btn btn-primary" (click)="addCategorieReparation()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+        
+                 <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>       
+    </div>
+</div>
+
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+        <div class="row g-3">
+            <div class="col-md">
+                <label for="libelle" class="form-label mb-1">Libellé</label>
+                <input type="text" id="name" formControlName="name" 
+                       class="form-control bg-transparent" placeholder="Libellé de l'année">
+            </div>
+            <div class="col-md">
+                <label for="dateD" class="form-label mb-1">Date de création</label>
+                <input type="date" id="dateC" formControlName="dateC" 
+                       class="form-control bg-transparent" placeholder="Date de création">
+            </div>           
+            <div class="col-md">
+                <label for="count" class="form-label mb-1">Nombre</label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-2 ">
+            <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="submit" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>
+
+<!-- Contenu principal -->
+<div class="row">
+    <div class="col-12">
+        @if (categoriesReparations && categoriesReparations.length > 0) {       
+            <div class="card bg-white">
+                <div class="card-body p-2">
+                       <app-datagrid
+                        [dataSource]="categoriesReparations"
+                        [columns]="columns"
+                        [showBorders]="true"
+                        [columnAutoWidth]="true"
+                        [allowColumnReordering]="true"
+                        [allowColumnResizing]="true"
+                        [showColumnLines]="true"
+                        [showRowLines]="true"
+                        [rowAlternationEnabled]="true"
+                        [showFilterRow]="false"
+                        [showHeaderFilter]="false"
+                        [selection]="{ mode: 'multiple' }"
+                        [actions]="{show: true, edit: true, printer: true, delete: true}"
+                        (selectionChanged)="onSelectionChanged($event)"
+                        (detailAction)="showCategorieReparation($event)"
+                        (editAction)="editCategorieReparation($event)"
+                        (printerAction)="printerCategorieReparation($event)"
+                        (deleteAction)="delete($event)"
+                    >
+                    </app-datagrid>
+                </div>
+            </div>
+        } @else {
+            <app-no-data [title]="'Aucune donnée trouvée'"></app-no-data>
+        }
+    </div>
+</div>

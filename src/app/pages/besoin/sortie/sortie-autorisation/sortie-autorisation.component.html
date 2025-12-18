@@ -1,0 +1,147 @@
+<!-- absence-add.component.html -->
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose('Close')"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onConfirm()" autocomplete="off" novalidate>
+    <div class="modal-body">
+     <h6  class="text-white rounded p-1 fw-bold text-center text-uppercase bg-primary my-3">Information sur la demande</h6>
+
+      <div class="row">
+        <div class="col-md">
+          <div class="position-relative form-group">
+            <label for="demandeur">Libelle : <span class="asterix mr-2">*</span></label>
+            <input type="text" class="form-control p-2" formControlName="libelle" readonly   placeholder="Libelle">
+           
+          </div>
+        </div>
+
+       <div class="col-md" >
+        <label for="customer">Agent <span class="asterix">*</span></label>
+        <app-entity-finder [class]="'Agent'" [namespace]="'Rh'" [groups]="['agent']" [required]="true"
+          (uuid)="setAgentUuid($event)" [selected]="agentSelected" [disabled]="!edit">
+        </app-entity-finder>
+      </div>
+
+        <div class="col-md">
+          <div class="position-relative form-group">
+            <label for="demandeur">Priorité : <span class="asterix mr-2">*</span></label>
+            <ng-select [searchable]="true" [clearable]="true" [disabled]="true" formControlName="priorite" (change)="setPriorite($event)">
+              <ng-option [value]="'FAIBLE'">FAIBLE</ng-option>
+              <ng-option [value]="'NORMAL'">NORMAL</ng-option>
+              <ng-option [value]="'URGENT'">URGENT</ng-option>
+            </ng-select>
+            
+          </div>
+        </div>  
+      </div> 
+      <h6  class="text-white rounded p-1 fw-bold text-center text-uppercase bg-primary my-3">Information sur la sortie</h6>
+      <div class="row">                      
+        <div class="col-md">
+            <div class="position-relative form-group">
+              <label for="demandeur">Commentaire : <span class="asterix mr-2">*</span></label>
+              <textarea class="form-control p-2" formControlName="commentaire" placeholder="Commentaire" rows="5" cols="40"></textarea>             
+            </div>
+          </div>
+      </div>
+      
+      <!-- Nouveau tableau pour la sélection des entrepôts avec contrôle -->
+      <h6 class="text-white rounded p-1 fw-bold text-center text-uppercase bg-primary my-3">Sélection des entrepôts</h6>
+      
+      <!-- Message informatif si les besoins sont couverts -->
+      <div *ngIf="isEntrepotSelectionBlocked() && selectedEntrepots.length > 0" 
+           class="alert alert-info alert-sm mb-3">
+        <i class="fas fa-info-circle"></i>
+        <strong>Information :</strong> Les entrepôts sélectionnés couvrent déjà tous les besoins en stock.
+      </div>
+      
+      <div class="table-responsive m-0 mb-3">
+        <table class="table table-hover table-bordered m-0">
+          <thead class="table-light">
+            <tr>
+              <th width="50">
+                <input type="checkbox" 
+                       (change)="toggleAllEntrepots($event)" 
+                       [checked]="areAllEntrepotsSelected()"
+                       [disabled]="isSelectAllDisabled()"
+                       class="form-check-input">
+              </th>
+              <th>Entrepôt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let entrepot of entrepotRow; let i = index">
+              <td>
+                <input type="checkbox" 
+                       [(ngModel)]="entrepot.selected" 
+                       [ngModelOptions]="{standalone: true}"
+                       (change)="onEntrepotSelectionChange(entrepot)"
+                       [disabled]="isEntrepotCheckboxDisabled(entrepot)"
+                       class="form-check-input">
+              </td>
+              <td [class.text-muted]="isEntrepotCheckboxDisabled(entrepot) && !entrepot.selected">
+                {{ entrepot.libelle }}
+                <small *ngIf="isEntrepotCheckboxDisabled(entrepot) && !entrepot.selected" 
+                       class="text-muted d-block">
+                  <i class="fas fa-info-circle"></i> Stocks suffisants sélectionnés
+                </small>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <h6  class="text-white rounded p-1 fw-bold text-center text-uppercase bg-primary my-3">Ressources à sortir</h6>
+      <div formArrayName="besoins">
+        <div class="table-responsive m-0">
+          <table class="table table-hover m-0">
+            <thead>
+              <tr>
+                <th>Désignation</th>
+                <th>Quantité demandée</th>
+                <th>Unité</th>
+                <th>Quantité disponible</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of besoins.controls; let i = index" [formGroupName]="i">             
+                <td>{{ item.get('libelle')?.value }}</td>
+                <td>{{ item.get('quantite')?.value }}</td>
+                <td>{{ item.get('unite')?.value }}</td>
+                <td class="fw-bold" 
+                    [ngClass]="{'text-success': item.get('stock')?.value >= item.get('quantite')?.value, 
+                               'text-warning': item.get('stock')?.value > 0 && item.get('stock')?.value < item.get('quantite')?.value,
+                               'text-danger': item.get('stock')?.value === 0}">
+                  {{ item.get('stock')?.value }}
+                  <small class="d-block" *ngIf="item.get('stock')?.value >= item.get('quantite')?.value">
+                    <i class="fas fa-check-circle text-success"></i> Stock suffisant
+                  </small>
+                  <small class="d-block" *ngIf="item.get('stock')?.value > 0 && item.get('stock')?.value < item.get('quantite')?.value">
+                    <i class="fas fa-exclamation-triangle text-warning"></i> Stock partiel
+                  </small>
+                  <small class="d-block" *ngIf="item.get('stock')?.value === 0">
+                    <i class="fas fa-times-circle text-danger"></i> Stock insuffisant
+                  </small>
+                </td>
+                          
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+     <div class="modal-footer">
+        <div class="hstack gap-2 justify-content-end">
+            <button type="button" class="btn btn-light" [disabled]="loading" data-bs-dismiss="modal" (click)="onClose('Close')">
+                <i class="ri-close-line align-bottom"></i> Fermer
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="form.invalid">
+                <div class="d-flex justify-content-center align-items-center gap-1">
+                    @if (!loading) {<i class="ri-save-3-line"></i>}
+                    @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                    <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+                </div>
+            </button>
+        </div>
+    </div>
+</form>

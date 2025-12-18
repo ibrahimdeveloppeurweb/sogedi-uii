@@ -1,0 +1,292 @@
+<!--<div class="modal-header">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close" (click)="onClose()">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div class="form-row">
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="decompte">Selectionner le décompte <span class="asterix mr-2">*</span></label>
+          <app-entity-finder [class]="'Decompte'" [namespace]="'Projet'" [groups]="['decompte']" [required]="true"
+            (uuid)="setDecompteUuid($event)" [selected]="selectedDecompte">
+          </app-entity-finder>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="numeroProjet">N° du projet </label>
+          <input type="text" class="form-control" id="numeroProjet" [value]="numeroProjet" placeholder="N° du projet" disabled>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="montanMarche">Montant du marché </label>
+          <input type="number" min="0" class="form-control" id="montanMarche" [value]="montantMarche | number" placeholder="Montant du marché" disabled>
+        </div>
+      </div>
+    </div>
+
+    <!-- FACTURE -->
+    <span class="bold badge badge-primary my-2 f-14 width">Facture</span>
+    <div class="form-row">
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="numero">N° facture <span class="asterix mr-2">*</span></label>
+          <input type="text" class="form-control" id="numero" formControlName="numero" placeholder="N° facture " [readonly]="isNew ? true : false"
+          [ngClass]="{ 'is-invalid': submit && f.numero.errors, 'is-valid': submit && f.numero.valid }">
+          <div class="invalid-feedback" *ngIf="submit && f.numero.errors">
+            <div *ngIf="f.numero.errors.pattern">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="!isNew"  class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="dateP">Date de paiement <span class="asterix mr-2">*</span></label>
+          <div class="input-group input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text"> <fa-icon [icon]="['far', 'calendar-alt']" class="mx-auto"></fa-icon></span>
+            </div>
+            <input type="text" id="dateP" formControlName="dateP" class="form-control" placeholder="Date de paiement" bsDatepicker
+            [bsConfig]="{ containerClass: 'theme-primary', isAnimated: true, dateInputFormat: 'DD-MM-YYYY' }"
+            [ngClass]="{ 'is-invalid': submit && f.dateP.errors, 'is-valid': submit && f.dateP.valid }">
+            <div class="invalid-feedback" *ngIf="submit && f.dateP.errors">
+              <div *ngIf="f.dateP.errors.required">{{required.novide}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="!isNew" class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="echeance">Date d'écheance <span class="asterix mr-2">*</span></label>
+          <div class="input-group input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text"> <fa-icon [icon]="['far', 'calendar-alt']" class="mx-auto"></fa-icon></span>
+            </div>
+            <input type="text" id="echeance" formControlName="echeance" class="form-control" placeholder="Date d'écheance"  bsDatepicker
+            [bsConfig]="{ containerClass: 'theme-primary', isAnimated: true, dateInputFormat: 'DD-MM-YYYY' }"
+            [ngClass]="{ 'is-invalid': submit && f.echeance.errors, 'is-valid': submit && f.echeance.valid }">
+            <div class="invalid-feedback" *ngIf="submit && f.echeance.errors">
+              <div *ngIf="f.echeance.errors.required">{{required.novide}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="isNew"  class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="dateP">Date de paiement <span class="asterix mr-2">*</span></label>
+          <input type="text" class="form-control" placeholder="Date de paiement" [value]="decompte && decompte?.dateP|date: 'd MMMM y' : '' : 'fr-FR'" readonly>
+        </div>
+      </div>
+      <div *ngIf="isNew" class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="echeance">Date d'écheance <span class="asterix mr-2">*</span></label>
+          <input type="text" class="form-control" placeholder="Date de'echeance" [value]="decompte && decompte?.echeance|date: 'd MMMM y' : '' : 'fr-FR'" readonly>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="acompte">Acompte HTVA<span class="asterix mr-2">*</span></label>
+          <input type="number" min="0" class="form-control" id="acompte" formControlName="acompte" placeholder="Acompte HTVA" [readonly]="isNew ? true : false"
+          [ngClass]="{ 'is-invalid': submit && f.acompte.errors, 'is-valid': submit && f.acompte.valid }">
+          <div class="invalid-feedback" *ngIf="submit && f.acompte.errors">
+            <div *ngIf="f.acompte.errors.pattern">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="rembourser">Remboursement trop percu<span class="asterix mr-2">*</span></label>
+          <input type="number" min="0" class="form-control" id="rembourser" formControlName="rembourser" placeholder="Remboursement trop percu" [readonly]="isNew ? true : false"
+          [ngClass]="{ 'is-invalid': submit && f.rembourser.errors, 'is-valid': submit && f.rembourser.valid }">
+          <div class="invalid-feedback" *ngIf="submit && f.rembourser.errors">
+            <div *ngIf="f.rembourser.errors.pattern">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="montantHt">Total HTVA<span class="asterix mr-2">*</span></label>
+          <input type="number" min="0" class="form-control" id="montantHt" formControlName="montantHt" placeholder="Total HTVA" [readonly]="isNew ? true : false"
+          [ngClass]="{ 'is-invalid': submit && f.montantHt.errors, 'is-valid': submit && f.montantHt.valid }">
+          <div class="invalid-feedback" *ngIf="submit && f.montantHt.errors">
+            <div *ngIf="f.montantHt.errors.pattern">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="montantTva">TVA 18%<span class="asterix mr-2">*</span></label>
+          <input type="number" min="0" class="form-control" id="montantTva" formControlName="montantTva" placeholder="TVA" [readonly]="isNew ? true : false"
+          [ngClass]="{ 'is-invalid': submit && f.montantTva.errors, 'is-valid': submit && f.montantTva.valid }">
+          <div class="invalid-feedback" *ngIf="submit && f.montantTva.errors">
+            <div *ngIf="f.montantTva.errors.pattern">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAIEMENT -->
+    <span class="bold badge badge-primary my-2 f-14 width">Paiement</span>
+    <div class="d-flex justify-content-end">
+      <button (click)="addPaiement()" class="btn btn-primary" type="button">
+        <i class="fa fa-plus"></i> Ajouter
+      </button>
+    </div>
+    <div formArrayName="options" *ngIf="options.length > 0">
+      <div class="form-group" *ngFor="let item of options.controls; let i = index" [formGroupName]="i">
+        <div class="border rounded mb-1 mt-1 p-2">
+          <div class="d-flex justify-content-end">
+            <button (click)="deletePaiement(i)" placement="auto" tooltip="Supprimer" class="btn d-40 p-0 btn-pill btn-danger" type="button">
+              <span class="btn-wrapper--icon"><i class="ion-md-trash"></i></span>
+            </button>
+          </div>
+          <div class="form-row">
+            <div class="col-md-3">
+              <div class="position-relative form-group">
+                <label for="numero">Numero <span class="asterix mr-2">*</span></label>
+                <input type="text" class="form-control" id="numero{{i}}" formControlName="numero" placeholder="Numero"
+                [ngClass]="{ 'is-invalid': submit && item.get('numero').errors, 'is-valid': submit && item.get('numero').valid }">
+                <div class="invalid-feedback" *ngIf="submit && item.get('numero').errors">
+                  <div *ngIf="item.get('numero').errors.required">{{required.novide}}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="position-relative form-group">
+                <label for="tresorerie">Trésorerie <span class="asterix mr-2">*</span></label>
+                <app-entity-finder [class]="'Tresorerie'"
+                  [namespace]="'Tresorerie'"
+                  [groups]="['Tresorerie']"
+                  [required]="true"
+                  [selected]="selectedTresorerie"
+                  id="tresorerie{{i}}"
+                  (uuid)="setTresorerieUuid($event, item)">
+                </app-entity-finder>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="position-relative form-group">
+                <label for="montant">Montant <span class="asterix mr-2">*</span></label>
+                <input type="number" min="0" (change)="onCalcul()" class="form-control" id="montant{{i}}" formControlName="montant" placeholder="Montant"
+                [ngClass]="{ 'is-invalid': submit && item.get('montant').errors, 'is-valid': submit && item.get('montant').valid }">
+                <div class="invalid-feedback" *ngIf="submit && item.get('montant').errors">
+                  <div *ngIf="item.get('montant').errors.required">{{required.novide}}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="position-relative form-group">
+                <label for="mode">Mode de paiement <span class="asterix mr-2">*</span></label>
+                <select class="form-control" id="mode{{i}}" formControlName="mode" (change)="onChangeLibelle($event.target.value, item)"
+                  [ngClass]="{ 'is-invalid': submit && item.get('mode').errors, 'is-valid': submit && item.get('mode').valid }">
+                  <option *ngFor="let item of modeRow" [value]="item.value">{{item.label}}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="submit && item.get('mode').errors">
+                  <div *ngIf="item.get('mode').errors.pattern">{{required.novide}}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="position-relative form-group">
+                <label for="date">Date <span class="asterix mr-2">*</span></label>
+                <div class="input-group input-group">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text"><fa-icon [icon]="['far', 'calendar-alt']" class="mx-auto"></fa-icon></span>
+                  </div>
+                  <input type="text" id="date{{i}}" formControlName="date" class="form-control" placeholder="Date de paiement" bsDatepicker
+                  [bsConfig]="{ containerClass: 'theme-primary', isAnimated: true, dateInputFormat: 'DD-MM-YYYY' }"
+                  [ngClass]="{ 'is-invalid': submit && item.get('date').errors, 'is-valid': submit && item.get('date').valid }">
+                  <div class="invalid-feedback" *ngIf="submit && item.get('date').errors">
+                    <div *ngIf="item.get('date').errors.required">{{required.novide}}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ng-container *ngIf="item.get('mode').value !== 'ESPECE'">
+              <div class="col-md-3">
+                <div class="position-relative form-group">
+                  <label for="source">{{ sourceTitle }} <span class="asterix mr-2">*</span></label>
+                  <input type="text" class="form-control" id="source{{i}}" formControlName="source" [placeholder]="sourceTitle"
+                  [ngClass]="{ 'is-invalid': submit && item.get('source').errors, 'is-valid': submit && item.get('source').valid }">
+                  <div class="invalid-feedback" *ngIf="submit && item.get('source').errors">
+                    <div *ngIf="item.get('source').errors.required">{{required.novide}}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="position-relative form-group">
+                  <label for="reference">{{ referenceTitle }} <span class="asterix mr-2">*</span></label>
+                  <input type="text" class="form-control" id="reference{{i}}" formControlName="reference" [placeholder]="referenceTitle"
+                  [ngClass]="{ 'is-invalid': submit && item.get('reference').errors, 'is-valid': submit && item.get('reference').valid }">
+                  <div class="invalid-feedback" *ngIf="submit && item.get('reference').errors">
+                    <div *ngIf="item.get('reference').errors.required">{{required.novide}}</div>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+          <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+            <accordion-group class="card card-box shadow-none">
+              <button accordion-heading class="btn btn-link d-flex align-items-center justify-content-between" type="button">
+                <span>
+                  <i class="pe-7s-upload nav-icon-wrapper text-primary font-size-lg mr-2"></i> Cliquer pour joindre les
+                  pièces justificatives
+                </span>
+                <fa-icon [icon]="['fas', 'angle-up']"></fa-icon>
+              </button>
+              <div class="form-row">
+                <div class="col-md-12 padding-right-39">
+                  <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                </div>
+              </div>
+            </accordion-group>
+          </accordion>
+        </div>
+      </div>
+    </div>
+    <div class="border rounded p-2">
+      <div class="d-flex justify-content-between rounded bg-secondary p-2">
+        <div class="h2 m-0">TOTAL</div>
+        <div class="h2 m-0 text-success">{{totalMontant | number}}</div>
+      </div>
+    </div>
+    <span class="bold badge badge-primary my-2 f-14 width">Documents</span>
+    <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+      <accordion-group class="card card-box shadow-none">
+        <button accordion-heading class="btn btn-link d-flex align-items-center justify-content-between" type="button">
+          <span>
+            <i class="pe-7s-upload nav-icon-wrapper text-primary font-size-lg mr-2"></i> Cliquer pour joindre les
+            pièces justificatives
+          </span>
+          <fa-icon [icon]="['fas', 'angle-up']"></fa-icon>
+        </button>
+        <div class="form-row">
+          <div class="col-md-12 padding-right-39">
+              <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+          </div>
+        </div>
+      </accordion-group>
+    </accordion>
+  </div>
+  <hr class="m-0">
+  <div class="d-flex justify-content-between align-items-center p-3">
+    <div>
+      <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+    </div>
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary mr-2" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning mr-2">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button [disabled]="form.invalid" (click)="onConfirme()" type="button" class="btn btn-primary">
+        <i class="ion-md-save"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</form>-->
+

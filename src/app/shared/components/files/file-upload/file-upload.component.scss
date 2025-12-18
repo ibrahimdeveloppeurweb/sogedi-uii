@@ -1,0 +1,28 @@
+.style-between-icon {
+    margin-right: 2%;
+}
+::ng-deep .file-preview-image {
+   width: 12%;
+    vertical-align: text-center;
+}
+.file-input {
+    width: 68%;
+}
+
+::ng-deep .file-drop-zone {
+    margin: 2px !important;
+    padding-bottom: 20px !important;
+    &:hover {
+        background: #f8f8f8;
+        border: 1px dashed #aaa !important;
+    }
+}
+
+::ng-deep .theme-explorer .file-preview-frame {
+    background: #ffffff;
+    border-radius: 4px !important;
+}
+
+::ng-deep .file-drop-zone-title {
+    font-size: medium;
+}

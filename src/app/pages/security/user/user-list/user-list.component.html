@@ -1,0 +1,161 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs title="Utilisateurs" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des utilisateurs</h5>
+                    <div class="d-flex align-items-center gap-1">
+                        <ng-template [ngxPermissionsOnly]="['USER:SOGEDI:DELETE']" >
+                            @if(selectedRowKeys.length > 1) {
+                                <button type="button" title="Delete multiple" class="btn btn-icon btn-subtle-danger me-1" (click)="deleteMultiple()">
+                                    <i class=" ri-delete-bin-6-line"></i>
+                                </button>
+                            }
+                        </ng-template>
+                        <button type="button" title="Afficher/Masquer le filter" [tooltip]="showFilter ? 'Masquer le filtre' : 'Afficher le filtre'" class="btn btn-icon btn-light" (click)="showFilter = !showFilter">
+                            <i class="ri-{{ showFilter ? 'close' : 'equalizer'}}-line"></i>
+                        </button>
+                        <button type="button" title="Change view" class="btn btn-icon btn-light" (click)="isTableView = !isTableView">
+                            <i class="ri-{{!isTableView ? 'table-line' : 'grid-fill'}}"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'USER:EXPORT'" type="button" title="Export" tooltip="Exporter" class="btn btn-icon btn-subtle-success" (click)="onExport()">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'USER:IMPORT'" type="button" title="Import model" tooltip="Générer un model d'importation" class="btn btn-icon btn-success" (click)="onGenerateImportModel()">
+                            <i class="ri-file-text-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'USER:GENERATE'" type="button" title="Import" tooltip="Importer" class="btn btn-icon btn-success" (click)="onImport()">
+                            <i class="ri-upload-2-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'RESET:PASSWORD'" type="button" title="Reinitialiser mot de passe" tooltip="Reinitialiser mot de passe" class="btn btn-icon btn-danger" (click)="onResetPassword()">
+                            <i class="ri-lock-password-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'USER:SOGEDI:NEW'" type="button" class="btn btn-primary" (click)="onAdd()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+
+                @if(showFilter) {
+                    <div class="border-top p-3">
+                        <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                            <div class="row">
+                                <div class="col-xl">
+                                    <label for="agent" class="form-label mb-1">Agent </label>
+                                    <ng-select id="agent" formControlName="agent" placeholder="Sélectionner">
+                                        @for (item of agents; track $index) {
+                                            <ng-option [value]="item.key">{{item?.value}}</ng-option>
+                                        }
+                                    </ng-select>
+                                </div>
+                                <div class="col-xl">
+                                    <label for="dateD" class="form-label mb-1">Date de début </label>
+                                    <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+                                </div>
+                                <div class="col-xl">
+                                    <label for="dateF" class="form-label mb-1">Date de fin </label>
+                                    <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+                                </div>
+                                <div class="col-xl">
+                                    <label for="create" class="form-label mb-1">Crée par </label>
+                                    <input type="text" id="create" formControlName="create" class="form-control bg-transparent" placeholder="Crée par">
+                                </div>
+                                <div class="col-xl">
+                                    <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                                    <select id="count" formControlName="count" class="form-control bg-transparent">
+                                        @for (item of counts; track $index) {
+                                            <option [value]="item.value">{{item?.label}}</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2 mt-3">
+                                <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                                    <i class="ri-brush-line align-bottom"></i> Vider les champs
+                                </button>
+                                <button type="submit" class="btn btn-subtle-primary">
+                                    <i class="ri-filter-line align-bottom"></i> Filtrer
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+        
+        @if (users && users.length > 0) {
+            @if(isTableView) {
+                <div class="card bg-white">
+                    <div class="card-body p-2">
+                        <app-datagrid
+                            [columns]="columns"
+                            [dataSource]="users"
+                            [actions]="{show: true, edit: true}"
+                            (editAction)="onEdit($event)"
+                            (detailAction)="onShow($event)"
+                            (deleteAction)="onDelete($event)"
+                            (selectionChanged)="handleSelectionChange($event)"
+                        ></app-datagrid>
+                    </div>
+                </div>
+            } @else {
+                <div class="row">
+                    @for (user of users; track $index) {
+                        <div class=" col-xxl-3 col-sm-6">
+                            <div class="card bg-white shadow card-height-100">
+                                <div class="card-body p-4">
+                                    <div>
+                                        <div class="avatar-lg mx-auto img-thumbnail rounded-circle mb-4">
+                                            @if (user?.photoSrc) {
+                                                <img alt="..." [src]="publicUrl+'/'+ user?.file.fullPath" onerror="this.onerror=null; this.src ='assets/images/avatars/avatar.png'" class="member-img img-fluid d-block rounded-circle" />
+                                            }@else{
+                                                <div class="avatar-title rounded-circle bg-primary-subtle text-primary fs-4xl">
+                                                    {{user?.nom.charAt(0)+''+user?.nom.charAt(1)}}
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="text-center">
+                                            <a class="member-name" routerLink="/pages/profile">
+                                                <h5 class="fs-lg mb-0">{{user.nom}}</h5>
+                                            </a>
+                                            <div class="badge bg-{{user?.isOnline ? 'success': 'dark'}}">{{user?.isOnline ? 'EN LIGNE' : 'HORS LIGNE'}}</div>
+                                            <p class="text-muted fs-md member-designation mb-0">{{user?.email}}</p>
+                                            <p class="text-muted fs-md member-designation mb-0">{{user?.telephone}}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer text-center border-0">
+                                    <div class="d-flex align-items-center justify-content-center gap-1">
+                                        <button  type="button" (click)="onShow(user)"  title="Détails" tooltip="Détails" class="btn btn-icon btn-subtle-info">
+                                            <i class="ri-eye-line"></i>
+                                        </button>
+                                        @if(user?.isLocked) {
+                                            <button type="button" (click)="unLooked(user)"  title="Débloquer le compte" tooltip="Débloquer le compte" class="btn btn-icon btn-secondary-subtle">
+                                                <i class="ri-lock-unlock-line"></i>
+                                            </button>
+                                        }
+                                        <button  type="button" (click)="onEdit(user)"  title="Modifier" tooltip="Modifier" class="btn btn-icon btn-subtle-primary">
+                                            <i class="ri-edit-box-line"></i>
+                                        </button>
+                                        @if(user?.isDelete) {
+                                            <button  type="button" (click)="onDelete(user)"  title="Supprimer" tooltip="Supprimer" class="btn btn-icon btn-subtle-danger">
+                                                <i class="ri-delete-bin-6-line"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        } @else {
+            <app-no-data></app-no-data>
+        }
+    </div>
+</div>

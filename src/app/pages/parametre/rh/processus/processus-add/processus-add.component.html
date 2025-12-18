@@ -1,0 +1,220 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <div class="modal-body">
+    
+    <!-- Section Circuit -->
+    <div class="card border-0 bg-light mb-4">
+      <div class="card-body p-3">              
+        <div class="row g-3">
+          <!-- Sélection du circuit -->
+          <div class="col-md-8">
+            <label for="circuit" class="form-label fw-semibold">
+              Circuit de validation <span class="text-danger">*</span>
+            </label>
+            <app-entity-finder 
+              [class]="'CircuitValidation'" 
+              [namespace]="'Setting'" 
+              [groups]="['circuit']"
+              [required]="true" 
+              [selected]="circuitSelected"
+              (uuid)="setCircuitUuid($event)">
+            </app-entity-finder>
+            <div class="invalid-feedback d-block" 
+                 *ngIf="submit && f['circuit'].errors?.['required']">
+              Veuillez sélectionner un circuit
+            </div>
+          </div>
+          
+          <!-- Nombre de validateurs -->
+          <div class="col-md-4">
+            <label for="nb" class="form-label fw-semibold">
+              Nombre de niveaux <span class="text-danger">*</span>
+            </label>
+            <input type="number" 
+                   id="nb"
+                   formControlName="nb" 
+                   class="form-control"
+                   [class.is-invalid]="submit && f['nb'].errors"
+                   [class.is-valid]="submit && f['nb'].valid && !f['nb'].errors"
+                   [min]="minValidateurs"
+                   [max]="maxValidateurs"
+                   placeholder="Ex: 3">
+            <div class="form-text">
+              Entre {{ minValidateurs }} et {{ maxValidateurs }} niveaux
+            </div>
+            <div class="invalid-feedback" *ngIf="submit && f['nb'].errors">
+              <div *ngIf="f['nb'].errors['required']">Ce champ est requis</div>
+              <div *ngIf="f['nb'].errors['min']">Minimum {{ minValidateurs }} niveau</div>
+              <div *ngIf="f['nb'].errors['max']">Maximum {{ maxValidateurs }} niveaux</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Validateurs -->
+    <div formArrayName="options" *ngIf="options.controls.length > 0">
+      <div class="card border-0">
+        <div class="card-header bg-primary text-white py-2">
+          <h6 class="card-title mb-0">
+            <i class="ri-user-settings-line me-2 text-center"></i>
+            Configuration des validateurs
+          </h6>
+        </div>
+        
+        <div class="card-body p-0">
+          <!-- Alerte d'information -->
+          <div class="alert alert-warning border-0 rounded-0 mb-0">
+            <i class="ri-information-line me-2"></i>
+            <strong>Important :</strong> Le processus de validation débute par le niveau 1 (le plus bas).
+          </div>
+          
+          <!-- En-têtes -->
+          <div class="row g-0 border-bottom bg-light py-2 px-3 fw-semibold">
+            <div class="col-2">
+              <i class="ri-sort-asc me-1"></i>Niveau
+            </div>
+            <div class="col-8">
+              <i class="ri-user-3-line me-1"></i>Validateur
+            </div>
+            <div class="col-2 text-center">
+              <i class="ri-tools-line me-1"></i>Actions
+            </div>
+          </div>
+          
+          <!-- Liste des validateurs -->
+          <div class="validator-list">
+            <div class="row g-0 border-bottom py-3 px-3 validator-item" 
+                 *ngFor="let item of options.controls; let i = index; trackBy: trackByIndex" 
+                 [formGroupName]="i">
+              
+              <!-- Niveau -->
+              <div class="col-2 d-flex align-items-center">
+                <div class="badge bg-primary rounded-pill px-3 py-2">
+                  <strong>{{ i + 1 }}</strong>
+                </div>
+                <input type="hidden" formControlName="niveau">
+                <input type="hidden" formControlName="uuid">
+                <input type="hidden" formControlName="id">
+              </div>
+              
+              <!-- Validateur -->
+              <div class="col-8">
+                <select class="form-select" formControlName="validateur" [class.is-invalid]="submit && item.get('validateur')?.errors" [class.is-valid]="submit && item.get('validateur')?.valid && !item.get('validateur')?.errors">
+                  <option value="">-- Sélectionner un validateur --</option>
+                  @for (validator of valideurs; track $index) {
+                    <option [value]="validator.value" [disabled]="isValidatorUsed(validator.sigle, i)">
+                      {{ validator.libelle }} 
+                      @if (validator.sigle) {
+                        ({{ validator.sigle }})
+                      }
+                    </option>
+
+                  }
+                </select>
+                
+                <!-- Message d'erreur -->
+                <div class="invalid-feedback" 
+                     *ngIf="submit && item.get('validateur')?.errors">
+                  <div *ngIf="item.get('validateur')?.errors['required']">
+                    Veuillez sélectionner un validateur
+                  </div>
+                </div>
+                
+                <!-- Indicateur de doublon -->
+                <div class="text-warning small mt-1" 
+                     *ngIf="item.get('validateur')?.value && isValidatorUsed(item.get('validateur')?.value, i)">
+                  <i class="ri-alert-line me-1"></i>
+                  Ce validateur est déjà utilisé
+                </div>
+              </div>
+              
+              <!-- Actions -->
+              <div class="col-2 text-center">
+                <button type="button" 
+                        class="btn btn-sm btn-outline-danger"
+                        [disabled]="!canRemoveLevel(i) || isLoading"
+                        (click)="removeValidatorOption(i)"
+                        title="Supprimer ce niveau">
+                  <i class="ri-delete-bin-line"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Bouton d'ajout -->
+          <div class="d-flex justify-content-end p-3 bg-light border-top" *ngIf="canAddLevel()">
+            <button type="button" 
+                    class="btn btn-outline-primary btn-sm"
+                    [disabled]="isLoading"
+                    (click)="addValidatorOption()"
+                    title="Ajouter un niveau de validation">
+              <i class="ri-add-circle-line me-1"></i>
+              Ajouter un niveau
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message si aucun validateur -->
+    <div class="text-center py-5 text-muted" *ngIf="options.controls.length === 0">
+      <i class="ri-user-add-line fs-1 d-block mb-2"></i>
+      <p class="mb-0">Définissez le nombre de niveaux pour configurer les validateurs</p>
+    </div>
+
+    <!-- Résumé du processus -->
+    <div class="card border-success mt-4" *ngIf="options.controls.length > 0 && isFormValid">
+      <div class="card-header bg-success text-white py-2">
+        <h6 class="card-title mb-0">
+          <i class="ri-checkbox-circle-line me-2"></i>
+          Résumé du processus
+        </h6>
+      </div>
+      <div class="card-body py-2">
+        <div class="d-flex align-items-center text-success">
+          <i class="ri-flow-chart me-2"></i>
+          <span>
+            <strong>{{ options.controls.length }}</strong> niveau(x) de validation configuré(s)
+          </span>
+        </div>
+        <div class="small text-muted mt-1">
+          Les validations s'effectueront dans l'ordre des niveaux (1 → {{ options.controls.length }})
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="modal-footer border-top bg-light">
+    <button type="button" 
+                class="btn btn-secondary"
+                [disabled]="isLoading"
+                (click)="onClose()">
+          <i class="ri-close-line me-1"></i>
+          Annuler
+        </button>
+        
+        <button type="button" 
+                class="btn btn-warning"
+                [disabled]="isLoading"
+                (click)="resetForm()">
+          <i class="ri-refresh-line me-1"></i>
+          Réinitialiser
+        </button>
+        
+        <button type="submit" 
+                class="btn btn-primary"
+                [disabled]="isLoading">
+          <i class="ri-save-line me-1"></i>
+          {{ edit ? 'Modifier' : 'Enregistrer' }}
+        </button>
+  </div>
+
+</form>

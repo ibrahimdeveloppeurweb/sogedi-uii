@@ -1,0 +1,204 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal"
+        (click)="onClose()"></button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onConfirme()">
+  <div class="modal-body">
+    <div class="row">
+      <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+             INFORMATION SUR LA MISSION
+      </h6>        
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="libelle">Type: <span class="asterix mr-2">*</span></label>
+          <input type="text" [value]="mission?.type" class="form-control" readonly>
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="position-relative form-group">
+          <label for="libelle">Motif: <span class="asterix mr-2">*</span></label>
+          <input type="text" [value]="mission?.motif" class="form-control" readonly>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="libelle">Chef de mission: <span class="asterix mr-2">*</span></label>
+          <input type="text" [value]="mission?.agent?.title" class="form-control" readonly>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="libelle">Date Début: <span class="asterix mr-2">*</span></label>
+          <input type="text" [value]="mission?.debut|date: 'd MMMM y' : '' : 'fr-FR'" class="form-control" readonly>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="libelle">Date Fin: <span class="asterix mr-2">*</span></label>
+          <input type="text" [value]="mission?.fin|date: 'd MMMM y' : '' : 'fr-FR'" class="form-control" readonly>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="libelle">Nombre de jours: <span class="asterix mr-2">*</span></label>
+          <input type="text" [value]="mission?.nbJ" class="form-control" readonly>
+        </div>
+      </div>
+    </div>
+    <br>    
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+              INFORMATION SUR LES PER DIEM
+    </h6>    
+    <div formArrayName="options">
+      <div class="row">
+        <div class="col-md-3">
+          <label>Participant <span class="asterix">*</span></label>
+        </div>
+        <div class="col-md-2">
+          <label>N° Téléphone <span class="asterix">*</span></label>
+        </div>
+        <div class="col-md-2">
+          <label>N° Transaction <span class="asterix">*</span></label>
+        </div>
+        <div class="col">
+          <label>Prime <span class="asterix">*</span></label>
+        </div>
+        <div class="col">
+          <label>Frais <span class="asterix">*</span></label>
+        </div>
+        <div class="col">
+          <label>Total <span class="asterix">*</span></label>
+        </div>
+      </div>
+      <div *ngFor="let item of options?.controls; let i=index" [formGroupName]="i">
+        <div class="row mb-2">
+          <div class="col-md-3">
+            <input type="text" formControlName="participant" class="form-control" id="participant{{i}}" placeholder="Participant" readonly>
+          </div>
+          <div class="col-md-2">
+            <input type="text" formControlName="numero" class="form-control" id="numero{{i}}" placeholder="Numero" >
+          </div>
+          <div class="col-md-2">
+            <input type="text" formControlName="source" class="form-control" id="source{{i}}" placeholder="Numero de transaction">
+          </div>
+          <div class="col">
+            <input type="number" min="0" formControlName="prime" id="prime{{i}}" class="form-control" placeholder="Prime" readonly>
+          </div>
+          <div class="col">
+            <input type="number" formControlName="frais" (change)="onChangeFrais()" class="form-control" id="frais{{i}}" placeholder="Frais">
+          </div>
+          <div class="col">
+            <input type="number" min="0" formControlName="total" id="total{{i}}" class="form-control" placeholder="Total" readonly>
+          </div>
+        </div>
+      </div>
+      
+      <div class="d-flex justify-content-end">
+        <div class="border rounded p-2 mt-3">
+          <div class="p-1 bg-secondary text-right">
+            <h3>Total Per diem : {{paiement ? paiement?.montant : mission?.note?.montantPrime + mission?.note?.montantOption| number}} XOF</h3>
+            <h3>Total Frais : {{totalFrais| number}} XOF</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+    <div class="row">
+      <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+        INFORMATION SUR LE PAIEMENT
+      </h6> 
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="date">Date: <span class="asterix mr-2">*</span></label>
+          <input type="date" formControlName="date" class="form-control"
+            [ngClass]="{ 'is-invalid': submit && f['date'].errors, 'is-valid': submit && f['date'].valid }"
+            placeholder="Date" id="date">
+          <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+            <div *ngIf="f['date'].errors['required']">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="mode">Mode: <span class="asterix mr-2">*</span></label>
+          <select class="form-control" id="mode" formControlName="mode"
+            [ngClass]="{ 'is-invalid': submit && f['mode'].errors, 'is-valid': submit && f['mode'].valid }">
+            <option *ngFor="let item of modeRow" [value]="item.value">{{item.label}}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="submit && f['mode'].errors">
+            <div *ngIf="f['mode'].errors['required']">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4" *ngIf="f['mode'].value === 'CHEQUE' || f['mode'].value === 'VIREMENT'">
+        <div class="position-relative form-group">
+          <label for="source">Banque <span class="asterix mr-2">*</span></label>
+          <input type="text" formControlName="source" class="form-control"
+            [ngClass]="{ 'is-invalid': submit && f['source'].errors, 'is-valid': submit && f['source'].valid }"
+            placeholder="Source" id="source">
+          <div class="invalid-feedback" *ngIf="submit && f['source'].errors">
+            <div *ngIf="f['source'].errors['required']">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4" *ngIf="f['mode'].value === 'CHEQUE' || f['mode'].value === 'VIREMENT'">
+        <div class="position-relative form-group">
+          <label for="numero">{{f['mode'].value === 'CHEQUE' ? 'N° Cheque' : 'N°Virement'}}: <span class="asterix mr-2">*</span></label>
+          <input type="text" formControlName="numero" class="form-control"
+            [ngClass]="{ 'is-invalid': submit && f['numero'].errors, 'is-valid': submit && f['numero'].valid }"
+            placeholder="Numero" id="numero">
+          <div class="invalid-feedback" *ngIf="submit && f['numero'].errors">
+            <div *ngIf="f['numero'].errors['required']">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-12">
+        <div class="position-relative form-group">
+          <label for="motif">Motif: </label>
+          <textarea type="text" id="motif" class="form-control rounded-1" formControlName="motif"
+            [ngClass]="{ 'is-invalid': submit && f['motif'].errors, 'is-valid': submit && f['motif'].valid }"
+            placeholder="Motif"></textarea>
+          <div class="invalid-feedback" *ngIf="submit && f['motif'].errors">
+            <div *ngIf="f['motif'].errors['required']">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="border rounded p-2 mt-3">
+      <div class="d-flex justify-content-between align-items-center rounded-sm p-2 bg-secondary">
+        <h3 class="m-0">MONTANT TOTAL :</h3>
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="bold text-success"><h3 class="m-0">{{paiement  ? paiement?.montant : mission?.note?.montantPrime + mission?.note?.montantOption + totalFrais | number}}</h3></div>
+          <div class="text-muted ml-3"><h3 class="m-0">XOF</h3></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+   <hr class="my-3" />
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div>
+            <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+        </div>
+        <div>
+            <button 
+                (click)="onClose()" 
+                type="button" 
+                class="btn btn-secondary text-left m-1" 
+                data-dismiss="modal">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            <button 
+                (click)="form.reset()"
+                type="button" 
+                class="btn btn-warning m-1">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+          <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+            <i class="ion-md-save"></i> Enregistrer
+          </button>
+        </div>
+    </div>
+</form>

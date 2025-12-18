@@ -1,0 +1,78 @@
+<div class="card bg-white shadow-sm">
+    <div class="card-body p-3">
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+            <h6 class="m-0 fw-bbold text-uppercase">
+            <span> Liste des constats </span>
+                <span class="badge bg-secondary-subtle text-secondary ms-1">{{constats?.length}}</span>
+            </h6>
+             <button  type="button" class="btn btn-{{theming.buttons.add}}" id="btnAction" (click)="onAdd()">
+                <i class="ri-add-fill align-bottom"></i> Ajouter
+            </button>
+        </div>
+
+        @if(constats && constats?.length > 0) {
+            <dx-data-grid
+                keyExpr="uuid"
+                [width]="'100%'"
+                id="gridContainer"
+                [showBorders]="true"
+                [dataSource]="constats"
+                [allowColumnReordering]="true"
+                [columnAutoWidth]="true"
+                [rowAlternationEnabled]="true"
+                (onSelectionChanged)="handleSelectionChange($event)">
+
+                <!-- Autres configurations de DataGrid -->
+                <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                <dxo-filter-row [visible]="true"></dxo-filter-row>
+                <dxo-search-panel [visible]="true"></dxo-search-panel>
+                <dxo-group-panel [visible]="true"></dxo-group-panel>
+                <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                <dxo-paging [pageSize]="25"> </dxo-paging>
+                <dxo-pager
+                    [visible]="true"
+                    [displayMode]="'full'"
+                    [showPageSizeSelector]="true"
+                    [showInfo]="true"
+                    [showNavigationButtons]="true"
+                    [allowedPageSizes]="[10, 25, 50, 100]">
+                </dxo-pager>
+                
+                <!-- Equivalence Thead -->
+                <dxi-column dataField="libelle" caption="Libellé" cellTemplate="libelle_template"></dxi-column>
+                <dxi-column dataField="periode" caption="Période" cellTemplate="periode_template"></dxi-column>
+                <dxi-column dataField="itineraire" caption="Itinéraire" cellTemplate="itineraire_template"></dxi-column>
+                <dxi-column dataField="created" caption="Crée par" cellTemplate="created_template"></dxi-column>
+                <dxi-column dataField="created_at" caption="Crée le" cellTemplate="created_at_template"></dxi-column>
+                <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                <!-- Equivalence Tbody -->
+                <div *dxTemplate="let cell of 'libelle_template'">{{ cell.data?.libelle }}</div>
+                <div *dxTemplate="let cell of 'periode_template'">
+                    {{cell.data?.dateD |date: " MMMM y" : '' : 'fr-FR'}} 
+                    @if(cell.data?.dateF) {
+                        - {{cell.data?.dateF |date: " MMMM y" : '' : 'fr-FR'}}
+                    }
+                </div>
+                <div *dxTemplate="let cell of 'itineraire_template'">
+                    {{ cell.data?.itineraires && cell.data?.itineraires.length > 0 ? cell.data?.itineraires[0].libelle : "NON DEFINI" }}
+                </div>
+                <div *dxTemplate="let cell of 'created_template'">{{ cell.data?.create }}</div>
+                <div *dxTemplate="let cell of 'created_at_template'">{{ cell.data?.createdAt|date: 'dd/MM/yyyy H:mm:ss' }}</div>
+                <div *dxTemplate="let cell of 'actions_template'">
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Détails" tooltip="Détails" (click)="onShow(cell.data)" class="btn btn-icon btn-{{theming.buttons.show}}">
+                            <i class="ri-eye-line"></i>
+                        </button>
+                    </div>
+                </div>
+            </dx-data-grid>
+        } @else {
+            <app-no-data></app-no-data>
+        }
+    </div>
+</div>

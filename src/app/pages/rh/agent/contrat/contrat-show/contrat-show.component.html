@@ -1,0 +1,128 @@
+<div class="modal-header bg-gradient-primary text-white">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="onClose()"></button>
+</div>
+
+<div class="modal-body">
+
+  <!-- Résiliation -->
+  <div *ngIf="contrat?.etat === 'RESILIE'" class="alert alert-danger text-center">
+    <strong>Ce contrat a été résilié le</strong>
+    <br>{{ contrat?.resilieAt | date: 'd MMMM y' : '' : 'fr-FR' }}
+  </div>
+
+  <!-- Informations principales -->
+  <div class="card border-0 shadow-sm mb-4">
+   <h6 class="text-white rounded p-1 mt-2 fw-bold text-center bg-primary text-uppercase">INFORMATIONS SUR L'AGENT</h6>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="border-bottom py-2">
+            <strong>Agent :</strong> {{ contrat?.agent?.nom }}
+          </div>
+          <div class="border-bottom py-2">
+            <strong>Contact :</strong> {{ contrat?.agent?.contact }}
+          </div>
+
+          <div class="border-bottom py-2">
+            <strong>Profession :</strong> {{ contrat?.agent?.profession }}
+          </div>    
+        </div>
+        <div class="col-md-6">
+          <div class="border-bottom py-2">
+            <strong>Email :</strong> {{ contrat?.agent?.email }}
+          </div>     
+           <div class="border-bottom py-2">
+              <strong>Matricule :</strong> {{ contrat?.agent?.matricule }}
+          </div>
+          <div class="border-bottom py-2">
+            <strong>Domicile :</strong> {{ contrat?.agent?.domicile }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contrat details -->
+  <div class="card border-0 shadow-sm mb-4">
+    <h6 class="text-white rounded p-1 mt-2 fw-bold text-center bg-primary text-uppercase">INFORMATIONS SUR LE CONTRAT</h6>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+           <div class="border-bottom py-2"><strong>Type :</strong> {{ contrat?.type }}</div>
+           <div class="border-bottom py-2"><strong>Signé le :</strong> {{ contrat?.dateSign | date: "d MMMM y à HH:mm:ss" : '' : 'fr-FR' }}</div>
+           <div class="border-bottom py-2"><strong>Début :</strong> {{ contrat?.dateD | date: 'd MMMM y' : '' : 'fr-FR' }}</div>
+           <div class="border-bottom py-2" *ngIf="contrat?.dateF"><strong>Fin :</strong> {{ contrat?.dateF | date: 'd MMMM y' : '' : 'fr-FR' }}</div>
+           <div class="border-bottom py-2"><strong>Fonction :</strong> {{ contrat?.fonction?.libelle }}</div>
+           <div class="border-bottom py-2"><strong>Catégorie socio-professionnelle :</strong> {{ contrat?.grade?.libelle }}</div>
+           <div class="border-bottom py-2" *ngIf="contrat?.groupe?.type === 'UNITE'"><strong>Unité :</strong> {{ contrat?.groupe?.title }}</div>
+           <div class="border-bottom py-2" *ngIf="contrat?.groupe?.type === 'CONSEIL'"><strong>Structure :</strong> {{ contrat?.groupe?.title }}</div>
+           <div class="border-bottom py-2" *ngIf="contrat?.direction"><strong>Direction :</strong> {{ direction(contrat?.direction?.libelle) }}</div>          
+           <div class="border-bottom py-2" *ngIf="contrat?.departement"><strong>Département :</strong> {{ contrat?.departement?.libelle }}</div>
+           <div class="border-bottom py-2" *ngIf="contrat?.service"><strong>Service :</strong> {{ contrat?.service?.libelle }}</div>          
+          <div class="border-bottom py-2"><strong>Supérieur :</strong> {{ contrat?.superieur?.nom }}</div>
+          <div class="border-bottom py-2"><strong>Niveau hierachique (Pour la prime de mission)  :</strong> {{ contrat?.superieur?.nom }}</div>
+          <div class="border-bottom py-2"><strong>Mode :</strong> {{ contrat?.salaire?.mode }}</div>
+          <div class="border-bottom py-2"><strong>Début :</strong> {{ contrat?.heureD | date: 'HH:mm' : '' : 'fr-FR' }}</div>      
+          <div class="border-bottom py-2"><strong>Type :</strong> {{ contrat?.salaire?.type }}</div>
+          <div class="border-bottom py-2"><strong>Fin :</strong> {{ contrat?.heureF | date: 'HH:mm' : '' : 'fr-FR' }}</div>
+         
+        </div>
+        <div class="col-md-6">
+          <div class="border-bottom py-2"><strong>Rémunération :</strong> <span class="fw-bold text-danger"> {{ contrat?.salaire?.remuneration | number }} XOF</span></div>
+          <div class="border-bottom py-2"><strong>Pause début :</strong> {{ contrat?.debutP | date: 'HH:mm' : '' : 'fr-FR' }}</div>        
+          <div class="border-bottom py-2"><strong>Temps sup :</strong> {{ contrat?.salaire?.suplementaire }}</div>
+          <div class="border-bottom py-2"><strong>Pause fin :</strong> {{ contrat?.finP | date: 'HH:mm' : '' : 'fr-FR' }}</div>
+          <div class="border-bottom py-2">
+            <strong>Créé le :</strong><br>{{ contrat?.createdAt | date: "d MMMM y à HH:mm:ss" : '' : 'fr-FR' }}
+          </div>
+           <div class="border-bottom py-2">
+            <strong>Par :</strong><br>{{ contrat?.create }}
+          </div>
+          <div class="border-bottom py-2">
+            <strong>Modifié le :</strong><br>{{ contrat?.updatedAt | date: "d MMMM y à HH:mm:ss" : '' : 'fr-FR' }}
+          </div>
+          <div class="border-bottom py-2">            
+            <strong>Par :</strong><br>{{ contrat?.update }}
+          </div>
+        </div>
+    </div>
+  </div>
+  <div class="card border-0 shadow-sm mb-4">
+    <h6 class="text-white rounded p-1 mt-2 fw-bold text-center bg-primary text-uppercase">DOCUMENTS JOINTS</h6>
+    <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+      <accordion-group class="card card-box shadow-none">
+        <button accordion-heading class="btn btn-link d-flex justify-content-between align-items-center w-100 text-start"  type="button">
+          <span class="d-flex align-items-center">
+            <i class="ri-upload-line text-primary font-size-lg me-2"></i>Cliquer pour voir les pièces justificatives
+          </span>
+              <i class="ri-arrow-up-s-line ms-auto"></i>
+        </button>
+        <div class="row m-2">
+          <div class="col-md-12">
+              <app-folder-upload [isAdd]="false" [files]="files" [inFiles]="inFiles"></app-folder-upload>
+          </div>
+      </div>
+      </accordion-group>
+    </accordion>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="modal-footer border-top mt-3">
+  <button (click)="onClose()" class="btn btn-secondary">
+    <i class="ri-close-circle-line"></i> Fermer
+  </button>
+  <button *ngIf="contrat?.etat === 'INACTIF'" (click)="edit(contrat)" class="btn btn-primary">
+    <i class="ri-edit-box-line"></i> Modifier
+  </button>
+  <button (click)="printerContrat(contrat)" class="btn btn-warning">
+    <i class="ri-printer-line"></i> Imprimer
+  </button>
+
+  <button *ngIf="contrat?.isDelete === true" (click)="delete(contrat)" class="btn btn-danger">
+    <i class="ri-delete-bin-6-line"></i> Supprimer
+  </button>
+
+</div>
+</div>

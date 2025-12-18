@@ -1,0 +1,95 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+  <form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+      <div class="row">
+        <div class="col-md-3">
+            <div class="position-relative form-group">
+                <label for="numero">Numéro de la classe <span class="asterix mr-2">*</span></label>
+                <input type="number" class="form-control" id="numero" formControlName="numero" placeholder="Numéro de la classe"
+                [ngClass]="{ 'is-invalid': submit && f['numero'].errors, 'is-valid': submit && f['numero'].valid }">
+                <div class="invalid-feedback" *ngIf="submit && f['numero'].errors">
+                    <div *ngIf="f['numero'].errors['required']">{{required.novide}}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="position-relative form-group">
+                <label for="libelle">Libéllé de la classe <span class="asterix mr-2">*</span></label>
+                <input type="text" class="form-control" id="libelle" formControlName="libelle" placeholder="Libéllé de la classe"
+                [ngClass]="{ 'is-invalid': submit && f['libelle'].errors, 'is-valid': submit && f['libelle'].valid }">
+                <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+                    <div *ngIf="f['libelle'].errors['required']">{{required.novide}}</div>
+                </div>
+            </div>
+        </div>
+      </div>
+       <div *ngIf="comptes.length > 0" class="mt-3">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+                Comptes
+            </h6>
+        </div>      
+      <div formArrayName="comptes" *ngIf="comptes.length > 0" class="d-flex flex-column gap-3">
+        <div class="form-group" *ngFor="let item of comptes.controls; let i = index" [formGroupName]="i">
+          <div class="row">
+              <div class="col-md-3">
+                  <div class="position-relative form-group">
+                      <label for="numero">Numéro du compte <span class="asterix mr-2">*</span></label>
+                      <input type="numero" class="form-control" id="numero{{i}}" formControlName="numero" placeholder="Numéro du compte"
+                      [ngClass]="{ 'is-invalid': submit && item.get('numero').errors, 'is-valid': submit && item.get('numero').valid }">
+                      <div class="invalid-feedback" *ngIf="submit && item.get('numero').errors">
+                          <div *ngIf="item.get('numero').errors['required']">{{required.novide}}</div>
+                      </div>
+                  </div>
+              </div>
+              <div class="col-md-8">
+                  <div class="position-relative form-group">
+                      <label for="libelle">Libéllé du compte <span class="asterix mr-2">*</span></label>
+                      <input type="text" class="form-control" id="libelle{{i}}" formControlName="libelle" placeholder="Libéllé du compte"
+                      [ngClass]="{ 'is-invalid': submit && item.get('libelle').errors, 'is-valid': submit && item.get('libelle').valid }">
+                      <div class="invalid-feedback" *ngIf="submit && item.get('libelle').errors">
+                          <div *ngIf="item.get('libelle').errors['required']">{{required.novide}}</div>
+                      </div>
+                  </div>
+              </div>
+              <div class="col-md-1 d-flex align-items-center">
+              <div class="d-flex justify-content-center">
+                 <button type="button" 
+                        class="btn btn-sm btn-outline-danger mt-4"
+                        (click)="delete(i)"
+                        title="Supprimer ce niveau">
+                  <i class="ri-delete-bin-line"></i>
+                </button>       
+              </div>
+              </div>
+          </div>
+        </div>
+      </div>
+        <br>
+      <div class="d-flex justify-content-end">
+        <button (click)="add()" class="btn btn-primary" type="button">
+          <i class="fa fa-plus"></i> Ajouter
+        </button>
+      </div>
+    </div>
+    <hr class="m-0">
+      <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div>
+            <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+        </div>
+        <div>
+            <button (click)="onClose()" type="button" class="btn btn-secondary m-1" data-dismiss="modal">
+                <i class="ion-md-close-circle"></i> Fermer
+            </button>     
+              <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+                <i class="ion-md-brush"></i> Vider
+              </button>      
+            <button type="submit" class="btn btn-primary m-1">
+                <i class="ion-md-save"></i> Enregistrer
+            </button>
+        </div>
+    </div>
+  </form>

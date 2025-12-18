@@ -1,0 +1,80 @@
+<div class="modal-header">
+  <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close" (click)="onClose()">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<form autocomplete="off">
+  <div class="modal-body">
+    <div class="mb-3">
+      <div *ngIf="note?.folder?.files && note?.folder?.files.length > 0">
+        <span class="bold badge badge-primary mt-3 mb-2 f-14 width">DOCUMENTS JOINTS</span>
+        <div class="row">
+          <div class="col-md-3" *ngFor="let item of note?.folder?.files">
+            <div class="card mb-3 cursor-pointer">
+              <div class="card-body">
+                <div class="card-img-wrapper">
+                  <div class="btn-group card-tr-actions" dropdown placement="bottom right">
+                    <button class="btn btn-link btn-link-primary p-0 font-size-xl dropdown-toggle no-caret"
+                      dropdownToggle type="button" tooltip="Action">
+                      <fa-icon [icon]="['fas', 'ellipsis-v']"></fa-icon>
+                    </button>
+                    <div *dropdownMenu
+                      class="dropdown-menu dropdown-menu-right dropdown-menu rounded border-0 overflow-hidden p-0">
+                      <ul class="nav nav-pills flex-column p-3">
+                        <li class="nav-marche">
+                          <a (click)="showFile(item)" class="nav-link cursor-pointer">
+                            <span><i class="ion-md-expand mr-1"></i> Voir le fichier</span>
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="rounded mb-3 bg-secondary d-flex align-attachements-center align-content-center">
+                    <img [src]="getFileInitPreview(item)" [alt]="item.name"
+                      style="width: 100%; height: 200px; object-fit: cover;" class="rounded cursor-pointer"
+                      (click)="showFile(item)" />
+                  </div>
+                  <span>Nom: <b>{{item.name}}</b></span>
+                  <div>
+                    <small class="d-block text-black-50 pb-1">Taille: {{item.size}} KB</small>
+                    <h6 class="opacity-6 mb-1">Type: <span class="text-black-50">{{extension}}</span></h6>
+                    <h6 class="opacity-6 mb-1">Créer le: <span class="text-black-50">{{item.createdAt |
+                        date}}</span></h6>
+                    <h6 class="opacity-6 mb-0">Modified le: <span class="text-black-50">{{item.updatedAt |
+                        date}}</span></h6>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AFFICHER LES DOCUMENT -->
+      <ng-template #viewFile let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h5 class="modal-title">{{file?.name}}</h5>
+          <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close"
+            (click)="d('Cross click')">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body p-0">
+          <app-file-preview *ngIf="file" [file]="file"></app-file-preview>
+        </div>
+        <div class="modal-footer p-4">
+        </div>
+      </ng-template>
+
+      <app-no-data *ngIf="note?.folder?.files.length == 0" [title]="'Aucun justificatif trouvé'"></app-no-data>
+    </div>
+  </div>
+  <hr class="m-0">
+  <div class="d-flex justify-content-between align-items-center p-3">
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary mr-2" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+    </div>
+  </div>
+</form>

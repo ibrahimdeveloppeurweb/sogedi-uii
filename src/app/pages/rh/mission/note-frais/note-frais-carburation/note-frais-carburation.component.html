@@ -1,0 +1,162 @@
+
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+<form autocomplete="off" [formGroup]="form">
+  <div class="modal-body">
+     <h6 class="text-white rounded p-1 mt-2 fw-bold text-center bg-info text-uppercase">Itineraires de la mission</h6>
+      <div formArrayName="itineraires">
+          <div class="row">
+            <div class="col-md-4">
+              <label for="depart">Départ</label>
+            </div>
+            <div class="col-md-4">
+              <label for="arrivee">Arrivée: </label>
+            </div>
+            <div class="col-md-2">
+              <label for="distance">Distance (Km): </label>
+            </div>
+          </div>
+          <div class="row" *ngFor="let item of itineraires.controls; let i=index" [formGroupName]="i">
+            <div class="col-md-4 mb-2">
+              <div class="position-relative form-group">
+                <input type="text" id="depart{{i}}" formControlName="depart" class="form-control text-center" readonly>
+              </div>
+            </div>
+            <div class="col-md-4 mb-2">
+              <input type="text" id="arrive{{i}}" formControlName="arrive" class="form-control" readonly>
+            </div>
+            <div class="col-md-2 mb-2">
+              <input type="number" id="distance{{i}}" (change)="onCalculOption()" formControlName="distance" class="form-control">
+            </div>
+         
+            <button (click)="onDeleteItineraire(item, i)"   placement="auto"  class="btn btn-icon d-40 p-0 btn-pill btn-danger" type="button">
+                <span class="   "><i class="ri-delete-bin-6-line"></i></span>
+            </button>
+          </div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Distance à faire en Km</label>
+            <input class="form-control text-center" formControlName="distanceI" type="text" readonly />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <label>Majoration en pourcentage (%) </label>
+          <select name="majoration" id="majorationPrcCM" class="form-control" (change)="onCalcul()" formControlName="majoration">
+            <option *ngFor="let item of majorationRow" [value]="item?.value">{{ item?.label }}</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Total du parcours en Km
+              <span className="btn-wrapper--icon" container="body" triggers="mouseenter:mouseleave"
+                placement="top" popover="Majoration + Distance à faire">
+                <fa-icon [icon]="['far', 'question-circle']"></fa-icon>
+              </span>
+            </label>
+            <input class="form-control" formControlName="distanceIM" placeholder="Total" type="text" readonly />
+          </div>
+        </div>
+      </div> 
+
+      <h6 class="text-white rounded p-1 mt-2 fw-bold text-center bg-info text-uppercase">Calendriers de la mission</h6>
+      <div  class="alert alert-warning" role="alert">
+        <p> <b>Pour déterminer les distance de chaque trajet du calendrier de mission, il convient de multiplier par deux la distance indiquée, afin de prendre en compte le trajet aller-retour.</b></p>
+      </div>
+      <div formArrayName="calendriers">
+          <div class="row">
+            <div class="col-md-2">
+              <label for="depart">Départ</label>
+            </div>
+            <div class="col-md-2">
+              <label for="arrivee">Arrivée: </label>
+            </div>
+            <div class="col-md-3">
+              <label for="arrivee">Activité: </label>
+            </div>
+            <div class="col-md-2">
+              <label for="distance">Distance (Km): </label>
+            </div>
+          </div>
+          <div class="row" *ngFor="let item of calendriers.controls; let i=index" [formGroupName]="i">
+            <div class="col-md-2 mb-2">
+              <div class="position-relative form-group">
+                <input type="text" id="depart{{i}}" formControlName="depart" class="form-control text-center" readonly>
+              </div>
+            </div>
+            <div class="col-md-2 mb-2">
+              <input type="text" id="arrive{{i}}" formControlName="arrive" class="form-control" readonly>
+            </div>
+            <div class="col-md-5 mb-2">
+              <input type="text" id="activite{{i}}" formControlName="activite" class="form-control" readonly>
+            </div>
+            <div class="col-md-2 mb-2">
+              <input type="number" id="distance{{i}}" (change)="onCalculOption()" formControlName="distance" class="form-control">
+            </div>
+            <div class="col-md-1">
+              <button (click)="onDeleteCalendrier(item, i)"  placement="auto"  class="btn btn-icon d-40 p-0 btn-pill btn-danger" type="button">
+                <span class="   "><i class="ri-delete-bin-6-line"></i></span>
+              </button>
+              
+            </div>
+          </div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Distance à faire en Km</label>
+            <input class="form-control text-center" formControlName="distanceC" type="text" readonly />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <label>Majoration en pourcentage (%) </label>
+          <select name="majorationC" id="majorationPrcCM" class="form-control" (change)="onCalcul()" formControlName="majorationC">
+            <option *ngFor="let item of majorationRow" [value]="item?.value">{{ item?.label }}</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Total du parcours en Km
+              <span className="btn-wrapper--icon" container="body" triggers="mouseenter:mouseleave"
+                placement="top" popover="Majoration + Distance à faire">
+                <fa-icon [icon]="['far', 'question-circle']"></fa-icon>
+              </span>
+            </label>
+            <input class="form-control" formControlName="distanceCM" placeholder="Total" type="text" readonly />
+          </div>
+        </div>
+      </div> 
+
+      <h6 class="text-white rounded p-1  mt-2 fw-bold text-center bg-info text-uppercase">Distance Total</h6>
+      <div class="border rounded p-2 mt-3">
+          <div class="d-flex justify-content-between align-items-center rounded-sm p-2 bg-light">
+              <h3 class="m-0">TOTAL :</h3>
+              <div class="d-flex justify-content-between align-items-center">
+                  <div class="bold text-success"><h3 class="m-0">{{  f["distance"].value }}</h3></div>
+              </div>
+          </div>
+      </div>
+  </div>
+<hr class="my-3" />
+  <div class="d-flex justify-content-between align-items-center modal-footer">
+    <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+        <i class="ri-close-circle-line"></i> Fermer
+      </button>
+      <button type="button" class="btn btn-warning m-1">
+        <i class="ri-brush-line"></i> Vider
+      </button>
+      <button (click)="onConfirm()" type="submit" class="btn btn-primary m-1">
+        <i class="ri-save-line"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+
+</form>
+
+

@@ -1,0 +1,1391 @@
+<div class="card bg-white shadow-sm">
+    <div class="card-body p-0">
+        <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+            <h5 class="m-0 fw-bold">{{title}}</h5>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" (click)="toggleCollapse()" class="btn btn-icon btn-dark">
+                    @if (isCompacted) {
+                        <i class="ri-arrow-down-s-line"></i>
+                    } @else {
+                        <i class="ri-arrow-up-s-line"></i>
+                    }
+                </button>
+                <button type="button" class="btn btn-{{theming.buttons.goBack}}" (click)="goBack()">
+                    <i class="ri-arrow-left-line align-bottom"></i> Retour
+                </button> 
+            </div>
+        </div>
+        
+        <form [formGroup]="form" autocomplete="off" novalidate class="p-3">
+            <div class="row">
+                <div class="col-md-3 mb-2">
+                    <label for="type" class="form-label mb-1">Type de rapport <span class="text-danger">*</span></label>
+                    <select id="type" formControlName="type" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['type'].errors }">
+                        <option value="HEBDOMADAIRE">HEBDOMADAIRE</option>
+                    </select>
+                    @if(submitted && f['type'].errors){
+                        <div class="invalid-feedback" align="left">
+                            @if(f['type'].errors['required']){
+                                <div>{{required.required}}</div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="col-md-6 mb-2">
+                    <label for="libelle" class="form-label mb-1">Libellé du rapport <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="libelle" formControlName="libelle" [ngClass]="{ 'is-invalid': submitted && f['libelle'].errors }" placeholder="Libellé" />
+                    @if(submitted && f['libelle'].errors){
+                        <div class="invalid-feedback" align="left">
+                            @if(f['libelle'].errors['required']){
+                                <div>{{required.required}}</div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label for="date" class="form-label mb-1">Date de rapportage <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" id="date" formControlName="date" [ngClass]="{ 'is-invalid': submitted && f['date'].errors }"/>
+                    @if(submitted && f['date'].errors){
+                        <div class="invalid-feedback" align="left">
+                            @if(f['date'].errors['required']){
+                                <div>{{required.required}}</div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <ng-wizard [config]="wizardConfig" (stepChanged)="stepChanged($event)">
+                <!-- État d’avancement -->
+                <ng-wizard-step [title]="'1'" [description]="'État d’avancement'">
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">État d'avancement du projet</h6>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="devisQuantitatif">Sélectionner le DQ</label>
+                            <ng-select id="devisQuantitatif" formControlName="devisQuantitatif" (change)="onSelectDq($event)">
+                                <ng-option *ngFor="let item of dqList" [value]="item?.uuid">{{ item?.libelle }}</ng-option>
+                            </ng-select>
+                        </div>
+                        <div class="col-12">
+                            <div formArrayName="realisations">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover m-0">
+                                        <thead class="bg-light">
+                                        <tr class="align-middle">
+                                            <th>Code</th>
+                                            <th>Section</th>
+                                            <th style="width: 15rem;">
+                                            Poids financier (A) %
+                                            <span class="cursor-pointer ml-2" container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="formulePoids">
+                                                <i class="pe-7s-help1"></i>
+                                            </span>
+                                            </th>
+                                            <th style="width: 15rem;">
+                                            Taux (S-1) %
+                                            <span class="cursor-pointer ml-2" container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Quantité exécutée du rapport passé'">
+                                                <i class="pe-7s-help1"></i>
+                                            </span>
+                                            </th>
+                                            <th style="width: 15rem;">Exécution Hebdo (B) %</th>
+                                            <th style="width: 15rem;">Taux pondéré (A x B) / 100</th>
+                                            <th>Justification</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr class="align-middle" *ngFor="let item of realisations.controls; let k = index" [formGroupName]="k">
+                                            <td>{{item?.get("code")?.value}}</td>
+                                            <td>{{item?.get("designation")?.value}}</td>
+                                            <td>{{item?.get("poids")?.value | number:'1.2-2'}}</td>
+                                            <td>
+                                            <input
+                                                type="number"
+                                                class="form-control"
+                                                min="0"
+                                                min="100"
+                                                id="taux{{k}}"
+                                                formControlName="taux"
+                                                (change)="onCalculOption(item, k)"
+                                                readonly
+                                            />
+                                            </td>
+                                            <td>
+                                            <input
+                                                type="number"
+                                                class="form-control"
+                                                min="0"
+                                                min="100"
+                                                id="qteExecute{{k}}"
+                                                formControlName="qteExecute"
+                                                (change)="onCalculOption(item, k)"
+                                                placeholder="Quantité executé"
+                                            />
+                                            </td>
+                                            <td>{{item?.get("tauxPondere")?.value}}</td>
+                                            <td>
+                                            <div class="d-flex align-items-center">
+                                                <div>
+                                                <div [innerHTML]="item?.get('justification')?.value" class="text-viewer"></div>
+                                                </div>
+                                                <a href="javascript:void(0)" (click)="editJustification(item)" tooltip="Modifiler" *ngIf="item?.get('justification')?.value && editJustificationValue === true">
+                                                <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+                                                </a>
+                                            </div>
+                                            </td>
+
+                                            <!-- MODAL DE JUSTIFICATION -->
+                                            <ng-template #justificationModal let-modal>
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Justification</h5>
+                                                <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close" (click)="onCloseModal(modal)">
+                                                <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form [formGroup]="formJusti">
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                                                    <div class="position-relative form-group">
+                                                        <label for="justification">Entrez la justification </label>
+                                                        <angular-editor id="justification" formControlName="justification" [config]="config"></angular-editor>
+                                                    </div>
+                                                    </div>
+                                                    <div class="col-md-12">
+                                                    <div class="position-relative form-group">
+                                                        <label>Pièce justificative </label>
+                                                        <div class="custom-file">
+                                                        <input type="file" id="pieceJustificatif" formControlName="pieceJustificatif" class="custom-file-input" (change)="uploadJustificationFiles($event)" multiple>
+                                                        <label class="custom-file-label" for="pieceJustificatif">{{ pieceName?.name ? pieceName?.name : 'Selectionner le fichier'}}</label>
+                                                        </div>
+                                                    </div>
+                                                    </div>
+                                                    <div class="col-md-12">
+                                                    <div class="row">
+                                                        <div class="col-md-3" *ngFor="let url of justificationFiles; let i = index">
+                                                        <a href="javascript:void(0)" class="card-img-wrapper border rounded m-2 p-2">
+                                                            <div class="img-wrapper-overlay">
+                                                            <div class="overlay-btn-wrapper">
+                                                                <button class="btn btn-danger btn-icon " type="button" (click)="onDelete(i)" tooltip="Supprimer">
+                                                                    <i class="ri-delete-bin-6-line"></i>
+                                                                </button>
+                                                            </div>
+                                                            </div>
+                                                            <img [src]="url" alt="..." height="200" class="card-img-top rounded">
+                                                            <!-- <img [src]="url" height="150" width="150"> -->
+                                                            <!-- <img alt="..." class="card-img-top rounded" src="assets/images/stock-photos/people-1.jpg"/> -->
+                                                        </a>
+                                                        </div>
+                                                    </div>
+                                                    </div>
+                                                </div>
+                                                </form>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button (click)="onCloseModal(modal)" type="button" class="btn btn-secondary mr-2" data-dismiss="modal">
+                                                <i class="ion-md-close-circle"></i> Fermer
+                                                </button>
+                                                <button (click)="onSave(modal)"  type="button" class="btn btn-primary">
+                                                <i class="ion-md-save"></i> Enregistrer
+                                                </button>
+                                            </div>
+                                            </ng-template>
+                                        </tr>
+                                        </tbody>
+                                        <tfoot>
+                                        <tr>
+                                            <th colspan="2"></th>
+                                            <th>{{totalPoids}} %</th>
+                                            <th colspan="2" class="text-right">
+                                            TAUX D'EXÉCUTION PHYSIQUE GLOBAL
+                                            <span class="cursor-pointer ml-2" container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'(Somme des taux pondéré)'">
+                                                <i class="pe-7s-help1"></i>
+                                            </span>
+                                            </th>
+                                            <th>{{tauxExecutionGlobal}}</th>
+                                            <th></th>
+                                        </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Taux d’avancement des travaux</h6>
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label>Sélectionner la tache </label>
+                                <ng-select (change)="onSelectOption($event)">
+                                <ng-option *ngFor="let item of options" [value]="item">{{item?.libelle}}</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="dateRealisationA">Réalisations actuelles à la date du  </label>
+                                <input
+                                    type="date"
+                                    class="form-control"
+                                    id="dateRealisationA"
+                                    formControlName="dateRealisationA"
+                                    placeholder="Date"
+                                />
+                            </div>
+                        </div>
+
+                        <div *ngIf="showAlert === true" class="alert alert-warning my-2" role="alert">
+                            <div class="d-flex align-items-center">
+                            <div class="ml-3"> <i class="pe-7s-help1"></i> </div>
+                            <div>Le tableau est rempli au préalable à partir des données du rapport passé.</div>
+                            </div>
+                        </div>
+                        <div formArrayName="avancementTravaux">
+                            <table class="table table-bordered m-0">
+                            <thead class="bg-light">
+                                <tr class="align-middle">
+                                <th class="middle-center">Code</th>
+                                <th class="middle-center">Désignation des travaux</th>
+                                <th class="middle-center" style="width: 25rem;">Réalisations actuelles à la date du {{f['dateRealisationA']?.value | date}}</th>
+                                <th class="middle-center" style="width: 20rem;">Taux d’avancement des travaux %</th>
+                                <th class="middle-center" class="text-center" style="width: 10rem;">
+                                    <button (click)="createFormField('REALISATION_D')" placement="auto" tooltip="Ajouter une ligne" class="btn btn-primary" type="button">
+                                    <i class="ion-md-add-circle"></i> Ajouter
+                                    </button>
+                                </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="align-middle" *ngFor="let item of avancementTravaux.controls; let k = index" [formGroupName]="k">
+                                <td>{{item?.get('code')?.value}}</td>
+                                <td>
+                                    <input
+                                    type="text"
+                                    class="form-control"
+                                    id="designation{{k}}"
+                                    formControlName="designation"
+                                    placeholder="Designation"
+                                    />
+                                </td>
+                                <td>
+                                    <input
+                                    type="text"
+                                    class="form-control"
+                                    id="realisationA{{k}}"
+                                    formControlName="realisationA"
+                                    placeholder="Réalisation actuelle"
+                                    />
+                                </td>
+                                <td>
+                                    <input
+                                    type="number"
+                                    class="form-control"
+                                    min="0"
+                                    id="qteExecute{{k}}"
+                                    formControlName="qteExecute"
+                                    placeholder="Quantité executé"
+                                    (change)="onCalculOptionD()"
+                                    />
+                                </td>
+                                <td class="text-center">
+                                    <button (click)="deleteFormField('REALISATION_D', k)" placement="auto" tooltip="Supprimer" class="btn btn-icon btn-danger" type="button">
+                                        <i class="ri-delete-bin-6-line"></i>
+                                    </button>
+                                </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                <td colspan="3">
+                                    <h3 class="m-0 text-right">
+                                    <span>TOTAL (%)</span>
+                                    <span class="cursor-pointer ml-2" container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'(Somme des options * Nombre des option) / 100'">
+                                        <i class="pe-7s-help1"></i>
+                                    </span>
+                                    </h3>
+                                </td>
+                                <td>
+                                    <h3 class="m-0">{{optionTotalDetail}}</h3>
+                                </td>
+                                <td></td>
+                                </tr>
+                            </tfoot>
+                            </table>
+                        </div>
+
+                        <div class="mt-2" formArrayName="recapitulatifAvancements">
+                            <span class="bold badge badge-primary my-2 f-14 width">Récapitulatif de l'état d'avancement par poste</span>
+                            <table class="table table-bordered table-hover m-0">
+                            <thead class="bg-light">
+                                <tr class="align-middle">
+                                <th>Code</th>
+                                <th>Désignation des travaux</th>
+                                <th>Taux d’avancement réalisé %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="align-middle" *ngFor="let item of recapitulatifAvancements.controls; let k = index" [formGroupName]="k">
+                                <td>{{item?.get("code")?.value}}</td>
+                                <td>{{item?.get("designation")?.value}}</td>
+                                <td>{{item?.get("tauxAvancement")?.value}}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                <td colspan="2">
+                                    <h3 class="m-0 text-right"><span>TOTAL GLOBAL(%)</span></h3>
+                                </td>
+                                <td>
+                                    <h3 class="m-0">{{optionTotalDetail}}</h3>
+                                </td>
+                                </tr>
+                            </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Linéaire réalisé</h6>
+                    <div>
+                    <div class="text-right">
+                        <button (click)="createFormField('LINEAIRE')" placement="auto" tooltip="Ajouter une ligne" class="btn btn-primary" type="button">
+                        <i class="ion-md-add-circle"></i> Ajouter
+                        </button>
+                    </div>
+                    <div formArrayName="lineaires">
+                        <div class="row">
+                        <div class="col-md-3"><label for="designation">Désignation</label></div>
+                        <div class="col-md-3"><label for="itineraire">Itinéraire</label> </div>
+                        <div class="col-md-3"><label for="lineaireR">Linéaire réalisé (Km)</label> </div>
+                        <div class="col-md-1"></div>
+                        </div>
+                        <div class="row" *ngFor="let item of lineaires.controls; let i=index" [formGroupName]="i">
+                        <div class="col-md-3 mb-1">
+                            <input type="text" class="form-control" id="designation{{i}}" formControlName="designation" placeholder="Désignation">
+                        </div>
+                        <div class="col-md-3 mb-1">
+                            <input type="text" class="form-control" id="itineraire{{i}}" formControlName="itineraire" placeholder="Itinéraire">
+                        </div>
+                        <div class="col-md-3 mb-1">
+                            <input type="number" class="form-control" min="0" max="100" id="lineaireR{{i}}" formControlName="lineaireR" placeholder="Linéaire réalisé" (change)="onCalculLineaire()">
+                        </div>
+                        <div class="col-md-1 text-right">
+                            <button (click)="deleteFormField('LINEAIRE', i)" placement="auto" tooltip="Supprimer" class="btn btn-icon btn-danger" type="button">
+                                <i class="ri-delete-bin-6-line"></i>
+                            </button>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="border rounded p-2 mt-3 rounded bg-light">
+                        <div class="rounded p-2 text-right">
+                        <h4 class="m-0">
+                            <b>
+                            <span>Linéaire total réalisé</span>
+                            <span class="cursor-pointer ml-2" container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Somme des linéaires réalisés'">
+                                <i class="pe-7s-help1"></i>
+                            </span>:
+                            </b>
+                            <b class="text-warning mr-2">{{lineaireRealise}}</b>
+                            <span>Km</span>
+                        </h4>
+                        </div>
+                    </div>
+                    </div>
+
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Ouvrage réalisé</h6>
+                    <div>
+                    <div class="rounded bg-light p-2 text-right">
+                        <button (click)="createFormField('OUVRAGE')" placement="auto" tooltip="Ajouter une ligne" class="btn btn-primary" type="button">
+                        <i class="ion-md-add-circle"></i> Ajouter
+                        </button>
+                    </div>
+                    <div formArrayName="ouvrages">
+                        <div class="row">
+                        <div class="col-md-3" *ngFor="let item of ouvrages.controls; let i=index" [formGroupName]="i">
+                            <div class="row d-flex align-items-center">
+                            <div class="col">
+                                <div class="d-flex justify-content-between align-items-center py-2 px-0">
+                                <label for="ouvrage">Ouvrage</label>
+                                <button (click)="deleteFormField('OUVRAGE', i)" placement="auto" tooltip="Supprimer" class="btn btn-icon btn-danger" type="button">
+                                    <i class="ri-delete-bin-6-line"></i>
+                                </button>
+                                </div>
+                                <input type="text" class="form-control" id="ouvrage{{i}}" formControlName="ouvrage" placeholder="Ouvrage">
+                            </div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Situation financière</h6>
+                    <div>
+                    <table class="table table-bordered m-0">
+                        <thead class="bg-light">
+                        <tr class="align-middle">
+                            <th rowspan="2" style="vertical-align: middle;">
+                            <div class="d-flex justify-content-center align-items-center">
+                                <span>ENTREPRISES</span>
+                            </div>
+                            </th>
+                            <th colspan="3" class="text-center">
+                            <div class="d-flex justify-content-center align-items-center">
+                                <span>Décomptes (en FCFA TTC)</span>
+                            </div>
+                            </th>
+                            <th rowspan="2" class="text-center" style="vertical-align: middle;">
+                            <div class="d-flex justify-content-center align-items-center">
+                                <span>Taux d’avancement financier</span>
+                                <span class="ml-2 text-warning" container="body" triggers="mouseenter:mouseleave" placement="bottom" [popover]="'(EMIS X 100) / Coût du projet'">
+                                <i class="ion-md-help-circle"></i>
+                                </span>
+                            </div>
+                            </th>
+                            <th rowspan="2">
+                            <div class="d-flex justify-content-center align-items-center">
+                                <button  class="btn btn-msg-send btn-primary" (click)="createFormField('SITUATION')" type="button">
+                                <i class="ion-md-add-circle"></i> Ajouter
+                                </button>
+                            </div>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th class="text-center">EMIS</th>
+                            <th class="text-center">PAYES</th>
+                            <th class="text-center">
+                            <span>% PAIEMENTS</span>
+                            <span class="ml-2 text-warning" container="body" triggers="mouseenter:mouseleave" placement="bottom" [popover]="'(PAYE X 100) / EMIS'">
+                                <i class="ion-md-help-circle"></i>
+                            </span>
+                            </th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <ng-container formArrayName="situations" *ngIf="situations.length > 0">
+                            <tr class="align-middle" *ngFor="let item of situations.controls; let m = index" [formGroupName]="m">
+                            <td class="text-center">
+                                <input type="text" class="form-control" id="entreprise{{m}}" formControlName="entreprise">
+                            </td>
+                            <td class="text-center">
+                                <input type="number" class="form-control" min="0" (change)="onCalculDecompte()" id="decompteEmis{{m}}" formControlName="decompteEmis" />
+                            </td>
+                            <td class="text-center">
+                                <input type="number" class="form-control" min="0" (change)="onCalculDecompte()" id="decomptePaye{{m}}" formControlName="decomptePaye" />
+                            </td>
+                            <td class="text-center">
+                                <input type="number" class="form-control" min="0" id="pourcentage{{m}}" formControlName="pourcentage" readonly />
+                            </td>
+                            <td class="text-center">
+                                <input type="number" class="form-control" min="0" id="taux{{m}}" formControlName="taux" readonly />
+                            </td>
+                            <td class="text-center">
+                                <button (click)="deleteFormField('SITUATION', m)" placement="auto" tooltip="Supprimer" class="btn btn-icon btn-danger" type="button">
+                                <i class="ri-delete-bin-6-line"></i>
+                                </button>
+                            </td>
+                            </tr>
+                        </ng-container>
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <td><span class="text-right bold">TOTAL</span></td>
+                            <td>{{totalEmis | number}}</td>
+                            <td>{{totalPaye | number}}</td>
+                            <td>{{totalPrcPaiement | number}}</td>
+                            <td>{{totalTauxAvancement | number}}</td>
+                            <td></td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                    </div>
+                </ng-wizard-step>
+
+                <!-- Atteinte des objectifs -->
+                <ng-wizard-step [title]="'2'" [description]="'Atteinte des objectifs'">
+                    <div>
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Atteinte des objectifs</h6>
+                        <div class="my-3 p-3 border rounded-sm" *ngIf="lastObjectifs && lastObjectifs.length > 0">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th colspan="3" class="text-center">Liste des objectifs du rapport passé</th>
+                                    </tr>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Libellé</th>
+                                        <th>Etat</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of lastObjectifs; let i = index">
+                                        <td style="width: 15%;">{{item?.date | date: "d MMMM y" : '' : 'fr-FR'}}</td>
+                                        <td style="width: 70%;">
+                                            <p [innerHTML]="item?.contenue.substr(0, 500)"></p>
+                                        </td>
+                                        <td style="width: 15%;" class="text-center">
+                                            <select class="form-control" id="etat{{i}}" (change)="onChangeEtat($event, item)">
+                                                <option *ngFor="let item of etatObjectif" [value]="item?.value">{{item?.label}}</option>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="text-end">
+                            <button  class="btn btn-primary" (click)="createFormField('OBJECTIF')" type="button"> Ajouter </button>
+                        </div>
+
+                        <div formArrayName="objectifs" *ngIf="objectifs.length > 0">
+                            <div class="row">
+                                <div class="col-md-6" *ngFor="let item of objectifs.controls; let l = index" [formGroupName]="l">
+                                    <div class="border rounded p-2 my-2">
+                                        <div class="row">
+                                            <div class="col-md-12 mb-2 text-end">
+                                                <button (click)="deleteFormField('OBJECTIF', l)" placement="auto" tooltip="Supprimer" class="btn btn-icon btn-danger" type="button">
+                                                    <i class="ri-delete-bin-6-line"></i>
+                                                </button>
+                                            </div>
+                                            <div class="col-md-12 mb-2">
+                                                <input type="text" class="form-control" id="date{{l}}" formControlName="date" placeholder="Date">
+                                            </div>
+                                            <div class="col-md-12">
+                                                <angular-editor id="contenue{{l}}" formControlName="contenue" [config]="config"></angular-editor>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-md-12">
+                                <div class="position-relative form-group">
+                                    <label for="disposition">Dispositions pour l’atteinte des objectifs </label>
+                                    <angular-editor id="disposition" formControlName="disposition" [config]="config"></angular-editor>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ng-wizard-step>
+
+                <!-- Impact social -->
+                <ng-wizard-step [title]="'3'" [description]="'Impact social'">
+                    <div class="p-3">
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Impact social</h6>
+                        <div class="table-responsive" formArrayName="emplois">
+                        <table class="table">
+                            <thead>
+                            <tr style="vertical-align: middle; font-size: 10px;">
+                                <th>Type d'emplois</th>
+                                <th>Nationalité</th>
+                                <th>Genre</th>
+                                <th>Catégorie</th>
+                                <th>Nbre de jeunes employés (17-40 ans)</th>
+                                <th>Nbre d'employés de plus de 40 ans</th>
+                                <th>
+                                <button type="button" (click)="addEmplois()" class="btn btn-icon btn-primary" tooltip="Ajouter la ligne">
+                                    <i class="ri-add-fill"></i>
+                                </button>
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr *ngFor="let emploi of emplois.controls; let im = index" [formGroupName]="im">
+                                <td>
+                                <select id="typeE{{im}}" formControlName="typeE" class="form-control">
+                                    <option *ngFor="let item of typeEmplois" [value]="item?.value">{{item?.label}}</option>
+                                </select>
+                                </td>
+                                <td>
+                                <select id="typeO{{im}}" formControlName="typeO" class="form-control">
+                                    <option *ngFor="let item of typeOuvrierRow" [value]="item?.value">{{item?.label}}</option>
+                                </select>
+                                </td>
+                                <td>
+                                <select id="genre{{im}}" formControlName="genre" class="form-control">
+                                    <option *ngFor="let item of genreRow" [value]="item?.value">{{item?.label}}</option>
+                                </select>
+                                </td>
+                                <td>
+                                <select id="fonction{{im}}" formControlName="fonction" class="form-control">
+                                    <option *ngFor="let item of fonctionRow" [value]="item?.value">{{item?.label}}</option>
+                                </select>
+                                </td>
+                                <td>
+                                <input type="number" class="form-control" id="nombreJeune{{im}}" placeholder="Saisir le nombre" formControlName="nombreJeune" (change)="onCalculEmplois()">
+                                </td>
+                                <td>
+                                <input type="number" class="form-control" id="nombreVieux{{im}}" placeholder="Saisir le nombre" formControlName="nombreVieux" (change)="onCalculEmplois()">
+                                </td>
+                                <td>
+                                <button (click)="deleteEmplois(im)" type="button" class="btn btn-icon btn-danger" tooltip="Supprimer la ligne">
+                                    <i class="ri-delete-bin-6-line"></i>
+                                </button>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
+                </ng-wizard-step>
+
+                <!-- Difficultés -->
+                <ng-wizard-step [title]="'4'" [description]="'Difficultés'">
+                    <div>
+                        <div class="row">
+                        <!-- Difficultés rencontrées -->
+                        <div class="col-md-6">
+                            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Difficultés rencontrées</h6>
+                
+                            <!-- TABLEAU POUR RAMENER LES DIFFICULTEs NON ATTEINT DU RAPPORT PASSE -->
+                            <div class="my-3 p-2 border rounded-sm" *ngIf="lastDifficultes && lastDifficultes.length > 0">
+                            <table class="table table-bordered">
+                                <thead>
+                                <tr>
+                                    <th colspan="2" class="text-center">Liste des difficultés du rapport passé</th>
+                                </tr>
+                                <tr>
+                                    <th>Libellé</th>
+                                    <th>Etat</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr *ngFor="let item of lastDifficultes; let i = index">
+                                    <td style="width: 70%;">
+                                    <p [innerHTML]="item?.contenue.substr(0, 500)"></p>
+                                    </td>
+                                    <td style="width: 15%;" class="text-center">
+                                    <select class="form-control" id="etat{{i}}" (change)="onChangeEtat($event, item)">
+                                        <option *ngFor="let item of etatDifficulte" [value]="item?.value">{{item?.label}}</option>
+                                    </select>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            </div>
+                
+                            <div class="text-end">
+                            <button  class="btn btn-msg-send btn-primary" (click)="createFormField('DIFFICULTE')" type="button">
+                                <i class="ion-md-add-circle"></i> Ajouter
+                            </button>
+                            </div>
+                            <div formArrayName="difficultes" *ngIf="difficultes.length > 0">
+                            <div class="form-row">
+                                <div class="col-md-12" *ngFor="let item of difficultes.controls; let o = index" [formGroupName]="o">
+                                <div class="border rounded p-2 my-2">
+                                    <div class="row">
+                                    <div class="col-md-12 mb-1">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                        <h5 class="m-0">Difficulté {{o + 1}}</h5>
+                                        <button (click)="deleteFormField('DIFFICULTE', o)" placement="auto" tooltip="Supprimer" class="btn btn-icon btn-danger" type="button">
+                                            <i class="ri-delete-bin-6-line"></i>
+                                        </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <angular-editor id="contenue{{o}}" formControlName="contenue" [config]="config"></angular-editor>
+                                    </div>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+            
+                        <!-- Solutions proposées -->
+                        <div class="col-md-6">
+                            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Solutions proposées</h6>
+                
+                            <!-- TABLEAU POUR RAMENER LES SOLUTIONS NON ATTEINT DU RAPPORT PASSE -->
+                            <div class="my-3 p-2 border rounded-sm" *ngIf="lastSolutions && lastSolutions.length > 0">
+                            <table class="table table-bordered">
+                                <thead>
+                                <tr>
+                                    <th colspan="2" class="text-center">Liste des difficultés du rapport passé</th>
+                                </tr>
+                                <tr>
+                                    <th>Libellé</th>
+                                    <th>Etat</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr *ngFor="let item of lastSolutions; let i = index">
+                                    <td style="width: 70%;">
+                                    <p [innerHTML]="item?.contenue.substr(0, 500)"></p>
+                                    </td>
+                                    <td style="width: 15%;" class="text-center">
+                                    <select class="form-control" id="etat{{i}}" (change)="onChangeEtat($event, item)">
+                                        <option *ngFor="let item of etatSolution" [value]="item?.value">{{item?.label}}</option>
+                                    </select>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            </div>
+                            <div class="text-end">
+                            <button  class="btn btn-msg-send btn-primary" (click)="createFormField('SOLUTION')" type="button">
+                                <i class="ion-md-add-circle"></i> Ajouter
+                            </button>
+                            </div>
+                            <div formArrayName="solutions" *ngIf="solutions.length > 0">
+                            <div class="form-row">
+                                <div class="col-md-12" *ngFor="let item of solutions.controls; let p = index" [formGroupName]="p">
+                                <div class="border rounded p-2 my-2">
+                                    <div class="row">
+                                    <div class="col-md-12 mb-1">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                        <h5 class="m-0">Solution {{p + 1}}</h5>
+                                        <button (click)="deleteFormField('SOLUTION', p)" placement="auto" tooltip="Supprimer" class="btn btn-icon btn-danger" type="button">
+                                            <i class="ri-delete-bin-6-line"></i>
+                                        </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <angular-editor id="contenue{{p}}" formControlName="contenue" [config]="config"></angular-editor>
+                                    </div>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </ng-wizard-step>
+
+                <!-- Avenant -->
+                <ng-wizard-step [title]="'5'" [description]="'Avenant'">
+                    <div>
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Point pour projet d’avenant</h6>
+                        <div class="text-end">
+                        <button  class="btn btn-msg-send btn-primary" (click)="createFormField('AVENANT')" type="button">
+                            <i class="ion-md-add-circle"></i> Ajouter
+                        </button>
+                        </div>
+                        <div formArrayName="avenants" *ngIf="avenants.length > 0">
+                        <div class="row">
+                            <div class="col-md-6" *ngFor="let item of avenants.controls; let q = index" [formGroupName]="q">
+                            <div class="border rounded p-2 my-2">
+                                <div class="row">
+                                <div class="col-md-12 text-right mb-1">
+                                    <button (click)="deleteFormField('AVENANT', q)" placement="auto" tooltip="Supprimer" class="btn btn-icon btn-danger" type="button">
+                                        <i class="ri-delete-bin-6-line"></i>
+                                    </button>
+                                </div>
+                                <div class="col-md-12">
+                                    <angular-editor id="contenue{{q}}" formControlName="contenue" [config]="config"></angular-editor>
+                                </div>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </ng-wizard-step>
+
+
+
+                <!-- Récapitulatif -->
+                <!-- <ng-wizard-step [title]="'7'" [description]="'Récapitulatif'">
+                    <div class="border rounded p-3 m-3">
+                        <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Consistance</h4></div>
+                        </div>
+                        <div>
+                            <div [innerHTML]="projet?.consistance?.contenue" class="my-3"></div>
+                            <ng-container *ngIf="projet?.consistance?.existStructure === 'OUI'">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover m-0">
+                                <thead class="thead-light">
+                                    <tr>
+                                    <th rowspan="2" class="text-center">DESIGNATION</th>
+                                    <th colspan="2" class="text-center">CHAUSSEE</th>
+                                    <th colspan="2" class="text-center">ACCOTEMENT</th>
+                                    </tr>
+                                    <tr>
+                                    <th class="text-center">Nature du matériau</th>
+                                    <th class="text-center" style="width: 10%;">Epaisseur (cm) </th>
+                                    <th class="text-center">Nature du matériau</th>
+                                    <th class="text-center" style="width: 10%;">Epaisseur (cm)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of projet?.consistance?.structureChausses; let i = index">
+                                    <td>{{item?.designation}}</td>
+                                    <td>{{item?.natureChausse}}</td>
+                                    <td>{{item?.epaisseurChausse}}</td>
+                                    <td>{{item?.natureAccotement}}</td>
+                                    <td>{{item?.epaisseurAccotement}}</td>
+                                    </tr>
+                                </tbody>
+                                </table>
+                            </div>
+                            </ng-container>
+                        </div>
+                        </div>
+
+                        <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Déplacement des réseaux dans l’emprise du projet</h4></div>
+                        </div>
+                        <div>
+                            <div class="rounded-sm bg-secondary p-3 mb-3" *ngFor="let item of deplacements.controls">
+                            <p [innerHTML]="item?.get('libelle')?.value"></p>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Etat d'avancement</h4></div>
+                        </div>
+                        <div>
+                            <div class="table-responsive">
+                            <table class="table table-bordered table-hover m-0">
+                                <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Section</th>
+                                    <th>Poids financier (A)</th>
+                                    <th>Taux (S-1)</th>
+                                    <th>Exécution Hebdo (B)</th>
+                                    <th>Taux pondéré (A x B)</th>
+                                    <th>Justification</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr *ngFor="let item of realisations.controls; let k = index">
+                                    <td>{{item?.get("code")?.value}}</td>
+                                    <td>{{item?.get("designation")?.value}}</td>
+                                    <td>{{item?.get("poids")?.value | number: '1.2-2'}}</td>
+                                    <td>{{item?.get("taux")?.value}} %</td>
+                                    <td>{{item?.get("qteExecute")?.value}}</td>
+                                    <td>{{item?.get("tauxPondere")?.value}}</td>
+                                    <td>
+                                    <div [innerHTML]="item?.get('justification')?.value"></div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                                <tfoot>
+                                <tr style="font-size: 35px;">
+                                    <th colspan="5" class="text-right">TAUX GLOBAL PHYSIQUE</th>
+                                    <th>{{tauxExecutionGlobal}}</th>
+                                </tr>
+                                <tr></tr>
+                                </tfoot>
+                            </table>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Taux d’avancement des travaux</h4></div>
+                        </div>
+                        <div>
+                            <div class="table-responsive">
+                            <table class="table table-bordered table-hover m-0">
+                                <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Désignation des travaux</th>
+                                    <th>Réalisations actuelles à la date du {{f['dateRealisationA'] ? (f['dateRealisationA']?.value | date) : null}}</th>
+                                    <th>Taux d'avancement des travaux</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr *ngFor="let item of avancementTravaux.controls; let k = index">
+                                    <td>{{item?.get("code")?.value}}</td>
+                                    <td>{{item?.get("designation")?.value}}</td>
+                                    <td>{{item?.get("realisationA")?.value}}</td>
+                                    <td>{{item?.get("qteExecute")?.value}}</td>
+                                </tr>
+                                </tbody>
+                                <tfoot>
+                                <tr style="font-size: 35px;">
+                                    <th colspan="3" class="text-right">TOTAL</th>
+                                    <th>{{optionTotalDetail}}</th>
+                                </tr>
+                                </tfoot>
+                            </table>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Récapitulatif de l'état d'avancement par poste</h4></div>
+                        </div>
+                        <div>
+                            <div class="table-responsive">
+                            <table class="table table-bordered table-hover m-0">
+                                <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Désignation des travaux</th>
+                                    <th>Taux d’avancement réalisé %</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr *ngFor="let item of recapitulatifAvancements.controls; let k = index">
+                                    <td>{{item?.get("code")?.value}}</td>
+                                    <td>{{item?.get("designation")?.value}}</td>
+                                    <td>{{item?.get("tauxAvancement")?.value}} %</td>
+                                </tr>
+                                </tbody>
+                                <tfoot>
+                                <tr>
+                                    <td colspan="2">
+                                    <h3 class="m-0 text-right"><span>TOTAL GLOBAL(%)</span></h3>
+                                    </td>
+                                    <td>
+                                    <h3 class="m-0">{{optionTotalDetail}}</h3>
+                                    </td>
+                                </tr>
+                                </tfoot>
+                            </table>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Linéaire réalisé</h4></div>
+                        </div>
+                        <div>
+                            <div class="table-responsive">
+                            <table class="table table-bordered table-hover m-0">
+                                <thead>
+                                <tr>
+                                    <th>Désignation</th>
+                                    <th>Itinéraire</th>
+                                    <th>Linéaire réalisé (Km)</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr *ngFor="let item of lineaires.controls; let k = index">
+                                    <td>{{item?.get("designation")?.value}}</td>
+                                    <td>{{item?.get("itineraire")?.value}}</td>
+                                    <td>{{item?.get("lineaireR")?.value}}</td>
+                                </tr>
+                                </tbody>
+                                <tfoot>
+                                <tr style="font-size: 35px;">
+                                    <th colspan="2" class="text-right">Linéaire total réalisé</th>
+                                    <th>
+                                    <b class="text-warning mr-2">{{lineaireRealise}}</b>
+                                    <span>Km</span>
+                                    </th>
+                                </tr>
+                                </tfoot>
+                            </table>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="mb-4" *ngIf="projet?.nature === 'ART'">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Ouvrage réalisé</h4></div>
+                        </div>
+                        <div>
+                            <div class="table-responsive">
+                            <table class="table table-hover m-0">
+                                <tbody>
+                                <tr *ngFor="let item of ouvrages.controls; let k = index">
+                                    <td>{{item?.get("ouvrage")?.value}}</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Situation financière</h4></div>
+                        </div>
+                        <div>
+                            <div class="table-responsive">
+                            <table class="table table-bordered table-hover m-0">
+                                <thead>
+                                <tr>
+                                    <th rowspan="2">Entreprises</th>
+                                    <th colspan="3">Décomptes (en FCFA TTC)</th>
+                                    <th rowspan="2">Taux d'avancemement financier</th>
+                                </tr>
+                                <tr>
+                                    <th>Émis</th>
+                                    <th>Payes</th>
+                                    <th>Paiement</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr *ngFor="let item of situations?.controls; let k = index">
+                                    <td>{{ item?.get('entreprise')?.value }}</td>
+                                    <td>{{ item?.get('decompteEmis')?.value }}</td>
+                                    <td>{{ item?.get('decomptePaye')?.value }}</td>
+                                    <td>{{ item?.get('pourcentage')?.value }}</td>
+                                    <td>{{ item?.get('taux')?.value }}</td>
+                                </tr>
+                                </tbody>
+                                <tfoot>
+                                <tr>
+                                    <td><span class="text-right bold">TOTAL</span></td>
+                                    <td>{{totalEmis | number}}</td>
+                                    <td>{{totalPaye | number}}</td>
+                                    <td>{{totalPrcPaiement | number}}</td>
+                                    <td>{{totalTauxAvancement | number}}</td>
+                                    <td></td>
+                                </tr>
+                                </tfoot>
+                            </table>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Objectifs</h4></div>
+                        </div>
+                        <div>
+                            <div class="table-responsive">
+                            <table class="table table-bordered table-hover m-0">
+                                <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Objectif</th>
+                                    <th>Etat</th>
+                                    <th>Observation</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr *ngFor="let item of objectifs.controls; let m = index">
+                                    <ng-container *ngIf="edit">
+                                    <td> {{item?.get('date')?.value}} </td>
+                                    </ng-container>
+                                    <ng-container *ngIf="!edit">
+                                    <td> {{item?.get('date')?.value | date: 'dd/MM/yyyy'}} </td>
+                                    </ng-container>
+                                    <td><p [innerHTML]="item?.get('contenue')?.value"></p></td>
+                                    <td>
+                                    <span class="badge badge-{{item?.get('etat')?.value === 'ATTEINT' ? 'success' : 'warning'}}">
+                                        {{item?.get('etat')?.value === 'NON_ATTEINT' ? 'NON ATTEINT' : item?.get('etat')?.value}}
+                                    </span>
+                                    </td>
+                                    <td><p>{{item?.get('observation')?.value}}</p></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Dispositions pour l’atteinte des objectifs</h4></div>
+                        </div>
+                        <div>
+                            <p [innerHTML]="f['disposition']?.value"></p>
+                        </div>
+                        </div>
+
+                        <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Sécurité et environnement: plan de gestion environnemental et social (PGES)</h4></div>
+                        </div>
+                        <div>
+                            <div class="form-row">
+                            <div class="col mb-3">
+                                <div class="border border-warning rounded p-2">
+                                <div class="rounded bg-secondary p-3">
+                                    <div>Accident avec arrêt de travail</div>
+                                    <div class="mt-2">
+                                    <h4 class="bold m-0">{{f['arretNbre']?.value ? f['arretNbre']?.value : 0}}</h4>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                            <div class="col mb-3">
+                                <div class="border border-warning rounded p-2">
+                                <div class="rounded bg-secondary p-3">
+                                    <div>Nombre de salariés</div>
+                                    <div class="mt-2">
+                                    <h4 class="bold m-0">{{f['nbrSalarie']?.value ? f['nbrSalarie']?.value : 0}}</h4>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                            <div class="col mb-3">
+                                <div class="border border-warning rounded p-2">
+                                <div class="rounded bg-secondary p-3">
+                                    <div>Nbre heures travaillées</div>
+                                    <div class="mt-2">
+                                    <h4 class="bold m-0">{{f['heureTravail']?.value ? f['heureTravail']?.value : 0}}</h4>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                            <div class="col mb-3">
+                                <div class="border border-warning rounded p-2">
+                                <div class="rounded bg-secondary p-3">
+                                    <div>Nbre heures perdus </div>
+                                    <div class="mt-2">
+                                    <h4 class="bold m-0">{{f['heurePerdu']?.value ? f['heurePerdu']?.value : 0}}</h4>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                            <div class="col mb-3">
+                                <div class="border border-warning rounded p-2">
+                                <div class="rounded bg-secondary p-3">
+                                    <div>Taux de gravité d'accident </div>
+                                    <div class="mt-2">
+                                    <h4 class="bold m-0">{{f['gravite']?.value ? f['gravite']?.value : 0}}</h4>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                            <div class="col mb-3">
+                                <div class="border border-warning rounded p-2">
+                                <div class="rounded bg-secondary p-3">
+                                    <div>Taux de Fréquence d’accident </div>
+                                    <div class="mt-2">
+                                    <h4 class="bold m-0">{{f['frequence']?.value ? f['frequence']?.value : 0}}</h4>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                            <div class="col mb-3">
+                                <div class="border border-warning rounded p-2">
+                                <div class="rounded bg-secondary p-3">
+                                    <div>Accident sans arrêt de travail </div>
+                                    <div class="mt-2">
+                                    <h4 class="bold m-0">{{f['arretNotNbre']?.value ? f['arretNotNbre']?.value : 0}}</h4>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                            </div>
+
+                            <div *ngIf="isArt || isPAT || isNeuf || isEntretien">
+                            <div class="section-title mt-3">Tableau récapitulatif et de note</div>
+                            <table class="table table-bordered">
+                                <thead class="thead-light">
+                                <tr>
+                                    <th>Facteurs</th>
+                                    <th>Critères</th>
+                                    <th>Indicateurs</th>
+                                    <th>Valeur</th>
+                                    <th>Mode de calcul</th>
+                                    <th>Poids</th>
+                                    <th>Poids général</th>
+                                </tr>
+                                </thead>
+                                <ng-container *ngIf="isArt || isPAT || isNeuf">
+                                <tbody>
+                                    <tr>
+                                    <td rowspan="5">
+                                        <div class="d-flex justify-content-center align-items-center">QUALITE, SECURITE ET ENVIRONNEMENT</div>
+                                    </td>
+                                    </tr>
+                                    <tr>
+                                    <td rowspan="3" class="text-center text-danger">Sécurité</td>
+                                    <td>Nombre d’accidents mortels pour un chantier donné</td>
+                                    <td class="text-center">{{f['arretNbre']?.value | number}}</td>
+                                    <td>Dénombrement</td>
+                                    <td class="bg-{{f['arretNbre']?.value === 0 ? 'success' : 'danger'}} text-center">{{poidNbrAccident}}</td>
+                                    <td rowspan="5" class="bg-info text-center">{{poidGeneral}}</td>
+                                    </tr>
+                                    <tr>
+                                    <td>Taux de gravité d’accident (TG)</td>
+                                    <td class="text-center">{{f['gravite']?.value | number}}</td>
+                                    <td class="text-center">
+                                        <span class="badge badge-secondary cursor-pointer" container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'(Nbre heures perdus / Nbre heures travaillées) X 1000'">
+                                        Voir le mode <i class="ion-md-help-circle"></i>
+                                        </span>
+                                    </td>
+                                    <td class="bg-{{f['gravite']?.value < 20 ? 'success' : 'danger'}} text-center">{{poidgravite}}</td>
+                                    </tr>
+                                    <tr>
+                                    <td>Taux de Fréquence d’accident avec arrêt de travaux</td>
+                                    <td class="text-center">{{f['frequence']?.value | number}}</td>
+                                    <td class="text-center">
+                                        <span class="badge badge-secondary cursor-pointer" container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'(Nombre d\'accident avec arrêt de travail / Nombre de salariés) X 1000'">
+                                        Voir le mode <i class="ion-md-help-circle"></i>
+                                        </span>
+                                    </td>
+                                    <td class="bg-{{f['frequence']?.value < 20 ? 'success' : 'danger'}} text-center">{{poidFrequence}}</td>
+                                    </tr>
+                                    <tr>
+                                    <td class="text-center text-success">Environnement</td>
+                                    <td>Taux de mise en œuvre du PGES</td>
+                                    <td class="text-center">{{f['tpges']?.value | number}}</td>
+                                    <td class="text-center">
+                                        <span
+                                        class="badge badge-secondary cursor-pointer"
+                                        container="body"
+                                        triggers="mouseenter:mouseleave"
+                                        placement="right"
+                                        [popover]="'(AC + AM + ANC + OPGES) / 4'">
+                                        Voir le mode <i class="ion-md-help-circle"></i>
+                                        </span>
+                                    </td>
+                                    <td class="bg-{{f['tpges']?.value > 95 ? 'success' : 'danger'}} text-center">{{poidTpges}}</td>
+                                    </tr>
+                                </tbody>
+                                </ng-container>
+                                <ng-container *ngIf="isEntretien">
+                                <tbody>
+                                    <tr>
+                                    <td rowspan="5">
+                                        <div class="d-flex justify-content-center align-items-center">QUALITE, SECURITE ET ENVIRONNEMENT</div>
+                                    </td>
+                                    </tr>
+                                    <tr>
+                                    <td rowspan="5">
+                                        <div class="d-flex justify-content-center align-items-center text-danger">Sécurité</div>
+                                    </td>
+                                    </tr>
+                                    <tr>
+                                    <td>Nombre d’accidents mortels pour un chantier donné</td>
+                                    <td class="text-center">{{f['arretNbre']?.value | number}}</td>
+                                    <td>Dénombrement</td>
+                                    <td class="bg-{{f['arretNbre']?.value === 0 ? 'success' : 'danger'}} text-center">{{poidNbrAccident}}</td>
+                                    <td rowspan="5" class="bg-info text-center">{{poidGeneral}}</td>
+                                    </tr>
+                                    <tr>
+                                    <td>Taux de gravité d’accident (TG)</td>
+                                    <td class="text-center">{{f['gravite']?.value | number}}</td>
+                                    <td class="text-center">
+                                        <span class="badge badge-secondary cursor-pointer" container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'(Nbre heures perdus / Nbre heures travaillées) X 1000'">
+                                        Voir le mode <i class="ion-md-help-circle"></i>
+                                        </span>
+                                    </td>
+                                    <td class="bg-{{f['gravite']?.value < 20 ? 'success' : 'danger'}} text-center">{{poidgravite}}</td>
+                                    </tr>
+                                    <tr>
+                                    <td>Taux de Fréquence d’accident avec arrêt de travaux</td>
+                                    <td class="text-center">{{f['frequence']?.value | number}}</td>
+                                    <td class="text-center">
+                                        <span class="badge badge-secondary cursor-pointer" container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'(Nombre d\'accident avec arrêt de travail / Nombre de salariés) X 1000'">
+                                        Voir le mode <i class="ion-md-help-circle"></i>
+                                        </span>
+                                    </td>
+                                    <td class="bg-{{f['frequence']?.value < 20 ? 'success' : 'danger'}} text-center">{{poidFrequence}}</td>
+                                    </tr>
+                                </tbody>
+                                </ng-container>
+                            </table>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Difficultés rencontrées</h4></div>
+                        </div>
+                        <div>
+                            <div class="table-responsive">
+                            <table class="table table-bordered table-hover m-0">
+                                <thead>
+                                <tr>
+                                    <th>Difficultés</th>
+                                    <th>Etat</th>
+                                    <th>Observation</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr *ngFor="let item of difficultes.controls; let m = index">
+                                    <td><p [innerHTML]="item?.get('contenue')?.value"></p></td>
+                                    <td>
+                                    <span class="badge badge-{{item?.get('etat')?.value === 'RESOLU' ? 'success' : 'warning'}}">
+                                        {{item?.get('etat')?.value === 'NON_RESOLU' ? 'NON RESOLU' : item?.get('etat')?.value}}
+                                    </span>
+                                    </td>
+                                    <td><p>{{item?.get('observation')?.value}}</p></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Solutions proposées</h4></div>
+                        </div>
+                        <div>
+                            <div class="table-responsive">
+                            <table class="table table-bordered table-hover m-0">
+                                <thead>
+                                <tr>
+                                    <th>Solutions proposées</th>
+                                    <th>Etat</th>
+                                    <th>Observation</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr *ngFor="let item of solutions.controls; let m = index">
+                                    <td><p [innerHTML]="item?.get('contenue')?.value"></p></td>
+                                    <td>
+                                    <span class="badge badge-{{item?.get('etat')?.value === 'EFFICACE' ? 'success' : 'warning'}}">
+                                        {{item?.get('etat')?.value}}
+                                    </span>
+                                    </td>
+                                    <td><p>{{item?.get('observation')?.value}}</p></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="indicator text-warning"><i class="pe-7s-keypad bold text-primary"></i></div>
+                            <div class="ml-3"><h4 class="m-0 bold">Point pour projet d’avenant</h4></div>
+                        </div>
+                        <div>
+                            <div class="rounded-sm bg-secondary p-3 mb-3" *ngFor="let item of avenants.controls">
+                            <p [innerHTML]="item?.get('contenue')?.value"></p>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </ng-wizard-step> -->
+            </ng-wizard>
+
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Documents joints</h6>
+            <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+        </form>
+
+        <div class="d-flex justify-content-end gap-2 p-3 border-top">
+            <button type="button" class="btn btn-outline-secondary" (click)="goBack()" [disabled]="loading">
+                <i class="ri-close-line align-bottom"></i> Annuler
+            </button>
+            
+            <button type="button" class="btn btn-outline-primary" (click)="onSubmit('BROUILLON')" [disabled]="loading">
+                <i class="ri-draft-line align-bottom"></i> Enregistrer comme brouillon
+            </button>
+            
+            <button type="button" class="btn btn-{{theming.buttons.add}}" (click)="onConfirm()" [disabled]="loading">
+                @if (loading) {
+                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                }
+                <i class="ri-save-3-line align-bottom"></i> 
+                {{ edit ? 'Modifier' : 'Enregistrer' }}
+            </button>
+        </div>
+    </div>
+</div>

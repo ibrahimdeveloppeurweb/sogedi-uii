@@ -1,0 +1,96 @@
+<!--<div class="section-subtitle text-white">Liste des journées</div>-->
+<br>
+<div>
+    <ng-container>
+        @if (journees && journees.length > 0) {
+            <div class="card bg-white shadow">
+                <div class="card-body p-0">
+                    <div [ngStyle]="{ padding: '10px' }">
+                        <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="journees"
+                            [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                            <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                            <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                            <dxo-filter-row [visible]="true"></dxo-filter-row>
+                            <dxo-search-panel [visible]="true"></dxo-search-panel>
+                            <dxo-group-panel [visible]="true"></dxo-group-panel>
+                            <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                            <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                            <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                            <dxo-paging [pageSize]="25"> </dxo-paging>
+                            <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                            </dxo-pager>
+        
+                            <dxi-column dataField="code" caption="N°" cellTemplate="code_template"></dxi-column>
+                            <dxi-column dataField="libelle" caption="Libéllé" cellTemplate="libelle_template"></dxi-column>
+                            <dxi-column dataField="montI" caption="Montant Initial" cellTemplate="montI_template"></dxi-column>
+                            <dxi-column dataField="montF" caption="Montant Final" cellTemplate="montF_template"></dxi-column>
+                            <dxi-column dataField="status" caption="Statut" cellTemplate="status_template"></dxi-column>
+                            <dxi-column dataField="date" caption="Crée le" cellTemplate="date_template"></dxi-column>
+                            <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+        
+                            <div *dxTemplate="let cell of 'code_template'">
+                                {{ cell.data?.code }}
+                            </div>
+                            <div *dxTemplate="let cell of 'libelle_template'">
+                                {{ cell.data?.libelle }}
+                            </div>
+                            <div *dxTemplate="let cell of 'montI_template'">
+                                <div class="d-flex align-items-center">
+                                  <div>
+                                    <span class="d-block">
+                                      Réel : <b class="text-warning" >{{cell.data?.reelI | number}} XOF</b>
+                                    </span>
+                                    <span class="d-block">
+                                      Théorique : <b class="text-warning" >{{cell.data?.theoriqueI | number}} XOF</b>
+                                    </span>
+                                  </div>
+                                </div>
+                            </div>
+                            <div *dxTemplate="let cell of 'montF_template'">
+                              <div class="d-flex align-items-center">
+                                <div>
+                                  <span class="d-block">
+                                    Réel : <b class="text-warning" >{{cell.data?.reelF | number}} XOF</b>
+                                  </span>
+                                  <span class="d-block">
+                                    Théorique : <b class="text-warning" >{{cell.data?.theoriqueF | number}} XOF</b>
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                            <div *dxTemplate="let cell of 'status_template'">
+                                <span class="badge" [ngClass]="{
+                                  'bg-success' : cell.data?.etat === 'CLOT',
+                                  'bg-warning' : cell.data?.etat === 'EN COURS'
+                                }">{{cell.data?.etat}}</span>
+                            </div>
+                            <div *dxTemplate="let cell of 'date_template'">
+                              {{cell.data?.createdAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                            </div>
+                            <div *dxTemplate="let cell of 'actions_template'">
+                              <div class="d-flex align-items-center gap-1">
+                                <button placement="auto" (click)="show(cell.data)" tooltip="Plus d'infos"
+                                  class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button">
+                                  <span class="btn-wrapper--icon"><i class="ri-eye-line"></i></span>
+                                </button>
+                                <button placement="auto" tooltip="Imprimer la journee"
+                                  class="btn btn-icon btn-subtle-warning waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button" (click)="printJournee(cell.data)">
+                                  <span class="btn-wrapper--icon"><i class="ri-printer-line"></i></span>
+                                </button>
+                                <button placement="auto" tooltip="Clôturer la journee"
+                                class="btn btn-icon btn-subtle-success waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button" (click)="clot(cell.data)">
+                                  <span class="btn-wrapper--icon"><i class="ri-door-closed-fill"></i></span>
+                                </button>
+                              </div>
+                          </div>
+                        </dx-data-grid>
+                    </div>
+                </div>
+            </div>
+        }@else {
+            <app-no-data *ngIf="journees && journees.length === 0" [title]="'Aucune journée trouvé'"></app-no-data>
+        }
+    </ng-container>
+</div>
+

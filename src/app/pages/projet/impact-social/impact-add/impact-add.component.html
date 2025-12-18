@@ -1,0 +1,164 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+  <h5 class="modal-title" id="exampleModalLabel">{{ title }}</h5>
+  <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div class="row gy-3">
+
+      <!-- Libellé -->
+      <div class="col-md-3">
+        <div class="form-group">
+          <label for="libelle">
+            Libellé <span class="asterix text-danger">*</span>
+          </label>
+          <input
+            type="text"
+            id="libelle"
+            formControlName="libelle"
+            class="form-control"
+            placeholder="Libellé"
+            [ngClass]="{
+              'is-invalid': submit && f.libelle?.errors,
+              'is-valid': submit && f.libelle?.valid
+            }"
+          />
+          @if (submit && f.libelle?.errors) {
+            <div class="invalid-feedback">
+              @if (f.libelle.errors?.['required']) {
+                {{ validation.required }}
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="col-md-9">
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea
+            id="description"
+            formControlName="description"
+            class="form-control"
+            rows="1"
+            placeholder="Description"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Emplois -->
+      <div class="col-md-12">
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">Emplois</h6>
+        <div class="table-responsive" formArrayName="emplois">
+          <table class="table table-bordered align-middle">
+            <thead class="table-header">
+              <tr>
+                <th>Type d'emplois</th>
+                <th>Désignation</th>
+                <th>Nationalité</th>
+                <th>Genre</th>
+                <th>Fonction</th>
+                <th>Nbre jeunes (17–40 ans)</th>
+                <th>Nbre +40 ans</th>
+                <th>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    (click)="addEmplois()"
+                    title="Ajouter une ligne"
+                  >
+                    <i class="ri-add-circle-line"></i>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let group of emplois.controls; let i = index" [formGroupName]="i">
+                <td>
+                  <select formControlName="typeE" class="form-control">
+                    @for (item of typeRow; track item) {
+                      <option [value]="item?.value">{{ item?.label }}</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Désignation"
+                    formControlName="designation"
+                  />
+                </td>
+                <td>
+                  <select formControlName="typeO" class="form-control">
+                    @for (item of typeOuvrierRow; track item) {
+                      <option [value]="item?.value">{{ item?.label }}</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  <select formControlName="genre" class="form-control">
+                    @for (item of genreRow; track item) {
+                      <option [value]="item?.value">{{ item?.label }}</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  <select formControlName="fonction" class="form-control">
+                    @for (item of fonctionRow; track item) {
+                      <option [value]="item?.value">{{ item?.label }}</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    class="form-control"
+                    placeholder="Saisir le nombre"
+                    formControlName="nombreJeune"
+                    (change)="onCalculEmplois()"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    class="form-control"
+                    placeholder="Saisir le nombre"
+                    formControlName="nombreVieux"
+                    (change)="onCalculEmplois()"
+                  />
+                </td>
+                <td class="text-center">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-danger"
+                    (click)="deleteEmplois(i)"
+                    title="Supprimer"
+                  >
+                    <i class="ri-delete-bin-line"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="col-md-12 text-end mt-3">
+        <button type="button" class="btn btn-secondary me-2" (click)="onClose()">
+          <i class="ri-close-circle-line"></i> Fermer
+        </button>
+        <button type="button" class="btn btn-warning me-2" (click)="this.form.reset()">
+          <i class="ri-refresh-line"></i> Vider
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="form.invalid">
+          <i class="ri-save-line"></i> Enregistrer
+        </button>
+      </div>
+
+    </div>
+  </div>
+</form>

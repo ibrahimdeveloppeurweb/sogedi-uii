@@ -1,0 +1,218 @@
+@if(!isChild) {
+    <app-breadcrumbs title="'CONSOMMATION'" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+}
+<div class="row">
+  <div class="col-12">
+      <div class="card bg-white shadow">
+            <div class="card-body p-0">   
+                <div class="p-3">   
+                    <div class="row align-items-center g-2">
+                        <div class="d-flex justify-content-between align-items-center p-3">               
+                            <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des Cartes Carburant</h5>
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" title="Afficher/Masquer le filtre" tooltip="Afficher/Masquer le filtre" 
+                                        class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                                    <i class="ri-equalizer-line"></i>
+                                </button>
+            
+                                
+                                <!-- <button *ngxPermissionsOnly="'CARTE:CARBURANT:DELETE'" 
+                                        [disabled]="selectedRowsData.length === 0" 
+                                        type="button" 
+                                        title="Supprimer la sélection" 
+                                        tooltip="Supprimer la sélection" 
+                                        class="btn btn-icon btn-subtle-danger me-1" 
+                                        (click)="deleteMultiple()">
+                                    <i class="ri-delete-bin-6-line"></i>
+                                </button>-->
+                                
+                                <button 
+                                        type="button" 
+                                        title="Imprimer la sélection" 
+                                        tooltip="Imprimer la sélection" 
+                                        class="btn btn-icon btn-subtle-warning me-1" 
+                                        (click)="printerMultiple()">
+                                    <i class="ri-printer-line"></i>
+                                </button>
+                                
+                                <button type="button" 
+                                        title="Export" 
+                                        tooltip="Exporter" 
+                                        class="btn btn-icon btn-subtle-success me-1" 
+                                        (click)="exportData()">
+                                    <i class="ri-file-excel-line"></i>
+                                </button>
+                                
+                                <button *ngxPermissionsOnly="'CARTE:CARBURANT:NEW'" 
+                                        type="button" 
+                                        class="btn btn-primary" 
+                                        (click)="addCarteCarburant()">
+                                    <i class="ri-add-fill align-bottom"></i> Ajouter
+                                </button>
+                            </div>
+                        </div>  
+                    </div>
+                </div>
+              <!-- Formulaire de filtre -->
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+      </div>
+  </div>
+</div>
+
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+  <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+      <div class="row g-3 p-3">
+          <div class="col-md-3">
+              <label for="code" class="form-label mb-1">Code</label>
+              <input type="text" id="code" formControlName="code" 
+                     class="form-control bg-transparent" placeholder="Code de la carte">
+          </div>
+          <div class="col-md-3">
+              <label for="identifiant" class="form-label mb-1">Identifiant</label>
+              <input type="text" id="identifiant" formControlName="identifiant" 
+                     class="form-control bg-transparent" placeholder="Identifiant de la carte">
+          </div>
+          <div class="col-md-3">
+              <label for="libelle" class="form-label mb-1">Libellé</label>
+              <input type="text" id="libelle" formControlName="libelle" 
+                     class="form-control bg-transparent" placeholder="Libellé de la carte">
+          </div>
+          <div class="col-md-3">
+              <label for="tiers" class="form-label mb-1">Station</label>
+              <input type="text" id="tiers" formControlName="tiers" 
+                     class="form-control bg-transparent" placeholder="Nom de la station">
+          </div>
+          <div class="col-md-2">
+              <label for="ordre" class="form-label mb-1">Ordre</label>
+              <select id="ordre" formControlName="ordre" class="form-control bg-transparent">
+                  <option value="ASC">Croissant</option>
+                  <option value="DESC">Décroissant</option>
+              </select>
+          </div>
+          <div class="col-md-2">
+              <label for="count" class="form-label mb-1">Nombre</label>
+              <select id="count" formControlName="count" class="form-control bg-transparent">
+                  @for (item of counts; track $index) {
+                      <option [value]="item.value">{{item?.label}}</option>
+                  }
+              </select>
+          </div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-2 px-3 pb-3">
+          <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+              <i class="ri-brush-line align-bottom"></i> Vider les champs
+          </button>
+          <button type="submit" class="btn btn-subtle-primary">
+              <i class="ri-filter-line align-bottom"></i> Filtrer
+          </button>
+      </div>
+  </form>
+</ng-template>
+
+
+<!-- Contenu principal -->
+<div class="row">
+  <div class="col-12">
+      @if (cartesCarburant && cartesCarburant.length > 0) {
+          <div class="card bg-white">
+              <div class="card-body p-2">
+                  <dx-data-grid
+                      [dataSource]="cartesCarburant"
+                      [showBorders]="true"
+                      [columnAutoWidth]="true"
+                      [allowColumnReordering]="true"
+                      [allowColumnResizing]="true"
+                      [showColumnLines]="true"
+                      [showRowLines]="true"
+                      [rowAlternationEnabled]="true"
+                      (onSelectionChanged)="handleSelectionChange($event)"
+                  >
+                      <!-- Colonnes avec templates personnalisés -->
+                      <dxi-column dataField="code" caption="Code" alignment="left"></dxi-column>
+                      <dxi-column dataField="identifiant" caption="Identifiant" alignment="left"></dxi-column>
+                      <dxi-column dataField="libelle" caption="Libellé" alignment="left"></dxi-column>
+                      <dxi-column dataField="description" caption="Description" alignment="left"></dxi-column>
+                      
+                      <!-- Colonne solde avec formatage numérique -->
+                      <dxi-column dataField="solde" caption="Solde" alignment="right" cellTemplate="solde_template"></dxi-column>
+                      <div *dxTemplate="let cell of 'solde_template'">
+                          {{ cell.data.solde | number:'1.0-0' }} XOF
+                      </div>
+                      
+                      <!-- Colonne station -->
+                      <dxi-column dataField="tiers.nom" caption="Station" alignment="left"></dxi-column>
+                      
+                      <!-- Colonne date avec formatage -->
+                      <dxi-column dataField="createdAt" caption="Date de création" alignment="left" cellTemplate="date_template"></dxi-column>
+                      <div *dxTemplate="let cell of 'date_template'">
+                          {{ cell.data.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                      </div>
+                      
+                      <!-- Colonne d'actions -->
+                      <dxi-column caption="Actions" cellTemplate="actions_template" [allowGrouping]="false"></dxi-column>
+                      <div *dxTemplate="let cell of 'actions_template'">
+                          <div class="d-flex align-items-center gap-1">
+                              <button type="button" title="Détails" tooltip="Détails" (click)="showCarteCarburant(cell.data)" class="btn btn-sm btn-icon btn-subtle-info">
+                                  <i class="ri-eye-line"></i>
+                              </button>
+                              <button *ngxPermissionsOnly="'CARTE:CARBURANT:EDIT'" type="button" title="Modifier" tooltip="Modifier" (click)="editCarteCarburant(cell.data)" class="btn btn-sm btn-icon btn-subtle-primary">
+                                  <i class="ri-edit-line"></i>
+                              </button>
+                              <button type="button" title="Imprimer" tooltip="Imprimer" (click)="printerCarteCarburant(cell.data)" class="btn btn-sm btn-icon btn-subtle-warning">
+                                  <i class="ri-printer-line"></i>
+                              </button>
+                              <button *ngxPermissionsOnly="'CARTE:CARBURANT:DELETE'" type="button" title="Supprimer" tooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-sm btn-icon btn-subtle-danger">
+                                  <i class="ri-delete-bin-6-line"></i>
+                              </button>
+                          </div>
+                      </div>
+                      
+                      <!-- Configuration de la pagination et autres options -->
+                      <dxo-selection mode="multiple"></dxo-selection>
+                      <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
+                      <dxo-paging [pageSize]="10"></dxo-paging>
+                      <dxo-pager
+                          [visible]="true"
+                          [displayMode]="'compact'"
+                          [showPageSizeSelector]="true"
+                          [showInfo]="true"
+                          [showNavigationButtons]="true"
+                          [allowedPageSizes]="[10, 25, 50, 100]"
+                      ></dxo-pager>
+                  </dx-data-grid>
+              </div>
+          </div>
+      } @else {
+          <div class="card bg-white">
+              <div class="card-body text-center py-5">
+                  @if (isLoading) {
+                      <div class="d-flex justify-content-center">
+                          <div class="spinner-border text-primary" role="status">
+                              <span class="visually-hidden">Chargement...</span>
+                          </div>
+                      </div>
+                  } @else {
+                      <div class="text-muted">
+                          <i class="ri-bank-card-line fs-1 d-block mb-3"></i>
+                          <h5>Aucune carte carburant trouvée</h5>
+                          <p class="mb-0">Commencez par ajouter votre première carte carburant</p>
+                          <button *ngxPermissionsOnly="'CARTE:CARBURANT:NEW'" 
+                                  class="btn btn-primary mt-3" 
+                                  (click)="addCarteCarburant()">
+                              <i class="ri-add-line me-1"></i> Ajouter une carte carburant
+                          </button>
+                      </div>
+                  }
+              </div>
+          </div>
+      }
+  </div>
+</div>

@@ -1,0 +1,45 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onConfirm()" autocomplete="off" novalidate>
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <label for="modele" class="form-label mb-1">Modèle<span class="text-danger">*</span></label>
+                <app-entity-finder [class]="'Modele'" [namespace]="'Parc'" [groups]="['modele']" [required]="true"
+                    (uuid)="setModeleUuid($event)" [selected]="modeleSelected">
+                </app-entity-finder>
+            </div>
+            <div class="col-md-12">
+                <label for="libelle" class="form-label mb-1">Libellé<span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="libelle" formControlName="libelle" placeholder="Libellé de la série"
+                    [ngClass]="{ 'is-invalid': submitted && f['libelle'].errors }">
+                @if(submitted && f['libelle'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['libelle'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <div class="hstack gap-2 justify-content-end">
+            <button type="button" class="btn btn-light" [disabled]="loading" data-bs-dismiss="modal" (click)="close()">
+                <i class="ri-close-line align-bottom"></i> Fermer
+            </button>
+            <button type="button" class="btn btn-warning" [disabled]="loading" (click)="form.reset()">
+                <i class="ri-refresh-line align-bottom"></i> Vider
+            </button>
+            <button type="submit" class="btn btn-subtle-primary" [disabled]="loading">
+                <div class="d-flex justify-content-center align-items-center gap-1">
+                    @if (!loading) {<i class="ri-save-3-line"></i>}
+                    @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                    <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+                </div>
+            </button>
+        </div>
+    </div>
+</form>

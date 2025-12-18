@@ -1,0 +1,46 @@
+.rotated {
+    transform: rotate(180deg);
+  }
+
+  .details-row {
+    background-color: #f9f9f9;
+  }
+  
+  .details-content {
+    padding: 10px 20px;
+    border-left: 5px solid #17a2b8;
+  }
+  
+  .title-show.bold {
+    font-weight: bold;
+  }
+  
+  .rotated {
+    transform: rotate(180deg);
+    transition: transform 0.3s ease;
+  }
+  
+  .btn-wrapper--icon {
+    display: inline-block;
+  }
+  
+  .table {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 1rem;
+    background-color: transparent;
+  }
+  
+  .table-hover tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.075);
+  }
+  
+  .text-center {
+    text-align: center;
+  }
+  
+  .d-40 {
+    width: 40px;
+    height: 40px;
+  }
+  

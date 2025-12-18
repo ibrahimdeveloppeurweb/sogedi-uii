@@ -1,0 +1,177 @@
+
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+<form autocomplete="off" [formGroup]="form">
+  <div class="modal-body">
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">Informations sur la mission</h6>
+     <div class="row">
+        <div class="col-md-5">
+          <div class="position-relative form-group">
+            <label >Objet: </label>
+            <input class="form-control" [value]="mission.motif" readonly>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="position-relative form-group">
+            <label for="dateR">Date depart: </label>
+            <input class="form-control" [value]="mission?.debut|date: 'd MMMM y' : '' : 'fr-FR'" readonly>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="position-relative form-group">
+            <label for="dateR">Date retour: </label>
+            <input class="form-control" [value]="mission?.fin|date: 'd MMMM y' : '' : 'fr-FR'" readonly>
+          </div>
+        </div>
+        <div class="col-md-1">
+          <div class="position-relative form-group">
+            <label >Nbre jour: </label>
+            <input class="form-control" [value]="mission?.nbJ" readonly>
+          </div>
+        </div>
+      </div>
+     <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase  mt-2">Informations sur le report</h6>
+      <div class="row">
+        <div class="col-md-3">
+          <div class="position-relative form-group">
+            <label >Nouvelle date de debut: </label>
+            <div class="input-group input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">
+                  <i class="ri-calendar-line"></i>
+                </span>
+              </div>
+             <input type="date" class="form-control" id="debut" formControlName="debut" [ngClass]="{'is-invalid':  f['debut'].errors}" placeholder="Date départ"(ngModelChange)="onChangeDate()" />
+              <div class="invalid-feedback" *ngIf="submit && f['debut'].errors">
+                <div *ngIf="f['debut'].errors">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="position-relative form-group">
+            <label for="fin">Nouvelle date de fin: </label>
+            <div class="input-group input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">
+                  <i class="ri-calendar-line"></i>
+                </span>
+              </div>
+             <input type="date" class="form-control" id="fin" formControlName="fin" [ngClass]="{'is-invalid':  f['fin'].errors}" placeholder="Date départ" />
+              <div class="invalid-feedback" *ngIf="submit && f['fin'].errors">
+                <div *ngIf="f['fin'].errors">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="position-relative form-group">
+            <label for="motif">Motif de report: <span class="asterix mr-2">*</span></label>
+            <textarea class="form-control" autosize
+              [ngClass]="{ 'is-invalid': submit && f['motif'].errors, 'is-valid': submit && f['motif'].valid }" rows="5"
+              placeholder="motif" formControlName="motif"></textarea>
+            <div class="invalid-feedback" *ngIf="submit && f['motif'].errors">
+              <div *ngIf="f['motif'].errors">{{required.novide}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+     <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-2">Calendrier de mission actualiser</h6>
+      <div class="row">
+        <div class="col-md-12">
+          <div formArrayName="options">
+            <div *ngFor="let item of option.controls; let i=index" [formGroupName]="i" class="mb-2 rounded-sm">
+                   <accordion class="accordion shadow-none mb-2" [closeOthers]="true"
+                        [isAnimated]="true">
+                        <accordion-group class="card  shadow-none">
+                            <button accordion-heading
+                                class="btn btn-link w-100 d-flex justify-content-between align-items-center text-start">
+                                <span>
+                                    <span class="mb-0">N°: {{ i + 1}} </span>
+                                    <span>
+                                    <span class="mr-2 mb-0">Activité: {{item.get('activite').value}}</span>
+                                    </span>
+                                </span>
+                                <i class="ri-arrow-up-s-line ms-auto"></i>
+                            </button>
+                             <div class="m-2">
+                    <div class="row mb-1">
+                      <div class="col-md-3 mb-1">
+                        <div class="d-flex justify-content-between">
+                          <label for="type">date debut <span class="asterix">*</span></label>
+                        </div>
+                      </div>
+                      <div class="col-md-3 mb-1" >
+                        <div class="d-flex justify-content-between">
+                          <label for="libelle">date fin <span class="asterix">*</span></label>
+                        </div>
+                      </div>
+                      <div class="col-md-3 mb-1" >
+                        <div class="d-flex justify-content-between">
+                          <label for="libelle">Lieu de départ </label>
+                        </div>
+                      </div>
+                      <div class="col-md-3 mb-1" >
+                        <div class="d-flex justify-content-between">
+                          <label for="libelle">Lieu d'arrivéee </label>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row mb-1">
+                      <div class="col-md-3">
+                        <div class="input-group input-group">
+                          <div class="input-group-prepend">
+                            <span class="input-group-text">
+                                <i class="ri-calendar-line"></i>
+                            </span>
+                          </div>
+                         <input type="date" class="form-control" id="debut{{i}}" formControlName="debut"  placeholder="Date départ" />
+                        </div>
+                      </div>
+                      <div class="col-md-3">
+                        <div class="input-group input-group">
+                          <div class="input-group-prepend">
+                            <span class="input-group-text">
+                              <i class="ri-calendar-line"></i>
+                            </span>
+                          </div>
+                         <input type="date" class="form-control" id="fin{{i}}" formControlName="fin"  placeholder="Date fin" />
+                        </div>
+                      </div>
+                      <div class="col-md-3">
+                        <input type="text" formControlName="depart" class="form-control" id="depart{{i}}" placeholder="depart" readonly>
+                      </div>
+                      <div class="col-md-3">
+                        <input type="text" formControlName="arrive" class="form-control" id="arrive{{i}}" placeholder="arrive" readonly>
+                      </div>
+                    </div>
+                  </div>
+                        </accordion-group>
+                    </accordion>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+<hr class="my-3" />
+  <div class="d-flex justify-content-between align-items-center modal-footer">
+    <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+        <i class="ri-close-circle-line"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+        <i class="ri-brush-line"></i> Vider
+      </button>
+      <button (click)="onSubmit()" type="submit" class="btn btn-primary m-1">
+        <i class="ri-save-line"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+
+</form>
+
+

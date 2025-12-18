@@ -1,0 +1,96 @@
+<div class="modal-header p-3 bg-info-subtle">
+  <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+  <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onConfirm()" autocomplete="off" novalidate>
+  <div class="modal-body">
+    <div class="row">
+      <div class="col-md-6 mb-3">
+          <label for="type" class="form-label mb-1">catégorie de plainte<span class="text-danger">*</span></label>
+          <app-entity-finder [class]="'CategoriePlainte'" [namespace]="'Plainte'" [groups]="['categorieP']"
+              [required]="true" (uuid)="setCategorieUuid($event)" [selected]="categorieSelected">
+          </app-entity-finder>
+      </div>
+      <div class="col-md-6 mb-3">
+          <label for="libelle" class="form-label mb-1">Nombre de niveau de traitement<span class="text-danger">*</span></label>
+          <input type="number" formControlName="niveau" [min]="0" class="form-control" [readOnly]="f['niveau'].value > 0" (input)="loadOption()"
+          [ngClass]="{ 'is-invalid': submitted && f['niveau'].errors, 'is-valid': submitted && f['niveau'].valid }"
+          placeholder="Nombre de validation" id="niveau">
+          @if(submitted && f['niveau'].errors){
+            <div class="invalid-feedback">
+                @if(f['niveau'].errors['required']){
+                    <div>{{validation.required}}</div>
+                }
+            </div>
+          }
+      </div>
+      </div>
+      <div class="row">
+        <div formArrayName="options">
+          <div class="border rounded-sm p-3 mb-3" *ngIf="options.controls.length > 0">
+            <div class="alert alert-warning text-center mb-3" role="alert">
+              le processus de traitement débute par le plus bas niveau !!
+            </div>
+            <div class="row mb-3">
+              <div class="col-md-3">
+                <label for="designation" class="form-label">Niveau: </label>
+              </div>
+              <div class="col">
+                <label for="unite" class="form-label">Etape: </label>
+              </div>
+              <div class="col-md-1"></div>
+            </div>
+            @for (item of options.controls; track $index) {
+              <div class="form-group mb-3" [formGroupName]="$index">
+                <div class="row g-3">
+                  <div class="col-md-3">
+                    <input type="text" readonly class="form-control" [id]="'niveau' + $index" formControlName="niveau" placeholder="Niveau">
+                  </div>
+                  <div class="col">
+                    <div class="position-relative form-group">
+                      <select class="form-control" [id]="'etape-' + $index" formControlName="etape" [ngClass]="{ 'is-invalid': submitted && options.at($index).get('etape')?.errors }">
+                        @for (etape of etapeRow; track etape.uuid) {
+                          <option [ngValue]="etape.uuid">{{etape.libelle}}</option>
+                        }
+                      </select>
+                      @if(submitted && options.at($index).get('etape')?.errors){
+                        <div class="invalid-feedback">
+                          @if(options.at($index).get('etape')?.errors?.['required']){
+                            <div>{{validation.required}}</div>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                  <div class="col-md-1 text-end">
+                    <button (click)="onDeleteOption($index)" type="button" class="btn d-40 p-0 btn-pill btn-danger" tooltip="Supprimer la ligne" aria-label="Supprimer la ligne">
+                      <i class="ri-delete-bin-line"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+          <div class="d-flex justify-content-end mt-2">
+            <button class="btn btn-primary" (click)="addOption()" type="button" tooltip="Ajouter un groupe">
+              <i class="fa fa-plus-circle"></i> Ajouter un niveau de traitement
+            </button>
+          </div>
+        </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+      <div class="hstack gap-2 justify-content-end">
+          <button type="button" class="btn btn-light" [disabled]="loading" data-bs-dismiss="modal" (click)="close()">
+              <i class="ri-close-line align-bottom"></i> Fermer
+          </button>
+          <button type="submit" class="btn btn-subtle-primary" [disabled]="loading">
+              <span class="d-flex justify-content-center align-items-center gap-1">
+                  @if (!loading) {<i class="ri-save-3-line"></i>}
+                  @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                  <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+              </span>
+          </button>
+      </div>
+  </div>
+</form>

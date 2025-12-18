@@ -1,0 +1,37 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs [title]="'Tableau de bord chef departement'" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+ <div class="col-12">
+        <div class="card">
+            <div class="card-body py-3">
+             <tabset class="nav nav-pills nav-primary " role="tablist">
+                    <tab customClass="pl-0 pr-1 ">
+                        <ng-template tabHeading>
+                            <span class="bold" (click)="onChangeTab('MISSION')" style="font-size: 14px"> MISSION </span>
+                        </ng-template>
+                       
+                    </tab>
+                 
+                      <tab customClass="pl-0 pr-1 ">
+                        <ng-template tabHeading>
+                            <span class="bold" (click)="onChangeTab('RH')" style="font-size: 14px"> RH </span>
+                        </ng-template>
+                    </tab>
+               
+               
+            </tabset>
+            </div>
+        </div>
+</div>
+
+ <div *ngIf="tab === 'MISSION'" >
+    <app-chef-dash-mission [dashboardG]="false"></app-chef-dash-mission>
+</div>
+ <div *ngIf="tab === 'RH'" >
+    <app-chef-dash-rh [dashboardG]="false"></app-chef-dash-rh>
+</div>
+
+
+
+
+

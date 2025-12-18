@@ -1,0 +1,86 @@
+
+
+<!--<app-page-title [titleIcon]="'pe-7s-car'" [titleHeading]="'Maintenance du parc auto'"
+  [titleDescription]="'Liste des demandes d\'intervention'"></app-page-title>
+<div class="d-flex justify-content-between my-3">
+  <div></div>
+  <div class="d-flex align-items-center">
+    <div class="relaod-btn" tooltip="Recharger la liste">
+      <span><i class="mr-2 ion-md-sync"></i></span>
+    </div>
+    <div class="btn-group" dropdown>
+      <button class="btn btn-primary dropdown-toggle no-caret mr-2" dropdownToggle tooltip="Ajouter" type="button">
+        <i class="fas fa-plus-circle"></i> Ajouter
+      </button>
+      <div *dropdownMenu class="dropdown-menu dropdown-menu-right dropdown-menu rounded border-0 overflow-hidden p-0">
+        <ul class="nav nav-pills flex-column p-3">
+          <li *ngxPermissionsOnly="'REPARATION:NEW'" class="nav-item">
+            <a class="nav-link cursor-pointer" (click)="addReparation()"><i class="pe-7s-users mr-2"></i><span>Demande d'intervention</span></a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="btn-group" dropdown>
+      <button class="btn btn-dark dropdown-toggle no-caret" dropdownToggle tooltip="Action" type="button">
+        <i class="ion-md-construct"></i> Outils
+      </button>
+      <div *dropdownMenu class="dropdown-menu dropdown-menu-right dropdown-menu rounded border-0 overflow-hidden p-0">
+        <ul class="nav nav-pills flex-column p-3">
+          <li class="nav-item">
+            <a (click)="onPrinter()" class="nav-link cursor-pointer"><i class="mr-2 ion-md-print"></i><span>Imprimer</span></a>
+          </li>
+          <li class="nav-item">
+            <a (click)="onExport()" class="nav-link cursor-pointer"><i class="mr-2 ion-md-arrow-up"></i><span>Exporter</span></a>
+          </li>
+          <li class="nav-item">
+            <a (click)="onImport()" class="nav-link cursor-pointer"><i class="mr-2 ion-md-arrow-down"></i><span>Importer</span></a>
+          </li>
+          <li class="nav-item">
+            <a (click)="onModel()" class="nav-link cursor-pointer"><i class="mr-2 ion-md-download"></i><span>Génerer</span></a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <app-filter
+    [name]="showNameTitle"
+    [nameTitle]="nameTitle"
+    [user]="true"
+    [userTitle]="userTitle"
+    [etat]="true"
+    [etatRow]="etatRow"
+    [etatTitle]="etatTitle"
+    [categorie]="true"
+    [categorieRow]="categorieRow"
+    [categorieTitle]="categorieTitle"
+    [dateD]="true"
+    [dateF]="true"
+    [create]="true"
+    [ordre]="true"
+    [code]="false"
+    [count]="true"
+    [type]="true"
+    [typeRow]="typeRow"
+    [typeDisabled]="true"
+    [typeDefault]="'INTERVENTION'"
+    (typeEvent)="onChangeLoad($event)"
+    (filterEvent)="onFilter($event)">
+  </app-filter>
+
+
+<ng-template [ngxPermissionsOnly]="['REPARATION:LIST']">
+  <div>
+    <div *ngIf="reparations && reparations.length === 0">
+      <app-no-data *ngIf="type === 'REPARATION'" [title]="'Aucune reparation trouvée'"></app-no-data>
+    </div>
+    <app-reparation-list [reparations]="reparations" [total]="total" *ngIf="type === 'REPARATION' && reparations && reparations.length > 0"></app-reparation-list>
+  </div>
+</ng-template>
+<ng-template [ngxPermissionsExcept]="['REPARATION:LIST']">
+  <div class="col-md-12">
+    <app-no-droit *ngIf="type === 'REPARATION'" [title]="'liste réparation'"></app-no-droit>
+  </div>
+</ng-template>-->
+

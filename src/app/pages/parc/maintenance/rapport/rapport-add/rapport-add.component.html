@@ -1,0 +1,48 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div class="form-row">      
+      <div class="col-md-6">
+        <div class="position-relative form-group">
+          <label for="date">Date de fin de traitement: <span class="asterix mr-2">*</span></label>
+          <input [readOnly]="edit" type="date" class="form-control" id="date" formControlName="date"
+            placeholder="Date de fin de traitement"
+            [ngClass]="{ 'is-invalid': submit && f['date'].errors, 'is-valid': submit && f['date'].valid }">
+          <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+            <div *ngIf="f['date'].errors['required']">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-12">
+        <div class="position-relative form-group">
+          <label for="rapport">Observation <span class="asterix mr-2">*</span></label>
+          <textarea type="text" class="form-control" id="rapport" formControlName="rapport" placeholder="Rapport"
+            [ngClass]="{ 'is-invalid': submit && f['rapport'].errors, 'is-valid': submit && f['rapport'].valid }"></textarea>
+          <div class="invalid-feedback" *ngIf="submit && f['rapport'].errors">
+            <div *ngIf="f['rapport'].errors['required']">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <hr class="m-0">
+  <div class="d-flex justify-content-between align-items-center p-3">
+    <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary text-left" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning ml-2">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button [disabled]="form.invalid" type="submit" class="btn btn-primary ml-2">
+        <i class="ion-md-save"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</form>

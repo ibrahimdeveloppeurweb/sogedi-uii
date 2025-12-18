@@ -1,0 +1,104 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onConfirm()" autocomplete="off" novalidate>
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <label for="agent" class="form-label mb-1">Agent <span class="text-danger">*</span></label>
+                @if(!isRoot) {
+                    <div>
+                        <app-entity-finder
+                            [class]="'Agent'" 
+                            [namespace]="'Rh'" 
+                            [groups]="['agent']"
+                            [required]="true" 
+                            (uuid)="setAgentUuid($event)" 
+                            [selected]="agentSelected" 
+                            [disabled]="edit && agentSelected ? true : false">
+                        </app-entity-finder>
+                    </div>
+                }
+                @if(isRoot) {
+                    <div>
+                        <input title="Admin" readonly class="form-control" type="text" [value]="'ADMIN'">
+                    </div>
+                }
+            </div>
+            <div class="col-md-{{edit ? 6 : 3}} mb-2">
+                <label for="username" class="form-label mb-1">Mail de connexion <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="username" formControlName="username" placeholder="Mail de connexion" [ngClass]="{ 'is-invalid': submitted && f['username'].errors }" />
+                @if(submitted && f['username'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['username'].errors['required']) {
+                            <span>{{validation.required}}</span>
+                        }
+                        @if(f['username'].errors['email']) {
+                            <span>{{validation.noemail}}</span>
+                        }
+                    </div>
+                }
+            </div>
+            @if(!edit) {
+                <div class="col-md-3 mb-2">
+                    <label for="password" class="form-label mb-1">Mot de passe <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control" id="password" formControlName="password" placeholder="Mot de passe" [ngClass]="{ 'is-invalid': submitted && f['password'].errors }" />
+                    @if(submitted && f['password'].errors){
+                        <div class="invalid-feedback" align="left">
+                            @if(f['password'].errors['required']) {
+                                <span>{{validation.required}}</span>
+                            }
+                            @if(f['password'].errors['passwordStrength']) {
+                                <span>{{f['password'].errors['passwordStrength']}}</span>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            <div class="col-md-12 text-center my-3">
+                <div class="form-divider position-relative">
+                    <h5 class="fs-sm title rounded">ATTRIBUTION DES DROITS D'ACCES</h5>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <dual-list
+                    (destinationChange)="setData()"
+                    [sort]="keepSorted"
+                    [source]="source"
+                    [key]="key"
+                    [display]="display"
+                    [filter]="true"
+                    [(destination)]="confirmed"
+                    height="265px"
+                    [format]="format">
+                </dual-list>
+            </div>
+            <div class="col-md-12 text-center mt-3">
+                <div class="form-divider position-relative">
+                    <h5 class="fs-sm title rounded">PHOTO DE PROFIL</h5>
+                </div>
+                <app-file-upload
+                    [showBrowse]="false"
+                    [showRemove]="false"
+                    [showCaption]="false"
+                    [extensions]="['jpg', 'png', 'gif', 'svg', 'jpeg']"
+                ></app-file-upload>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <div class="hstack gap-2 justify-content-end">
+            <button type="button" class="btn btn-light" [disabled]="loading" data-bs-dismiss="modal" (click)="close()">
+                <i class="ri-close-line align-bottom"></i> Fermer
+            </button>
+            <button type="submit" class="btn btn-subtle-primary" [disabled]="loading">
+                <div class="d-flex justify-content-center align-items-center gap-1">
+                    @if (!loading) {<i class="ri-save-3-line"></i>}
+                    @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                    <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+                </div>
+            </button>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,1164 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal"
+        (click)="onClose()"></button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <!-- Alert Information -->
+        <div class="alert alert-warning" *ngIf="prevision?.description">
+            <div class="text-center text-uppercase">
+                <b>{{ prevision?.description }}</b>
+            </div>
+        </div>
+
+        <!-- Formulaire d'ajout -->
+          <div class="text-white rounded p-1 fw-bold text-center bg-primary mb-3">
+                RENSEIGNER ET AJOUTER UNE LIGNE
+            </div>
+        <div class="card mb-3">            
+            <div class="card-body">
+                <form [formGroup]="classeForm">
+                    <div class="row g-3">
+                        
+                        <!-- Section Eaux/Électricité -->
+                        <ng-container *ngIf="displayStates.etatEaux">
+                            <div class="col-md-3">
+                                <label for="local" class="form-label">Local <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="local" formControlName="local"
+                                       placeholder="Renseigner le local">
+                            </div>
+                            <ng-container *ngFor="let month of months">
+                                <div class="col-lg-2 col-md-3">
+                                    <label class="form-label">{{ month.label }}</label>
+                                    <div class="input-group">
+                                        <input type="text" [mask]="'separator'" min="0" class="form-control" 
+                                               [id]="month.datafield" [formControlName]="month.datafield"
+                                               placeholder="Montant">
+                                        <span class="input-group-text">XOF</span>
+                                    </div>
+                                    <small class="text-muted">{{ (classeForm.get(month.datafield)?.value || 0) | number }} XOF</small>
+                                </div>
+                            </ng-container>
+                        </ng-container>
+
+                        <!-- Section Carburant -->
+                        <ng-container *ngIf="displayStates.etatCarb">
+                            <div class="col-md-4">
+                                <label for="projet" class="form-label">Projet</label>
+                                <ng-select formControlName="projet" id="projet" placeholder="Sélectionner un projet">
+                                    <ng-option *ngFor="let opt of info.projets" [value]="opt">{{ opt.libelle }}</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="poste" class="form-label">Poste</label>
+                                <input type="text" class="form-control" id="poste" formControlName="poste" placeholder="Poste">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="vehicule" class="form-label">Véhicule</label>
+                                <ng-select formControlName="vehicule" id="vehicule" (change)="selectVehicule($event)" placeholder="Sélectionner un véhicule">
+                                    <ng-option *ngFor="let opt of info.vehicules" [value]="opt">{{ opt.libelle }}</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Prix carburant</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" readonly [value]="montantCarburant | number">
+                                    <span class="input-group-text">XOF</span>
+                                </div>
+                            </div>
+                            <ng-container *ngFor="let month of months">
+                                <div class="col-lg-2 col-md-3">
+                                    <label class="form-label">{{ month.label }}</label>
+                                    <input type="text" min="0"  [mask]="'separator'" class="form-control" 
+                                           [id]="month.datafield" [formControlName]="month.datafield"
+                                           placeholder="Quantité">
+                                    <small class="text-muted">{{ ((classeForm.get(month.datafield)?.value || 0) * montantCarburant) | number }} XOF</small>
+                                </div>
+                            </ng-container>
+                        </ng-container>
+
+                        <!-- Section Fournitures -->
+                        <ng-container *ngIf="displayStates.etatFourn">
+                            <div class="col-md-4">
+                                <label for="ressource" class="form-label">Ressource <span class="text-danger">*</span></label>
+                                <ng-select formControlName="ressource" id="ressource" (change)="selectRessource($event)" placeholder="Sélectionner une ressource">
+                                    <ng-option *ngFor="let opt of getRessource(info.ressources, infoCode)" [value]="opt">
+                                        {{ opt.libelle }}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Prix unitaire</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" readonly [value]="montantR | number">
+                                    <span class="input-group-text">XOF</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="observation" class="form-label">Observation <span class="text-danger">*</span></label>
+                                <textarea class="form-control" formControlName="observation" id="observation" rows="3"></textarea>
+                            </div>
+                            <ng-container *ngFor="let quarter of quarters">
+                                <div class="col-md-3">
+                                    <label class="form-label">{{ quarter.label }}</label>
+                                    <input type="text" [mask]="'separator'" min="0" class="form-control" 
+                                           [id]="quarter.datafield" [formControlName]="quarter.datafield"
+                                           placeholder="Quantité">
+                                    <small class="text-muted">{{ ((classeForm.get(quarter.datafield)?.value || 0) * montantR) | number }} XOF</small>
+                                </div>
+                            </ng-container>
+                        </ng-container>
+
+                        <!-- Section Bureau -->
+                        <ng-container *ngIf="displayStates.etatBureau">
+                            <div class="col-md-3">
+                                <label for="local" class="form-label">Libellé <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="local" formControlName="local"
+                                       placeholder="Renseigner un libellé">
+                            </div>
+                            <ng-container *ngFor="let month of months">
+                                <div class="col-lg-2 col-md-3">
+                                    <label class="form-label">{{ month.label }}</label>
+                                    <div class="input-group">
+                                        <input type="text" [mask]="'separator'" min="0" class="form-control" 
+                                               [id]="month.datafield" [formControlName]="month.datafield"
+                                               placeholder="Montant">
+                                        <span class="input-group-text">XOF</span>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </ng-container>
+
+                        <!-- Section Formation -->
+                        <ng-container *ngIf="displayStates.etatForm">
+                            <div class="col-md-4">
+                                <label for="theme" class="form-label">Thème de formation</label>
+                                <input type="text" class="form-control" id="theme" formControlName="theme"
+                                       placeholder="Thème de formation">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="agent" class="form-label">Bénéficiaire</label>
+                                <ng-select formControlName="agent" id="agent" placeholder="Sélectionner un agent">
+                                    <ng-option *ngFor="let opt of info.agents" [value]="opt">{{ opt.libelle }}</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="lieu" class="form-label">Lieu</label>
+                                <input type="text" class="form-control" id="lieu" formControlName="lieu"
+                                       placeholder="Lieu de formation">
+                            </div>
+                            <ng-container *ngFor="let quarter of quarters">
+                                <div class="col-md-3">
+                                    <label class="form-label">{{ quarter.label }}</label>
+                                    <div class="input-group">
+                                        <input type="text" [mask]="'separator'" min="0" class="form-control" 
+                                               [id]="quarter.datafield" [formControlName]="quarter.datafield"
+                                               placeholder="Montant">
+                                        <span class="input-group-text">XOF</span>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </ng-container>
+
+                        <!-- Section Mission -->
+                        <ng-container *ngIf="displayStates.etatMiss">
+                            <div class="col-md-3">
+                                <label for="agent" class="form-label">Agent <span class="text-danger">*</span></label>
+                                <ng-select formControlName="agent" id="agent" placeholder="Sélectionner un agent">
+                                    <ng-option *ngFor="let opt of info.agents" [value]="opt">{{ opt.libelle }}</ng-option>
+                                </ng-select>
+                            </div>
+                            <ng-container *ngFor="let month of months">
+                                <div class="col-lg-2 col-md-3">
+                                    <label class="form-label">{{ month.label }}</label>
+                                    <input type="text" [mask]="'separator'" min="0" class="form-control" 
+                                           [id]="month.datafield" [formControlName]="month.datafield"
+                                           placeholder="Nb jours">
+                                    <small class="text-muted">{{ ((classeForm.get(month.datafield)?.value || 0) * (info?.prime || 0)) | number }} XOF</small>
+                                </div>
+                            </ng-container>
+                        </ng-container>
+
+                        <!-- Section Logiciel -->
+                        <ng-container *ngIf="displayStates.etatLogiciel">
+                            <div class="col-md-3">
+                                <label for="ressource" class="form-label">Ressource <span class="text-danger">*</span></label>
+                                <ng-select formControlName="ressource" id="ressource" (change)="selectRessource($event)" placeholder="Sélectionner une ressource">
+                                    <ng-option *ngFor="let opt of getRessource(info.ressources, infoCode)" [value]="opt">
+                                        {{ opt.libelle }}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Prix unitaire</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" readonly [value]="montantR | number">
+                                    <span class="input-group-text">XOF</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="observation" class="form-label">Motivation de la demande <span class="text-danger">*</span></label>
+                                <textarea class="form-control" formControlName="observation" id="observation" rows="3"></textarea>
+                            </div>
+                            <ng-container *ngFor="let quarter of quarters">
+                                <div class="col-md-3">
+                                    <label class="form-label">{{ quarter.label }}</label>
+                                    <input type="text" [mask]="'separator'" min="0" class="form-control" 
+                                           [id]="quarter.datafield" [formControlName]="quarter.datafield"
+                                           placeholder="Quantité">
+                                    <small class="text-muted">{{ ((classeForm.get(quarter.datafield)?.value || 0) * montantR) | number }} XOF</small>
+                                </div>
+                            </ng-container>
+                        </ng-container>
+
+                        <!-- Section Assurance -->
+                        <ng-container *ngIf="displayStates.etatAssur">
+                            <div class="col-md-6">
+                                <label for="vehicule" class="form-label">Véhicule <span class="text-danger">*</span></label>
+                                <ng-select (change)="selectVehicule($event)" formControlName="vehicule" id="vehicule" placeholder="Sélectionner un véhicule">
+                                    <ng-option *ngFor="let opt of info.vehicules" [value]="opt">{{ opt.libelle }}</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="agent" class="form-label">Agent <span class="text-danger">*</span></label>
+                                <ng-select formControlName="agent" id="agent" placeholder="Sélectionner un agent">
+                                    <ng-option *ngFor="let opt of info.agents" [value]="opt">{{ opt.libelle }}</ng-option>
+                                </ng-select>
+                            </div>
+                            
+                            <!-- Frais de révisions -->
+                            <div class="col-12">
+                                <h6 class="text-primary border-bottom pb-2">FRAIS DE RÉVISIONS</h6>
+                            </div>
+                            <ng-container *ngFor="let quarter of quarters">
+                                <div class="col-md-3">
+                                    <label class="form-label">{{ quarter.label }}</label>
+                                    <div class="input-group">
+                                        <input type="text" [mask]="'separator'" min="0" class="form-control" 
+                                               [id]="quarter.datafieldR" [formControlName]="quarter.datafieldR"
+                                               placeholder="Montant">
+                                        <span class="input-group-text">XOF</span>
+                                    </div>
+                                </div>
+                            </ng-container>
+                            
+                            <!-- Frais de pneumatique -->
+                            <div class="col-12">
+                                <h6 class="text-primary border-bottom pb-2">FRAIS DE PNEUMATIQUE</h6>
+                            </div>
+                            <ng-container *ngFor="let quarter of quarters">
+                                <div class="col-md-3">
+                                    <label class="form-label">{{ quarter.label }}</label>
+                                    <div class="input-group">
+                                        <input type="text" [mask]="'separator'" min="0" class="form-control" 
+                                               [id]="quarter.datafieldP" [formControlName]="quarter.datafieldP"
+                                               placeholder="Montant">
+                                        <span class="input-group-text">XOF</span>
+                                    </div>
+                                </div>
+                            </ng-container>
+                            
+                            <!-- Autres réparations -->
+                            <div class="col-12">
+                                <h6 class="text-primary border-bottom pb-2">AUTRES RÉPARATIONS</h6>
+                            </div>
+                            <ng-container *ngFor="let quarter of quarters">
+                                <div class="col-md-3">
+                                    <label class="form-label">{{ quarter.label }}</label>
+                                    <div class="input-group">
+                                        <input (change)="onChangeMontant()" type="text" [mask]="'separator'" min="0" class="form-control" 
+                                               [id]="quarter.datafieldRe" [formControlName]="quarter.datafieldRe"
+                                               placeholder="Montant">
+                                        <span class="input-group-text">XOF</span>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </ng-container>
+
+                        <!-- Section Projet MOD -->
+                        <ng-container *ngIf="displayStates.etatProjetMod">
+                            <div class="col-md-6">
+                                <label for="projet" class="form-label">Projet <span class="text-danger">*</span></label>
+                                <ng-select formControlName="projet" id="projet" (change)="selectProjet($event)" placeholder="Sélectionner un projet">
+                                    <ng-option *ngFor="let opt of info.projets" [value]="opt">{{ opt.libelle }}</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="convention" class="form-label">Convention rattachée</label>
+                                <ng-select formControlName="convention" id="convention" placeholder="Sélectionner une convention">
+                                    <ng-option *ngFor="let opt of conventions" [value]="opt">
+                                        {{ opt.convention }} / {{ opt.montantConv }} XOF
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            
+                            <!-- Taux d'avancement -->
+                            <div class="col-12">
+                                <h6 class="text-primary border-bottom pb-2">TAUX D'AVANCEMENT PHYSIQUE PRÉVISIONNEL DU PROJET (%)</h6>
+                            </div>
+                            <ng-container *ngFor="let quarter of quarters">
+                                <div class="col-md-3">
+                                    <label class="form-label">{{ quarter.label }}</label>
+                                    <div class="input-group">
+                                        <input type="text" [mask]="'separator'" min="0" max="100" class="form-control" 
+                                               [id]="quarter.datafieldT" [formControlName]="quarter.datafieldT"
+                                               placeholder="Taux">
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                </div>
+                            </ng-container>
+                            
+                            <!-- Montant prévisionnel -->
+                            <div class="col-12">
+                                <h6 class="text-primary border-bottom pb-2">MONTANT PRÉVISIONNEL DE FACTURATION MOD</h6>
+                            </div>
+                            <ng-container *ngFor="let quarter of quarters">
+                                <div class="col-md-3">
+                                    <label class="form-label">{{ quarter.label }}</label>
+                                    <div class="input-group">
+                                        <input type="text" [mask]="'separator'" min="0" class="form-control" 
+                                               [id]="quarter.datafieldTM" [formControlName]="quarter.datafieldTM"
+                                               placeholder="Montant">
+                                        <span class="input-group-text">XOF</span>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </ng-container>
+
+                        <!-- Section Par défaut -->
+                        <ng-container *ngIf="displayStates.etatDefaut">
+                            <ng-container *ngFor="let quarter of quarters">
+                                <div class="col-md-3">
+                                    <label class="form-label">{{ quarter.label }}</label>
+                                    <div class="input-group">
+                                        <input type="text" [mask]="'separator'" min="0" class="form-control" 
+                                               [id]="quarter.datafield" [formControlName]="quarter.datafield"
+                                               placeholder="Montant">
+                                        <span class="input-group-text">XOF</span>
+                                    </div>
+                                </div>
+                            </ng-container>
+                            <div class="col-md-12">
+                                <label for="observation" class="form-label">Observation <span class="text-danger">*</span></label>
+                                <textarea class="form-control" formControlName="observation" id="observation" rows="3"></textarea>
+                            </div>
+                        </ng-container>
+
+                    </div>
+                    
+                    <div class="mt-3 text-end">
+                        <button type="button" class="btn btn-primary" (click)="addClasse()">
+                           <i class="ri-add-line"></i> 
+                            Ajouter
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Section Tableau des données -->
+         <div class="text-white rounded p-1 fw-bold text-center bg-primary mb-3">
+                LISTE DES DONNÉES
+            </div>
+        <div class="card">           
+            <div class="card-body p-0">
+                <div class="alert alert-danger m-3" *ngIf="info.type !== 'elaboration'">
+                    <div class="text-center text-uppercase">
+                        <b>VEUILLEZ RENSEIGNER LES COLONNES DE SAISIE</b>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped table-bordered table-hover mb-0">
+                        <!-- En-têtes de tableau -->
+                        <thead class="table-dark">
+                            <tr>
+                                <!-- En-têtes dynamiques selon le type -->
+                                <ng-container [ngSwitch]="true">
+                                    <!-- En-têtes Eaux -->
+                                    <ng-container *ngSwitchCase="displayStates.etatEaux">
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Local</th>
+                                        <ng-container *ngFor="let month of months">
+                                            <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 1 : 2">
+                                                {{ month.label }}
+                                            </th>
+                                        </ng-container>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Total XOF</th>
+                                    </ng-container>
+                                    
+                                    <!-- En-têtes Carburant -->
+                                    <ng-container *ngSwitchCase="displayStates.etatCarb">
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Projet</th>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Poste</th>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Véhicule</th>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Prix XOF</th>
+                                        <ng-container *ngFor="let month of months">
+                                            <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 2 : 3">
+                                                {{ month.label }}
+                                            </th>
+                                        </ng-container>
+                                        <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 2 : 3">Total</th>
+                                    </ng-container>
+                                    
+                                    <!-- En-têtes Fournitures -->
+                                    <ng-container *ngSwitchCase="displayStates.etatFourn">
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Ressource</th>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Prix XOF</th>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Observation</th>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 2 : 3">
+                                                {{ quarter.label }}
+                                            </th>
+                                        </ng-container>
+                                        <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 2 : 3">Total</th>
+                                    </ng-container>
+                                    
+                                    <!-- En-têtes Bureau -->
+                                    <ng-container *ngSwitchCase="displayStates.etatBureau">
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Libellé</th>
+                                        <ng-container *ngFor="let month of months">
+                                            <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 1 : 2">
+                                                {{ month.label }}
+                                            </th>
+                                        </ng-container>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Total XOF</th>
+                                    </ng-container>
+
+                                    <!-- En-têtes Formation -->
+                                    <ng-container *ngSwitchCase="displayStates.etatForm">
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Thème</th>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Bénéficiaire</th>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Lieu</th>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 1 : 2">
+                                                {{ quarter.label }}
+                                            </th>
+                                        </ng-container>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Total XOF</th>
+                                    </ng-container>
+
+                                    <!-- En-têtes Mission -->
+                                    <ng-container *ngSwitchCase="displayStates.etatMiss">
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Agent</th>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Prime/jour</th>
+                                        <ng-container *ngFor="let month of months">
+                                            <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 2 : 3">
+                                                {{ month.label }}
+                                            </th>
+                                        </ng-container>
+                                        <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 2 : 3">Total</th>
+                                    </ng-container>
+
+                                    <!-- En-têtes Logiciel -->
+                                    <ng-container *ngSwitchCase="displayStates.etatLogiciel">
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Ressource</th>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Prix XOF</th>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Motivation</th>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 2 : 3">
+                                                {{ quarter.label }}
+                                            </th>
+                                        </ng-container>
+                                        <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 2 : 3">Total</th>
+                                    </ng-container>
+
+                                    <!-- En-têtes Assurance -->
+                                    <ng-container *ngSwitchCase="displayStates.etatAssur">
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 3">Véhicule</th>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 3">Agent</th>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 3 : 6">
+                                                {{ quarter.label }}
+                                            </th>
+                                        </ng-container>
+                                        <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 3 : 6">Total</th>
+                                    </ng-container>
+
+                                    <!-- En-têtes Projet MOD -->
+                                    <ng-container *ngSwitchCase="displayStates.etatProjetMod">
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 3">Projet</th>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 3">Convention</th>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 2 : 4">
+                                                {{ quarter.label }}
+                                            </th>
+                                        </ng-container>
+                                        <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 2 : 4">Total</th>
+                                    </ng-container>
+
+                                    <!-- En-têtes Par défaut -->
+                                    <ng-container *ngSwitchDefault>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Observation</th>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <th class="text-center align-middle" [attr.colspan]="info.type === 'elaboration' ? 1 : 2">
+                                                {{ quarter.label }}
+                                            </th>
+                                        </ng-container>
+                                        <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Total XOF</th>
+                                    </ng-container>
+                                </ng-container>
+                                
+                                <th class="text-center align-middle" [attr.rowspan]="info.type === 'elaboration' ? 1 : 2">Actions</th>
+                            </tr>
+                            
+                            <!-- Deuxième ligne d'en-têtes si nécessaire -->
+                            <tr *ngIf="info.type !== 'elaboration'">
+                                <ng-container [ngSwitch]="true">
+                                    <!-- Sous-en-têtes Eaux -->
+                                    <ng-container *ngSwitchCase="displayStates.etatEaux">
+                                        <ng-container *ngFor="let month of months">
+                                            <th class="text-center align-middle">Prévu</th>
+                                            <th class="text-center align-middle">Validé</th>
+                                        </ng-container>
+                                    </ng-container>
+                                    
+                                    <!-- Sous-en-têtes Carburant -->
+                                    <ng-container *ngSwitchCase="displayStates.etatCarb">
+                                        <ng-container *ngFor="let month of months">
+                                            <th class="text-center align-middle">Qté</th>
+                                            <th class="text-center align-middle">Prévu</th>
+                                            <th class="text-center align-middle">Validé</th>
+                                        </ng-container>
+                                        <th class="text-center align-middle">Qté</th>
+                                        <th class="text-center align-middle">Prévu</th>
+                                        <th class="text-center align-middle">Validé</th>
+                                    </ng-container>
+
+                                    <!-- Sous-en-têtes Fournitures -->
+                                    <ng-container *ngSwitchCase="displayStates.etatFourn">
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <th class="text-center align-middle">Qté</th>
+                                            <th class="text-center align-middle">Prévu</th>
+                                            <th class="text-center align-middle">Validé</th>
+                                        </ng-container>
+                                        <th class="text-center align-middle">Qté</th>
+                                        <th class="text-center align-middle">Prévu</th>
+                                        <th class="text-center align-middle">Validé</th>
+                                    </ng-container>
+
+                                    <!-- Sous-en-têtes Bureau -->
+                                    <ng-container *ngSwitchCase="displayStates.etatBureau">
+                                        <ng-container *ngFor="let month of months">
+                                            <th class="text-center align-middle">Prévu</th>
+                                            <th class="text-center align-middle">Validé</th>
+                                        </ng-container>
+                                    </ng-container>
+
+                                    <!-- Sous-en-têtes Formation -->
+                                    <ng-container *ngSwitchCase="displayStates.etatForm">
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <th class="text-center align-middle">Prévu</th>
+                                            <th class="text-center align-middle">Validé</th>
+                                        </ng-container>
+                                    </ng-container>
+
+                                    <!-- Sous-en-têtes Mission -->
+                                    <ng-container *ngSwitchCase="displayStates.etatMiss">
+                                        <ng-container *ngFor="let month of months">
+                                            <th class="text-center align-middle">Jours</th>
+                                            <th class="text-center align-middle">Prévu</th>
+                                            <th class="text-center align-middle">Validé</th>
+                                        </ng-container>
+                                        <th class="text-center align-middle">Jours</th>
+                                        <th class="text-center align-middle">Prévu</th>
+                                        <th class="text-center align-middle">Validé</th>
+                                    </ng-container>
+
+                                    <!-- Sous-en-têtes Logiciel -->
+                                    <ng-container *ngSwitchCase="displayStates.etatLogiciel">
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <th class="text-center align-middle">Qté</th>
+                                            <th class="text-center align-middle">Prévu</th>
+                                            <th class="text-center align-middle">Validé</th>
+                                        </ng-container>
+                                        <th class="text-center align-middle">Qté</th>
+                                        <th class="text-center align-middle">Prévu</th>
+                                        <th class="text-center align-middle">Validé</th>
+                                    </ng-container>
+
+                                    <!-- Sous-en-têtes Assurance -->
+                                    <ng-container *ngSwitchCase="displayStates.etatAssur">
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <th class="text-center align-middle">Révision P</th>
+                                            <th class="text-center align-middle">Révision V</th>
+                                            <th class="text-center align-middle">Pneum. P</th>
+                                            <th class="text-center align-middle">Pneum. V</th>
+                                            <th class="text-center align-middle">Répar. P</th>
+                                            <th class="text-center align-middle">Répar. V</th>
+                                        </ng-container>
+                                        <th class="text-center align-middle">Total P</th>
+                                        <th class="text-center align-middle">Total V</th>
+                                    </ng-container>
+
+                                    <!-- Sous-en-têtes Projet MOD -->
+                                    <ng-container *ngSwitchCase="displayStates.etatProjetMod">
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <th class="text-center align-middle">Taux P</th>
+                                            <th class="text-center align-middle">Taux V</th>
+                                            <th class="text-center align-middle">Mont. P</th>
+                                            <th class="text-center align-middle">Mont. V</th>
+                                        </ng-container>
+                                        <th class="text-center align-middle">Taux P</th>
+                                        <th class="text-center align-middle">Taux V</th>
+                                        <th class="text-center align-middle">Mont. P</th>
+                                        <th class="text-center align-middle">Mont. V</th>
+                                    </ng-container>
+                                    
+                                    <!-- Sous-en-têtes par défaut -->
+                                    <ng-container *ngSwitchDefault>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <th class="text-center align-middle">Prévu</th>
+                                            <th class="text-center align-middle">Validé</th>
+                                        </ng-container>
+                                    </ng-container>
+                                </ng-container>
+                            </tr>
+
+                            <!-- Troisième ligne pour les cas complexes (Assurance, Projet MOD) -->
+                            <tr *ngIf="info.type !== 'elaboration' && (displayStates.etatAssur || displayStates.etatProjetMod)">
+                                <ng-container *ngIf="displayStates.etatAssur">
+                                    <ng-container *ngFor="let quarter of quarters">
+                                        <th class="text-center align-middle bg-light">Révision</th>
+                                        <th class="text-center align-middle bg-light">Révision</th>
+                                        <th class="text-center align-middle bg-light">Pneumatique</th>
+                                        <th class="text-center align-middle bg-light">Pneumatique</th>
+                                        <th class="text-center align-middle bg-light">Réparation</th>
+                                        <th class="text-center align-middle bg-light">Réparation</th>
+                                    </ng-container>
+                                    <th class="text-center align-middle bg-light">Général</th>
+                                    <th class="text-center align-middle bg-light">Général</th>
+                                </ng-container>
+
+                                <ng-container *ngIf="displayStates.etatProjetMod">
+                                    <ng-container *ngFor="let quarter of quarters">
+                                        <th class="text-center align-middle bg-light">Avancement</th>
+                                        <th class="text-center align-middle bg-light">Avancement</th>
+                                        <th class="text-center align-middle bg-light">Facturation</th>
+                                        <th class="text-center align-middle bg-light">Facturation</th>
+                                    </ng-container>
+                                    <th class="text-center align-middle bg-light">Total Taux</th>
+                                    <th class="text-center align-middle bg-light">Total Taux</th>
+                                    <th class="text-center align-middle bg-light">Total Mont.</th>
+                                    <th class="text-center align-middle bg-light">Total Mont.</th>
+                                </ng-container>
+                            </tr>
+                        </thead>
+                        
+                        <!-- Corps du tableau -->
+                        <tbody formArrayName="classes">
+                            <tr *ngFor="let item of classes.controls; let i = index" [formGroupName]="i">
+                                <!-- Données selon le type -->
+                                <ng-container [ngSwitch]="true">
+                                    <!-- Données Eaux -->
+                                    <ng-container *ngSwitchCase="displayStates.etatEaux">
+                                        <td class="align-middle">{{ item?.get("local")?.value }}</td>
+                                        <ng-container *ngFor="let month of months">
+                                            <td class="text-end align-middle" *ngIf="info.type === 'elaboration'">
+                                                {{ item?.get(month.datafield)?.value | number }}
+                                            </td>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end align-middle">{{ item?.get(month.datafield)?.value | number }}</td>
+                                                <td class="align-middle">
+                                                    <input type="text" [mask]="'separator'" min="0" class="form-control form-control-sm" 
+                                                           [formControlName]="month.datafieldV" 
+                                                           (change)="onChangeMontant()">
+                                                </td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end align-middle fw-bold">
+                                            {{ calculColumMontantTotal(item, months, info.type === 'elaboration' ? 'prevu' : 'valide') | number }}
+                                        </td>
+                                    </ng-container>
+                                    
+                                    <!-- Données Carburant -->
+                                    <ng-container *ngSwitchCase="displayStates.etatCarb">
+                                        <td class="align-middle">{{ item?.get("libelleP")?.value }}</td>
+                                        <td class="align-middle">{{ item?.get("poste")?.value }}</td>
+                                        <td class="align-middle">{{ item?.get("libelleV")?.value }}</td>
+                                        <td class="text-end align-middle">{{ item?.get("prix")?.value | number }}</td>
+                                        <ng-container *ngFor="let month of months">
+                                            <ng-container *ngIf="info.type === 'elaboration'">
+                                                <td class="text-end align-middle">{{ calculateMoyenQteRow(item, month.datafield) | number }}</td>
+                                                <td class="text-end align-middle">{{ item?.get(month.datafield)?.value | number }}</td>
+                                            </ng-container>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end align-middle">{{ calculateMoyenQteRow(item, month.datafield) | number }}</td>
+                                                <td class="text-end align-middle">{{ item?.get(month.datafield)?.value | number }}</td>
+                                                <td class="align-middle">
+                                                    <input type="text" [mask]="'separator'" min="0" class="form-control form-control-sm" 
+                                                           [formControlName]="month.datafieldV" 
+                                                           (change)="onChangeMontant()">
+                                                </td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <!-- Total carburant -->
+                                        <td class="text-end align-middle fw-bold">{{ calculColumMoyenQte(item, months, 'prevu', 'moyenne') | number }}</td>
+                                        <td class="text-end align-middle fw-bold">{{ calculColumMontantTotal(item, months, 'prevu', 'multiplie') | number }}</td>
+                                        <td class="text-end align-middle fw-bold" *ngIf="info.type !== 'elaboration'">{{ calculColumMontantTotal(item, months, 'valide', 'multiplie') | number }}</td>
+                                    </ng-container>
+                                    
+                                    <!-- Données Fournitures -->
+                                    <ng-container *ngSwitchCase="displayStates.etatFourn">
+                                        <td class="align-middle">{{ item?.get("libelleR")?.value }}</td>
+                                        <td class="text-end align-middle">{{ item?.get("prix")?.value | number }}</td>
+                                        <td class="align-middle">{{ item?.get("observation")?.value }}</td>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <ng-container *ngIf="info.type === 'elaboration'">
+                                                <td class="text-end align-middle">{{ calculateMoyenQteRow(item, quarter.datafield) | number }}</td>
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafield)?.value | number }}</td>
+                                            </ng-container>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end align-middle">{{ calculateMoyenQteRow(item, quarter.datafield) | number }}</td>
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafield)?.value | number }}</td>
+                                                <td class="align-middle">
+                                                    <input type="text" [mask]="'separator'" min="0" class="form-control form-control-sm" 
+                                                           [formControlName]="quarter.datafieldV" 
+                                                           (change)="onChangeMontant()">
+                                                </td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end align-middle fw-bold">{{ calculColumMoyenQte(item, quarters, 'prevu', 'moyenne') | number }}</td>
+                                        <td class="text-end align-middle fw-bold">{{ calculColumMontantTotal(item, quarters, 'prevu', 'multiplie') | number }}</td>
+                                        <td class="text-end align-middle fw-bold" *ngIf="info.type !== 'elaboration'">{{ calculColumMontantTotal(item, quarters, 'valide', 'multiplie') | number }}</td>
+                                    </ng-container>
+
+                                    <!-- Données Bureau -->
+                                    <ng-container *ngSwitchCase="displayStates.etatBureau">
+                                        <td class="align-middle">{{ item?.get("local")?.value }}</td>
+                                        <ng-container *ngFor="let month of months">
+                                            <td class="text-end align-middle" *ngIf="info.type === 'elaboration'">
+                                                {{ item?.get(month.datafield)?.value | number }}
+                                            </td>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end align-middle">{{ item?.get(month.datafield)?.value | number }}</td>
+                                                <td class="align-middle">
+                                                    <input type="text" [mask]="'separator'" min="0" class="form-control form-control-sm" 
+                                                           [formControlName]="month.datafieldV" 
+                                                           (change)="onChangeMontant()">
+                                                </td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end align-middle fw-bold">
+                                            {{ calculColumMontantTotal(item, months, info.type === 'elaboration' ? 'prevu' : 'valide') | number }}
+                                        </td>
+                                    </ng-container>
+
+                                    <!-- Données Formation -->
+                                    <ng-container *ngSwitchCase="displayStates.etatForm">
+                                        <td class="align-middle">{{ item?.get("theme")?.value }}</td>
+                                        <td class="align-middle">{{ item?.get("libelleA")?.value }}</td>
+                                        <td class="align-middle">{{ item?.get("lieu")?.value }}</td>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <td class="text-end align-middle" *ngIf="info.type === 'elaboration'">
+                                                {{ item?.get(quarter.datafield)?.value | number }}
+                                            </td>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafield)?.value | number }}</td>
+                                                <td class="align-middle">
+                                                    <input type="text" [mask]="'separator'" min="0" class="form-control form-control-sm" 
+                                                           [formControlName]="quarter.datafieldV" 
+                                                           (change)="onChangeMontant()">
+                                                </td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end align-middle fw-bold">
+                                            {{ calculColumMontantTotal(item, quarters, info.type === 'elaboration' ? 'prevu' : 'valide') | number }}
+                                        </td>
+                                    </ng-container>
+
+                                    <!-- Données Mission -->
+                                    <ng-container *ngSwitchCase="displayStates.etatMiss">
+                                        <td class="align-middle">{{ item?.get("libelleA")?.value }}</td>
+                                        <td class="text-end align-middle">{{ info?.prime | number }}</td>
+                                        <ng-container *ngFor="let month of months">
+                                            <ng-container *ngIf="info.type === 'elaboration'">
+                                                <td class="text-end align-middle">{{ item?.get(month.datafield)?.value | number }}</td>
+                                                <td class="text-end align-middle">{{ (item?.get(month.datafield)?.value || 0) * (info?.prime || 0) | number }}</td>
+                                            </ng-container>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end align-middle">{{ item?.get(month.datafield)?.value | number }}</td>
+                                                <td class="text-end align-middle">{{ (item?.get(month.datafield)?.value || 0) * (info?.prime || 0) | number }}</td>
+                                                <td class="align-middle">
+                                                    <input type="text" [mask]="'separator'" min="0" class="form-control form-control-sm" 
+                                                           [formControlName]="month.datafieldV" 
+                                                           (change)="onChangeMontant()">
+                                                </td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end align-middle fw-bold">{{ calculColumMoyenQte(item, months, 'prevu') | number }}</td>
+                                        <td class="text-end align-middle fw-bold">{{ calculColumMontantTotal(item, months, 'prevu', 'multiplie') | number }}</td>
+                                        <td class="text-end align-middle fw-bold" *ngIf="info.type !== 'elaboration'">{{ calculColumMontantTotal(item, months, 'valide', 'multiplie') | number }}</td>
+                                    </ng-container>
+
+                                    <!-- Données Logiciel -->
+                                    <ng-container *ngSwitchCase="displayStates.etatLogiciel">
+                                        <td class="align-middle">{{ item?.get("libelleR")?.value }}</td>
+                                        <td class="text-end align-middle">{{ item?.get("prix")?.value | number }}</td>
+                                        <td class="align-middle">{{ item?.get("observation")?.value }}</td>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <ng-container *ngIf="info.type === 'elaboration'">
+                                                <td class="text-end align-middle">{{ calculateMoyenQteRow(item, quarter.datafield) | number }}</td>
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafield)?.value | number }}</td>
+                                            </ng-container>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end align-middle">{{ calculateMoyenQteRow(item, quarter.datafield) | number }}</td>
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafield)?.value | number }}</td>
+                                                <td class="align-middle">
+                                                    <input type="text" [mask]="'separator'" min="0" class="form-control form-control-sm" 
+                                                           [formControlName]="quarter.datafieldV" 
+                                                           (change)="onChangeMontant()">
+                                                </td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end align-middle fw-bold">{{ calculColumMoyenQte(item, quarters, 'prevu', 'moyenne') | number }}</td>
+                                        <td class="text-end align-middle fw-bold">{{ calculColumMontantTotal(item, quarters, 'prevu', 'multiplie') | number }}</td>
+                                        <td class="text-end align-middle fw-bold" *ngIf="info.type !== 'elaboration'">{{ calculColumMontantTotal(item, quarters, 'valide', 'multiplie') | number }}</td>
+                                    </ng-container>
+
+                                    <!-- Données Assurance -->
+                                    <ng-container *ngSwitchCase="displayStates.etatAssur">
+                                        <td class="align-middle">{{ item?.get("libelleV")?.value }}</td>
+                                        <td class="align-middle">{{ item?.get("libelleA")?.value }}</td>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <ng-container *ngIf="info.type === 'elaboration'">
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafieldR)?.value | number }}</td>
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafieldP)?.value | number }}</td>
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafieldRe)?.value | number }}</td>
+                                            </ng-container>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafieldR)?.value | number }}</td>
+                                                <td class="align-middle">
+                                                    <input type="text" [mask]="'separator'" min="0" class="form-control form-control-sm" 
+                                                           [formControlName]="quarter.datafieldRV" 
+                                                           (change)="onChangeMontant()">
+                                                </td>
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafieldP)?.value | number }}</td>
+                                                <td class="align-middle">
+                                                    <input type="text" [mask]="'separator'" min="0" class="form-control form-control-sm" 
+                                                           [formControlName]="quarter.datafieldPV" 
+                                                           (change)="onChangeMontant()">
+                                                </td>
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafieldRe)?.value | number }}</td>
+                                                <td class="align-middle">
+                                                    <input type="text" [mask]="'separator'" min="0" class="form-control form-control-sm" 
+                                                           [formControlName]="quarter.datafieldReV" 
+                                                           (change)="onChangeMontant()">
+                                                </td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end align-middle fw-bold">{{ calculColumMontantTotal(item, quarters, 'prevu', 'total') | number }}</td>
+                                        <td class="text-end align-middle fw-bold" *ngIf="info.type !== 'elaboration'">{{ calculColumMontantTotal(item, quarters, 'valide', 'total') | number }}</td>
+                                    </ng-container>
+
+                                    <!-- Données Projet MOD -->
+                                    <ng-container *ngSwitchCase="displayStates.etatProjetMod">
+                                        <td class="align-middle">{{ item?.get("libelleP")?.value }}</td>
+                                        <td class="align-middle">{{ item?.get("libelleC")?.value }}</td>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <ng-container *ngIf="info.type === 'elaboration'">
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafieldT)?.value | number }}%</td>
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafieldTM)?.value | number }}</td>
+                                            </ng-container>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafieldT)?.value | number }}%</td>
+                                                <td class="align-middle">
+                                                    <input type="text" [mask]="'separator'" min="0" max="100" class="form-control form-control-sm" 
+                                                           [formControlName]="quarter.datafieldTV" 
+                                                           (change)="onChangeMontant()">
+                                                </td>
+                                                <td class="text-end align-middle">{{ item?.get(quarter.datafieldTM)?.value | number }}</td>
+                                                <td class="align-middle">
+                                                    <input type="text" [mask]="'separator'" min="0" class="form-control form-control-sm" 
+                                                           [formControlName]="quarter.datafieldTMV" 
+                                                           (change)="onChangeMontant()">
+                                                </td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end align-middle fw-bold">{{ calculColumMontantTotal(item, quarters, 'prevu', 'datafieldT') | number }}%</td>
+                                        <td class="text-end align-middle fw-bold" *ngIf="info.type !== 'elaboration'">{{ calculColumMontantTotal(item, quarters, 'valide', 'datafieldTV') | number }}%</td>
+                                        <td class="text-end align-middle fw-bold">{{ calculColumMontantTotal(item, quarters, 'prevu', 'datafieldTM') | number }}</td>
+                                        <td class="text-end align-middle fw-bold" *ngIf="info.type !== 'elaboration'">{{ calculColumMontantTotal(item, quarters, 'valide', 'datafieldTMV') | number }}</td>
+                                    </ng-container>
+
+                                    <!-- Données Par défaut -->
+                                    <ng-container *ngSwitchDefault>
+                                        <td class="align-middle">{{ item?.get("observation")?.value }}</td>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <td class="text-end align-middle" *ngIf="info.type === 'elaboration'">
+                                                {{ generateReformatFormControlSpecial(item.value, quarter.number, 'prevu') | number }}
+                                            </td>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end align-middle">{{ generateReformatFormControlSpecial(item.value, quarter.number, 'prevu') | number }}</td>
+                                                <td class="align-middle">
+                                                    <input type="text" [mask]="'separator'" min="0" class="form-control form-control-sm" 
+                                                           [formControlName]="quarter.datafieldV" 
+                                                           (change)="onChangeMontant()">
+                                                </td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end align-middle fw-bold">
+                                            {{ calculColumMontantTotal(item, quarters, info.type === 'elaboration' ? 'prevu' : 'valide') | number }}
+                                        </td>
+                                    </ng-container>
+                                </ng-container>
+                                
+                                <!-- Bouton de suppression -->
+                                <td class="text-center align-middle">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" 
+                                            (click)="removeClasse(item, i)" 
+                                            title="Supprimer">
+                                        <i class="ri-delete-bin-line"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                        
+                        <!-- Ligne de total -->
+                        <tfoot class="table-secondary">
+                            <tr>
+                                <ng-container [ngSwitch]="true">
+                                    <!-- Total Eaux -->
+                                    <ng-container *ngSwitchCase="displayStates.etatEaux">
+                                        <td class="fw-bold">TOTAL</td>
+                                        <ng-container *ngFor="let month of months">
+                                            <td class="text-end fw-bold" *ngIf="info.type === 'elaboration'">
+                                                {{ calculateColumnTotal(month.datafield) | number }}
+                                            </td>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(month.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(month.datafieldV) | number }}</td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end fw-bold text-primary">
+                                            {{ updateValeurTotal(classes.controls, months, info.type === 'elaboration' ? 'prevu' : 'valide') | number }}
+                                        </td>
+                                    </ng-container>
+
+                                    <!-- Total Carburant -->
+                                    <ng-container *ngSwitchCase="displayStates.etatCarb">
+                                        <td class="fw-bold" colspan="4">TOTAL</td>
+                                        <ng-container *ngFor="let month of months">
+                                            <ng-container *ngIf="info.type === 'elaboration'">
+                                                <td class="text-end fw-bold">{{ calculateColumnQte(month.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(month.datafield) | number }}</td>
+                                            </ng-container>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end fw-bold">{{ calculateColumnQte(month.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(month.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(month.datafieldV) | number }}</td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, months, 'prevu', '', 'moyenne') | number }}</td>
+                                        <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, months, 'prevu', '', 'multiple') | number }}</td>
+                                        <td class="text-end fw-bold text-primary" *ngIf="info.type !== 'elaboration'">{{ updateValeurTotal(classes.controls, months, 'valide', '', 'multiple') | number }}</td>
+                                    </ng-container>
+
+                                    <!-- Total Fournitures -->
+                                    <ng-container *ngSwitchCase="displayStates.etatFourn">
+                                        <td class="fw-bold" colspan="3">TOTAL</td>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <ng-container *ngIf="info.type === 'elaboration'">
+                                                <td class="text-end fw-bold">{{ calculateColumnQte(quarter.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(quarter.datafield) | number }}</td>
+                                            </ng-container>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end fw-bold">{{ calculateColumnQte(quarter.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(quarter.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(quarter.datafieldV) | number }}</td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, quarters, 'prevu', '', 'moyenne') | number }}</td>
+                                        <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, quarters, 'prevu', '', 'multiple') | number }}</td>
+                                        <td class="text-end fw-bold text-primary" *ngIf="info.type !== 'elaboration'">{{ updateValeurTotal(classes.controls, quarters, 'valide', '', 'multiple') | number }}</td>
+                                    </ng-container>
+
+                                    <!-- Total Bureau -->
+                                    <ng-container *ngSwitchCase="displayStates.etatBureau">
+                                        <td class="fw-bold">TOTAL</td>
+                                        <ng-container *ngFor="let month of months">
+                                            <td class="text-end fw-bold" *ngIf="info.type === 'elaboration'">
+                                                {{ calculateColumnTotal(month.datafield) | number }}
+                                            </td>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(month.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(month.datafieldV) | number }}</td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end fw-bold text-primary">
+                                            {{ updateValeurTotal(classes.controls, months, info.type === 'elaboration' ? 'prevu' : 'valide') | number }}
+                                        </td>
+                                    </ng-container>
+
+                                    <!-- Total Formation -->
+                                    <ng-container *ngSwitchCase="displayStates.etatForm">
+                                        <td class="fw-bold" colspan="3">TOTAL</td>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <td class="text-end fw-bold" *ngIf="info.type === 'elaboration'">
+                                                {{ calculateColumnTotal(quarter.datafield) | number }}
+                                            </td>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(quarter.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(quarter.datafieldV) | number }}</td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end fw-bold text-primary">
+                                            {{ updateValeurTotal(classes.controls, quarters, info.type === 'elaboration' ? 'prevu' : 'valide') | number }}
+                                        </td>
+                                    </ng-container>
+
+                                    <!-- Total Mission -->
+                                    <ng-container *ngSwitchCase="displayStates.etatMiss">
+                                        <td class="fw-bold" colspan="2">TOTAL</td>
+                                        <ng-container *ngFor="let month of months">
+                                            <ng-container *ngIf="info.type === 'elaboration'">
+                                                <td class="text-end fw-bold">{{ calculateColumnQte(month.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(month.datafield) | number }}</td>
+                                            </ng-container>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end fw-bold">{{ calculateColumnQte(month.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(month.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(month.datafieldV) | number }}</td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, months, 'prevu', '', 'moyenne') | number }}</td>
+                                        <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, months, 'prevu', '', 'multiple') | number }}</td>
+                                        <td class="text-end fw-bold text-primary" *ngIf="info.type !== 'elaboration'">{{ updateValeurTotal(classes.controls, months, 'valide', '', 'multiple') | number }}</td>
+                                    </ng-container>
+
+                                    <!-- Total Logiciel -->
+                                    <ng-container *ngSwitchCase="displayStates.etatLogiciel">
+                                        <td class="fw-bold" colspan="3">TOTAL</td>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <ng-container *ngIf="info.type === 'elaboration'">
+                                                <td class="text-end fw-bold">{{ calculateColumnQte(quarter.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(quarter.datafield) | number }}</td>
+                                            </ng-container>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end fw-bold">{{ calculateColumnQte(quarter.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(quarter.datafield) | number }}</td>
+                                                <td class="text-end fw-bold">{{ calculateColumnTotal(quarter.datafieldV) | number }}</td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, quarters, 'prevu', '', 'moyenne') | number }}</td>
+                                        <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, quarters, 'prevu', '', 'multiple') | number }}</td>
+                                        <td class="text-end fw-bold text-primary" *ngIf="info.type !== 'elaboration'">{{ updateValeurTotal(classes.controls, quarters, 'valide', '', 'multiple') | number }}</td>
+                                    </ng-container>
+
+                                    <!-- Total Assurance -->
+                                    <ng-container *ngSwitchCase="displayStates.etatAssur">
+                                        <td class="fw-bold" colspan="2">TOTAL</td>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <ng-container *ngIf="info.type === 'elaboration'">
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'prevu', 'datafieldR') | number }}</td>
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'prevu', 'datafieldP') | number }}</td>
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'prevu', 'datafieldRe') | number }}</td>
+                                            </ng-container>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'prevu', 'datafieldR') | number }}</td>
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'valide', 'datafieldRV') | number }}</td>
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'prevu', 'datafieldP') | number }}</td>
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'valide', 'datafieldPV') | number }}</td>
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'prevu', 'datafieldRe') | number }}</td>
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'valide', 'datafieldReV') | number }}</td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end fw-bold text-primary">{{ updateValeurTotal(classes.controls, quarters, 'prevu', 'total') | number }}</td>
+                                        <td class="text-end fw-bold text-primary" *ngIf="info.type !== 'elaboration'">{{ updateValeurTotal(classes.controls, quarters, 'valide', 'total') | number }}</td>
+                                    </ng-container>
+
+                                    <!-- Total Projet MOD -->
+                                    <ng-container *ngSwitchCase="displayStates.etatProjetMod">
+                                        <td class="fw-bold" colspan="2">TOTAL</td>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <ng-container *ngIf="info.type === 'elaboration'">
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'prevu', 'datafieldT') | number }}%</td>
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'prevu', 'datafieldTM') | number }}</td>
+                                            </ng-container>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'prevu', 'datafieldT') | number }}%</td>
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'valide', 'datafieldTV') | number }}%</td>
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'prevu', 'datafieldTM') | number }}</td>
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'valide', 'datafieldTMV') | number }}</td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, quarters, 'prevu', 'datafieldT') | number }}%</td>
+                                        <td class="text-end fw-bold" *ngIf="info.type !== 'elaboration'">{{ updateValeurTotal(classes.controls, quarters, 'valide', 'datafieldTV') | number }}%</td>
+                                        <td class="text-end fw-bold text-primary">{{ updateValeurTotal(classes.controls, quarters, 'prevu', 'datafieldTM') | number }}</td>
+                                        <td class="text-end fw-bold text-primary" *ngIf="info.type !== 'elaboration'">{{ updateValeurTotal(classes.controls, quarters, 'valide', 'datafieldTMV') | number }}</td>
+                                    </ng-container>
+
+                                    <!-- Total par défaut -->
+                                    <ng-container *ngSwitchDefault>
+                                        <td class="fw-bold">TOTAL</td>
+                                        <ng-container *ngFor="let quarter of quarters">
+                                            <td class="text-end fw-bold" *ngIf="info.type === 'elaboration'">
+                                                {{ updateValeurTotal(classes.controls, [quarter], 'prevu') | number }}
+                                            </td>
+                                            <ng-container *ngIf="info.type !== 'elaboration'">
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'prevu') | number }}</td>
+                                                <td class="text-end fw-bold">{{ updateValeurTotal(classes.controls, [quarter], 'valide') | number }}</td>
+                                            </ng-container>
+                                        </ng-container>
+                                        <td class="text-end fw-bold text-primary">
+                                            {{ updateValeurTotal(classes.controls, quarters, info.type === 'elaboration' ? 'prevu' : 'valide') | number }}
+                                        </td>
+                                    </ng-container>
+                                </ng-container>
+                                <td></td> <!-- Colonne actions -->
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-3">
+
+        <!-- Section Total général -->
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tbody>
+                        <tr class="border-success border-2" *ngIf="info.type === 'elaboration'">
+                            <td class="fw-bold fs-5">TOTAL GÉNÉRAL</td>
+                            <td class="fw-bold fs-5 text-end text-success">{{ totalSumury | number }} XOF</td>
+                        </tr>
+                        <tr class="border-success border-2" *ngIf="info.type !== 'elaboration'">
+                            <td class="fw-bold fs-5">TOTAL GÉNÉRAL (PRÉVU / VALIDÉ)</td>
+                            <td class="fw-bold fs-5 text-end">
+                                <span class="text-primary">{{ totalSumury | number }}</span> / 
+                                <span class="text-success">{{ totalSumuryV | number }}</span> XOF
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer avec boutons d'action -->
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div class="d-flex justify-content-between align-items-center w-100">
+            <div>
+                <small class="text-danger">L'étoile (<span class="text-danger">*</span>) signifie que ce champ est obligatoire.</small>
+            </div>
+            <div class="btn-group">
+                <button (click)="show()" *ngIf="info.type !== 'elaboration'" type="button"
+                        class="btn btn-info">
+                    <i class="fas fa-eye me-1"></i> Détails des saisies
+                </button>
+                <button (click)="onClose()" type="button" class="btn btn-secondary">
+                    <i class="fas fa-times me-1"></i> Fermer
+                </button>
+                <button (click)="form.reset()" type="button" class="btn btn-warning">
+                    <i class="fas fa-eraser me-1"></i> Vider
+                </button>
+                <button type="submit" class="btn btn-primary" [disabled]="classes.value.length <= 0">
+                    <i class="fas fa-save me-1"></i> Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+</form>

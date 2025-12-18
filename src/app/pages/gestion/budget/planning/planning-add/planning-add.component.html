@@ -1,0 +1,144 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal"
+        (click)="onClose()"></button>
+</div>     
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div class="row">
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="structure">Structure <span class="asterix">*</span></label>
+          <select (change)="onChangeIshHidden()" class="form-control" id="structure" formControlName="structure"
+            [ngClass]="{ 'is-invalid': submit && f['structure'].errors, 'is-valid': submit && f['structure'].valid }">
+            <option [value]="'DEPARTEMENT'">Département</option>
+            <option [value]="'DIRECTION'">Direction</option>
+            <option [value]="'UNITE_COORDINATION'">Unité de coordination</option>
+            <option [value]="'CONSEIL'">Conseil d'Administration</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="submit && f['structure'].errors">
+            <div *ngIf="f['structure'].errors['required']">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="f['structure'].value === 'UNITE_COORDINATION' || f['structure'].value === 'CONSEIL'" class="col-md">
+        <label for="unite">{{ f['structure'].value === 'UNITE_COORDINATION' ? 'Unité Coordination' : "Conseil d\'Administration"}} <span class="asterix">*</span></label>
+        <app-entity-finder [class]="'Groupe'" [namespace]="'Setting'" [groups]="['groupe']" [required]="true"
+          [params]="[{type: [{ type: f['structure'].value === 'UNITE_COORDINATION' ? 'UNITE' : 'CONSEIL' }] }]"
+          (uuid)="setUniteUuid($event)" [selected]="uniteSelected" [disabled]="edit">
+        </app-entity-finder>
+      </div>
+      <div *ngIf="f['structure'].value !== 'UNITE_COORDINATION' && f['structure'].value !== 'CONSEIL'"
+        class="col-md">
+        <label for="direction">Direction <span class="asterix">*</span></label>
+        <app-entity-finder [class]="'Direction'" [namespace]="'Setting'" [groups]="['direction']" [required]="true"
+          (uuid)="setDirectionUuid($event)" [selected]="directionSelected">
+        </app-entity-finder>
+      </div>
+      <div class="col-md-4" *ngIf="f['structure'].value === 'DEPARTEMENT'">
+        <div class="position-relative form-group">
+          <label for="departement">Département: <span class="asterix">*</span></label>
+          <select (change)="onChangeIshHidden()" class="form-control" id="departement" formControlName="departement"
+            (change)="selectDepartement($event.target['value'])"
+            [ngClass]="{ 'is-invalid': submit && f['departement'].errors, 'is-valid': submit && f['departement'].valid }">
+            <option *ngFor="let item of departements" [value]="item.uuid">{{item?.libelle}}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="submit && f['departement'].errors">
+            <div *ngIf="f['departement'].errors['required']">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label for="unite">Budget <span class="asterix">*</span></label>
+        <app-entity-finder [class]="'Budget'" [namespace]="'Budget'" [groups]="['budget']" [required]="true"          
+          (uuid)="setBudgetUuid($event)" [selected]="budgetSelected" [disabled]="edit"  [params]="[{ periode: [{ periode: 'DIFFUSER' }] } ]">
+        </app-entity-finder>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="debut">Date début : <span class="asterix mr-2">*</span></label>
+          <div class="input-group input-group">
+            <input type="date" id="debut" (change)="onChangeDate()"
+              formControlName="debut" class="form-control" placeholder="Date début"
+              [ngClass]="{ 'is-invalid': submit && f['debut'].errors, 'is-valid': submit && f['debut'].valid }">
+            <div class="invalid-feedback" *ngIf="submit && f['debut'].errors">
+              <div *ngIf="f['debut'].errors['required']">{{required.novide}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="fin">Date fin: <span class="asterix mr-2">*</span></label>
+          <div class="input-group input-group">
+            <input type="date" (change)="onChangeDate()" id="fin"
+              formControlName="fin" class="form-control" placeholder="Date fin"
+              [ngClass]="{ 'is-invalid': submit && f['fin'].errors, 'is-valid': submit && f['fin'].valid }">
+            <div class="invalid-feedback" *ngIf="submit && f['fin'].errors">
+              <div *ngIf="f['fin'].errors['required']">{{required.novide}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <hr>
+     <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+        INFORMATIONS SUR LE BUDGET
+    </h6>  
+
+    <div class="row">
+        <div class="col-md">
+        <div class="position-relative form-group">
+            <label for="modele">Catégorie de budget:</label>
+            <input readonly type="text" class="form-control" id="type" placeholder="Type de budget"
+            [value]="budget?.categorie">
+        </div>
+        </div>
+        <div class="col-md">
+        <div class="position-relative form-group">
+            <label for="modele">Libelle:</label>
+            <input readonly type="text" class="form-control" id="libelle" placeholder="Libelle"
+            [value]="budget?.libelle">
+        </div>
+        </div>
+        <div class="col-md">
+        <label for="annee">Année d'exercice:</label>
+        <input readonly type="text" class="form-control" id="description" placeholder="Description"
+            [value]="budget?.anneeInt">
+        </div>
+        <div class="col-md">
+        <div class="position-relative form-group">
+            <label for="structure">Date de début délaboration: </label>
+            <input readonly type="text" class="form-control" id="description" placeholder="Description"
+            [value]="budget?.debutP| date: 'd MMMM y' : '' : 'fr-FR'">
+        </div>
+        </div>
+        <div class="col-md">
+        <div class="position-relative form-group">
+            <label for="fin">Date de fin délaboration: </label>
+            <div class="input-group input-group">
+            <input readonly type="text" class="form-control" id="description" placeholder="Description"
+                [value]="budget?.finP| date: 'd MMMM y' : '' : 'fr-FR'">
+            </div>
+        </div>
+        </div>
+    </div>
+    
+  </div>
+  <div class="d-flex justify-content-between align-items-center modal-footer">
+    <div>
+      <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+    </div>
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary text-left  m-1" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning  m-1">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button [disabled]="isHidden" type="submit" class="btn btn-primary  m-1">
+        <i class="ion-md-save"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</form>

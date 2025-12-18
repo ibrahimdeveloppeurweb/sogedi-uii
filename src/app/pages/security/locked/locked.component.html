@@ -1,0 +1,158 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs title="Utilisateurs" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<ng-template [ngxPermissionsOnly]="['USER:SOGEDI:LIST']">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body p-2">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <h6 class="m-0 text-uppercase fw-semibold">Liste des utilisateurs bloqués</h6>
+                            @if (selectedRowKeys.length > 0) {
+                                <span class="fw-bold text-danger">{{selectedRowKeys.length}}</span>
+                                <span> élément(s) sélectionné(s)</span>
+                            }
+                        </div>
+    
+                        <div class="col-lg-auto ms-xl-auto">
+                            @if(selectedRowKeys.length > 1) {
+                                <button type="button" title="Delete multiple" class="btn btn-icon btn-subtle-danger me-1" (click)="deleteMultiple()">
+                                    <i class=" ri-delete-bin-6-line"></i>
+                                </button>
+                            }
+                            <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                                <i class="ri-equalizer-line"></i>
+                            </button>
+                        </div>
+                    </div>
+    
+                    <div [collapse]="!filterCollapsed">
+                        <div class="collapse collapse-horizontal show p-0">
+                            <div class="border-top mt-2 pt-2">
+                                <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                                    <div class="row">
+                                        <div class="col-xl">
+                                            <label for="agent" class="form-label mb-1">Agent </label>
+                                            <ng-select id="agent" formControlName="agent">
+                                                @for (item of agents; track $index) {
+                                                    <ng-option [value]="item.key">{{item?.value}}</ng-option>
+                                                }
+                                            </ng-select>
+                                        </div>
+                                        <div class="col-xl">
+                                            <label for="dateD" class="form-label mb-1">Date de début </label>
+                                            <input type="date" id="dateD" formControlName="dateD" class="form-control" placeholder="Date de début">
+                                        </div>
+                                        <div class="col-xl">
+                                            <label for="dateF" class="form-label mb-1">Date de fin </label>
+                                            <input type="date" id="dateF" formControlName="dateF" class="form-control" placeholder="Date de fin">
+                                        </div>
+                                        <div class="col-xl">
+                                            <label for="create" class="form-label mb-1">Crée par </label>
+                                            <input type="text" id="create" formControlName="create" class="form-control" placeholder="Crée par">
+                                        </div>
+                                        <div class="col-xl">
+                                            <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                                            <select id="count" formControlName="count" class="form-control">
+                                                @for (item of counts; track $index) {
+                                                    <option [value]="item.value">{{item?.label}}</option>
+                                                }
+                                            </select>
+                                        </div>
+    
+                                    </div>
+    
+                                    <div class="d-flex justify-content-end gap-2 mt-2">
+                                        <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                                            <i class="ri-brush-line align-bottom"></i> Vider les champs
+                                        </button>
+                                        <button type="submit" class="btn btn-subtle-primary">
+                                            <i class="ri-filter-line align-bottom"></i> Filtrer
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    
+            @if (lockedUsers && lockedUsers.length > 0) {
+                <div class="card bg-white">
+                    <div class="card-body p-0">
+                        <div class="table-responsive m-0">
+                            <table class="table table-nowrap m-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Utilisateur</th>
+                                        <th>Dernière connexion</th>
+                                        <th>Dernière déconnexion</th>
+                                        <th>Adresse IP</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (user of lockedUsers; track $index) {
+                                        <tr class="align-middle">
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="avatar-md img-thumbnail rounded-circle">
+                                                        @if (user?.photoSrc) {
+                                                            <img alt="..." [src]="publicUrl+'/'+ user?.file.fullPath" onerror="this.onerror=null; this.src ='assets/images/avatars/avatar.png'" class="member-img img-fluid d-block rounded-circle" />
+                                                        }@else{
+                                                            <div class="avatar-title rounded-circle bg-primary-subtle text-primary fs-4xl">
+                                                                {{user?.nom.charAt(0)+''+user?.nom.charAt(1)}}
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                    <div>
+                                                        <h5 class="fs-lg mb-0">{{user.nom}}</h5>
+                                                        <p class="text-muted fs-md member-designation mb-0">{{user?.email}}</p>
+                                                        <p class="text-muted fs-md member-designation mb-0">{{user?.telephone}}</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @if (user?.lastLogin !== null) {
+                                                    {{user?.lastLogin|date: "d MMMM y à HH:mm:ss" : '' : 'fr-FR'}}
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (user?.lastLogout !== null) {
+                                                    {{user?.lastLogout|date: "d MMMM y à HH:mm:ss" : '' : 'fr-FR'}}
+                                                }
+                                            </td>
+                                            <td>
+                                                <div>Courante: <span class="fw-semibold">{{user?.lastIpAdress}}</span></div>
+                                                <div>Précédente: <span class="fw-semibold">{{user?.currentIpAdress}}</span></div>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex gap-2">
+                                                    <button *ngxPermissionsOnly="'USER:SOGEDI:SHOW'"type="button" title="Détails" tooltip="Détails" (click)="onShow(user)" class="btn btn-sm btn-icon btn-subtle-info">
+                                                        <i class="ri-eye-line"></i>
+                                                    </button>
+                                                    @if(user?.isLocked) {
+                                                        <button type="button" title="Débloquer" tooltip="Débloquer" (click)="unLooked(user)" class="btn btn-sm btn-icon btn-subtle-secondary">
+                                                            <i class="ri-lock-unlock-line"></i>
+                                                        </button>
+                                                    }
+                                                    <button *ngxPermissionsOnly="'USER:SOGEDI:EDIT'" type="button" title="Modifier" tooltip="Modifier" (click)="onEdit(user)" class="btn btn-sm btn-icon btn-subtle-primary">
+                                                        <i class="ri-edit-line"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            } @else {
+                <app-no-data></app-no-data>
+            }
+        </div>
+    </div>
+</ng-template>

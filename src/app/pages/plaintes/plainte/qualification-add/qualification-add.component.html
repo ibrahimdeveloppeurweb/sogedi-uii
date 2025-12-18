@@ -1,0 +1,196 @@
+
+<!--<div class="modal-header">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close" (click)="onClose()">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div class="p-2">
+      <span class="bold badge badge-primary mb-2 f-14 width">Information sur les qualifications</span>
+      <div class="p-2">
+        <div class="form-row">
+          <div class="col-md-12 text-center text-black-50 p-1">
+            <div role="alert" class="alert alert-warning text-center">
+              Suite à la qualification de la plainte, elle sera intégrée dans un processus de traitement en fonction de
+              la catégorie sélectionnée.
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="categorie"> Categorie de plaintes: <span class="asterix mr-2">*</span></label>
+              <app-entity-finder [class]="'CategoriePlainte'" [namespace]="'Plainte'" [groups]="['categorieP']"
+                [required]="true" (uuid)="setCategorieUuid($event)" [selected]="categorieSelected">
+              </app-entity-finder>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="caracteristiques"> Caracteristiques des plaintes: <span class="asterix mr-2">*</span></label>
+              <ng-select [multiple]="true" id="caracteristiques" formControlName="caracteristiques"
+                [(ngModel)]=" caracteristquesRow" [virtualScroll]="true"
+                [ngClass]="{ 'is-invalid': submit && f.caracteristiques.errors, 'is-valid': submit && f.caracteristiques.valid }">
+                <ng-option *ngFor="let item of  caracteristiques" [value]="item?.uuid">{{item?.libelle}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && f.caracteristiques.errors">
+                <div *ngIf="f.caracteristiques.errors.required">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="lie">Plainte liée à ?: </label>
+              <select class="form-control" id="lie" formControlName="lie"
+                [ngClass]="{ 'is-invalid': submit && f.lie.errors, 'is-valid': submit && f.lie.valid }">
+                <option [value]="'PAR'">Directement au PAR</option>
+                <option [value]="'BIEN'">A un bien du PAR</option>
+              </select>
+              <div class="invalid-feedback" *ngIf="submit && f.lie.errors">
+                <div *ngIf="f.lie.errors.required">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="par">PAR</label>
+              <app-entity-finder [class]="'Indemnisation'" [namespace]="'Indemnisation'" [groups]="['indemnisation']"
+                [required]="true" (uuid)="setParUuid($event)" [selected]="parUuidSelected">
+              </app-entity-finder>
+            </div>
+          </div>
+          <div class="col-md-4" *ngIf="f.lie.value === 'BIEN'">
+            <div class="position-relative form-group">
+              <label for="bien">Bien </label>
+              <select class="form-control" id="bien" formControlName="bien"
+                [ngClass]="{ 'is-invalid': submit && f.bien.errors, 'is-valid': submit && f.bien.valid }">
+                <option *ngFor="let item of biens" [value]="item?.uuid">{{item?.title}}</option>
+              </select>
+              <div class="invalid-feedback" *ngIf="submit && f.bien.errors">
+                <div *ngIf="f.bien.errors.required">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="position-relative form-group">
+              <label for="projet">Projet</label>
+              <input type="text" class="form-control" [value]="par?.projet?.libelle" readonly>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="position-relative form-group">
+              <label for="type">Type structure: <span class="asterix mr-2">*</span></label>
+              <select class="form-control" id="structure" formControlName="structure"
+                [ngClass]="{ 'is-invalid': submit && f.structure.errors, 'is-valid': submit && f.structure.valid }">
+                <option *ngFor="let item of typeStructure" [value]="item.value">{{item.label}}</option>
+              </select>
+              <div class="invalid-feedback" *ngIf="submit && f.structure.errors">
+                <div *ngIf="f.structure.errors.required">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="f.structure.value === 'DIRECTION'" class="col-md-6">
+            <div class="position-relative form-group">
+              <label for="direction">Direction </label>
+              <app-entity-finder [class]="'Direction'" [namespace]="'Setting'" [groups]="['direction']"
+                [required]="true" (uuid)="setDirectionUuid($event)" [selected]="directionSelected">
+              </app-entity-finder>
+            </div>
+          </div>
+          <div *ngIf="f.structure.value === 'DEPARTEMENT'" class="col-md-6">
+            <div class="position-relative form-group">
+              <label for="departement">Departement </label>
+              <app-entity-finder [class]="'Departement'" [namespace]="'Setting'" [groups]="['departement']"
+                [required]="true" (uuid)="setDepartementUuid($event)" [selected]="departementSelected">
+              </app-entity-finder>
+            </div>
+          </div>
+
+          <div *ngIf="f.structure.value === 'UNITE DE COORDINATION'" class="col-md-6">
+            <div class="position-relative form-group">
+              <label for="unite">Unité de coordination </label>
+              <app-entity-finder [class]="'Groupe'" [namespace]="'Setting'" [groups]="['groupe']" [required]="true"
+                (uuid)="setUniteUuid($event)" [selected]="uniteCoordSelected">
+              </app-entity-finder>
+            </div>
+          </div>
+
+          <div *ngIf="f.structure.value === 'MISSION DE CONTROLE'" class="col-md-6">
+            <div class="position-relative form-group">
+              <label for="departement">Misssion controle </label>
+              <select class="form-control" id="mission" formControlName="mission"
+                [ngClass]="{ 'is-invalid': submit && f.mission.errors, 'is-valid': submit && f.mission.valid }">
+                <option *ngFor="let item of missions" [value]="item?.uuid">{{item?.label}}</option>
+              </select>
+              <div class="invalid-feedback" *ngIf="submit && f.mission.errors">
+                <div *ngIf="f.mission.errors.required">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="f.structure.value === 'ENTREPRISE DES TRAVAUX'" class="col-md-6">
+            <div class="position-relative form-group">
+              <label for="departement">Entreprise des travaux</label>
+              <select class="form-control" id="entreprise" formControlName="entreprise"
+                [ngClass]="{ 'is-invalid': submit && f.entreprise.errors, 'is-valid': submit && f.entreprise.valid }">
+                <option *ngFor="let item of entreprises" [value]="item?.uuid">{{item?.label}}</option>
+              </select>
+              <div class="invalid-feedback" *ngIf="submit && f.entreprise.errors">
+                <div *ngIf="f.entreprise.errors.required">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="position-relative form-group">
+              <label for="agent">Assigner la plainte à ?</label>
+              <select class="form-control" id="agent" formControlName="agent"
+                [ngClass]="{ 'is-invalid': submit && f.agent.errors, 'is-valid': submit && f.agent.valid }">
+                <option *ngFor="let item of agents" [value]="item?.uuid">{{item?.nom}}</option>
+              </select>
+              <div class="invalid-feedback" *ngIf="submit && f.agent.errors">
+                <div *ngIf="f.agent.errors.required">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="col-md-12">
+            <div class="position-relative form-group">
+              <label for="abonnees">Sélectionner les agents qui seront toujours notifiés des événements concernant la
+                plainte: <span class="asterix">*</span></label>
+              <ng-select [multiple]="true" formControlName="abonnees" id="abonnees"
+                placeholder="Sélectionner les agents"
+                [ngClass]="{'is-invalid': submit && f.abonnees.errors,'is-valid': submit && f.abonnees.valid}">
+                <ng-option *ngFor="let item of agents" [value]="item.uuid">{{ item.nom }}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && f.abonnees.errors">
+                <div *ngIf="f.abonnees.errors.required">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <hr class="m-0">
+  <div class="d-flex justify-content-between align-items-center p-3">
+    <div>
+      <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+    </div>
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary mr-2" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning mr-2">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button [disabled]="form.invalid" (click)="onConfirme()" type="button" class="btn btn-primary">
+        <i class="ion-md-save"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</form>-->

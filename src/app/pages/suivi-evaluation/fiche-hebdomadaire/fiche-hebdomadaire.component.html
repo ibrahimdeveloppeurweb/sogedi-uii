@@ -1,0 +1,283 @@
+<ng-container>
+    <app-page-title
+        [titleIcon]="'pe-7s-timer'"
+        [titleHeading]="'Fiche hebdomadaire'"
+        [titleDescription]="'Statistique général'"
+    ></app-page-title>
+</ng-container>
+
+<app-search
+  [type]="true"
+  [inputs]="inputs"
+  [typeRow]="typeRow"
+  (typeEvent)="onChangeLoad(false, $event)"
+  (filterEvent)="onFilter($event)">
+</app-search>
+
+<!-- WIDGETS -->
+<div class="form-row">
+    <div class="col-md-3 mb-3">
+        <div class="card p-3">
+            <div class="d-flex align-items-center">
+                <div class="mr-2 rounded p-3 d-flex justify-content-center align-items-center bg-primary text-white">
+                    <i class="fas fa-road"></i>
+                </div>
+                <div>
+                    <div class="mb-2">
+                        Nombre de projet
+                        <span class="cursor-pointer ml-2" container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Tous projets confondus'">
+                            <i class="pe-7s-help1"></i>
+                        </span>
+                    </div>
+                    <div [countUp]="widgets?.projet"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card p-3">
+            <div class="d-flex align-items-center">
+                <div class="mr-2 rounded p-3 d-flex justify-content-center align-items-center bg-primary text-white">
+                    <i class="fas fa-file"></i>
+                </div>
+                <div>
+                    <div class="mb-2">
+                        Nombre de rapport
+                        <span class="cursor-pointer ml-2" container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Tous rapports confondus (hebdomadaire comme mensuel)'">
+                            <i class="pe-7s-help1"></i>
+                        </span>
+                    </div>
+                    <div [countUp]="widgets?.rapport"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card p-3">
+            <div class="d-flex align-items-center">
+                <div class="mr-2 rounded p-3 d-flex justify-content-center align-items-center bg-success text-white">
+                    <i class="fas fa-file"></i>
+                </div>
+                <div>
+                    <div class="mb-2">
+                        Rapport hebdomadaire
+                        <span class="cursor-pointer ml-2" container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Tous rapports confondus (Validés et non validés)'">
+                            <i class="pe-7s-help1"></i>
+                        </span>
+                    </div>
+                    <div [countUp]="widgets?.rapportHebdomadaire"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card p-3">
+            <div class="d-flex align-items-center">
+                <div class="mr-2 rounded p-3 d-flex justify-content-center align-items-center bg-warning text-white">
+                    <i class="fas fa-file"></i>
+                </div>
+                <div>
+                    <div class="mb-2">
+                        Rapport mensuel
+                        <span class="cursor-pointer ml-2" container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Tous rapports confondus (Validés et non validés)'">
+                            <i class="pe-7s-help1"></i>
+                        </span>
+                    </div>
+                    <div [countUp]="widgets?.rapportMensuel"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<span class="bold badge badge-primary mb-3 f-14 width">Informations sur les 25 derniers projets</span>
+<div class="mb-3 d-flex justify-content-end align-items-center">
+    <button class="btn btn-primary mr-2" (click)="viewLegend(legendModalDialog)">
+        <i class="pe-7s-help1"></i> Aides et légende
+    </button>
+    <div class="btn-group" dropdown>
+        <button class="btn btn-warning dropdown-toggle caret mr-2" dropdownToggle type="button">
+            <i class="fas fa-tools"></i> Outils
+        </button>
+        <div *dropdownMenu class="dropdown-menu dropdown-menu-right dropdown-menu rounded border-0 overflow-hidden p-0">
+            <ul class="nav nav-pills flex-column p-3">
+                <li class="nav-item" (click)="onPrint('PROJET')">
+                    <a class="nav-link cursor-pointer">
+                        <i class="mr-1 fas fa-paperclip"></i><span>Imprimer</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+<div class="card p-3">
+    <div class="m-0">
+        <dx-data-grid
+            id="gridContainer"
+            [dataSource]="listeProjets"
+            [remoteOperations]="false"
+            [allowColumnReordering]="true"
+            [rowAlternationEnabled]="true"
+            [showBorders]="true"
+            [showColumnLines]="true"
+            [showRowLines]="true"
+            [allowColumnResizing]="true"
+            [columnAutoWidth]="true"
+        >
+            <dxo-paging [pageSize]="25"></dxo-paging>
+            <dxo-pager
+                [visible]="true"
+                [showInfo]="true"
+                [displayMode]="'full'"
+                [allowedPageSizes]="false"
+                [showPageSizeSelector]="true"
+                [showNavigationButtons]="true"
+            >
+            </dxo-pager>
+            <dxo-scrolling columnRenderingMode="virtual"></dxo-scrolling>
+            <dxo-search-panel [visible]="true" [highlightCaseSensitive]="true" placeholder="Rechercher..."></dxo-search-panel>
+            <dxo-group-panel [visible]="true" [emptyPanelText]="'Faites glisser un en-tête de colonne ici pour regrouper par cette colonne'"></dxo-group-panel>
+            <dxo-grouping [autoExpandAll]="false"></dxo-grouping>
+            <dxo-column-chooser [enabled]="true" mode="select" [emptyPanelText]="'Faites glisser une colonne ici pour la masquer'" [title]="'Sélecteur de colonnes'"></dxo-column-chooser>
+            <dxo-header-filter [visible]="true"></dxo-header-filter>
+        
+            <dxi-column dataField="libelle" [fixed]="true" [width]="500" caption="Intitulé du projet" [allowGrouping]="true"  cellTemplate="libelle_template"></dxi-column>
+            <dxi-column dataField="dateD" caption="Date de demarage" dataType="date"></dxi-column>
+            <dxi-column dataField="dateF" caption="Date de fin" dataType="date"></dxi-column>
+            <dxi-column dataField="chef" caption="Chef de projet" [allowGrouping]="true"  cellTemplate="chef_template"></dxi-column>
+            <dxi-column caption="Rapport hebdomadaire" alignment="center" cssClass="bgRapportHebdo">
+                <dxi-column dataField="rapportHaFaire" caption="A faire" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportHebdo">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportHeffectuer" caption="Effectués" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportHebdo">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportHnonEffectue" caption="Non effectués" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportHebdo">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportHbrouillon" caption="Brouillons" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportHebdo">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportHvalide" caption="Validés" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportHebdo">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportHaValide" caption="En attente de validation" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportHebdo">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportHnote" caption="En attente de validation" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportHebdo">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportHecart" caption="Ecart (%)" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportHebdo">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+            </dxi-column>
+            <dxi-column caption="Rapport mensuel" alignment="center" cssClass="bgRapportMensuel">
+                <dxi-column dataField="rapportMaFaire" caption="A faire" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportMensuel">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportMeffectuer" caption="Effectués" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportMensuel">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportMnonEffectue" caption="Non effectués" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportMensuel">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportMbrouillon" caption="Brouillons" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportMensuel">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportMvalide" caption="Validés" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportMensuel">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportMaValide" caption="En attente de validation" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportMensuel">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportMnote" caption="En attente de validation" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportMensuel">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="rapportMecart" caption="Ecart (%)" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportMensuel">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+            </dxi-column>
+            <div *dxTemplate="let cell of 'libelle_template'">
+                <span container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="cell.text">{{ cell.text }}</span>
+            </div>
+            <div *dxTemplate="let cell of 'chef_template'">
+                <span class="badge badge-warning">{{ cell.text }}</span>
+            </div>
+            <dxi-column dataField="note" caption="Note globale" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false">
+                <dxo-format type="decimal"></dxo-format>
+            </dxi-column>
+        </dx-data-grid>
+    </div>
+</div>  
+
+<ng-template #legendModalDialog let-modal>
+    <div class="modal-header">
+        <h5 class="modal-title">Aides et légende</h5>
+        <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div>
+            <div>
+                <span class="bold">A faire: </span><span>Calculer en fonction de la date debut et fin du projet: </span>
+            </div>
+            <div>
+                <span class="bold">Ecart: </span><span>Nombre de rapport - Rapport effectués: </span>
+            </div>
+        </div>
+        <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+            <accordion-group class="card card-box shadow-none" *ngFor="let legend of legends">
+              <button accordion-heading class="btn btn-link d-flex align-items-center justify-content-between" type="button">
+                <span>{{legend?.title}}</span>
+                <fa-icon [icon]="['fas', 'angle-up']"></fa-icon>
+              </button>
+              <!-- NOTE -->
+              <div *ngIf="legend?.id === 'NOTE'" class="py-2 px-3">
+                <p>La note concerne le chef de projet. Elle est calculée en fonction du nombre de rapport à faire et de rapports effectués.</p>
+                <p> <= : Inferieur ou égale</p>
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <td>Description</td>
+                            <td>Couleur</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of legend?.tableau">
+                            <td>{{item?.description}}</td>
+                            <td [style.background-color]="item?.couleur"></td>
+                        </tr>
+                    </tbody>
+                </table>
+              </div>
+
+              <!-- ECART -->
+              <div *ngIf="legend?.id === 'ECART'" class="py-2 px-3">
+                <p>L'Écart est calculer en fonction du nombre de rapports à faire et de rapports effectués.</p>
+                <p>Pourcentage des rapports effectués = (Rapports effectués * 100) / Rapports à faire</p>
+                <p><b>Ecart </b>= Pourcentage des rapports effectués - 100</p>
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <td>Description</td>
+                            <td>Couleur</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of legend?.tableau">
+                            <td>{{item?.description}}</td>
+                            <td [style.background-color]="item?.couleur"></td>
+                        </tr>
+                    </tbody>
+                </table>
+              </div>
+            </accordion-group>
+        </accordion>
+    </div>
+    <div class="modal-footer">
+      <button (click)="modal.dismiss('Cross click')" type="button" class="btn btn-dark" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+    </div>
+</ng-template>

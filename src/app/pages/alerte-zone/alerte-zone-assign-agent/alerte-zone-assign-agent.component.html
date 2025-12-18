@@ -1,0 +1,95 @@
+<div class="modal-header p-3 bg-primary-subtle">
+    <h5 class="modal-title" id="assignModalLabel">
+        <i class="ri-user-shared-line me-2"></i>Assigner une alerte
+    </h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="close()"></button>
+</div>
+
+<form [formGroup]="assignForm" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <!-- Alert Information -->
+        <div class="alert alert-info">
+            <div class="d-flex align-items-center">
+                <i class="ri-information-line fs-4 me-2"></i>
+                <div>
+                    <strong>Alerte:</strong> {{alerte.libelle}} ({{alerte.code}})<br>
+                    <strong>Niveau:</strong> <span [ngClass]="{
+                        'text-success': alerte.niveau_gravite === 'Mineur',
+                        'text-warning': alerte.niveau_gravite === 'Modéré',
+                        'text-danger': alerte.niveau_gravite === 'Grave' || alerte.niveau_gravite === 'Critique'
+                    }">{{alerte.niveau_gravite}}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agent Selection with Entity Finder -->
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <label class="form-label">Agent à assigner <span class="text-danger">*</span></label>
+                <app-entity-finder 
+                    [class]="'Agent'" 
+                    [namespace]="'Rh'" 
+                    [groups]="['agent']" 
+                    [required]="true"
+                    (uuid)="onAgentSelected($event)"
+                    [selected]="selectedAgent?.uuid">
+                </app-entity-finder>
+                <div class="invalid-feedback" *ngIf="submit && f['agent_uuid'].errors">
+                    <div *ngIf="f['agent_uuid'].errors['required']">Vous devez sélectionner un agent</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selected Agent Info -->
+        <div class="card mb-3" *ngIf="selectedAgent">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">{{selectedAgent.nom}}</h6>
+                        <p class="text-muted mb-1">
+                            <i class="ri-id-card-line me-1"></i> {{selectedAgent.email || 'Non renseigné'}}
+                        </p>
+                        <p class="text-muted mb-0">
+                            <i class="ri-phone-line me-1"></i> {{selectedAgent.contact || 'Non renseigné'}}
+                        </p>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+
+        <!-- Priority and Due Date -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label for="priorite" class="form-label">Priorité</label>
+                <select class="form-select" id="priorite" formControlName="priorite">
+                    <option value="Normal">Normal</option>
+                    <option value="Haute">Haute</option>
+                    <option value="Urgente">Urgente</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="date_limite" class="form-label">Date limite</label>
+                <input type="date" class="form-control" id="date_limite" formControlName="date_limite">
+            </div>
+        </div>
+
+        <!-- Assignment Notes -->
+        <div class="mb-3">
+            <label for="note_assignation" class="form-label">Notes d'assignation</label>
+            <textarea class="form-control" id="note_assignation" formControlName="note_assignation" rows="3"
+                placeholder="Ajoutez des instructions ou des notes pour l'agent..."></textarea>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+            <i class="ri-close-line me-1"></i> Annuler
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="assignForm.invalid || loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+            <i class="ri-check-line me-1" *ngIf="!loading"></i>
+            Assigner
+        </button>
+    </div>
+</form>

@@ -1,0 +1,21 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+
+<div class="modal-body p-3">
+    <div class="upload-container">
+        <!-- File input -->
+        <div class="file-input-container" *ngIf="!selectedFile">
+            <input class="form-control file-input" type="file" (change)="onFileSelected($event)" accept=".xlsx,.xls, .csv">
+            <label class="file-label">
+                Sélectionner un fichier Excel (.xlsx,.xls, .csv)
+            </label>
+        </div>
+
+        <!-- Preview component -->
+        <app-excel-preview *ngIf="selectedFile" [file]="selectedFile" (onValidate)="onPreviewValidated($event)" (onCancel)="onPreviewCancelled()"></app-excel-preview>
+    </div>
+</div>

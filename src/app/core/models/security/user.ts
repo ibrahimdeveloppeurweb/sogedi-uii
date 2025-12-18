@@ -1,0 +1,42 @@
+import { Permission } from "./permission";
+
+export interface User {
+  uuid?: any;
+  id?: any;
+  nom?: string;
+  prenom?: string;
+  title?: string;
+  type?: string;
+  details?: string;
+  agent?: any;
+  plaignant?: any;
+  email?: string;
+  telephone?: string;
+  matricule?: string;
+  username?: string;
+  password?: string;
+  photoSrc?: string;
+  contact?: string;
+  lastLogon?: string;
+  lastLogout?: string;
+  currentIpAdress?: string;
+  lastLogin?: string;
+  isOnline?: boolean;
+  isEnable?: boolean;
+  isLocked?: boolean;
+  lastIpAdress?: string;
+  lastUserAgent?: string;
+  lastIpAdressGeo?: string;
+  lastIpAdressTimeZone?: string;
+  lastIpAdressGPS?: string;
+  lastIpAdressFAI?: string;
+  lastComputerName?: string;
+  permissions?: Permission[];
+  droits?: Permission[];
+  createdAt?: string;
+  updatedAt?: string;
+  create?: string;
+  update?: string;
+  isDelete?: boolean;
+  file?: any;
+}

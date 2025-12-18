@@ -1,0 +1,77 @@
+<div class="card">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center">
+      <h5 class="m-0">Carte des alertes</h5>
+      <button type="button" title="Afficher/Masquer le filtre" class="btn btn-icon btn-light" (click)="filterCollapsed = !filterCollapsed">
+        <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+      </button>
+    </div>
+    <div [collapse]="!filterCollapsed">
+      <div class="collapse collapse-horizontal show p-0">
+        <div class="border-top p-3 mt-3">
+          <form [formGroup]="filterForm">
+            <div class="row g-2">
+              <div class="col-md-3">
+                <label for="niveauGravite" class="form-label mb-1">Niveau de gravité</label>
+                <select id="niveauGravite" class="form-select" formControlName="niveauGravite">
+                  <option [ngValue]="null">Tous les niveaux</option>
+                  <option *ngFor="let niveau of niveauxGravite" [value]="niveau.value">{{niveau.label}}</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="etat" class="form-label mb-1">État</label>
+                <select id="etat" class="form-select" formControlName="etat">
+                  <option [ngValue]="null">Tous les états</option>
+                  <option *ngFor="let etat of etatsAlerte" [value]="etat.value">{{etat.label}}</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="zoneUuid" class="form-label mb-1">Zone</label>
+                <select id="zoneUuid" class="form-select" formControlName="zoneUuid">
+                  <option [ngValue]="null">Toutes les zones</option>
+                  <option *ngFor="let zone of zones" [value]="zone.uuid">{{zone.libelle}}</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="entrepriseUuid" class="form-label mb-1">Entreprise</label>
+                <select id="entrepriseUuid" class="form-select" formControlName="entrepriseUuid">
+                  <option [ngValue]="null">Toutes les entreprises</option>
+                  <option *ngFor="let entreprise of entreprises" [value]="entreprise.uuid">{{entreprise.raison_sociale}}</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="dateDebut" class="form-label mb-1">Date de début</label>
+                <input type="date" id="dateDebut" formControlName="dateDebut" class="form-control">
+              </div>
+              <div class="col-md-3">
+                <label for="dateFin" class="form-label mb-1">Date de fin</label>
+                <input type="date" id="dateFin" formControlName="dateFin" class="form-control">
+              </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-3">
+              <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+                <i class="ri-brush-line align-bottom"></i> Vider
+              </button>
+              <button type="button" (click)="applyFilters()" class="btn btn-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<google-map height="70vh"
+            width="100%"
+            [center]="center"
+            [zoom]="zoom">
+  <map-marker *ngFor="let marker of markerPositions"
+              #mapMarker="mapMarker"
+              [position]="marker.position"
+              [options]="marker.options"
+              (mapClick)="openInfoWindow(mapMarker, marker.data)">
+  </map-marker>
+  <map-info-window [innerHTML]="infoWindowContent"></map-info-window>
+</google-map>

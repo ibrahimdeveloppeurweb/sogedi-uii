@@ -1,0 +1,107 @@
+<h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Documents projet</h6>
+<div class="card bg-white shadow">
+    <div class="card-body p-0">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+            <h6 class="m-0 text-uppercase fw-bold">Liste des documents projet</h6>
+            <div>
+                <button class="btn btn-{{theming.buttons.add}}" (click)="onAdd()">
+                    <i class="ri-add-fill align-bottom"></i> Ajouter
+                </button>
+            </div>
+        </div>
+
+        <div class="p-3">
+            @if(documents && documents.length > 0) {
+                <dx-data-grid
+                    keyExpr="uuid"
+                    [width]="'100%'"
+                    id="gridContainer"
+                    [showBorders]="true"
+                    [dataSource]="documents"
+                    [allowColumnReordering]="true"
+                    [columnAutoWidth]="true"
+                    [rowAlternationEnabled]="true"
+                    (onSelectionChanged)="handleSelectionChange($event)">
+
+                    <!-- Autres configurations de DataGrid -->
+                    <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                    <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                    <dxo-filter-row [visible]="true"></dxo-filter-row>
+                    <dxo-search-panel [visible]="true"></dxo-search-panel>
+                    <dxo-group-panel [visible]="true"></dxo-group-panel>
+                    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                    <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                    <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                    <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                    <dxo-paging [pageSize]="25"> </dxo-paging>
+                    <dxo-pager
+                        [visible]="true"
+                        [displayMode]="'full'"
+                        [showPageSizeSelector]="true"
+                        [showInfo]="true"
+                        [showNavigationButtons]="true"
+                        [allowedPageSizes]="[10, 25, 50, 100]">
+                    </dxo-pager>
+                    
+                    <!-- Equivalence Thead -->
+                    <dxi-column dataField="no" caption="Numéro d'ordre" cellTemplate="no_template"></dxi-column>
+                    <dxi-column dataField="libelle" caption="Libellé" cellTemplate="libelle_template"></dxi-column>
+                    <dxi-column dataField="cd" caption="Catégorie de document" cellTemplate="cd_template"></dxi-column>
+                    <dxi-column dataField="nd" caption="Numéro du document" cellTemplate="nd_template"></dxi-column>
+                    <dxi-column dataField="status" caption="Status" cellTemplate="status_template"></dxi-column>
+                    <dxi-column dataField="created_at" caption="Crée le" cellTemplate="created_at_template"></dxi-column>
+                    <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                    <!-- Equivalence Tbody -->
+                    <div *dxTemplate="let cell of 'no_template'">{{ cell.data?.numOrdre }}</div>
+                    <div *dxTemplate="let cell of 'libelle_template'">{{ cell.data?.libelle }}</div>
+                    <div *dxTemplate="let cell of 'cd_template'">{{ cell.data?.categorie?.libelle }}</div>
+                    <div *dxTemplate="let cell of 'nd_template'">{{ cell.data?.numDoc }}</div>
+                    <div *dxTemplate="let cell of 'status_template'">
+                        <span class="badge" [ngClass]="{
+                            'bg-danger' : cell.data?.etat === 'REJETE',
+                            'bg-success' : cell.data?.etat === 'VALIDE',
+                            'bg-warning' : cell.data?.etat === 'ATTENTE'
+                        }">{{cell.data?.etat}}</span>
+                    </div>
+                    <div *dxTemplate="let cell of 'created_at_template'">{{ cell.data?.createdAt | date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR' }}</div>
+                    <div *dxTemplate="let cell of 'actions_template'">
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" title="Détails" tooltip="Détails"
+                                (click)="onShow(cell.data)" class="btn btn-icon btn-{{theming.buttons.show}}">
+                                <i class="ri-eye-line"></i>
+                            </button>
+
+                            <button type="button" title="Modifier" tooltip="Modifier"
+                                (click)="onEdit(cell.data)" class="btn btn-icon btn-{{theming.buttons.edit}}">
+                                <i class="ri-edit-line"></i>
+                            </button>
+
+                            <button type="button" title="Voir les commentaires" tooltip="Voir les commentaires"
+                                (click)="showComments(cell.data)" class="btn btn-icon btn-{{theming.buttons.save}}">
+                                <i class="ri-chat-3-line"></i>
+                            </button>
+
+                            <button type="button" title="Ajouter un commentaire au document" tooltip="Ajouter un commentaire au document"
+                                (click)="addComment(cell.data)" class="btn btn-icon btn-{{theming.buttons.save}}">
+                                <i class="ri-chat-new-line"></i>
+                            </button>
+
+                            <button type="button" title="Relance de notification" tooltip="Relance de notification"
+                                (click)="relance(cell.data)" class="btn btn-icon btn-{{theming.buttons.save}}">
+                                <i class="ri-notification-3-line"></i>
+                            </button>
+
+                            <button type="button" title="Soumettre" tooltip="Soumettre"
+                                (click)="deleteDocument(cell.data)" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                                <i class="ri-upload-2-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                </dx-data-grid>
+            } @else {
+                <app-no-data></app-no-data>
+            }
+        </div>
+    </div>
+</div>

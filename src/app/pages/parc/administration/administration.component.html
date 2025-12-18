@@ -1,0 +1,99 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs [title]="currentTitle" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-2">
+                <div class="row align-items-center">
+                    <div class="col-lg-3"></div>
+
+                    <div class="col-lg-auto ms-xl-auto d-flex">
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                        <div ngbDropdown class="dropdown">
+
+                            <button type="button" id="dropdownMenuLink1" data-bs-toggle="dropdown" aria-expanded="false" class="btn btn-primary arrow-none" ngbDropdownToggle> <i class="ri-add-fill align-bottom"></i> Ajouter <i class="bi bi-chevron-down align-bottom"></i></button>
+                            <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink1" ngbDropdownMenu>
+                                <li><a class="dropdown-item" href="javascript:void(0);" *ngxPermissionsOnly="'CHAUFFEUR:NEW'" (click)="onAdd(typesEnum.CHAUFFEUR)">Chauffeurs</a></li>
+                                <li><a class="dropdown-item" href="javascript:void(0);" *ngxPermissionsOnly="'ASSURANCE:NEW'" (click)="onAdd(typesEnum.ASSURANCE)">Assurances</a></li>
+                                <li><a class="dropdown-item" href="javascript:void(0);" *ngxPermissionsOnly="'VIDANGE:NEW'" (click)="onAdd(typesEnum.VIDANGE)">Vidanges</a></li>
+                                <li><a class="dropdown-item" href="javascript:void(0);" *ngxPermissionsOnly="'VISITE:NEW'" (click)="onAdd(typesEnum.VISITE)">Visites</a></li>
+                                <li><a class="dropdown-item" href="javascript:void(0);" *ngxPermissionsOnly="'STATIONNEMENT:NEW'" (click)="onAdd(typesEnum.STATIONNEMENT)">Stationnements</a></li>
+                                <li><a class="dropdown-item" href="javascript:void(0);" *ngxPermissionsOnly="'PATENTE:NEW'" (click)="onAdd(typesEnum.PATENTE)">Patentes</a></li>
+                                <li><a class="dropdown-item" href="javascript:void(0);" *ngxPermissionsOnly="'CONTRAVENTION:NEW'" (click)="onAdd(typesEnum.CONTRAVENTION )">Contraventions</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label for="type" class="form-label mb-1">Type </label>
+                <select class="form-control bg-transparent" id="type" formControlName="type" (change)="onChangeType($event)">
+                    @for (item of typesRow; track $index) {
+                        <option [value]="item?.value">{{ item?.label }}</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="matricule" class="form-label mb-1">Matricule </label>
+                <input type="text" id="matricule" formControlName="matricule" class="form-control bg-transparent" placeholder="Matricule">
+            </div>
+            
+            <div class="col-md-3">
+                <label for="dateD" class="form-label mb-1">Date de début </label>
+                <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+            </div>
+            <div class="col-md-3">
+                <label for="dateF" class="form-label mb-1">Date de fin </label>
+                <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+            </div>
+            <div class="col-md-3">
+                <label for="code" class="form-label mb-1">Crée par </label>
+                <input type="text" id="code" formControlName="user" class="form-control bg-transparent" placeholder="Crée par">
+            </div>
+            <div class="col-md-3">
+                <label for="count" class="form-label mb-1">Nombre </label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-2">
+            <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="submit" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>
+@if (currentType === typesEnum.CHAUFFEUR) {
+ <app-chauffeur-list></app-chauffeur-list>
+}@else if(currentType === typesEnum.VIDANGE) {
+<app-vidange-list></app-vidange-list>
+}@else {
+<app-no-data></app-no-data>
+}
+
+
+

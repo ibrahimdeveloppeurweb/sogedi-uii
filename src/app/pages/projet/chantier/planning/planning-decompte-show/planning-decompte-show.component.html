@@ -1,0 +1,145 @@
+<!-- Modal Header -->
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+          (click)="modale.close('ferme')"></button>
+</div>
+
+<!-- Modal Body -->
+<div class="modal-body">
+
+  <!-- 📌 Info Projet -->
+  <h6 class="section-title">Information sur le projet</h6>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label>Libellé</label>
+      <input class="form-control text-center" [value]="projet?.projet?.libelle" disabled>
+    </div>
+    <div class="col-md-3">
+      <label>Type</label>
+      <input class="form-control text-center" [value]="projet?.projet?.type" disabled>
+    </div>
+    <div class="col-md-3">
+      <label>Date Début</label>
+      <input class="form-control text-center" [value]="projet?.projet?.dateD | date: 'dd/MM/yyyy'" disabled>
+    </div>
+    <div class="col-md-4">
+      <label>Date Fin</label>
+      <input class="form-control text-center" [value]="projet?.projet?.dateF | date: 'dd/MM/yyyy'" disabled>
+    </div>
+    <div class="col-md-4">
+      <label>Linéaire prévu (Km)</label>
+      <input class="form-control text-center" [value]="projet?.projet?.kilometrageVoirie" disabled>
+    </div>
+    <div class="col-md-4">
+      <label>Période de planification</label>
+      <input class="form-control text-center"
+             [value]="projet?.dateD | date: 'dd/MM/yyyy' + ' au ' + (projet?.dateF | date: 'dd/MM/yyyy')"
+             disabled>
+    </div>
+  </div>
+
+  <!-- 📌 Linéaire attendu -->
+  <ng-container *ngIf="projet?.projet?.type === 'ROUTE'">
+    <h6 class="section-title mt-4">Linéaire couche de roulements attendu</h6>
+    <div class="table-responsive">
+      <table class="table table-hover table-bordered">
+        <thead class="table-light text-center">
+          <tr>
+            <th>N°</th>
+            <th>Date prévisionnelle</th>
+            <th>Itinéraire</th>
+            <th>Linéaire (Km)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of projet?.optionLineaires; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ item.dateD | date: 'dd/MM/yyyy' }} au {{ item.dateF | date: 'dd/MM/yyyy' }}</td>
+            <td>{{ item?.itineraire?.depart }} → {{ item?.itineraire?.arrive }}</td>
+            <td>{{ item?.distance }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+
+  <!-- 📌 TEP attendus -->
+  <h6 class="section-title mt-4">Taux d'évolution physique (TEP) attendus</h6>
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered">
+      <thead class="table-light text-center">
+        <tr>
+          <th>N°</th>
+          <th>Date prévisionnelle</th>
+          <th>Itinéraire</th>
+          <th>TEP attendu (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of projet?.optionTeps; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ item.dateD | date: 'dd/MM/yyyy' }} au {{ item.dateF | date: 'dd/MM/yyyy' }}</td>
+          <td>{{ item?.itineraire?.depart }} → {{ item?.itineraire?.arrive }}</td>
+          <td>{{ item?.taux }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 📌 TCB -->
+  <h6 class="section-title mt-4">Taux de consommation budgétaire (TCB)</h6>
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered">
+      <thead class="table-light text-center">
+        <tr>
+          <th>N°</th>
+          <th>Date prévisionnelle</th>
+          <th>Itinéraire</th>
+          <th>TCB attendu (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of projet?.optionTcbs; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ item.dateD | date: 'dd/MM/yyyy' }} au {{ item.dateF | date: 'dd/MM/yyyy' }}</td>
+          <td>{{ item?.itineraire?.depart }} → {{ item?.itineraire?.arrive }}</td>
+          <td>{{ item?.taux }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 📌 Décomptes -->
+  <h6 class="section-title mt-4">Décomptes attendus</h6>
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered">
+      <thead class="table-light text-center">
+        <tr>
+          <th>N°</th>
+          <th>DQE</th>
+          <th>Décompte N°</th>
+          <th>Date prévisionnelle</th>
+          <th>Montant TTC</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of projet?.decomptePs; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ item?.devisQuantitatif?.libelle }}</td>
+          <td>{{ item?.numero }}</td>
+          <td>{{ item.dateP | date: 'dd/MM/yyyy' }}</td>
+          <td>{{ item?.montantP | number }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- Modal Footer -->
+<div class="modal-footer d-flex justify-content-end gap-2 flex-wrap">
+  <button type="button" class="btn btn-secondary d-flex align-items-center" (click)="modale.close('ferme')" data-dismiss="modal">
+    <i class="ri-close-circle-line me-1"></i> Fermer
+  </button>
+</div>

@@ -1,0 +1,114 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <div class="" style="font-size: 12px;font-weight: bold;margin-bottom: 16px;color: #008000;border: 2px solid green;border-radius: 5px;text-align: center;font-family: Heebo, sans-serif;text-transform : uppercase;">Informations générales sur le bon de reception</div>
+        <div class="row">
+            <div class="col-md-3 mb-2">
+                <div class="position-relative form-group">
+                    <label for="commande">Commande <span class="asterix mr-2">*</span></label>
+                    <select class="form-control" id="commande" formControlName="commande"
+                        [ngClass]="{ 'is-invalid': submit && f['commande']?.errors, 'is-valid': submit && f['commande']?.valid }">
+                        <option *ngFor="let item of commandes" [value]="item?.uuid">{{item?.libelle}}</option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="submit && f['commande']?.errors">
+                        <div *ngIf="f['commande']?.errors?.['pattern']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-2">
+                <div class="position-relative form-group">
+                    <label for="type">Type <span class="asterix mr-2">*</span></label>
+                    <select class="form-control" id="type" formControlName="type"
+                        [ngClass]="{ 'is-invalid': submit && f['type']?.errors, 'is-valid': submit && f['type']?.valid }">
+                        <option *ngFor="let item of typeRow" [value]="item?.value">{{item.label}}</option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="submit && f['type']?.errors">
+                        <div *ngIf="f['type']?.errors?.['pattern']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-2">
+                <div class="position-relative form-group">
+                    <label for="libelle">Libellé <span class="asterix mr-2">*</span></label>
+                    <input type="text" class="form-control" id="libelle" formControlName="libelle"
+                        placeholder="Libellé"
+                        [ngClass]="{ 'is-invalid': submit && f['libelle']?.errors, 'is-valid': submit && f['libelle']?.valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['libelle']?.errors">
+                        <div *ngIf="f['libelle']?.errors?.['pattern']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-2">
+                <div class="position-relative form-group">
+                    <label for="date">Date de reception<span class="asterix mr-2">*</span></label>
+                    <div class="input-group input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text">
+                                <i class="ri-calendar-fill"></i>
+                            </span>
+                        </div>
+                        <input type="date" id="date" formControlName="date" class="form-control" placeholder="Date"
+                            [ngClass]="{ 'is-invalid': submit && f['date']?.errors, 'is-valid': submit && f['date']?.valid }">
+                        <div class="invalid-feedback" *ngIf="submit && f['date']?.errors">
+                            <div *ngIf="f['date']?.errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div *ngIf="f['type']?.value === 'PARTIELLE'" class="col-md-4 mb-2">
+                <div class="position-relative form-group">
+                    <label for="prc">Pourcentage de reception <span class="asterix mr-2">*</span></label>
+                    <input type="text" class="form-control" id="prc" formControlName="prc"
+                        placeholder="Pourcentage de reception"
+                        [ngClass]="{ 'is-invalid': submit && f['prc']?.errors, 'is-valid': submit && f['prc']?.valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['prc']?.errors">
+                        <div *ngIf="f['prc']?.errors?.['pattern']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-{{f['type']?.value === 'PARTIELLE' ? 12 : 8}} mb-2">
+                <div class="position-relative form-group">
+                    <label for="description">Description: </label>
+                    <textarea class="form-control" autosize rows="1" formControlName="description"
+                        placeholder="Description"></textarea>
+                    <div class="invalid-feedback" *ngIf="submit && f['description']?.errors">
+                        <div *ngIf="f['description']?.errors?.['required']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br>
+        <div class="" style="font-size: 12px;font-weight: bold;margin-bottom: 16px;color: #008000;border: 2px solid green;border-radius: 5px;text-align: center;font-family: Heebo, sans-serif;text-transform : uppercase;">Documents</div>
+        <accordion class="accordion" id="accordionFlushExample">
+            <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                    <button class="accordion-button" type="button">Documents joints</button>
+                </h2>
+                <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-2">
+                        @if(!isLoading) {
+                            <div class="col-12">
+                                <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </accordion-group>
+        </accordion>
+        <div class="modal-footer">
+            <button (click)="onClose()" type="button" class="btn btn-secondary text-left" data-dismiss="modal">
+                Fermer <i class="feather icon-x-circle"></i>
+            </button>
+            <button (click)="form.reset()" type="button" class="btn btn-warning">
+                Vider <i class="fas fa-broom"></i>
+            </button>
+            <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+                Enregistrer <i class="feather icon-save"></i>
+            </button>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,143 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs [title]="currentTitle" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Rapports missions</h5>
+
+                    <div class="col-lg-auto ms-xl-auto d-flex">
+                         <button type="button" title="Récharger" [tooltip]="'Recharger'" class=" me-1 btn btn-icon btn-{{theming.buttons.refreshData}}" (click)="onFilter()">
+                            <i class="ri-refresh-line"></i>
+                        </button>
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter"
+                            class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                        <button *ngIf="isdeleteView" type="button" title="Supprimer" tooltip="Supprimer"
+                            class="btn btn-icon btn-light text-danger  me-1">
+                            <i class="ri-delete-bin-6-line"></i>
+                        </button>
+                        <button type="button" title="Export" tooltip="Exporter"
+                            class="btn btn-icon btn-subtle-success me-1">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                        <button type="button" title="Import" tooltip="Importer" class="btn btn-icon btn-light me-1">
+                            <i class="ri-upload-2-line"></i>
+                        </button>
+
+                    </div>
+                </div>
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if ( datas && datas.length > 0) {
+<div class="card bg-white">
+        <div class="card-body p-2">
+        <dx-data-grid [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="datas"
+            [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+
+            <!-- Autres configurations de DataGrid -->
+            <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+            <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+            <dxo-filter-row [visible]="true"></dxo-filter-row>
+            <dxo-search-panel [visible]="true"></dxo-search-panel>
+            <dxo-group-panel [visible]="true"></dxo-group-panel>
+            <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+            <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+            <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+            <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
+            <dxo-paging [pageSize]="25"></dxo-paging>
+            <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+            </dxo-pager>
+
+            <!-- Equivalence Thead -->
+            <dxi-column dataField="libelle" caption="Responsable" [fixed]="true" [fixedPosition]="'left'"
+                cellTemplate="libelle_template">
+            </dxi-column>
+             <!-- Templates -->
+            <div *dxTemplate="let cell of 'libelle_template'">{{ cell.data?.libelle }}</div>
+
+            <!-- Rapport mensuel corrigé -->
+            <dxi-column caption="Rapport mensuel" alignment="center" cssClass="bgRapportMensuel">
+                <dxi-column *ngFor="let mois of rapportMensuelColumns; let i = index" [caption]="mois"
+                    alignment="center" cssClass="bgRapportMensuel">
+
+                    <!-- Colonnes PL -->
+                    <dxi-column [dataField]="'array[' + i + '].pl.nb'" caption="Nombre" [allowGrouping]="true"
+                        dataType="number" alignment="center" [allowHeaderFiltering]="false" cssClass="bgRapportMensuel">
+                        <dxo-format type="decimal"></dxo-format>
+                    </dxi-column>
+                    <dxi-column 
+                        [dataField]="'array[' + i + '].pl.mtn'" 
+                        caption="Montant (XOF)" 
+                        [allowGrouping]="true"
+                        dataType="number" 
+                        alignment="center" 
+                        [allowHeaderFiltering]="false" 
+                        cssClass="bgRapportMensuel">
+                        
+                        <dxo-format 
+                            type="currency" 
+                            currency="XOF" 
+                            precision="0">
+                        </dxo-format>
+
+                        </dxi-column>
+                </dxi-column>
+            </dxi-column>
+    
+        </dx-data-grid>
+    </div>
+</div>
+}@else {
+<app-no-data></app-no-data>
+}
+
+
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+        <div class="row g-3 p-3">
+            <div class="col-md-6">
+                <label for="type" class="form-label mb-1">Type </label>
+                <select class="form-control bg-transparent" id="type" formControlName="type"
+                    (change)="onChangeType($event)">
+                    @for (item of typeRow; track $index) {
+                    <option [value]="item?.value">{{ item?.label }}</option>
+                    }
+                </select>
+            </div>
+             <div class="col-md-6">
+                <label for="exercice" class="form-label mb-1">Année exercice </label>
+                <select class="form-control bg-transparent" id="exercice" formControlName="exercice"
+                    >
+                    @for (item of annees; track $index) {
+                    <option [value]="item?.value">{{ item?.label }}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 m-3">
+            <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="button" (click)="onFilter()" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>

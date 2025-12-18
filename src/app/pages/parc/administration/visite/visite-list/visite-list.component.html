@@ -1,0 +1,196 @@
+
+<!--<span class="bold badge badge-primary my-2 f-14 width">Liste des visites</span>
+<div class="card card-box rounded border-0" *ngIf="visites && visites.length > 0">
+  <div class="card-body p-3">
+    <div class="table-responsive m-0">
+      <table datatable [dtOptions]="dtOptions"  class="table table-hover text-nowrap m-0 table-with-100-percent">
+        <thead>
+          <tr>
+            <th>Code:</th>
+            <th>N° de la carte de visite:</th>
+            <th>Véhicule</th>
+            <th>Réaliser par</th>
+            <th>A rénouveler le</th>
+            <th>Montant</th>
+            <th>Statut</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of visites">
+            <td>{{item?.code}}</td>
+            <td>{{item?.numero}}</td>
+            <td>{{item?.vehicule?.immatriculation}} {{item?.vehicule?.detail}}</td>
+            <td>{{item?.tiers?.nom}} </td>            
+            <td>{{item?.dateRen | date: "d MMMM y "}}</td>
+            <td><span class="badge badge-warning">{{item?.facture ? item?.facture?.montant : 0| number}} XOF</span></td>
+            <td>
+              <span
+                [ngClass]="{'badge-neutral-success text-success': item.etat=='ACTIF', 'badge-neutral-danger text-danger': item.etat=='INACTIF'}"
+                class="badge">{{item?.etat}}</span>
+            </td>
+            <td class="text-center">
+              <button *ngxPermissionsOnly="'VISITE:SHOW'" placement="auto" (click)="showVisite(item)" tooltip="Plus d'infos"
+                class="btn d-40 p-0 btn-pill mr-1 btn-info" type="button">
+                <span class="btn-wrapper--icon"><i class="ion-md-eye"></i></span>
+              </button>
+            <ng-template [ngxPermissionsOnly]="['VISITE:EDIT']">
+              <button *ngIf="item?.isDelete" placement="auto" tooltip="Modifier" class="btn d-40 p-0 btn-pill mr-1 btn-primary" type="button"
+                (click)="editVisite(item)">
+                <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+              </button>
+            </ng-template>
+              <button placement="auto" tooltip="Imprimer" class="btn d-40 p-0 btn-pill mr-1 btn-warning" type="button"
+                (click)="printerVisite(item)">
+                <span class="btn-wrapper--icon"><i class="ion-md-print"></i></span>
+              </button>
+            <ng-template [ngxPermissionsOnly]="['VISITE:EDIT']">
+              <button *ngIf="item?.isDelete" placement="auto" tooltip="Supprimer" class="btn d-40 p-0 btn-pill btn-danger" type="button"
+                (click)="delete(item)">
+                <span class="btn-wrapper--icon"><i class="ion-md-trash"></i></span>
+              </button>
+            </ng-template>
+            </td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="2" class="text-right">TOTAL</th>
+            <th class="text-warning">{{total | number }} XOF</th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>-->
+
+
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs title="ADMINISTRATION" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+<div class="row">
+  <div class="col-12">
+      <div class="card bg-white shadow">
+          <div class="card-body p-0">
+              <div class="d-flex justify-content-between align-items-center p-3">
+                  <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des visites</h5>
+                  <div class="col-lg-auto ms-xl-auto d-flex">
+                        <button type="button" title="Afficher/Masquer le filter"
+                            [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-secondary me-1"
+                            (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                        </button>
+                        <button type="button" title="Récharger" [tooltip]="'Recharger'" class="btn btn-icon btn-{{theming.buttons.refreshData}} me-1" (click)="getVisites()">
+                                <i class="ri-refresh-line"></i>
+                        </button>
+                        <button type="button" title="Export" tooltip="Exporter" class="btn btn-icon btn-subtle-success me-1" (click)="onExport()">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                        <button type="button" title="Import model" tooltip="Générer un model d'importation" class="btn btn-icon btn-light me-1" (click)="onGenerateImportModel()">
+                            <i class="ri-file-text-line"></i>
+                        </button>
+                        <button type="button" title="Import" tooltip="Importer" class="btn btn-icon btn-light me-1" (click)="onImport()">
+                            <i class="ri-upload-2-line"></i>
+                        </button>
+                        <button type="button" title="Print" tooltip="Imprimer" class="btn btn-icon btn-light me-1" (click)="onPrinter()">
+                            <i class="ri-printer-line"></i>
+                        </button>
+                         <!-- <button type="button" title="Change view" class="btn btn-icon btn-light me-1" (click)="isTableView = !isTableView">
+                            <i class="ri-{{!isTableView ? 'table-line' : 'grid-fill'}}"></i>
+                        </button> -->
+                        <button type="button" class="btn btn-primary" (click)="onAdd()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+              </div>
+
+              <div [collapse]="!filterCollapsed">
+                  <div class="collapse collapse-horizontal show p-0">
+                      <div class="border-top p-3">
+                          <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+      @if (visites && visites.length > 0) {
+            <div class="card bg-white">
+                <div class="card-body p-2">
+                  <!--(editAction)="editVisite($event)"-->
+                    <app-datagrid
+                        [columns]="columns"
+                        [dataSource]="visites"
+                        [actions]="{show: true}"
+                        (detailAction)="showVisite($event)"
+                        (deleteAction)="onDelete($event)"
+                        (selectionChanged)="handleSelectionChange($event)"
+                    ></app-datagrid>
+                </div>
+            </div>
+        }  @else {
+        <app-no-data></app-no-data>
+    }
+  </div>
+</div>
+
+<ng-template #filterFormTemplate>
+  <form [formGroup]="filterForm">
+      <div class="row g-2">
+          <div class="col-md-4">
+              <label for="type" class="form-label mb-1">Type </label>
+              <select
+                  id="type"
+                  class="form-select"
+                  formControlName="type">
+                  <option value="VISITE">VISITE</option>
+              </select>
+          </div>
+          <div class="col-md-4">
+              <label for="numvidange" class="form-label mb-1">N° de visite</label>
+              <input type="text" id="numvidange" formControlName="numvidange" class="form-control bg-transparent" placeholder="N° de vidange">
+          </div>
+          <div class="col-md-4">
+              <label for="numvignette" class="form-label mb-1">N° de vignette</label>
+              <input type="text" id="numvignette" formControlName="numvidange" class="form-control bg-transparent" placeholder="N° de vignette">
+          </div>
+          <div class="col-md-3">
+              <label for="create" class="form-label mb-1">etat </label>
+              <select
+                  id="etat"
+                  class="form-select"
+                  formControlName="etat">
+                  <option value="ACTIF">ACTIF</option>
+                  <option value="INACTIF">INACTIF</option>
+              </select>
+          </div>
+          <div class="col-md-2">
+              <label for="dateD" class="form-label mb-1">Date de début </label>
+              <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+          </div>
+          <div class="col-md-2">
+              <label for="dateF" class="form-label mb-1">Date de fin </label>
+              <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+          </div>
+          <div class="col-md-2">
+              <label for="create" class="form-label mb-1">Crée par </label>
+              <input type="text" id="create" formControlName="create" class="form-control bg-transparent" placeholder="Ex: exemple@mail.net">
+          </div>
+          <div class="col-md-3">
+              <label for="count" class="form-label mb-1">Nombre de donnée </label>
+              <select id="count" formControlName="count" class="form-control bg-transparent">
+                  @for (item of counts; track $index) {
+                      <option [value]="item.value">{{item?.label}}</option>
+                  }
+              </select>
+          </div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-3">
+          <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+              <i class="ri-brush-line align-bottom"></i> Vider les champs
+          </button>
+          <button type="button" (click)="onFilter()" class="btn btn-subtle-primary">
+              <i class="ri-filter-line align-bottom"></i> Filtrer
+          </button>
+      </div>
+  </form>
+</ng-template>

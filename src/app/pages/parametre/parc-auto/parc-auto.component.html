@@ -1,0 +1,211 @@
+<!-- parc-auto.component.html -->
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs 
+  title="Paramètres Parc Automobile" 
+  [breadcrumbItems]="breadCrumbItems">
+</app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+  <!-- Sidebar Menu -->
+  <div class="col-md-3 stretch-card">
+    <div class="card">
+      <div class="card-body p-3">
+        <div class="list-group list-group-flush list-group-fill-danger">
+          <ng-container *ngFor="let menu of menus; trackBy: trackByMenu">
+            <a
+              *ngxPermissionsOnly="getMenuPermission(menu.value)"
+              href="javascript:void(0);"
+              (click)="onSelectMenu(menu.value)"
+              class="list-group-item list-group-item-action rounded mb-1"
+              [ngClass]="{
+                'active': isMenuActive(menu.value),
+                'disabled': menu.disabled
+              }"
+              [attr.aria-disabled]="menu.disabled ? 'true' : null">
+              <div class="d-flex align-items-center gap-2">
+                <i [class]="menu.icon + ' align-middle'"></i>
+                <span>{{ menu.label }}</span>
+              </div>
+            </a>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="col-md-9 stretch-card">
+    
+    <!-- PARAMETRES PARC AUTO -->
+    <div *ngIf="currentType === 'PARAMETRE' && !isLoading" class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 class="card-title mb-0">
+            <i class="ri-settings-3-line me-2"></i>Configuration Parc Automobile
+          </h5>
+          <button 
+            class="btn btn-primary" 
+            (click)="toggleEditParametre()">
+            <i class="ri-{{editParametre ? 'close' : 'edit'}}-line me-1"></i>
+            {{ editParametre ? 'Annuler' : 'Modifier' }}
+          </button>
+        </div>
+
+        <form [formGroup]="parametreForm" (ngSubmit)="onSubmitParametre()">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="kilometrage" class="form-label">Litre par Kilomètre <span class="text-danger">*</span></label>
+              <input 
+                id="kilometrage"
+                type="number" 
+                formControlName="kilometrage" 
+                class="form-control" 
+                [class.is-invalid]="submitParametre && f['kilometrage'].errors"
+                [class.is-valid]="submitParametre && f['kilometrage'].valid"
+                [readonly]="!editParametre"
+                placeholder="Litre par Kilomètre"
+                min="0">
+              <div *ngIf="submitParametre && f['kilometrage'].errors" class="invalid-feedback">
+                <div *ngIf="f['kilometrage'].errors['required']">Ce champ est requis</div>
+                <div *ngIf="f['kilometrage'].errors['min']">La valeur doit être supérieure ou égale à 0</div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <label for="prime" class="form-label">Prime</label>
+              <input 
+                id="prime"
+                type="number" 
+                formControlName="prime" 
+                class="form-control"
+                [readonly]="!editParametre"
+                placeholder="Prime"
+                min="0">
+            </div>
+          </div>
+          
+          <div class="row g-3 mt-2">
+            <div class="col-md-6">
+              <label for="primeExterne" class="form-label">Prime Externe</label>
+              <input 
+                id="primeExterne"
+                type="number" 
+                formControlName="primeExterne" 
+                class="form-control"
+                [readonly]="!editParametre"
+                placeholder="Prime Externe"
+                min="0">
+            </div>
+          </div>
+
+          <div *ngIf="editParametre" class="d-flex justify-content-end mt-4">
+            <button 
+              type="submit" 
+              class="btn btn-primary"
+              [disabled]="parametreForm.invalid">
+              <i class="ri-save-line me-1"></i>
+              Enregistrer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- AUTRES SECTIONS AVEC FILTRE INTÉGRÉ -->
+    <div *ngIf="currentType !== 'PARAMETRE' && !isLoading">
+      
+      <!-- LISTE DES MARQUES -->
+      <ng-container *ngIf="currentType === 'MARQUE'">
+        <div *ngxPermissionsOnly="'MARQUE:LIST'">    
+          <app-marque-list
+            [marques]="marques">
+          </app-marque-list>
+        </div>
+      </ng-container>
+
+      <!-- LISTE DES MODELES -->
+      <ng-container *ngIf="currentType === 'MODELE'">
+        <div *ngxPermissionsOnly="'MODELE:LIST'">
+          <app-modele-list 
+            [modeles]="modeles">
+          </app-modele-list>
+        </div>
+      </ng-container>
+
+      <!-- LISTE DES SERIES -->
+      <ng-container *ngIf="currentType === 'SERIE'">
+        <div *ngxPermissionsOnly="'SERIE:LIST'">
+          <app-serie-list 
+            [series]="series">
+          </app-serie-list>
+        </div>
+      </ng-container>
+
+      <!-- LISTE DES CATEGORIES -->
+      <ng-container *ngIf="currentType === 'CATEGORIE'">
+        <div *ngxPermissionsOnly="'CATEGORIE:LIST'">
+          <app-categorie-list 
+            [categories]="categories">
+          </app-categorie-list>
+        </div>
+      </ng-container>
+
+      <!-- LISTE DES CARBURANTS -->
+      <ng-container *ngIf="currentType === 'CARBURANT'">
+        <div *ngxPermissionsOnly="'CARBURANT:LIST'">
+          <app-carburant-list 
+            [carburants]="carburants">
+          </app-carburant-list>
+        </div>
+      </ng-container>
+
+      <!-- LISTE DES ZONES -->
+      <ng-container *ngIf="currentType === 'ZONE'">
+        <div *ngxPermissionsOnly="'ZONE:LIST'">
+          <app-zone-list 
+            [zones]="zones">
+          </app-zone-list>
+        </div>
+      </ng-container>
+
+      <!-- LISTE DES CATEGORIES REPARATION -->
+      <ng-container *ngIf="currentType === 'CATEGORIE_REPARATION'">
+        <div *ngxPermissionsOnly="'CATEGORIE:REPARATION:LIST'">
+          <app-categorie-reparation-list 
+            [categoriesReparations]="categoriesReparations">
+          </app-categorie-reparation-list>
+        </div>
+      </ng-container>
+
+      <!-- MESSAGE D'ACCÈS REFUSÉ -->
+      <div *ngIf="!hasPermissionForCurrentType() && currentType !== 'PARAMETRE'" class="card">
+        <div class="card-body text-center py-5">
+          <div class="text-muted">
+            <i class="ri-lock-line fs-1 d-block mb-3 text-warning"></i>
+            <h5 class="text-warning">Accès restreint</h5>
+            <p class="mb-0">Vous n'avez pas les droits nécessaires pour accéder à cette section.</p>
+            <small class="text-muted">Permission requise : {{ getRequiredPermission() }}</small>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="d-flex justify-content-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+
+    <!-- Message si aucun type sélectionné -->
+    <div *ngIf="!isLoading && currentType === 'PARAMETRE'" class="text-center py-5">
+      <div class="text-muted">
+        <i class="ri-car-line fs-1 d-block mb-3"></i>
+        <p>Configuration du parc automobile</p>
+      </div>
+    </div>
+
+  </div>
+</div>

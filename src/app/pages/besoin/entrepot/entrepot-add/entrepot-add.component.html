@@ -1,0 +1,142 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{ title }}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+        id="close-modal" (click)="onClose()"></button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <div class="text-white rounded p-1 fw-bold text-center bg-primary">
+            INFORMATION SUR L'ENTREPOT
+        </div>
+        <div class="row g-3 my-1 mb-4">
+            <div class="col-md">
+                <div class="position-relative form-group">
+                    <label for="demandeur">Désignation <span class="asterix mr-2">*</span></label>
+                    <input type="text" class="form-control p-2" formControlName="libelle" placeholder="Libelle" />
+                    <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+                        <div *ngIf="f['libelle'].errors['required']">
+                            {{ validation.required }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md">
+                <div class="position-relative form-group">
+                    <label for="demandeur">Ville <span class="asterix mr-2">*</span></label>
+                    <input #departInput class="form-control" formControlName="ville"
+                        (keydown.enter)="$event.preventDefault()" placeholder="Recherche de la localité"
+                        autocorrect="off" autocapitalize="off" spellcheck="off" type="text" (keypress)="__test()" />
+                    <div class="invalid-feedback" *ngIf="submit && f['ville'].errors">
+                        <div *ngIf="f['ville'].errors['required']">
+                            {{ validation.required }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md">
+                <label for="customer">Responsable d'entrepôt <span class="asterix">*</span></label>
+                <app-entity-finder [class]="'Agent'" [namespace]="'Rh'" [groups]="['agent']" [required]="true"
+                    (uuid)="setAgentUuid($event)" [selected]="agentSelected">
+                </app-entity-finder>
+            </div>
+        </div>
+        <div class="row g-3 my-1 mb-4">
+            <div class="text-white rounded p-1 fw-bold text-center bg-primary" *ngIf="!edit">
+                IDENTIFICATION DU STOCK ACTUEL
+            </div>
+            <div formArrayName="stocks" *ngIf="!edit">
+                <form [formGroup]="ressourceForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="carte">Article <span class="asterix">*</span></label>
+                            <ng-select formControlName="ressource" id="ressource" (change)="selectRessource($event)"
+                                [(ngModel)]="ressourceSelected">
+                                <ng-option *ngFor="let opt of ressources" [value]="opt">{{
+                                    opt.libelle
+                                    }}</ng-option>
+                            </ng-select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="carte">Unité </label>
+                            <input type="text" class="form-control p-2" formControlName="unite" placeholder="Unité"
+                                [(ngModel)]="uniteSelected" />
+                        </div>
+                        <div class="col-md-3">
+                            <label for="quantite">Quantité disponible: <span class="asterix">*</span></label>
+                            <input type="text" [mask]="'separator'" class="form-control p-2" formControlName="quantite"
+                                min="0" placeholder="Quantité" />
+                            <div class="invalid-feedback" *ngIf="submit && r['quantite'].errors">
+                                <div *ngIf="r['quantite'].errors['required']">
+                                    {{ validation.required }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end mb-1 mt-1">
+                        <button (click)="addBesoin()" class="btn btn-primary">
+                            Ajouter
+                        </button>
+                    </div>
+                </form>
+                <div *ngIf="!edit" class="text-white rounded p-1 fw-bold text-center bg-primary">
+                    LISTE DES ARTICLES DE L'ENTREPOT
+                </div>
+
+                <div *ngIf="!edit" class="py-3">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>N°</th>
+                                    <th>Désignation</th>
+                                    <th>Unité</th>
+                                    <th>Quantité</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ng-container *ngFor="let item of stocks.value; let i = index">
+                                    <tr>
+                                        <td>{{ i + 1 }}</td>
+                                        <td>{{ item?.libelle }}</td>
+                                        <td>{{ item?.unite }}</td>
+                                        <td>{{ item?.quantite }}</td>
+                                        <td class="text-center">
+                                            <button (click)="onDeleteRessource(item)" tooltip="Supprimer" type="button"
+                                                placement="auto" class="btn btn-icon d-40 p-0 btn-pill btn-danger"
+                                                type="button">
+                                                <span class="   "><i class="ri-delete-bin-6-line"></i></span>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <hr class="m-0" />
+    <div class="d-flex justify-content-between align-items-center p-3">
+        <div>
+            <p class="text-danger mt-2 mb-0">
+                L'étoile (<span class="text-danger">*</span>) signifie que ce champ est
+                obligatoire.
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <button (click)="onClose()" type="button" class="btn btn-secondary">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+
+            <button (click)="form.reset()" type="button" class="btn btn-warning">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+
+            <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+                <i class="ri-save-line"></i> Enregistrer
+            </button>
+        </div>
+    </div>
+</form>

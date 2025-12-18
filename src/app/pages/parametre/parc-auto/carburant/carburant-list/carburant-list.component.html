@@ -1,0 +1,107 @@
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body p-2">
+                <div class="row align-items-center">
+                     <div class="col-lg-4">
+                        <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des énergies</h5>
+                    </div>                  
+                    <div class="col-lg-auto ms-xl-auto">                        
+                        <button type="button" title="Imprimer" tooltip="Imprimer" class="btn btn-icon btn-subtle-success me-1" (click)="onPrinter()">
+                            <i class="ri-printer-line"></i>
+                        </button>
+                        <button type="button" title="Export" tooltip="Exporter" class="btn btn-icon btn-subtle-success me-1" (click)="onExport()">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                        <button type="button" title="Import model" tooltip="Générer un model d'importation" class="btn btn-icon btn-light me-1" (click)="onModel()">
+                            <i class="ri-file-text-line"></i>
+                        </button>
+                        <button type="button" title="Import" tooltip="Importer" class="btn btn-icon btn-light me-1" (click)="onImportation()">
+                            <i class="ri-upload-2-line"></i>
+                        </button>
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                        <button type="button" class="btn btn-primary" (click)="addCarburant()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2 pt-2">
+                            <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <label for="libelle" class="form-label mb-1">Libellé </label>
+                                        <input type="text" id="libelle" formControlName="libelle" class="form-control" placeholder="libellé">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="montant" class="form-label mb-1">Prix du litre </label>
+                                        <input type="number" id="montant" formControlName="montant" class="form-control" placeholder="prix">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="ordre" class="form-label mb-1">Ordre</label>
+                                        <select
+                                          id="ordre"
+                                          class="form-select"
+                                          formControlName="ordre"
+                                        >
+                                        <option value="ASC">Croissant</option>
+                                        <option value="DESC">Décroissant</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                                        <select id="count" formControlName="count" class="form-control">
+                                            @for (item of counts; track $index) {
+                                                <option [value]="item.value">{{item?.label}}</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-12 text-end mt-3">
+                                        <button type="button" (click)="onResetFilterForm()" class="btn btn-outline-secondary me-2">
+                                            <i class="ri-refresh-line me-1"></i> Réinitialiser
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="ri-filter-line me-1"></i> Filtrer
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                @if (carburants && carburants.length > 0) {
+                    <app-datagrid
+                        [dataSource]="carburants"
+                        [columns]="columns"
+                        [showBorders]="true"
+                        [columnAutoWidth]="true"
+                        [allowColumnReordering]="true"
+                        [allowColumnResizing]="true"
+                        [showColumnLines]="true"
+                        [showRowLines]="true"
+                        [rowAlternationEnabled]="true"
+                        [showFilterRow]="false"
+                        [showHeaderFilter]="false"
+                        [selection]="{ mode: 'multiple' }"
+                        [actions]="{show: true, edit: true, printer: true, delete: true}"
+                        (selectionChanged)="onSelectionChanged($event)"
+                        (detailAction)="showCarburant($event)"
+                        (editAction)="editCarburant($event)"
+                        (printerAction)="printerCarburant($event)"
+                        (deleteAction)="delete($event)"
+                    >
+                    </app-datagrid>
+                } @else {
+                    <app-no-data [title]="'Aucune donnée n’a été trouvée'"></app-no-data>            
+                }
+            </div>
+        </div>
+    </div>
+</div>

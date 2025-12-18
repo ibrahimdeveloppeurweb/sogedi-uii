@@ -1,0 +1,326 @@
+<div class="modal-header p-3 bg-info-subtle border-bottom">
+    <h5 class="modal-title">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+<div class="modal-body">
+    <form [formGroup]="form" autocomplete="off" novalidate>
+        <div class="row">
+            <div class="col-md-12 mb-2">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="journeeEntiere" formControlName="journeeEntiere" (change)="onChangeJourneeEntiere()" [ngClass]="{ 'is-invalid': submitted && f['journeeEntiere'].errors }">
+                    <label class="form-check-label" for="journeeEntiere">
+                        Journée entière (Cochez si la réunion dure toute la journée)
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-3 mb-2">
+                <label for="typeReunion" class="form-label mb-1">Type de réunion <span class="text-danger">*</span></label>
+                <select id="typeReunion" formControlName="typeReunion" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['typeReunion'].errors }">
+                    <option value="PLANIFIE">PLANIFIÉE</option>
+                    <option value="INSTANTANE">INSTANTANÉE</option>
+                </select>
+                @if(submitted && f['typeReunion'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['typeReunion'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="libelle" class="form-label mb-1">Libellé <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="libelle" formControlName="libelle" [ngClass]="{ 'is-invalid': submitted && f['libelle'].errors }" placeholder="Libellé" />
+                @if(submitted && f['libelle'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['libelle'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-3 mb-2">
+                <label for="categorie" class="form-label mb-1">Catégorie <span class="text-danger">*</span></label>
+                <select id="categorie" formControlName="categorie" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['categorie'].errors }" (change)="onChangeCategorie()">
+                    <option value="DEMARRAGE">DÉMARRAGE</option>
+                    <option value="REALISATION">RÉALISATION</option>
+                    <option value="AUTRE">AUTRE</option>
+                </select>
+                @if(submitted && f['categorie'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['categorie'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            @if(f['categorie']?.value === 'AUTRE') {
+                <div class="col-md-3 mb-2">
+                    <label for="autreCategorie" class="form-label mb-1">Autre catégorie </label>
+                    <input type="text" class="form-control" id="autreCategorie" formControlName="autreCategorie" placeholder="Précisez l'autre catégorie" />
+                </div>
+            }
+            <div class="col-md-3 mb-2">
+                <label for="dateD" class="form-label mb-1">Date début <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="dateD" formControlName="dateD" [ngClass]="{ 'is-invalid': submitted && f['dateD'].errors }" (change)="onChangeDate()" />
+                @if(submitted && f['dateD'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['dateD'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-3 mb-2">
+                <label for="heureD" class="form-label mb-1">Heure de début <span class="text-danger">*</span></label>
+                <input type="time" class="form-control" id="heureD" formControlName="heureD" [ngClass]="{ 'is-invalid': submitted && f['heureD'].errors }" />
+                @if(submitted && f['heureD'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['heureD'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-3 mb-2">
+                <label for="dateF" class="form-label mb-1">Date de fin <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="dateF" formControlName="dateF" [ngClass]="{ 'is-invalid': submitted && f['dateF'].errors }" (change)="onChangeDate()" />
+                @if(submitted && f['dateF'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['dateF'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-3 mb-2">
+                <label for="heureF" class="form-label mb-1">Heure de fin <span class="text-danger">*</span></label>
+                <input type="time" class="form-control" id="heureF" formControlName="heureF" [ngClass]="{ 'is-invalid': submitted && f['heureF'].errors }" />
+                @if(submitted && f['heureF'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['heureF'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-3 mb-2">
+                <label for="duree" class="form-label mb-1">Durée </label>
+                <input type="number" class="form-control" id="duree" formControlName="duree" readonly />
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="lieu" class="form-label mb-1">Lieu de la réunion <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="lieu" formControlName="lieu" [ngClass]="{ 'is-invalid': submitted && f['lieu'].errors }" placeholder="Lieu de la réunion" />
+                @if(submitted && f['lieu'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['lieu'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-3 mb-2">
+                <label for="organismeInitiateur" class="form-label mb-1">
+                    <span>Organisme initiateur</span>
+                    <span class="cursor-pointer h6 m-0 text-warning" container="body" triggers="mouseenter:mouseleave" placement="auto" [popover]="'Initiateur de la réunion'">
+                        <i class="ri-information-line"></i>
+                    </span>
+                </label>
+                <input type="text" class="form-control" id="organismeInitiateur" formControlName="organismeInitiateur" placeholder="Ex: SOGEDI" />
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="ordreJour" class="form-label mb-1">Ordre du jour <span class="text-danger">*</span></label>
+                <angular-editor id="ordreJour" formControlName="ordreJour" [config]="editorConfig" [ngClass]="{ 'is-invalid': submitted && f['ordreJour'].errors }"></angular-editor>
+                @if(submitted && f['ordreJour'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['ordreJour'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="description" class="form-label mb-1">Description</label>
+                <angular-editor id="description" formControlName="description" [config]="editorConfig"></angular-editor>
+            </div>
+        </div>
+
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Programme</h6>
+        <div class="row">
+            <div class="col-md-3 mb-2">
+                <label for="repetition" class="form-label mb-1">Répétition</label>
+                <select class="form-control" id="repetition" formControlName="repetition" (change)="onSelectRepetition()">
+                    @for (item of repetitionRow; track $index) {
+                        <option [value]="item?.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+
+            @if(f['repetition']?.value !== 'AUCUNE') {
+                <div class="col-md-3 mb-2">
+                    <label for="intervale" class="form-label mb-1">Intervale </label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" min="0" max="31" id="intervale" formControlName="intervale" placeholder="Ex: 1">
+                        <span class="input-group-text" id="basic-addon2">{{inputGroupText}}</span>
+                    </div>
+                </div>
+                @if(f['repetition']?.value === 'TOUTES_SEMAINES') {
+                    <div class="col-md-3 mb-2">
+                        <label for="jours" class="form-label mb-1">Tous les</label>
+                        <select class="form-control" id="jours" formControlName="jours">
+                            @for (item of jours; track $index) {
+                                <option [value]="item?.value">{{item?.label}}</option>
+                            }
+                        </select>
+                    </div>
+                }
+                @if(f['repetition']?.value === 'TOUS_MOIS') {
+                    <div class="col-md-3 mb-2">
+                        <label for="typeRepetMens" class="form-label mb-1">Tous les</label>
+                        <select class="form-control" id="typeRepetMens" formControlName="typeRepetMens"  (change)="onSelectTypeRepet()">
+                            @for (item of selectType; track $index) {
+                                <option [value]="item?.value">{{item?.label}}</option>
+                            }
+                        </select>
+                    </div>
+                }
+                @if(f['typeRepetMens']?.value === 'PAR_JOUR_MOIS') {
+                    <div class="col-md-3 mb-2">
+                        <label for="jourMoisRepetMens" class="form-label mb-1">À chaque(1 - 31)</label>
+                        <select class="form-control" id="jourMoisRepetMens" formControlName="jourMoisRepetMens">
+                            @for (item of onGetNumbers(); track $index) {
+                                <option [value]="item?.value">{{item?.label}}</option>
+                            }
+                        </select>
+                    </div>
+                }
+                @if(f['typeRepetMens']?.value === 'PAR_ORDRE_JOUR') {
+                    <div class="col-md-3 mb-2">
+                        <label for="ordreJourRepetMens" class="form-label mb-1">Tous les</label>
+                        <select class="form-control" id="ordreJourRepetMens" formControlName="ordreJourRepetMens">
+                            @for (item of ordreJours; track $index) {
+                                <option [value]="item?.value">{{item?.label}}</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <label for="jours" class="form-label mb-1">Jours</label>
+                        <select class="form-control" id="jours" formControlName="jours">
+                            @for (item of jours; track $index) {
+                                <option [value]="item?.value">{{item?.label}}</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <div class="col-md-3 mb-2">
+                    <label for="finRepetition" class="form-label mb-1">Date de fin </label>
+                    <input type="date" class="form-control" id="finRepetition" formControlName="finRepetition" />
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label for="rappel" class="form-label mb-1">Rappel</label>
+                    <select class="form-control" id="rappel" formControlName="rappel">
+                        @for (item of rappelRow; track $index) {
+                            <option [value]="item?.value">{{item?.label}}</option>
+                        }
+                    </select>
+                </div>
+            }
+        </div>
+
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Participants</h6>
+        <div class="table-responsive m-0" formArrayName="participants">
+            <table class="table table-sm text-nowrap m-0">
+                <thead>
+                    <tr class="bg-light align-middle">
+                        <th>Type</th>
+                        <th>Nom</th>
+                        <th>Fonction</th>
+                        <th>Contact</th>
+                        <th>Email</th>
+                        <th>Entreprise</th>
+                        <th>
+                            <button type="button" (click)="onAddParticipant()" title="Ajouter" tooltip="Ajouter" class="btn btn-icon btn-{{theming.buttons.add}}">
+                                <i class="ri-add-fill"></i>
+                            </button>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(participants.length > 0) {
+                        @for (item of participants.controls; let i=$index; track i) {
+                            <tr class="align-middle" [formGroupName]="i">
+                                <td>
+                                    <select id="type{{i}}" formControlName="type" title="TOTAL" class="form-control" (change)="onSelectTypeParticipant($event, item)">
+                                        <option value="EXTERNE">EXTERNE</option>
+                                        <option value="INTERNE">INTERNE</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    @if(item.get('type').value === 'EXTERNE') {
+                                        <input type="text"  class="form-control"  id="nom{{i}}"  placeholder="Saisir le nom" formControlName="nom"/>
+                                    } @else {
+                                        <ng-select id="agent{{i}}" [virtualScroll]="true"formControlName="agent"placeholder="Sélectionner l'agent" (change)="setParticipantUuid($event, item)">
+                                            <ng-option *ngFor="let agent of agents" [value]="agent.uuid">{{ agent.nom }}</ng-option>
+                                        </ng-select>
+                                    }
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control" id="fontion{{i}}" placeholder="Saisir la fonction" formControlName="fonction" [readonly]="item.get('type').value == 'INTERNE' ? true : false">
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control" id="contact{{i}}" placeholder="225XXXXXXXX" formControlName="contact" [readonly]="item.get('type').value == 'INTERNE' ? true : false">
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control" id="email{{i}}" formControlName="email" placeholder="Email" [readonly]="item.get('type').value == 'INTERNE' ? true : false">
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control" id="entreprise{{i}}" formControlName="entreprise" placeholder="Entréprise">
+                                </td>
+                                <td>
+                                    <button type="button" (click)="onDeleteParticipant(i)" title="Supprimer" tooltip="Supprimer" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                                        <i class="ri-delete-bin-5-line"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    } @else {
+                        <tr>
+                            <td colspan="7">
+                                <div class="p-4 text-center">
+                                    <i class="bi bi-people display-6"></i>
+                                    <h6>Aucun participant de projet ajouté</h6>
+                                    <small>Cliquez sur le bouton <span class="fw-bold">« <i class="ri-add-fill"></i> »</span> pour en créer un.</small>
+                                </div>
+                            </td>
+                        </tr> 
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Documents joints</h6>
+        <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+    </form>
+</div>
+<div class="modal-footer">
+    <div class="hstack gap-2 justify-content-end">
+        <button type="button" class="btn btn-{{theming.buttons.closeModal}}" [disabled]="loading" data-bs-dismiss="modal" (click)="onClose()">
+            <i class="ri-close-line align-bottom"></i> Fermer
+        </button>
+        @if(!this.edit) {
+            <button type="button" (click)="onConfirm('DRAF')" class="btn btn-subtle-primary" [disabled]="loading">
+                <div class="d-flex justify-content-center align-items-center gap-1">
+                    @if (!loading) {<i class="ri-save-3-line"></i>}
+                    @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                    <span>{{ loading ? 'Patientez...' : 'Enregistrer commme brouillon' }}</span>
+                </div>
+            </button>
+        }
+        <button type="button" (click)="onConfirm('SAVE')" class="btn btn-{{theming.buttons.save}}" [disabled]="loading">
+            <div class="d-flex justify-content-center align-items-center gap-1">
+                @if (!loading) {<i class="ri-save-3-line"></i>}
+                @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+            </div>
+        </button>
+    </div>
+</div>

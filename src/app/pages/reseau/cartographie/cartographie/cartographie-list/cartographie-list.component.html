@@ -1,0 +1,12 @@
+<ng-container *ngIf="!env">
+  <app-page-title [titleIcon]='titleIcon' [titleHeading]='titleHeading' [titleDescription]='titleDescription'
+  ></app-page-title>
+  <div>
+      <button class="btn btn-primary mr-2" tooltip="Cartographie" type="button"><i class="pe-7s-map-2"></i> Cartographie</button>
+      <button class="btn btn-success mr-2" tooltip="Surveillance" type="button"> Surveillance</button>
+      <button class="btn btn-info mr-2" tooltip="signalisation" type="button"> signalisation</button>
+  </div>
+</ng-container>
+<ng-container *ngIf="env">
+  <app-maintenance> </app-maintenance>
+</ng-container>

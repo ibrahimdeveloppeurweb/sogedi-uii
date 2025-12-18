@@ -1,0 +1,138 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal"
+        (click)="onClose()"></button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div class="row">
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="nom">Nom <span class="asterix mr-2">*</span></label>
+          <input type="text" class="form-control" id="nom" formControlName="nom" placeholder="Nom"
+            [ngClass]="{ 'is-invalid': submit && f.nom.errors, 'is-valid': submit && f.nom.valid }">
+          <div class="invalid-feedback" *ngIf="submit && f.nom.errors">
+            <div *ngIf="f.nom.errors.required">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="contact">Contact <span class="asterix mr-2">*</span></label>
+          <input type="text" class="form-control" id="contact" formControlName="contact" placeholder="Contact"
+            [ngClass]="{ 'is-invalid': submit && f.contact.errors, 'is-valid': submit && f.contact.valid }">
+          <div class="invalid-feedback" *ngIf="submit && f.contact.errors">
+            <div *ngIf="f.contact.errors.required">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="email">Email <span class="asterix mr-2">*</span></label>
+          <input type="email" class="form-control" id="email" formControlName="email" placeholder="Email"
+            [ngClass]="{ 'is-invalid': submit && f.email.errors, 'is-valid': submit && f.email.valid }">
+          <div class="invalid-feedback" *ngIf="submit && f.email.errors">
+            <div *ngIf="f.email.errors.required">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="adresse">Adresse </label>
+          <input type="text" class="form-control" id="adresse" formControlName="adresse" placeholder="Adresse">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="fax">Fax </label>
+          <input type="text" class="form-control" id="fax" formControlName="fax" placeholder="Fax">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="ncc">N° compte contribuable </label>
+          <input type="text" class="form-control" id="ncc" formControlName="ncc" placeholder="N° compte contribuable">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="nrc">N° registre de commerce </label>
+          <input type="text" class="form-control" id="nrc" formControlName="nrc" placeholder="N° registre de commerce">
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12">
+        <div class="section-title">Responsable du auditeur</div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="responsable">Responsable <span class="asterix mr-2">*</span></label>
+          <input type="text" class="form-control" id="responsable" formControlName="responsable" placeholder="Nom et prenom"
+            [ngClass]="{ 'is-invalid': submit && f.responsable.errors, 'is-valid': submit && f.responsable.valid }">
+          <div class="invalid-feedback" *ngIf="submit && f.responsable.errors">
+            <div *ngIf="f.responsable.errors.required">{{required.novide}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="contactResp">Contact <span class="asterix mr-2">*</span></label>
+          <input type="text" class="form-control" id="contactResp" formControlName="contactResp" placeholder="Contact du responsable">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="emailResp">Email <span class="asterix mr-2">*</span></label>
+          <input type="email" class="form-control" id="emailResp" formControlName="emailResp" placeholder="Email">
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTS JOINTS DU PROJET -->
+    <div class="section-title">Documents joints</div>
+    <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+      <accordion-group class="card card-box shadow-none">
+        <h2 accordion-heading class="accordion-header">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-upload-2-fill me-2"></i>Télécharger des fichiers
+                    </button>
+                </h2>
+        <button accordion-heading class="btn btn-link d-flex align-items-center justify-content-between" type="button">
+            <span class="d-flex align-items-center">
+                <i
+                    class="pe-7s-upload nav-icon-wrapper text-primary font-size-lg mr-2"></i>
+                 Documents joints
+            </span>
+          <!-- <span>
+            <i class="pe-7s-upload nav-icon-wrapper text-primary font-size-lg mr-2"></i> Documents joints
+          </span> -->
+          <i class="ri-arrow-up-s-line ms-auto"></i>          
+        </button>
+        <div class="row">
+          <div class="col-md-4">
+            <app-file-upload [file]="file" [inFile]="inFile"></app-file-upload>
+          </div>
+          <div class="col-md-8">
+            <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+          </div>
+        </div>
+      </accordion-group>
+    </accordion>
+  </div>
+  <hr class="m-0">
+  <div class="d-flex justify-content-between align-items-center p-3">
+    <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary mr-2" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning mr-2">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+        <i class="ion-md-save"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,10 @@
+::ng-deep .full-screen .modal-dialog {
+    max-width: 100%  !important;
+    width: 100% !important;
+    overflow: hidden !important;
+  }
+  ::ng-deep .md-full-screen .modal-dialog {
+    max-width: 95%  !important;
+    width: 95% !important;
+    overflow: hidden !important;
+  }

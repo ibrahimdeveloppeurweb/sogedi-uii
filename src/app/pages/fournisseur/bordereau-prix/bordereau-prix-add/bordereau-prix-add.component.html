@@ -1,0 +1,152 @@
+<!-- Modal Header -->
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+            <div formArrayName="prixBordereaux">
+                <form [formGroup]="prixForm">
+                <div class="text-white rounded p-1 fw-bold text-center bg-primary mb-2">Information bordereaux des prix</div>
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <div class="position-relative form-group">
+                                <label for="ressource">Ressource concernée<span class="asterix mr-2">*</span></label>
+                                <ng-select
+                                    id="ressource"
+                                    [items]="ressources"
+                                    bindLabel="libelle"
+                                    bindValue="uuid"
+                                    placeholder="Sélectionner une ressource"
+                                    formControlName="ressource"
+                                    [ngClass]="{ 'is-invalid': submitPrix && pf['ressource'].errors, 'is-valid': submitPrix && pf['ressource'].valid }"
+                                    (change)="selectRessource($event)">
+                                </ng-select>
+                                <div class="invalid-feedback" *ngIf="submitPrix && pf['ressource'].errors">
+                                    <div *ngIf="pf['ressource'].errors['required']">{{validation.required}}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <div class="position-relative form-group">
+                                <label for="unite">Unité <span class="asterix mr-2">*</span></label>
+                                <input type="text" class="form-control" id="unite" formControlName="unite" 
+                                    placeholder="Unité"
+                                    [ngClass]="{ 'is-invalid': submitPrix && pf['unite'].errors, 'is-valid': submitPrix && pf['unite'].valid }" readonly>
+                                <div class="invalid-feedback" *ngIf="submitPrix && pf['unite'].errors">
+                                    <div *ngIf="pf['unite'].errors['required']">{{validation.required}}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <div class="position-relative form-group">
+                                <label for="codeGestion">Code de gestion <span class="asterix mr-2">*</span></label>
+                                <input type="text" class="form-control" id="codeGestion" formControlName="codeGestion" 
+                                    placeholder="Code de gestion" [(ngModel)]="codeGestionSelected"
+                                    [ngClass]="{ 'is-invalid': submitPrix && pf['codeGestion'].errors, 'is-valid': submitPrix && pf['codeGestion'].valid }" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <div class="position-relative form-group">
+                                <label for="ancienPrix">Ancien prix <span class="asterix mr-2">*</span></label>
+                                <input type="text" class="form-control" id="ancienPrix" formControlName="ancienPrix" 
+                                    placeholder="Ancien prix" [mask]="'separator'"
+                                    [ngClass]="{ 'is-invalid': submitPrix && pf['ancienPrix'].errors, 'is-valid': submitPrix && pf['ancienPrix'].valid }">
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <div class="position-relative form-group">
+                                <label for="prixAchat">Prix d'achat <span class="asterix mr-2">*</span></label>
+                                <input type="text" class="form-control" id="prixAchat" formControlName="prixAchat" 
+                                    min="0" placeholder="Prix d'achat" [mask]="'separator'"
+                                    [ngClass]="{ 'is-invalid': submitPrix && pf['prixAchat'].errors, 'is-valid': submitPrix && pf['prixAchat'].valid }">
+                                <div class="invalid-feedback" *ngIf="submitPrix && pf['prixAchat'].errors">
+                                    <div *ngIf="pf['prixAchat'].errors['required']">{{validation.required}}</div>
+                                    <div *ngIf="pf['prixAchat'].errors['min']">Le prix doit être positif</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end mb-1">
+                            <button (click)="addPrixBordereau()" class="btn btn-primary">
+                            Ajouter
+                            </button>
+                        </div>
+                        
+                    </div>  
+                </form>
+
+                <div class="text-white rounded p-1 fw-bold text-center bg-primary mt-4">LISTE DES PRIX DE BORDEREAUX</div>
+                <div class="py-3">
+                    <div class="table-responsive" *ngIf="prixBordereaux.value?.length > 0; else emptyTable">
+                        <table class="table table-bordered table-hover">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>N°</th>
+                                    <th>Ressource</th>
+                                    <th>Code Gestion</th>
+                                    <th>Ancien Prix</th>
+                                    <th>Prix d'Achat</th>
+                                    <th>Unité</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ng-container *ngFor="let item of prixBordereaux.value; let i = index">
+                                    <tr>
+                                        <td>{{ i + 1 }}</td>
+                                        <td>{{ item?.ressourceLibelle }}</td>
+                                        <td>
+                                            <code>{{ item?.codeGestion }}</code>
+                                        </td>
+                                        <td class="text-end">
+                                            {{ item?.ancienPrix}}  
+                                        </td>
+                                        <td class="text-end">
+                                            <strong class="text-primary">{{ item?.prixAchat}} </strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary">{{ item?.unite }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <button (click)="onDeletePrixBordereau(i)" 
+                                                tooltip="Supprimer" 
+                                                type="button"
+                                                placement="auto" 
+                                                class="btn btn-icon d-40 p-0 btn-pill btn-danger">
+                                                <span><i class="ri-delete-bin-6-line"></i></span>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                            </tbody>
+                        </table>
+                    </div>
+                    <ng-template #emptyTable>
+                        <div class="text-center py-4">
+                            <div class="text-muted">
+                                <i class="feather icon-inbox" style="font-size: 48px; opacity: 0.5;"></i>
+                                <p class="mt-3">Aucun prix de bordereau ajouté</p>
+                                <p class="small">Utilisez le formulaire ci-dessus pour ajouter des prix</p>
+                            </div>
+                        </div>
+                    </ng-template>
+                </div>
+            </div>
+        <hr class="m-0">
+        <div class="modal-footer mt-2">
+            <button (click)="onClose()" type="button" class="btn btn-secondary text-left" data-dismiss="modal">
+                Fermer <i class="feather icon-x-circle"></i>
+            </button>
+            <button (click)="resetAllForms()" type="button" class="btn btn-warning">
+                Vider Tout <i class="fas fa-broom"></i>
+            </button>
+            <button  type="submit" class="btn btn-primary">
+                Enregistrer
+                <i class="feather icon-save"></i>
+            </button>
+        </div>
+    </div>
+</form>

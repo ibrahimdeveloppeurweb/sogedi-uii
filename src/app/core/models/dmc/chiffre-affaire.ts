@@ -1,0 +1,17 @@
+export interface ChiffreAffaire {
+    id?: any,
+    uuid?: any,
+    code?: any,
+    lot?: string,
+    chiffre?: number,
+    lettre?: string,
+    entiteUniqueCritere?: string,
+    partieCombineeCritere?: string,
+    chaquePartieCritere?: string,
+    auMoinsPartieCritere?: string,
+    createdAt?: string,
+    updatedAt?: string,
+    create?: string,
+    update?: string,
+    isDeleted?: boolean,
+}

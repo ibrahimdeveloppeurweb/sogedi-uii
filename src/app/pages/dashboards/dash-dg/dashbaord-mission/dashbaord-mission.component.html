@@ -1,0 +1,369 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs *ngIf="dashboardG" [title]="currentTitle" [isLoading]="isLoading"
+    [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+    <div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Tableau de bord missions</h5>
+
+                    <div class="col-lg-auto ms-xl-auto d-flex">
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter"
+                            class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                     
+
+                    </div>
+                </div>
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Breadcrumbs -->
+<div class="row">
+    <div class="col-xl-12"> <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">STATISTIQUES DES NOMBRES DE MISSIONS, DES NOTES DE FRAIS ET DES NOMBRES DE JOURS</div></div>
+     <div class="col-xl-4">
+        <div class="card bg-white">
+            <div class="card-header border-0 align-items-center d-flex bg-white">
+                <h4 class="card-title mb-0 flex-grow-1 ">Représentation graphique des nombres de missions par mois sur une année</h4>
+            </div><!-- end card header -->
+            <div class="card-body p-0 pb-2">
+                <div class="w-100">
+                  <apx-chart dir="ltr" class="apex-charts" 
+                    [chart]="{ type: 'line', height: 370, toolbar: { show: false } }"
+                    [series]="[ {name: 'Mission',type: 'bar', data: missionP}]" 
+                    [legend]="{ show: false }"
+                    [stroke]="{ curve: 'straight', width: [2, 0, 2.2], dashArray: [0, 0, 8] }" 
+                    [colors]="['#008552']" 
+                    [fill]="{ opacity: 1 }"
+                    [dataLabels]="{ enabled: false }" 
+                    [xaxis]="{axisTicks: { show: false }, axisBorder: { show: false } }"
+                    [markers]="{ size: [0, 0, 0], strokeWidth: 2, hover: { size: 4 } }"
+                    [plotOptions]="{ bar: { horizontal: false,  columnWidth: '30%', barHeight: '70%' } }"
+                    [yaxis]="[{ labels: { show: true }, axisTicks: { show: false }, axisBorder: { show: false } }]"
+                    [grid]="{ padding: { left: 0, right: 0, top: 0, bottom: 0 }, xaxis: { lines: { show: false } }, yaxis: { lines: { show: false } } }"
+                    [labels]="monthRow">
+                </apx-chart>
+                </div>
+                <hr>
+                <div>
+                     <apx-chart class="apex-charts" dir="ltr" [series]="[prc?.pla]"
+                            [chart]="status7.chart" [dataLabels]="status7.dataLabels"
+                            [plotOptions]="status7.plotOptions" [colors]="['#008552']" dir="ltr">
+                    </apx-chart>
+                </div>
+            </div><!-- end card body -->
+        </div><!-- end card -->
+    </div><!-- end col -->
+
+    <div class="col-xl-4">
+        <div class="card bg-white">
+            <div class="card-header border-0 align-items-center d-flex bg-white">
+                <h4 class="card-title mb-0 flex-grow-1 ">Représentation graphique des notes de frais par mois sur une année</h4>
+            </div><!-- end card header -->
+            <div class="card-body p-0 pb-2">
+                <div class="w-100">
+                  <apx-chart dir="ltr" class="apex-charts" 
+                    [chart]="{ type: 'line', height: 370, toolbar: { show: false } }"
+                    [series]="[ {name: 'Notes',type: 'bar', data: noteP}]" 
+                    [legend]="{ show: false }"
+                    [stroke]="{ curve: 'straight', width: [2, 0, 2.2], dashArray: [0, 0, 8] }" 
+                    [colors]="['#008552']" 
+                    [fill]="{ opacity: 1 }"
+                    [dataLabels]="{ enabled: false }" 
+                    [xaxis]="{axisTicks: { show: false }, axisBorder: { show: false } }"
+                    [markers]="{ size: [0, 0, 0], strokeWidth: 2, hover: { size: 4 } }"
+                    [plotOptions]="{ bar: { horizontal: false,  columnWidth: '30%', barHeight: '70%' } }"
+                    [yaxis]="[{ labels: { show: true }, axisTicks: { show: false }, axisBorder: { show: false } }]"
+                    [grid]="{ padding: { left: 0, right: 0, top: 0, bottom: 0 }, xaxis: { lines: { show: false } }, yaxis: { lines: { show: false } } }"
+                    [labels]="monthRow">
+                </apx-chart>
+                </div>
+                 <hr>
+                <div>
+                     <apx-chart class="apex-charts" dir="ltr" [series]="[prc?.noteP]"
+                            [chart]="status7.chart" [dataLabels]="status7.dataLabels"
+                            [plotOptions]="status7.plotOptions" [colors]="['#008552']" dir="ltr">
+                    </apx-chart>
+                </div>
+            </div><!-- end card body -->
+        </div><!-- end card -->
+    </div><!-- end col -->
+     <div class="col-xl-4">
+        <div class="card bg-white">
+            <div class="card-header border-0 align-items-center d-flex bg-white">
+                <h4 class="card-title mb-0 flex-grow-1 ">Représentation graphique des nombres de jours des missions par mois sur une année</h4>
+            </div><!-- end card header -->
+            <div class="card-body p-0 pb-2">
+                <div class="w-100">
+                  <apx-chart dir="ltr" class="apex-charts" 
+                    [chart]="{ type: 'line', height: 370, toolbar: { show: false } }"
+                    [series]="[ {name: 'Jours',type: 'bar', data: jourP}]" 
+                    [legend]="{ show: false }"
+                    [stroke]="{ curve: 'straight', width: [2, 0, 2.2], dashArray: [0, 0, 8] }" 
+                    [colors]="['#008552']" 
+                    [fill]="{ opacity: 1 }"
+                    [dataLabels]="{ enabled: false }" 
+                    [xaxis]="{axisTicks: { show: false }, axisBorder: { show: false } }"
+                    [markers]="{ size: [0, 0, 0], strokeWidth: 2, hover: { size: 4 } }"
+                    [plotOptions]="{ bar: { horizontal: false,  columnWidth: '30%', barHeight: '70%' } }"
+                    [yaxis]="[{ labels: { show: true }, axisTicks: { show: false }, axisBorder: { show: false } }]"
+                    [grid]="{ padding: { left: 0, right: 0, top: 0, bottom: 0 }, xaxis: { lines: { show: false } }, yaxis: { lines: { show: false } } }"
+                    [labels]="monthRow">
+                </apx-chart>
+                </div>
+                  <hr>
+                <div>
+                     <apx-chart class="apex-charts" dir="ltr" [series]="[prc?.jourP]"
+                            [chart]="status7.chart" [dataLabels]="status7.dataLabels"
+                            [plotOptions]="status7.plotOptions" [colors]="['#008552']" dir="ltr">
+                    </apx-chart>
+                </div>
+            </div><!-- end card body -->
+        </div><!-- end card -->
+    </div><!-- end col -->
+    <div class="col-xl-12"> <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">STATISTIQUES DES QUANTITÉS, MONTANTS DES FRAIS DE CARBURANTS ET KILOMÉTRAGES PAR DIRECTION</div></div>
+        <div class="col-xxl-4 col-lg-6">
+        <div class="card card-height-100 bg-white">
+            <div class="card-header align-items-center d-flex bg-white">
+                <h4 class="card-title mb-0 flex-grow-1">QUANTITÉS DE CARBURANTS PAR DIRECTION</h4>
+            </div>
+            <div class="card-body">
+                <div id="contract_chart" class="apex-charts" dir="ltr">
+                    <apx-chart 
+                        [chart]="{type: 'pie', height: '280'}" 
+                        [colors]="directionC"
+                        [labels]="pie?.direction" 
+                        [series]="quantiteCarbData" 
+                        [legend]="{show: true,position: 'bottom',horizontalAlign: 'center'}"
+                        [dataLabels]="{enabled: true, style: {fontSize: '12px'}}">
+                    </apx-chart>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xxl-4 col-lg-6">
+          <div class="card card-height-100 bg-white">
+            <div class="card-header align-items-center d-flex bg-white">
+                <h4 class="card-title mb-0 flex-grow-1">MONTANTS DES FRAIS DE CARBURANTS PAR DIRECTION</h4>
+            </div>
+            <div class="card-body">
+                <div id="contract_chart" class="apex-charts" dir="ltr">
+                    <apx-chart 
+                        [chart]="{type: 'pie', height: '280'}" 
+                        [colors]="directionC"
+                        [labels]="pie?.direction" 
+                        [series]="montantCarbData" 
+                        [legend]="{show: true,position: 'bottom',horizontalAlign: 'center'}"
+                        [dataLabels]="{enabled: true, style: {fontSize: '12px'}}">
+                    </apx-chart>
+                </div>
+            </div>
+        </div>
+      
+    </div>
+ <div class="col-xxl-4 col-lg-6">
+          <div class="card card-height-100 bg-white">
+            <div class="card-header align-items-center d-flex bg-white">
+                <h4 class="card-title mb-0 flex-grow-1">KILOMÉTRAGES DES MISSIONS PAR DIRECTION</h4>
+            </div>
+            <div class="card-body">
+                <div id="contract_chart" class="apex-charts" dir="ltr">
+                    <apx-chart 
+                        [chart]="{type: 'pie', height: '280'}" 
+                        [colors]="directionC"
+                        [labels]="pie?.direction" 
+                        [series]="kiloMissionData" 
+                        [legend]="{show: true,position: 'bottom',horizontalAlign: 'center'}"
+                        [dataLabels]="{enabled: true, style: {fontSize: '12px'}}">
+                    </apx-chart>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-12"> <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">TABLEAU RECAPITULATIF DES MISSIONS PAR DIRECTION</div></div>
+    <div class="col-xxl-12 col-lg-12">
+        <div class="card mb-4 p-3 bg-white">
+            <div class="card-body">
+                 <div class="m-0">
+                    <dx-data-grid
+                        [width]="'100%'"
+                        id="gridContainer"
+                        [showBorders]="true"
+                        [dataSource]="tableaux"
+                        [allowColumnReordering]="true"
+                        [columnAutoWidth]="true"
+                        [rowAlternationEnabled]="true">
+
+                        <!-- Autres configurations de DataGrid -->
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
+                        <dxo-paging [pageSize]="25"></dxo-paging>
+                        <dxo-pager
+                            [visible]="true"
+                            [displayMode]="'full'"
+                            [showPageSizeSelector]="true"
+                            [showInfo]="true"
+                            [showNavigationButtons]="true"
+                            [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+                        
+                        <!-- Colonne Libellé fixée -->
+                        <dxi-column 
+                            dataField="direction" 
+                            caption="Libellé" 
+                            [fixed]="true" 
+                            [fixedPosition]="'left'"
+                            cellTemplate="direction_template">
+                        </dxi-column>
+                        
+                        <!-- Nombre de missions -->
+                        <dxi-column 
+                            dataField="planifie.nb" 
+                            caption="Nombre de missions" 
+                            [allowGrouping]="true" 
+                            dataType="number" 
+                            alignment="center" 
+                            [allowHeaderFiltering]="false" 
+                            cssClass="bg-missions">
+                            <dxo-format type="decimal"></dxo-format>
+                        </dxi-column>
+                        
+                        <!-- Note de frais -->
+                        <dxi-column 
+                            dataField="planifie.note" 
+                            caption="Note de frais" 
+                            [allowGrouping]="true" 
+                            dataType="number" 
+                            alignment="center" 
+                            [allowHeaderFiltering]="false" 
+                            cssClass="bg-notes">
+                            <dxo-format type="decimal"></dxo-format>
+                        </dxi-column>
+                        
+                        <!-- Carburants -->
+                        <dxi-column caption="Carburants" alignment="center" cssClass="bg-carburants">
+                            <dxi-column 
+                                dataField="carb.qte" 
+                                caption="Quantité (L)" 
+                                [allowGrouping]="true" 
+                                dataType="number" 
+                                alignment="center" 
+                                [allowHeaderFiltering]="false" 
+                                cssClass="bg-carburants">
+                                <dxo-format type="decimal"></dxo-format>
+                            </dxi-column>
+                            <dxi-column 
+                                dataField="carb.mtn" 
+                                caption="Montant (XOF)" 
+                                [allowGrouping]="true" 
+                                dataType="number" 
+                                alignment="center" 
+                                [allowHeaderFiltering]="false" 
+                                cssClass="bg-carburants">
+                                <dxo-format type="decimal"></dxo-format>
+                            </dxi-column>
+                        </dxi-column>
+                        
+                        <!-- Nombre de jours -->
+                        <dxi-column 
+                            dataField="planifie.jour" 
+                            caption="Nombre de jours" 
+                            [allowGrouping]="true" 
+                            dataType="number" 
+                            alignment="center" 
+                            [allowHeaderFiltering]="false" 
+                            cssClass="bg-jours">
+                            <dxo-format type="decimal"></dxo-format>
+                        </dxi-column>
+                        
+                        <!-- Templates -->
+                        <div *dxTemplate="let cell of 'direction_template'">
+                            {{ cell.data?.direction?.toUpperCase() }}
+                        </div>
+                        
+                        <!-- Configuration pour les totaux -->
+                        <dxo-summary>
+                            <dxi-total-item 
+                                column="planifie.nb" 
+                                summaryType="sum" 
+                                [showInColumn]="'planifie.nb'">
+                            </dxi-total-item>
+                            <dxi-total-item 
+                                column="planifie.note" 
+                                summaryType="sum" 
+                                [showInColumn]="'planifie.note'">
+                            </dxi-total-item>
+                            <dxi-total-item 
+                                column="carb.qte" 
+                                summaryType="sum" 
+                                [showInColumn]="'carb.qte'">
+                            </dxi-total-item>
+                            <dxi-total-item 
+                                column="carb.mtn" 
+                                summaryType="sum" 
+                                [showInColumn]="'carb.mtn'">
+                            </dxi-total-item>
+                            <dxi-total-item 
+                                column="planifie.jour" 
+                                summaryType="sum" 
+                                [showInColumn]="'planifie.jour'">
+                            </dxi-total-item>
+                        </dxo-summary>
+                        
+                    </dx-data-grid>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+        <div class="row g-3 p-3">
+            <div class="col-md-6">
+                <label for="type" class="form-label mb-1">Direction </label>
+                 <ng-select id="direction" formControlName="label"  >
+                    @for (item of directionList; track $index) {
+                        <ng-option [value]="item?.key">{{ item?.value }}</ng-option>
+                    }
+                </ng-select>
+               
+            </div>
+             <div class="col-md-6">
+                <label for="annee" class="form-label mb-1">Année exercice </label>
+                <ng-select id="annee" formControlName="autre"  >
+                    @for (item of anneeList; track $index) {
+                        <ng-option [value]="item?.key">{{ item?.value }}</ng-option>
+                    }
+                </ng-select>
+               
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 m-3">
+            <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="button" (click)="onFilter()" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>

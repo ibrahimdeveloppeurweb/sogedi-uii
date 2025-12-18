@@ -1,0 +1,215 @@
+@if(!isChild) {
+    <!-- Start Breadcrumbs -->
+    <app-breadcrumbs title="Maintenance du parc auto" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+    <!-- End Breadcrumbs -->
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des demandes d'interventions</h5>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                        </button>
+                        <div ngbDropdown>
+                            <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                                <i class="ri-tools-line align-bottom"></i> Outils <i class="bi bi-chevron-down align-bottom"></i>
+                            </button>
+                            <div ngbDropdownMenu aria-labelledby="btnAction">
+                                <button ngbDropdownItem type="button" *ngxPermissionsOnly="'REPARATION:PRINTER:LIST'" (click)="onPrinter()">
+                                    <i class="bi bi-file-earmark-text"></i> Imprimer
+                                </button>
+                                <button ngbDropdownItem type="button" *ngxPermissionsOnly="'REPARATION:EXPORT:LIST'" (click)="onExport()">
+                                    <i class="bi bi-file-earmark-text"></i> Exporter
+                                </button>
+                            </div>
+                        </div>
+                        <button *ngxPermissionsOnly="'REPARATION:NEW'" type="button" class="btn btn-primary" id="btnAction" (click)="add()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top p-3">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @if (reparations && reparations.length > 0) {
+            <div class="card bg-white shadow">
+                <div class="card-body p-0">
+                    <div [ngStyle]="{'padding':'10px'}">
+                        <dx-data-grid
+                            keyExpr="uuid"
+                            [width]="'100%'"
+                            id="gridContainer"
+                            [showBorders]="true"
+                            [dataSource]="reparations"
+                            [allowColumnReordering]="true"
+                            [columnAutoWidth]="true"
+                            [rowAlternationEnabled]="true">
+                            <!-- Autres configurations de DataGrid -->
+                            <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                            <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                            <dxo-filter-row [visible]="true"></dxo-filter-row>
+                            <dxo-search-panel [visible]="true"></dxo-search-panel>
+                            <dxo-group-panel [visible]="true"></dxo-group-panel>
+                            <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                            <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                            <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                            <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                            <dxo-paging [pageSize]="25"> </dxo-paging>
+                            <dxo-pager
+                                [visible]="true"
+                                [displayMode]="'full'"
+                                [showPageSizeSelector]="true"
+                                [showInfo]="true"
+                                [showNavigationButtons]="true"
+                                [allowedPageSizes]="[10, 25, 50, 100]">
+                            </dxo-pager>
+                            <!-- Equivalence Thead -->
+                            <dxi-column dataField="vehicule" caption="Vehicule" cellTemplate="vehicule_template"></dxi-column>
+                            <dxi-column dataField="date" caption="Date de la demande" cellTemplate="date_template"></dxi-column>
+                            <dxi-column dataField="demande" caption="Type" cellTemplate="demande_template"></dxi-column>
+                            <dxi-column dataField="categorie" caption="Catégorie" cellTemplate="categorie_template"></dxi-column>
+                            <dxi-column dataField="demandeur" caption="Demandeur" cellTemplate="demandeur_template"></dxi-column>
+                            <dxi-column dataField="montant" caption="Montant" cellTemplate="montant_template"></dxi-column>
+                            <dxi-column dataField="etat" caption="Etat" cellTemplate="etat_template"></dxi-column>
+                            <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template" style="min-width: 350px"></dxi-column>
+                            <!-- Equivalence Tbody -->
+                            <div *dxTemplate="let cell of 'vehicule_template'">
+                              <div>{{ cell.data?.vehicule?.immatriculation }}/{{cell.data?.vehicule?.detail}}</div>
+                            </div>
+                            <div *dxTemplate="let cell of 'date_template'">
+                              <div>{{ cell.data?.date | date: "d MMMM y " }}</div>
+                            </div>
+                            <div *dxTemplate="let cell of 'demande_template'">
+                              <div>{{ cell.data?.demande}}</div>
+                            </div>
+                            <div *dxTemplate="let cell of 'categorie_template'">
+                              <div>
+                                {{cell.data?.categorie?.libelle}}
+                              </div>
+                            </div>
+                            <div *dxTemplate="let cell of 'demandeur_template'">
+                                <div>
+                                  {{cell.data?.demandeur?.nom}}
+                                </div>
+                            </div>
+                            <div *dxTemplate="let cell of 'montant_template'">
+                                <div>
+                                  {{cell.data?.devis==null ? 0: ((cell.data?.devis?.montant + cell.data?.devis?.totalRessource + cell.data?.devis?.totalTva ) | number)}} XOF
+                                </div>
+                            </div>
+                            <div *dxTemplate="let cell of 'etat_template'">
+                              <div>
+                                <span class="badge" [ngClass]="{
+                                  'bg-danger' : cell.data?.etat === 'REJETE',
+                                    'bg-success' : cell.data?.etat === 'TERMINE'||cell.data?.etat === 'VALIDE',
+                                    'bg-info' : cell.data?.etat === 'DIAGNOSTIQUE EN ATTENTE' || cell.data?.etat === 'EN COURS DE TRAITEMENT',
+                                    'bg-warning' : cell.data?.etat === 'VALIDATION EN ATTENTE'
+                                }">{{cell.data?.etat}}</span>
+                              </div>
+                            </div>
+                            <div *dxTemplate="let cell of 'actions_template'">
+                                <div class="d-flex align-items-center gap-1">
+                                    <button type="button" *ngxPermissionsOnly="'REPARATION:SHOW'" title="Détails" ngbTooltip="Détails" (click)="showReparation(cell.data)" class="btn btn-icon btn-subtle-info">
+                                        <i class="ri-eye-line"></i>
+                                    </button>
+                                    @if (cell.data?.etat === 'DIAGNOSTIQUE EN ATTENTE') {
+                                        <button type="button" *ngxPermissionsOnly="'REPARATION:EDIT'" title="Modifier" ngbTooltip="Modifier" (click)="editReparation(cell.data)" class="btn btn-icon btn-subtle-primary">
+                                            <i class="ri-edit-line"></i>
+                                        </button>
+                                    }
+                                    @if (cell.data.isDelete === true) {
+                                        <button type="button" *ngxPermissionsOnly="'REPARATION:DELETE'" title="Supprimer" ngbTooltip="Supprimer" (click)="onDelete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                            <i class="ri-delete-bin-6-line"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </dx-data-grid>
+                    </div>
+                </div>
+            </div>
+          } @else {
+            <app-no-data></app-no-data>
+          }
+    </div>
+</div>
+
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <label for="type" class="form-label mb-1">Type </label>
+                <!--  -->
+                <select
+                    id="type"
+                    class="form-select"
+                    disabled>
+                    <option value="INTERVENTION">INTERVENTION</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="name" class="form-label mb-1">Immatriculation véhicule</label>
+                <input type="text" id="name" formControlName="name" class="form-control bg-transparent" placeholder="N° de vidange">
+            </div>
+            <div class="col-md-2">
+                <label for="categorie" class="form-label mb-1">Type d'intervention</label>
+                <ng-select
+                  placeholder="Type d'intervention"
+                  formControlName="categorie"
+                >
+                  <ng-option *ngFor="let item of typeIntervention">
+                    {{ item.key }}
+                  </ng-option>
+                </ng-select>
+            </div>
+            <div class="col-md-2">
+                <label for="ordre" class="form-label mb-1">Ordre</label>
+                <select
+                  id="ordre"
+                  class="form-select"
+                  formControlName="ordre"
+                >
+                <option value="ASC">Croissant</option>
+                <option value="DESC">Décroissant</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="dateD" class="form-label mb-1">Date de début </label>
+                <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+            </div>
+            <div class="col-md-2">
+                <label for="dateF" class="form-label mb-1">Date de fin </label>
+                <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+            </div>
+            <div class="col-md-2">
+                <label for="create" class="form-label mb-1">Crée par </label>
+                <input type="text" id="create" formControlName="create" class="form-control bg-transparent" placeholder="Ex: exemple@mail.net">
+            </div>
+            <div class="col-md-2">
+                <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="button" (click)="onFilter()" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>

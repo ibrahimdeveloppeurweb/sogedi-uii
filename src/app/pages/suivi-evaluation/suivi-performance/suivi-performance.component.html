@@ -1,0 +1,120 @@
+<ng-container>
+    <app-page-title
+        [titleIcon]="'pe-7s-timer'"
+        [titleHeading]="'Suivi de performance'"
+        [titleDescription]="'Statistique général'"
+    ></app-page-title>
+</ng-container>
+
+<app-search
+  [type]="true"
+  [inputs]="inputs"
+  [typeRow]="typeRow"
+  (typeEvent)="onChangeLoad(false, $event)"
+  (filterEvent)="onFilter($event)">
+</app-search>
+
+<span class="bold badge badge-primary mb-3 f-14 width">Informations sur les 25 derniers projets</span>
+<div class="mb-3 d-flex justify-content-end align-items-center">
+    <div class="btn-group" dropdown>
+        <button class="btn btn-warning dropdown-toggle caret mr-2" dropdownToggle type="button">
+            <i class="fas fa-tools"></i> Outils
+        </button>
+        <div *dropdownMenu class="dropdown-menu dropdown-menu-right dropdown-menu rounded border-0 overflow-hidden p-0">
+            <ul class="nav nav-pills flex-column p-3">
+                <li class="nav-item" (click)="onPrint('PROJET')">
+                    <a class="nav-link cursor-pointer">
+                        <i class="mr-1 fas fa-paperclip"></i><span>Imprimer</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+<div class="card p-3">
+    <div class="m-0">
+        <dx-data-grid
+            id="gridContainer"
+            [dataSource]="listeProjets"
+            [remoteOperations]="false"
+            [allowColumnReordering]="true"
+            [rowAlternationEnabled]="true"
+            [showBorders]="true"
+            [showColumnLines]="true"
+            [showRowLines]="true"
+            [allowColumnResizing]="true"
+            [columnAutoWidth]="true"
+        >
+            <dxo-paging [pageSize]="25"></dxo-paging>
+            <dxo-pager
+                [visible]="true"
+                [showInfo]="true"
+                [displayMode]="'full'"
+                [allowedPageSizes]="false"
+                [showPageSizeSelector]="true"
+                [showNavigationButtons]="true"
+            >
+            </dxo-pager>
+            <dxo-scrolling columnRenderingMode="virtual"></dxo-scrolling>
+            <dxo-search-panel [visible]="true" [highlightCaseSensitive]="true" placeholder="Rechercher..."></dxo-search-panel>
+            <dxo-group-panel [visible]="true" [emptyPanelText]="'Faites glisser un en-tête de colonne ici pour regrouper par cette colonne'"></dxo-group-panel>
+            <dxo-grouping [autoExpandAll]="false"></dxo-grouping>
+            <dxo-column-chooser [enabled]="true" mode="select" [emptyPanelText]="'Faites glisser une colonne ici pour la masquer'" [title]="'Sélecteur de colonnes'"></dxo-column-chooser>
+            <dxo-header-filter [visible]="true"></dxo-header-filter>
+        
+            <dxi-column dataField="intitule" [fixed]="true" [width]="500" caption="Intitulé" [allowGrouping]="true"  cellTemplate="intitule_template"></dxi-column>
+            <dxi-column dataField="financement" caption="Type de financement" [allowGrouping]="true"  cellTemplate="financement_template"></dxi-column>
+            <div *dxTemplate="let cell of 'intitule_template'">
+                <span container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="cell.text">{{ cell.text }}</span>
+            </div>
+            <div *dxTemplate="let cell of 'financement_template'">{{ cell.text }}</div>
+            <dxi-column dataField="coutProjet" caption="Coût du projet (XOF)" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false">
+                <dxo-format type="decimal"></dxo-format>
+            </dxi-column>
+            <dxi-column dataField="coutTravaux" caption="Coût des travaux (XOF)" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false">
+                <dxo-format type="decimal"></dxo-format>
+            </dxi-column>
+            <dxi-column dataField="coutControle" caption="Coût du contrôle (XOF)" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false">
+                <dxo-format type="decimal"></dxo-format>
+            </dxi-column>
+            <dxi-column caption="Longueur (km)" alignment="center">
+                <dxi-column dataField="ouvrageP" caption="Ouvrage / Axe principal" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="voirie" caption="Voirie" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+            </dxi-column>
+            <dxi-column dataField="dateD" caption="Date début" dataType="date" [allowGrouping]="true" alignment="center"></dxi-column>
+            <dxi-column dataField="finPrevue" caption="Fin prévue" dataType="date" [allowGrouping]="true" alignment="center"></dxi-column>
+            <dxi-column dataField="entreprises" caption="Entreprise" [allowGrouping]="true" cellTemplate="entreprises_template"></dxi-column>
+            <div *dxTemplate="let cell of 'entreprises_template'">{{ cell.text }}</div>
+            <dxi-column dataField="controles" caption="Mission de contrôle" [allowGrouping]="true" cellTemplate="controles_template"></dxi-column>
+            <div *dxTemplate="let cell of 'controles_template'">{{ cell.text }}</div>
+            <dxi-column dataField="bailleurs" caption="Banque / Bailleur" [allowGrouping]="true" cellTemplate="bailleurs_template"></dxi-column>
+            <div *dxTemplate="let cell of 'bailleurs_template'">{{ cell.text }}</div>
+            <dxi-column caption="Dernier décaissement" alignment="center">
+                <dxi-column dataField="dernierTD" caption="Taux (%)" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="dateDTD" caption="Date" dataType="date" [allowGrouping]="true" alignment="center"></dxi-column>
+            </dxi-column>
+            <dxi-column caption="Dernière facturation" alignment="center">
+                <dxi-column dataField="dernierTF" caption="Taux (%)" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false">
+                    <dxo-format type="decimal"></dxo-format>
+                </dxi-column>
+                <dxi-column dataField="dateDTF" caption="Date" dataType="date" [allowGrouping]="true" alignment="center"></dxi-column>
+            </dxi-column>
+            <dxi-column dataField="tauxAPG" caption="Taux d'avancement physique global" [allowGrouping]="true" dataType="number" alignment="center" [allowHeaderFiltering]="false">
+                <dxo-format type="decimal"></dxo-format>
+            </dxi-column>
+            <dxi-column dataField="responsables" caption="Chef de projet" [allowGrouping]="true" cellTemplate="responsables_template"></dxi-column>
+            <div *dxTemplate="let cell of 'responsables_template'">{{ cell.text }}</div>
+            <dxo-summary>
+                <dxi-total-item column="coutProjet" summaryType="sum" cssClass="footer"></dxi-total-item>
+                <dxi-total-item column="coutTravaux" summaryType="sum" cssClass="footer"></dxi-total-item>
+                <dxi-total-item column="coutControle" summaryType="sum" cssClass="footer"></dxi-total-item>
+            </dxo-summary>
+        </dx-data-grid>
+    </div>
+</div>

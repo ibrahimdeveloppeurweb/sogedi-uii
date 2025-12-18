@@ -1,0 +1,717 @@
+<app-breadcrumbs [title]="'Finance'" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card bg-white shadow">
+            <div class="card-body py-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des paiements de facture</h5>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                        </button>
+                        <!--<button type="button" title="Change view" class="btn btn-icon btn-light" (click)="isTableView = !isTableView">
+                            <i class="ri-{{!isTableView ? 'table-line' : 'grid-fill'}}"></i>
+                        </button>-->
+                        <div ngbDropdown>
+                            <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                                <i class="ri-tools-line align-bottom"></i> Outils <i class="bi bi-chevron-down align-bottom"></i>
+                            </button>
+                            <div ngbDropdownMenu aria-labelledby="btnAction">
+                                <button ngbDropdownItem type="button"  (click)="onPrinter()">
+                                    <i class="bi bi-file-earmark-text"></i> Imprimer
+                                </button>
+                                <button ngbDropdownItem type="button" (click)="onExport()">
+                                    <i class="bi bi-file-earmark-text"></i> Exporter
+                                </button>
+                            </div>
+                        </div>
+                        <!--<button  type="button" class="btn btn-primary" id="btnAction" (click)="add()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>-->
+                    </div>
+                </div>
+                <div [collapse]="!filterCollapsed" class="p-0">
+                    <app-search
+                        [type]="true"
+                        [inputs]="inputs"
+                        [typeRow]="typeRow"
+                        (typeEvent)="onChangeLoad(false, $event)"
+                        (filterEvent)="onFilter($event)">
+                    </app-search>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="type === 'FACTURE_FOURNISSEUR' || type === 'FACTURE_MOD'">
+            <div class="row">
+                <div class="col-xl-3">
+                  <div class="card p-3 mb-3" style="background-color: #FDFDFF;">
+                    <div class="d-flex align-items-center ">
+                      <div class="d-flex rounded justify-content-center align-items-center p-3 bg-neutral-primary">
+                        <div 
+                            class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                            style="
+                            width: 56px;
+                            height: 56px;
+                            background: linear-gradient(135deg, #ECEEF7 0%, #ECEEF7 100%);
+                            box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                            ">
+                            <h4 class="m-0"><i class="ri-file-text-fill" style="color: #3C44B2;"></i></h4>
+                        </div>
+                      </div>
+                      <div class="ml-2">
+                        <div class="bold m-0 p-0">Total Factures</div>
+                        <h4 class="bold text-primary my-1 mb-0">{{ widget?.facture?.all?.nombre | number}}</h4>
+                        <div class="bold m-0 p-0">{{ widget?.facture?.all?.montant | number}} <small class="text-muted">XOF</small></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-3">
+                  <div class="card p-3 mb-3" style="background-color: #FDFDFF;">
+                    <div class="d-flex align-items-center mr-2">
+                      <div class="d-flex rounded justify-content-center align-items-center p-3 bg-neutral-success">
+                        <div 
+                            class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                            style="
+                            width: 56px;
+                            height: 56px;
+                            background: linear-gradient(135deg, #E5F9EC 0%, #E5F9EC 100%);
+                            box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                            ">
+                            <h4 class="m-0"><i class="ri-file-text-fill" style="color: #1BC943;"></i></h4>
+                        </div>
+                      </div>
+                      <div class="ml-2">
+                        <div class="bold m-0 p-0">Factures Payées</div>
+                        <h4 class="bold text-success my-1 mb-0">{{ widget?.facture?.paye?.nombre | number}}</h4>
+                        <div class="bold m-0 p-0">{{ widget?.facture?.paye?.montant | number}} <small class="text-muted">XOF</small></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-3">
+                  <div class="card p-3 mb-3" style="background-color: #FDFDFF;">
+                    <div class="d-flex align-items-center mr-2">
+                      <div class="d-flex rounded justify-content-center align-items-center p-3 bg-neutral-info">
+                        <div 
+                            class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                            style="
+                            width: 56px;
+                            height: 56px;
+                            background: linear-gradient(135deg, #EAF6FF 0%, #EAF6FF 100%);
+                            box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                            ">
+                            <h4 class="m-0"><i class="ri-file-text-fill" style="color: #4191FF;"></i></h4>
+                        </div>
+                      </div>
+                      <div class="ml-2">
+                        <div class="bold m-0 p-0">Factures en cours</div>
+                        <h4 class="bold text-info my-1 mb-0">{{ widget?.facture?.encours?.nombre | number}}</h4>
+                        <div class="bold m-0 p-0">{{ widget?.facture?.encours?.montant | number}} <small class="text-muted">XOF</small></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-3">
+                  <div class="card p-3 mb-3" style="background-color: #FDFDFF;">
+                    <div class="d-flex align-items-center mr-2">
+                      <div class="d-flex rounded justify-content-center align-items-center p-3 bg-neutral-warning">
+                        <div 
+                            class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                            style="
+                            width: 56px;
+                            height: 56px;
+                            background: linear-gradient(135deg, #FFFBF2 0%, #FFFBF2 100%);
+                            box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                            ">
+                            <h4 class="m-0 text-warning"><i class="ri-file-text-fill" style="color: #F4772F;"></i></h4>
+                        </div>
+                      </div>
+                      <div class="ml-2">
+                        <div class="bold m-0 p-0">Restes à Payer</div>
+                        <h4 class="bold text-warning my-1 mb-0">{{ widget?.facture?.reste?.nombre | number}}</h4>
+                        <div class="bold m-0 p-0">{{ widget?.facture?.reste?.montant | number}} <small class="text-muted">XOF</small></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+            </div> 
+
+            <div class="section-subtitle text-white mb-2">{{ type === 'FACTURE_FOURNISSEUR' ? 'LISTE DES PAIEMENTS FOURNISSEURS' : 'LISTE DES PAIEMENTS MOD' }}</div>
+            <div class="card mb-3 p-3">
+                <div class="p-3">
+                    <ng-container *ngIf="type === 'FACTURE_FOURNISSEUR' || type === 'FACTURE_MOD'">
+                        @if (paiements && paiements?.length > 0) {
+                            <div class="card bg-white shadow">
+                                <div class="card-body p-0">
+                                    <div [ngStyle]="{ padding: '10px' }">
+                                        <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="paiements"
+                                            [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                                            <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                            <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                            <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                            <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                            <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                            <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                            <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                            <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                            <dxo-paging [pageSize]="25"> </dxo-paging>
+                                            <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                                [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                                            </dxo-pager>
+                            
+                                            <dxi-column dataField="reference" caption="Référence" cellTemplate="reference_template"></dxi-column>
+                                            <dxi-column dataField="numfacture" caption="Numéro facture" cellTemplate="numfacture_template"></dxi-column>
+                                            <dxi-column dataField="description" caption="Description" cellTemplate="description_template"></dxi-column>
+                                            <dxi-column dataField="date" caption="Date de paiement" cellTemplate="date_template"></dxi-column>
+                                            <dxi-column dataField="type" [caption]="type === 'FACTURE_FOURNISSEUR' ? 'Tiers/Agent' : 'Bailleur'" cellTemplate="type_template"></dxi-column>
+                                            <dxi-column dataField="paiement" caption="Type de paiement" cellTemplate="paiement_template"></dxi-column>
+                                            <dxi-column dataField="numpaiement" caption="Numéro paiement" cellTemplate="numpaiement_template"></dxi-column>
+                                            <dxi-column dataField="tresorie" caption="Trésorerie" cellTemplate="tresorie_template"></dxi-column>
+                                            <dxi-column dataField="status" caption="Statut" cellTemplate="status_template"></dxi-column>
+                                            <dxi-column dataField="montant" caption="Montant payé" cellTemplate="montant_template"></dxi-column>
+                                            <dxi-column dataField="enregistre" caption="Enregistré par" cellTemplate="enregistre_template"></dxi-column>
+                                            <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                            
+                                            <div *dxTemplate="let cell of 'reference_template'">
+                                                {{ cell.data?.reference }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'numfacture_template'">
+                                                {{ cell.data?.numfacture }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'description_template'">
+                                                {{ cell.data?.description }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'date_template'">
+                                                {{ cell.data?.date | date : "dd MMMM y 'à' H:mm:ss" : "" : "fr-FR" }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'type_template'">
+                                                {{ cell.data?.type }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'paiement_template'">
+                                                {{ cell.data?.paiement }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'numpaiement_template'">
+                                                {{ cell.data?.numpaiement }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'tresorie_template'">
+                                                {{ cell.data?.tresorie }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'status_template'">
+                                                <span [ngClass]="{
+                                                    'badge': true,
+                                                    'bg-primary': cell.data?.status === 'PAYE',
+                                                    'bg-warning': cell.data?.status === 'EN ATTENTE',
+                                                    'bg-danger': cell.data?.status === 'REJETE',
+                                                    'bg-secondary': cell.data?.status !== 'PAYE' && cell.data?.status !== 'EN ATTENTE' && cell.data?.status !== 'REJETE'
+                                                }">
+                                                    {{
+                                                        cell.data?.status === 'PAYE' ? 'Payé' :
+                                                        cell.data?.status === 'EN ATTENTE' ? 'En attente' :
+                                                        cell.data?.status === 'REJETE' ? 'Rejeté' :
+                                                        cell.data?.status
+                                                    }}
+                                                </span>
+                                            </div>
+                                            <div *dxTemplate="let cell of 'montant_template'">
+                                                {{ cell.data?.montant | number:'1.0-2' }} <span class="text-muted">XOF</span>
+                                            </div>
+                                            <div *dxTemplate="let cell of 'enregistre_template'">
+                                                {{ cell.data?.enregistre }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'actions_template'">
+                                                <div class="d-flex align-items-center gap-1">
+                                                    <button type="button" *ngxPermissionsOnly="'PAIEMENT:SHOW'" title="Détails" ngbTooltip="Détails"
+                                                        (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                                                        <i class="ri-eye-line"></i>
+                                                    </button>
+                                                    <button type="button" *ngxPermissionsOnly="'PAIEMENT:PRINTER:SHOW'" title="Imprimer"
+                                                        ngbTooltip="Imprimer" (click)="print(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                                        <i class="ri-printer-line"></i>
+                                                    </button>
+                                                    
+                                                    <!--<button type="button" *ngxPermissionsOnly="'PAIEMENT:DELETE'" title="Supprimer"
+                                                        ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                                        <i class="ri-delete-bin-6-line"></i>
+                                                    </button>-->
+                                                </div>
+                                            </div>
+                                        </dx-data-grid>
+                                    </div>
+                                </div>
+                            </div>
+                        } @else {
+                            <app-no-data *ngIf="paiements && paiements.length === 0" [title]="'Aucune demande de cotation trouvée'"></app-no-data>
+                        }
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="type === 'PAIEMENT_FOURNISSEUR' || type === 'PAIEMENT_MOD'">
+            <div class="row">
+                <div class="col-xl-3">
+                  <div class="card p-3 mb-3">
+                    <div class="d-flex align-items-center mr-2">
+                      <div class="d-flex rounded justify-content-center align-items-center p-3 bg-neutral-primary">
+                        <div 
+                            class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                            style="
+                                width: 56px;
+                                height: 56px;
+                                background: linear-gradient(135deg, #ECEEF7 0%, #ECEEF7 100%);
+                                box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                            ">
+                            <h4 class="m-0 text-primary"><i class="ri-coin-fill" style="font-size: 2rem; color: #3C44B2;"></i></h4>
+                        </div>
+                      </div>
+                      <div class="ml-2">
+                        <div class="bold m-0 p-0">Total Paiements</div>
+                        <h4 class="bold text-primary my-1 mb-0">{{  widget?.paiement?.all?.nombre | number}}</h4>
+                        <div class="bold m-0 p-0">{{  widget?.paiement?.all?.montant | number}} <small class="text-muted">XOF</small></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-3">
+                  <div class="card p-3 mb-3">
+                    <div class="d-flex align-items-center mr-2">
+                      <div class="d-flex rounded justify-content-center align-items-center p-3 bg-neutral-success">
+                        <div 
+                            class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                            style="
+                                width: 56px;
+                                height: 56px;
+                                background: linear-gradient(135deg, #ECEEF7 0%, #ECEEF7 100%);
+                                box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                            ">
+                            <h4 class="m-0 text-primary"><i class="ri-coin-fill" style="font-size: 2rem; color: #1BC943;"></i></h4>
+                        </div>
+                      </div>
+                      <div class="ml-2">
+                        <div class="bold m-0 p-0">Factures Soldées</div>
+                        <h4 class="bold text-success my-1 mb-0">{{  widget?.facture?.solde?.nombre | number}}</h4>
+                        <div class="bold m-0 p-0">{{  widget?.facture?.solde?.montant | number}} <small class="text-muted">XOF</small></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-3">
+                  <div class="card p-3 mb-3">
+                    <div class="d-flex align-items-center mr-2">
+                      <div class="d-flex rounded justify-content-center align-items-center p-3 bg-neutral-first">
+                        <div 
+                            class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                            style="
+                                width: 56px;
+                                height: 56px;
+                                background: linear-gradient(135deg, #ECEEF7 0%, #ECEEF7 100%);
+                                box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                            ">
+                            <h4 class="m-0 text-primary"><i class="ri-coin-fill" style="font-size: 2rem; color: #4191FF;"></i></h4>
+                        </div>
+                      </div>
+                      <div class="ml-2">
+                        <div class="bold m-0 p-0">Paiement En Cours</div>
+                        <h4 class="bold text-first my-1 mb-0">{{  widget?.paiement?.encours?.nombre | number}}</h4>
+                        <div class="bold m-0 p-0">{{  widget?.paiement?.encours?.montant | number}} <small class="text-muted">XOF</small></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-3">
+                  <div class="card p-3 mb-3">
+                    <div class="d-flex align-items-center mr-2">
+                      <div class="d-flex rounded justify-content-center align-items-center p-3 bg-neutral-warning">
+                        <div 
+                            class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                            style="
+                                width: 56px;
+                                height: 56px;
+                                background: linear-gradient(135deg, #ECEEF7 0%, #ECEEF7 100%);
+                                box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                            ">
+                            <h4 class="m-0 text-primary"><i class="ri-coin-fill" style="font-size: 2rem; color: #F4772F;"></i></h4>
+                        </div>
+                      </div>
+                      <div class="ml-2">
+                        <div class="bold m-0 p-0">Paiement En Attente</div>
+                        <h4 class="bold text-warning my-1 mb-0">{{  widget?.paiement?.attante?.nombre | number}}</h4>
+                        <div class="bold m-0 p-0">{{  widget?.paiement?.attante?.montant | number}} <small class="text-muted">XOF</small></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+            </div>
+
+            <div class="section-subtitle text-white mb-2">{{ type === 'PAIEMENT_FOURNISSEUR' ? 'LISTE DES PAIEMENTS FOURNISSUERS' : 'LISTE DES PAIEMENTS MOD' }}</div>
+            <div class="card mb-3 p-3">
+                <div class="p-3">
+                    <div class="table-responsive m-0">
+                        @if (paiements && paiements?.length > 0) {
+                            <div class="card bg-white shadow">
+                                <div class="card-body p-0">
+                                    <div [ngStyle]="{ padding: '10px' }">
+                                        <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="paiements"
+                                            [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                                            <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                            <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                            <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                            <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                            <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                            <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                            <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                            <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                            <dxo-paging [pageSize]="25"> </dxo-paging>
+                                            <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                                [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                                            </dxo-pager>
+                            
+                                            <dxi-column dataField="reference" caption="Référence" cellTemplate="reference_template"></dxi-column>
+                                            <dxi-column dataField="numfacture" caption="Numéro facture" cellTemplate="numfacture_template"></dxi-column>
+                                            <dxi-column dataField="description" caption="Description" cellTemplate="description_template"></dxi-column>
+                                            <dxi-column dataField="date" caption="Date de paiement" cellTemplate="date_template"></dxi-column>
+                                            <dxi-column dataField="type" [caption]="type === 'PAIEMENT_FOURNISSEUR' ? 'Tiers/Agent' : 'Bailleur'" cellTemplate="type_template"></dxi-column>
+                                            <dxi-column dataField="paiement" caption="Type de paiement" cellTemplate="paiement_template"></dxi-column>
+                                            <dxi-column dataField="numpaiement" caption="Numéro paiement" cellTemplate="numpaiement_template"></dxi-column>
+                                            <dxi-column dataField="tresorie" caption="Trésorerie" cellTemplate="tresorie_template"></dxi-column>
+                                            <dxi-column dataField="status" caption="Statut" cellTemplate="status_template"></dxi-column>
+                                            <dxi-column dataField="montant" caption="Montant payé" cellTemplate="montant_template"></dxi-column>
+                                            <dxi-column dataField="enregistre" caption="Enregistré par" cellTemplate="enregistre_template"></dxi-column>
+                                            <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                            
+                                            <div *dxTemplate="let cell of 'reference_template'">
+                                                {{ cell.data?.reference }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'numfacture_template'">
+                                                {{ cell.data?.numfacture }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'description_template'">
+                                                {{ cell.data?.description }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'date_template'">
+                                                {{ cell.data?.date | date : "dd MMMM y 'à' H:mm:ss" : "" : "fr-FR" }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'type_template'">
+                                                {{ cell.data?.type }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'paiement_template'">
+                                                {{ cell.data?.paiement }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'numpaiement_template'">
+                                                {{ cell.data?.numpaiement }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'tresorie_template'">
+                                                {{ cell.data?.tresorie }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'status_template'">
+                                                <span [ngClass]="{
+                                                    'badge': true,
+                                                    'bg-primary': cell.data?.status === 'PAYE',
+                                                    'bg-warning': cell.data?.status === 'EN ATTENTE',
+                                                    'bg-danger': cell.data?.status === 'REJETE',
+                                                    'bg-secondary': cell.data?.status !== 'PAYE' && cell.data?.status !== 'EN ATTENTE' && cell.data?.status !== 'REJETE'
+                                                }">
+                                                    {{
+                                                        cell.data?.status === 'PAYE' ? 'Payé' :
+                                                        cell.data?.status === 'EN ATTENTE' ? 'En attente' :
+                                                        cell.data?.status === 'REJETE' ? 'Rejeté' :
+                                                        cell.data?.status
+                                                    }}
+                                                </span>
+                                            </div>
+                                            <div *dxTemplate="let cell of 'montant_template'">
+                                                {{ cell.data?.montant | number:'1.0-2' }} <span class="text-muted">XOF</span>
+                                            </div>
+                                            <div *dxTemplate="let cell of 'enregistre_template'">
+                                                {{ cell.data?.enregistre }}
+                                            </div>
+                                            <div *dxTemplate="let cell of 'actions_template'">
+                                                <div class="d-flex align-items-center gap-1">
+                                                    <button type="button" *ngxPermissionsOnly="'PAIEMENT:SHOW'" title="Détails" ngbTooltip="Détails"
+                                                        (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                                                        <i class="ri-eye-line"></i>
+                                                    </button>
+                                                    <button type="button" *ngxPermissionsOnly="'PAIEMENT:PRINTER:SHOW'" title="Imprimer"
+                                                        ngbTooltip="Imprimer" (click)="print(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                                        <i class="ri-printer-line"></i>
+                                                    </button>
+                                                    
+                                                    <!--<button type="button" *ngxPermissionsOnly="'PAIEMENT:DELETE'" title="Supprimer"
+                                                        ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                                        <i class="ri-delete-bin-6-line"></i>
+                                                    </button>-->
+                                                </div>
+                                            </div>
+                                        </dx-data-grid>
+                                    </div>
+                                </div>
+                            </div> 
+                        } @else {
+                            <app-no-data *ngIf="paiements && paiements.length === 0" [title]="'Aucune demande de cotation trouvée'"></app-no-data>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="type === 'PAIEMENT_INDEMNISATION'">
+            <div class="section-subtitle text-white mb-2">LISTE DES PAIEMENTS INDEMNISATIONS</div>
+            <div class="card mb-3 p-3">
+                @if (paiements && paiements?.length > 0) {
+                    <div class="card-body p-0">
+                        <div [ngStyle]="{ padding: '10px' }">
+                            <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="paiements"
+                                [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                                <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                <dxo-paging [pageSize]="25"> </dxo-paging>
+                                <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                    [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                                </dxo-pager>
+                
+                                <dxi-column dataField="reference" caption="Référence" cellTemplate="reference_template"></dxi-column>
+                                <dxi-column dataField="description" caption="Description" cellTemplate="description_template"></dxi-column>
+                                <dxi-column dataField="date" caption="Date de paiement" cellTemplate="date_template"></dxi-column>
+                                <dxi-column dataField="indemnise" caption="Indemnisé(e)" cellTemplate="indemnise_template"></dxi-column>
+                                <dxi-column dataField="projet" caption="Projet" cellTemplate="projet_template"></dxi-column>
+                                <dxi-column dataField="paiement" caption="Type de paiements" cellTemplate="paiement_template"></dxi-column>
+                                <dxi-column dataField="numpaiement" caption="Numéro de paiement" cellTemplate="numpaiement_template"></dxi-column>
+                                <dxi-column dataField="tresorerie" caption="Trésorerie" cellTemplate="tresorerie_template"></dxi-column>
+                                <dxi-column dataField="montant" caption="Montant payé" cellTemplate="montant_template"></dxi-column>
+                                <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                
+                                <div *dxTemplate="let cell of 'reference_template'">
+                                    {{ cell.data?.code }}
+                                </div>
+                                <div *dxTemplate="let cell of 'description_template'">
+                                    {{ cell.data?.libelle }}
+                                </div>
+                                <div *dxTemplate="let cell of 'date_template'">
+                                    {{ cell.data?.date | date : "dd MMMM y 'à' H:mm:ss" : "" : "fr-FR"  }}
+                                </div>
+                                <div *dxTemplate="let cell of 'indemnise_template'">
+                                    {{ cell.data?.indemnise }}
+                                </div>
+                                <div *dxTemplate="let cell of 'projet_template'">
+                                    {{ cell.data?.projet?.libelle }}
+                                </div>
+                                <div *dxTemplate="let cell of 'paiement_template'">
+                                    {{ cell.data?.typePaiement }}
+                                </div>
+                                <div *dxTemplate="let cell of 'numpaiement_template'">
+                                    {{ cell.data?.numero }}
+                                </div>
+                                <div *dxTemplate="let cell of 'tresorerie_template'">
+                                    {{ cell.data?.tresorie }}
+                                </div>
+                                <div *dxTemplate="let cell of 'montant_template'">
+                                    {{ cell.data?.montant | number }}
+                                </div>
+                                <div *dxTemplate="let cell of 'actions_template'">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <button type="button" *ngxPermissionsOnly="'PAIEMENT:SHOW'" title="Détails" ngbTooltip="Détails"
+                                            (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                                            <i class="ri-eye-line"></i>
+                                        </button>
+                                        <button type="button" *ngxPermissionsOnly="'PAIEMENT:PRINTER:SHOW'" title="Imprimer"
+                                            ngbTooltip="Imprimer" (click)="print(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                            <i class="ri-printer-line"></i>
+                                        </button>
+                                        
+                                        <!--<button type="button" *ngxPermissionsOnly="'PAIEMENT:DELETE'" title="Supprimer"
+                                            ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                            <i class="ri-delete-bin-6-line"></i>
+                                        </button>-->
+                                    </div>
+                                </div>
+                            </dx-data-grid>
+                        </div>
+                    </div>
+                } @else {
+                    <app-no-data *ngIf="paiements && paiements.length === 0" [title]="'Aucune demande de cotation trouvée'"></app-no-data>
+                }
+            </div>
+        </div>
+
+        <div *ngIf="type === 'PAIEMENT_MISSION'">
+            <div class="section-subtitle text-white mb-2">LISTE DES PAIEMENTS MISSION</div>
+            <div class="card mb-3 p-3">
+                @if (paiements && paiements?.length > 0) {
+                    <div class="card-body p-0">
+                        <div [ngStyle]="{ padding: '10px' }">
+                            <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="paiements"
+                                [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                                <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                <dxo-paging [pageSize]="25"> </dxo-paging>
+                                <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                    [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                                </dxo-pager>
+                
+                                <dxi-column dataField="numero" caption="N°" cellTemplate="numero_template"></dxi-column>
+                                <dxi-column dataField="type" caption="Type" cellTemplate="type_template"></dxi-column>
+                                <dxi-column dataField="planification" caption="Planification" cellTemplate="planification_template"></dxi-column>
+                                <dxi-column dataField="structure" caption="Direction / Département" cellTemplate="structure_template"></dxi-column>
+                                <dxi-column dataField="demandeur" caption="Demandeur" cellTemplate="demandeur_template"></dxi-column>
+                                <dxi-column dataField="projet" caption="Projet" cellTemplate="projet_template"></dxi-column>
+                                <dxi-column dataField="Nbre" caption="Nbre participants" cellTemplate="Nbre_template"></dxi-column>
+                                <dxi-column dataField="periode" caption="Période de mission" cellTemplate="periode_template"></dxi-column>
+                                <dxi-column dataField="cout" caption="Coût de la mission" cellTemplate="cout_template"></dxi-column>
+                                <dxi-column dataField="regler" caption="À régler" cellTemplate="regler_template"></dxi-column>
+                                <dxi-column dataField="status" caption="Statut" cellTemplate="status_template"></dxi-column>
+                                <dxi-column dataField="cree" caption="Crée le" cellTemplate="cree_template"></dxi-column>
+                                <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                
+                                <div *dxTemplate="let cell of 'numero_template'">
+                                    {{ cell.data?.list?.code }}
+                                </div>
+                                <div *dxTemplate="let cell of 'type_template'">
+                                    <span class="badge" [ngClass]="{
+                                        'badge bg-success' : cell.data?.list?.type === 'PLANIFIE',
+                                        'badge bg-warning' : cell.data?.type === 'SPONTANEE'
+                                      }">{{cell.data?.list?.type === 'PLANIFIE' ? 'PLANIFIÉE' : 'NON PLANIFIÉE'}}</span>
+                                </div>
+                                <div *dxTemplate="let cell of 'planification_template'">
+                                    {{ cell.data?.list?.planification }}
+                                </div>
+                                <div *dxTemplate="let cell of 'structure_template'">
+                                    {{ cell.data?.list?.text }}
+                                </div>
+                                <div *dxTemplate="let cell of 'demandeur_template'">
+                                    {{ cell.data?.list?.agent }}
+                                </div>
+                                <div *dxTemplate="let cell of 'projet_template'">
+                                    {{ cell.data?.list?.projet }}
+                                </div>
+                                <div *dxTemplate="let cell of 'Nbre_template'">
+                                    {{ cell.data?.list?.nbP }}
+                                </div>
+                                <div *dxTemplate="let cell of 'periode_template'">
+                                    <div class="d-flex align-items-center">
+                                        <div>
+                                          <span class="text-black-50 d-block">
+                                            Départ : {{cell.data?.list?.debut|date: "d MMMM y" : '' : 'fr-FR'}}
+                                          </span>
+                                          <span class="text-black-50 d-block">
+                                            Retour : {{cell.data?.list?.fin|date: "d MMMM y" : '' : 'fr-FR'}}
+                                          </span>
+                                        </div>
+                                      </div>
+                                </div>
+                                <div *dxTemplate="let cell of 'cout_template'">
+                                    {{ cell.data?.list?.montant | number }}
+                                </div>
+                                <div *dxTemplate="let cell of 'regler_template'">
+                                    <div class="d-flex align-items-center">
+                                        <div>
+                                          <span class="d-block">
+                                            Per diem : <b class="text-warning">{{cell.data?.list?.montantPrime | number}} XOF</b>
+                                          </span>
+                                          <span class="d-block">
+                                            Autres : <b class="text-warning">{{cell.data?.list?.note?.montantOption | number}} XOF</b>
+                                          </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div *dxTemplate="let cell of 'cree_template'">
+                                    {{cell.data?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}
+                                </div>
+                                <div *dxTemplate="let cell of 'status_template'">
+                                    <div class="d-flex align-items-center">
+                                        <div *ngIf="cell.data?.list?.annuler !== 'OUI'">
+                                          <div *ngIf="(cell.data?.list?.typeV === 'PARC' && cell.data?.list?.assignation === 'ASSIGNER') ||  cell.data?.list?.typeV !== 'PARC'">
+                                            <span class="text-black-50 d-block">
+                                              Niveau : <span class="badge" [ngClass]="{
+                                                'badge-danger' : cell.data?.list?.etatCourant === 'REJETE',
+                                                'badge-success' : cell.data?.list?.etatCourant === 'VALIDE',
+                                                'badge-warning' : cell.data?.list?.etatCourant === 'ATTENTE',
+                                                'badge-primary' : cell.data?.list?.etatCourant === 'REVISION'
+                                              }">{{cell.data?.list?.libelle}}</span>
+                                            </span>
+                                            <span class="text-black-50 d-block">
+                                              Etat : <span class="badge" [ngClass]="{
+                                                'badge bg-danger' : cell.data?.list?.etatCourant === 'REJETE',
+                                                'badge bg-success' : cell.data?.list?.etatCourant === 'VALIDE',
+                                                'badge bg-warning' : cell.data?.list?.etatCourant === 'ATTENTE',
+                                                'badge bg-primary' : cell.data?.list?.etatCourant === 'REVISION'
+                                              }">{{cell.data?.list?.etatCourant}}</span>
+                                            </span>
+                                          </div>
+                                          <div *ngIf="cell.data?.list?.typeV === 'PARC' && cell.data?.list?.assignation !== 'ASSIGNER'">
+                                            <span class="text-black-50 d-block">
+                                              Niveau : <span class="badge badge-warning">Parc Auto</span>
+                                            </span>
+                                            <span class="text-black-50 d-block">
+                                              Etat : <span class="badge badge-warning">ATTENTE</span>
+                                            </span>
+                                          </div>
+                                          <span class="text-black-50 d-block">
+                                            CLÔTURÉ : <span class="badge" [ngClass]="{
+                                              'badge-danger' : cell.data?.list?.clot === 'NON',
+                                              'badge-success' : cell.data?.list?.clot === 'OUI'
+                                            }">{{cell.data?.list?.clot}}</span>
+                                          </span>
+                                        </div>
+                                        <div *ngIf="cell.data?.list?.annuler === 'OUI'">
+                                          <span class="text-black-50 d-block"> <span class="badge badge-danger">ANNULER</span></span>
+                                          <span class="text-black-50 d-block"> Annuler le : {{cell.data?.list?.annulerAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</span>
+                                          <span class="text-black-50 d-block"> Annuler par : {{cell.data?.list?.annule}}</span>
+                                        </div>
+                                      </div>
+                                </div>
+                                <div *dxTemplate="let cell of 'actions_template'">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <button type="button" *ngxPermissionsOnly="'PAIEMENT:SHOW'" title="Détails" ngbTooltip="Détails"
+                                            (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                                            <i class="ri-eye-line"></i>
+                                        </button>
+                                        <button type="button" *ngxPermissionsOnly="'PAIEMENT:PRINTER:SHOW'" title="Imprimer"
+                                            ngbTooltip="Imprimer" (click)="print(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                            <i class="ri-printer-line"></i>
+                                        </button>
+                                        
+                                        <!--<button type="button" *ngxPermissionsOnly="'PAIEMENT:DELETE'" title="Supprimer"
+                                            ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                            <i class="ri-delete-bin-6-line"></i>
+                                        </button>-->
+                                    </div>
+                                </div>
+                            </dx-data-grid>
+                        </div>
+                    </div>
+                } @else {
+                    <app-no-data *ngIf="paiements && paiements.length === 0" [title]="'Aucune demande de cotation trouvée'"></app-no-data>
+                }
+            </div>
+        </div>
+
+        <div *ngIf="type === 'RAPPORT'">
+            <div class="section-subtitle text-white mb-2">LISTE DES RAPPORTS</div>
+            <div class="card p-3 mb-3" *ngIf="rapports && rapports?.length > 0 else noData"></div>
+        </div>
+
+    </div>
+
+    <ng-template #noData>
+        <app-no-data [title]="'Aucune donnée trouvée'"></app-no-data>
+    </ng-template>
+</div>
+
+
+
+

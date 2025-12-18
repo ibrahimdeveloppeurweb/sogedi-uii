@@ -1,0 +1,74 @@
+<div class="modal-header p-3 bg-info-subtle border-bottom">
+    <h5 class="modal-title">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onCloseModal()"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onConfirm()" autocomplete="off" novalidate>
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-12 mb-2">
+                <label for="agent" class="form-label mb-1">Nom et prénom <span class="text-danger">*</span></label>
+                <app-entity-finder 
+                    [class]="'Agent'" 
+                    [namespace]="'Rh'" 
+                    [groups]="['agent']" 
+                    [required]="true"
+                    (uuid)="setAgentUuid($event)">
+                </app-entity-finder>
+                @if(submitted && f['type'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['type'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-12 mb-2">
+                <label for="contact" class="form-label mb-1">Contact <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="contact" formControlName="contact" [ngClass]="{ 'is-invalid': submitted && f['contact'].errors }" placeholder="Contact" />
+                @if(submitted && f['contact'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['contact'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-12 mb-2">
+                <label for="email" class="form-label mb-1">Adresse email <span class="text-danger">*</span></label>
+                <input type="email" class="form-control" id="email" formControlName="email" [ngClass]="{ 'is-invalid': submitted && f['email'].errors }" placeholder="Adresse email" />
+                @if(submitted && f['email'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['email'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-12 mb-2">
+                <label for="fonction" class="form-label mb-1">Fonction <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="fonction" formControlName="fonction" [ngClass]="{ 'is-invalid': submitted && f['fonction'].errors }" placeholder="Fonction" />
+                @if(submitted && f['fonction'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['fonction'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <div class="hstack gap-2 justify-content-end">
+            <button type="button" class="btn btn-{{theming.buttons.closeModal}}" [disabled]="loading" data-bs-dismiss="modal" (click)="onCloseModal()">
+                <i class="ri-close-line align-bottom"></i> Fermer
+            </button>
+            <button type="submit" class="btn btn-{{theming.buttons.save}}" [disabled]="loading">
+                <div class="d-flex justify-content-center align-items-center gap-1">
+                    @if (!loading) {<i class="ri-save-3-line"></i>}
+                    @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                    <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+                </div>
+            </button>
+        </div>
+    </div>
+</form>

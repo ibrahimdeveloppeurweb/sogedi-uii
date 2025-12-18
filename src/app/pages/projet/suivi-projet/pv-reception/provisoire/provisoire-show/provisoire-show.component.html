@@ -1,0 +1,79 @@
+<div class="modal-header p-3 bg-info-subtle border-bottom">
+    <h5 class="modal-title">Réunion: <span class="text-uppercase text-primary">{{pv?.libelle}}</span></h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<div class="modal-body">
+    <div class="row">
+        <div class="col-lg-6 col-12">
+            <div class="border-bottom py-2">
+                <span>Libellé: </span>
+                <span class="fw-bold">{{pv?.libelle ?? 'N/A'}}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Début de réception: </span>
+                <span class="fw-bold">{{pv?.dateReception | date: 'dd/MM/yyyy' }}</span>
+            </div>
+        </div>
+        <div class="col-lg-6 col-12">
+            <div class="border-bottom py-2">
+                <span>Créee le: </span>
+                <span class="fw-bold">{{pv?.createdAt | date: "d MMMM y hh:mm:ss" : '' : 'fr-FR'}}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Créee par: </span>
+                <span class="fw-bold">{{pv?.create ?? 'N/A'}}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Modifiée le: </span>
+                <span class="fw-bold">{{pv?.updatedAt | date: "d MMMM y hh:mm:ss" : '' : 'fr-FR'}}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Modifiée par: </span>
+                <span class="fw-bold">{{pv?.update ?? 'N/A'}}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12 col-12 mt-2">
+            <div class="border rounded p-2">
+                <h6 class="mb-1">Objet:</h6>
+                <p class="m-0" [innerHTML]="pv?.objet"></p>
+            </div>
+        </div>
+        <div class="col-12 mt-2">
+            <div class="border rounded p-2">
+                <h6 class="mb-1">Contenu/Redaction:</h6>
+                <p class="m-0" [innerHTML]="pv?.redaction"></p>
+            </div>
+        </div>
+    </div>
+
+    @if(pv?.folder && pv?.folder?.files.length > 0) {
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-5">Documents joints</h6>
+
+        <div class="row">
+            @for (item of pv?.folder?.files; track $index) {
+                <div class="col-sm-6 col-xl-3">
+                    <app-doc-tile [file]="item" [viewType]="'card'" [openInModal]="true"></app-doc-tile>
+                </div>
+            }
+        </div>
+    }
+</div>
+<div class="modal-footer">
+    <div class="hstack gap-2 justify-content-end">
+        <button type="button" class="btn btn-{{theming.buttons.closeModal}}" data-bs-dismiss="modal" (click)="close()">
+            <i class="ri-close-line align-bottom"></i> Fermer
+        </button>
+        <button type="button" (click)="onEdit(pv)" class="btn btn-{{theming.buttons.edit}}">
+            <i class="ri-edit-line"></i> Modifier
+        </button>
+        <button type="button" (click)="onPrint(pv)" class="btn btn-{{theming.buttons.printer}}">
+            <i class="ph-printer"></i> Imprimer
+        </button>
+        <button type="button" (click)="onDelete(pv)" class="btn btn-{{theming.buttons.delete}}">
+            <i class="ri-delete-bin-6-line"></i> Supprimer
+        </button>
+    </div>
+</div>

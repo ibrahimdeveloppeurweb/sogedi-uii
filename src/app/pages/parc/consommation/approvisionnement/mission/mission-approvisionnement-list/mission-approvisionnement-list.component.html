@@ -1,0 +1,269 @@
+@if(!isChild) {
+    <app-breadcrumbs title="'CONSOMMATION'" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="p-3">
+                    <div class="row align-items-center g-2">
+                        <div class="col-12 col-md">
+                            <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold text-center text-md-start">
+                                Liste des missions en attente d'approvisionnement de carburant
+                            </h5>
+                        </div>
+                        <div class="col-12 col-md-auto">
+                            <div class="d-flex flex-wrap justify-content-center justify-content-md-end align-items-center gap-1">
+                                <button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                                    <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                                </button>
+                                <div ngbDropdown>
+                                    <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                                        <i class="ri-tools-line align-bottom"></i> 
+                                        <span class="d-none d-sm-inline">Outils</span> 
+                                        <i class="bi bi-chevron-down align-bottom"></i>
+                                    </button>
+                                    <div ngbDropdownMenu aria-labelledby="btnAction">
+                                        <button ngbDropdownItem type="button" *ngxPermissionsOnly="'MISSION:PRINTER:LIST'" (click)="printer()">
+                                            <i class="bi bi-file-earmark-text"></i> Imprimer
+                                        </button>
+                                        <button ngbDropdownItem type="button" *ngxPermissionsOnly="'MISSION:EXPORT:LIST'" (click)="exportData()">
+                                            <i class="bi bi-file-earmark-text"></i> Exporter
+                                        </button>
+                                    </div>
+                                </div>
+                                <button *ngxPermissionsOnly="'MISSION:NEW'" type="button" class="btn btn-primary" id="btnAction" (click)="addMission()">
+                                    <i class="ri-add-fill align-bottom"></i> <span class="d-none d-sm-inline">Ajouter</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top p-3">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @if (demandes && demandes.length > 0) {
+            <div class="card bg-white shadow">
+                <div class="card-body p-0">
+                    <div [ngStyle]="{'padding':'10px'}">
+                        <dx-data-grid
+                        keyExpr="uuid"
+                        [width]="'100%'"
+                        id="gridContainer"
+                        [dataSource]="demandes"
+                        [showBorders]="true"
+                        [columnAutoWidth]="true"
+                        [allowColumnReordering]="true"
+                        [allowColumnResizing]="true"
+                        [showColumnLines]="true"
+                        [showRowLines]="true"
+                        [rowAlternationEnabled]="true"
+                        (onSelectionChanged)="handleSelectionChange($event)"
+                    >
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <!-- <dxi-column dataField="code" caption="Code" alignment="left"></dxi-column>
+                        <dxi-column dataField="description" caption="Description" alignment="left"></dxi-column>
+                        <dxi-column dataField="tiers.nom" caption="Station" alignment="left"></dxi-column> -->
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager
+                                [visible]="true"
+                                [displayMode]="'full'"
+                                [showPageSizeSelector]="true"
+                                [showInfo]="true"
+                                [showNavigationButtons]="true"
+                                [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+
+                        <!-- FOR GUY PARTE 1-->
+                        <dxi-column dataField="type" caption="Type" alignment="left" cellTemplate="type_template"></dxi-column>
+                        <dxi-column dataField="demandeur" caption="Demandeur" alignment="left" cellTemplate="demandeur_template"></dxi-column>
+                        <dxi-column dataField="projet" caption="Projet" alignment="left" cellTemplate="projet_template"></dxi-column>
+                        <dxi-column dataField="montantCarburation" caption="Montant Carburan" alignment="right" cellTemplate="montantCarburation_template"></dxi-column>
+                        <dxi-column dataField="periode" caption="Période" alignment="left" cellTemplate="periode_template"></dxi-column>
+                        <dxi-column dataField="assignation" caption="Statut Assignation Véhicule" alignment="left" cellTemplate="assigned_template"></dxi-column>
+                        <dxi-column dataField="action" caption="Actions" cellTemplate="actions_template" [allowGrouping]="false"></dxi-column>
+                            <div *dxTemplate="let cell of 'type_template'">
+                                <span class="badge bg-{{ getEtatBadgeColor(cell.data?.list?.type) }}">{{ cell.data?.list?.type || '—' }}</span>
+                            </div>
+                            <div *dxTemplate="let cell of 'demandeur_template'">
+                                {{cell.data?.list?.agent}}
+                            </div>
+                        
+                            <div *dxTemplate="let cell of 'projet_template'">
+                                {{cell.data?.list?.projet}}
+                            </div>
+                        <!-- FOR GUY -->
+                        
+                        <!-- Colonne montant avec formatage numérique -->
+                        
+                            <div *dxTemplate="let cell of 'montantCarburation_template'">
+                                {{ roundToNearest(cell.data?.list?.montantCarburant,10) | number:'1.0-0' }} XOF
+                            </div>
+                        
+                        <!-- Colonne dates avec formatage -->
+                        
+                        <div *dxTemplate="let cell of 'periode_template'">
+                            <div>
+                                <span class="text-black-50 d-block">
+                                    Départ : {{ cell.data?.list?.debut | date:'dd/MM/yyyy' }}
+                                </span>
+                                <span class="text-black-50 d-block">
+                                    Retour : {{ cell.data?.list?.fin | date:'dd/MM/yyyy' }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Colonne créateur -->
+                        
+                        <div *dxTemplate="let cell of 'assigned_template'">
+                            <span class="badge" [ngClass]="{
+                                'bg-success': cell.data?.list?.assignation === 'ASSIGNER',
+                                'bg-warning': cell.data?.list?.assignation === 'ATTENTE',
+                                'bg-bg-danger': cell.data?.list?.assignation === 'INACTIF'
+                              }">{{cell.data?.list?.assignation}}</span>
+                        </div>
+                        
+                        <!-- Colonne d'actions -->
+                        
+                        <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="d-flex align-items-center gap-1">
+                                <button *ngxPermissionsOnly="'MISSION:SHOW'" type="button" title="Détails" tooltip="Détails" (click)="showMission(cell.data?.list?.mission)" class="btn btn-sm btn-icon btn-subtle-info">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                                <button *ngxPermissionsOnly="'MISSION:EDIT'" type="button" title="Modifier" tooltip="Modifier" (click)="editMission(cell.data)" class="btn btn-sm btn-icon btn-subtle-primary">
+                                    <i class="ri-edit-line"></i>
+                                </button>
+                                <!--<button type="button" title="Approvisionner" tooltip="Approvisionner" (click)="approvisionner(cell.data)" class="btn btn-sm btn-icon btn-subtle-success">
+                                    <i class="ri-gas-station-line"></i>
+                                </button>-->
+                                <button type="button" title="Imprimer" tooltip="Imprimer" (click)="printerMission(cell.data)" class="btn btn-sm btn-icon btn-subtle-warning">
+                                    <i class="ri-printer-line"></i>
+                                </button>
+                                <button *ngxPermissionsOnly="'MISSION:DELETE'" type="button" title="Supprimer" tooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-sm btn-icon btn-subtle-danger">
+                                    <i class="ri-delete-bin-6-line"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Configuration de la pagination et autres options -->
+                        <dxo-selection mode="multiple"></dxo-selection>
+                        <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
+                        <dxo-paging [pageSize]="10"></dxo-paging>
+                        <dxo-pager
+                            [visible]="true"
+                            [displayMode]="'compact'"
+                            [showPageSizeSelector]="true"
+                            [showInfo]="true"
+                            [showNavigationButtons]="true"
+                            [allowedPageSizes]="[10, 25, 50, 100]"
+                        ></dxo-pager>
+                        </dx-data-grid>
+                    </div>
+                </div>
+            </div>
+        } @else {
+            <div class="card bg-white">
+                <div class="card-body text-center py-5">
+                    @if (isLoading) {
+                        <div class="d-flex justify-content-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Chargement...</span>
+                            </div>
+                        </div>
+                    } @else {
+                        <div class="text-muted">
+                            <i class="ri-gas-station-line fs-1 d-block mb-3"></i>
+                            <h5>Aucun approvisionnement trouvé</h5>
+                            <p class="mb-0">Commencez par ajouter votre premier approvisionnement</p>
+                            <button *ngxPermissionsOnly="'MISSION:NEW'" 
+                                    type="button" 
+                                    class="btn btn-primary mt-3" 
+                                    (click)="addMission()">
+                                <i class="ri-add-fill align-bottom"></i> Ajouter un approvisionnement
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+  
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm">
+        <div class="row g-2">
+            <div class="col-md-4">
+                <label for="type" class="form-label mb-1">Type </label>
+                <select
+                    id="type"
+                    class="form-select"
+                    formControlName="type">
+                    <option value="APPROVISIONNEMENT_MISSION">APPROVISIONNEMENT MISSION</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="name" class="form-label mb-1">Demandeur</label>
+                <input type="text" id="demandeur" formControlName="name" class="form-control bg-transparent" placeholder="Demandeur">
+            </div>
+            <div class="col-md-4">
+                <label for="autre" class="form-label mb-1">Département </label>
+                 <app-entity-finder [class]="'Departement'" [namespace]="'Setting'" [groups]="['departement']"
+                [required]="true" (uuid)="setDepartementUuid($event)" [selected]="departementSelected">
+              </app-entity-finder>
+            </div>
+            <div class="col-md-3">
+                <label for="dateD" class="form-label mb-1">Date début</label>
+                <input type="date" id="dateD" formControlName="dateD" 
+                       class="form-control bg-transparent">
+            </div>
+            <div class="col-md-2">
+                <label for="dateF" class="form-label mb-1">Date fin</label>
+                <input type="date" id="dateF" formControlName="dateF" 
+                       class="form-control bg-transparent">
+            </div>
+            <div class="col-md-2">
+                <label for="user" class="form-label mb-1">Crée par </label>
+                <input type="text" id="code" formControlName="user" class="form-control bg-transparent" placeholder="Crée par">
+            </div>
+            <div class="col-md-2">
+                <label for="ordre" class="form-label mb-1">Ordre</label>
+                <select id="ordre" formControlName="ordre" class="form-control bg-transparent">
+                    <option value="ASC">Croissant</option>
+                    <option value="DESC">Décroissant</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="count" class="form-label mb-1">Nombre</label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-2 px-3 pb-3">
+            <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="button" (click)="onFilter()" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>
+ 
+  

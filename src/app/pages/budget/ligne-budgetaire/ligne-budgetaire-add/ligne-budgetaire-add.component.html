@@ -1,0 +1,149 @@
+<!-- En-tête du modal -->
+<div class="modal-header p-3 bg-info-subtle">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button type="button" class="btn-close" aria-label="Fermer" (click)="onClose()"></button>
+</div>
+
+<!-- Formulaire principal -->
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  
+  <!-- Informations du budget -->
+  <div class="modal-body">
+    <div class="budget-info-section">
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+              INFORMATION SUR LE BUDGET
+        </h6>                  
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Type de budget</label>
+          <input type="text" class="form-control" [value]="budget?.type" readonly>
+        </div>
+        
+        <div class="col-md-4">
+          <label class="form-label">Catégorie de budget</label>
+          <input type="text" class="form-control" [value]="budget?.categorie" readonly>
+        </div>
+        
+        <div class="col-md-4">
+          <label class="form-label">Libellé</label>
+          <input type="text" class="form-control" [value]="budget?.libelle" readonly>
+        </div>
+        
+        <div class="col-md-4">
+          <label class="form-label">Année d'exercice</label>
+          <input type="text" class="form-control" [value]="budget?.detail" readonly>
+        </div>
+        
+        <div class="col-md-4">
+          <label class="form-label">Date de début d'élaboration</label>
+          <input type="text" class="form-control" 
+                 [value]="budget?.debutEx | date: 'd MMMM y' : '' : 'fr-FR'" readonly>
+        </div>
+        
+        <div class="col-md-4">
+          <label class="form-label">Date de fin d'élaboration</label>
+          <input type="text" class="form-control" 
+                 [value]="budget?.finEx | date: 'd MMMM y' : '' : 'fr-FR'" readonly>
+        </div>
+        
+        <div class="col-md-4">
+          <label class="form-label">Date de validation <span class="text-danger">*</span></label>
+          <input type="date" 
+                 class="form-control"
+                 formControlName="date"
+                 [class.is-invalid]="isFieldInvalid('date')"
+                 [class.is-valid]="submit && f['date'].valid"
+                 placeholder="Sélectionner une date">
+          
+          <div class="invalid-feedback" *ngIf="isFieldInvalid('date')">
+            <span *ngIf="getFieldError('date', 'required')">{{ required.novide }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table des options budgétaires -->
+  <div class="budget-options-section">
+    <div formArrayName="options">
+      <div class="table-responsive">
+        <table class="table table-sm table-striped table-bordered table-hover">
+          <thead class="table-light">
+            <tr>
+              <th class="text-center align-middle">Ligne budgétaire</th>
+              <th class="text-center align-middle">Budget proposé</th>
+              <th class="text-center align-middle">Budget validé</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let type of getGroupedOptionsKeys(); trackBy: trackByType">
+              <!-- En-tête de groupe -->
+              <tr class="table-secondary">
+                <td colspan="3" class="text-center fw-bold">{{ type }}</td>
+              </tr>
+              
+              <!-- Lignes du groupe -->
+              <ng-container *ngFor="let item of groupedOptions[type]; let i = index; trackBy: trackByItem">
+                <tr [formGroupName]="getFormGroupIndex(type, i)">
+                  <td class="text-start">{{ item.libelleLigne }}</td>
+                  <td class="text-end">{{ item.info.budgetP | currency:'XOF':'symbol':'1.0-0' }}</td>
+                  <td class="text-center">
+                    <div class="budget-input-container">
+                      <input 
+                            type="text" [mask]="'separator'"                        
+                             class="form-control text-end"
+                             formControlName="budgetV"                             
+                             (input)="onChangeMontant()"
+                             [class.is-invalid]="getOptionFormGroup(getFormGroupIndex(type, i)).get('budgetV')?.invalid && submit">
+                      <span class="input-group-text">XOF</span>
+                    </div>
+                  </td>
+                </tr>
+              </ng-container>
+              
+              <!-- Total du groupe -->
+              <tr class="table-info">
+                <td class="text-end fw-bold">Total {{ type }}</td>
+                <td class="text-end fw-bold">{{ groupTotals[type].totalP | currency:'XOF':'symbol':'1.0-0' }}</td>
+                <td class="text-end fw-bold">{{ groupTotals[type].totalV | currency:'XOF':'symbol':'1.0-0' }}</td>
+              </tr>
+            </ng-container>
+          </tbody>
+          
+          <!-- Total général -->
+          <tfoot class="table-primary">
+            <tr>
+              <td class="text-end fw-bold">TOTAL GÉNÉRAL</td>
+              <td class="text-end fw-bold">{{ budgetTotalP | currency:'XOF':'symbol':'1.0-0' }}</td>
+              <td class="text-end fw-bold">{{ budgetTotalV | currency:'XOF':'symbol':'1.0-0' }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pied de page du modal -->
+  <div class="modal-footer d-flex justify-content-between align-items-center">
+    <p class="text-muted mb-0">
+      <small>L'étoile (*) indique un champ obligatoire</small>
+    </p>
+    
+    <div class="btn-group">
+      <button type="button" class="btn btn-outline-secondary" (click)="onClose()">
+        <i class="fas fa-times"></i> Fermer
+      </button>
+      
+      <button type="button" class="btn btn-outline-warning" (click)="form.reset()">
+        <i class="fas fa-eraser"></i> Vider
+      </button>
+      
+      <button type="submit" 
+              class="btn btn-primary" 
+              [disabled]="form.invalid || submit">
+        <i class="fas fa-save"></i> 
+        {{ submit ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </div>
+</form>

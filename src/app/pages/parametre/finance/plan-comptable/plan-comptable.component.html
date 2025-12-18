@@ -1,0 +1,358 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card bg-white shadow-sm">
+        <div class="card-body p-0">
+          <!-- Header avec titre et actions -->
+          <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+            <div class="d-flex align-items-center">
+              <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">
+                <i class="ri-book-line me-2"></i>
+                Liste des comptes (SYSCOHADA)
+              </h5>
+              <span class="badge bg-info ms-2" *ngIf="hasComptables">
+                {{ comptables.length }} classe{{ comptables.length > 1 ? 's' : '' }}
+              </span>
+            </div>
+            
+            <div class="d-flex align-items-center gap-2">
+              <!-- Bouton de filtre -->
+              <button 
+                type="button" 
+                class="btn btn-icon btn-secondary"
+                [title]="filterButtonTooltip"
+                [tooltip]="filterButtonTooltip"
+                (click)="filterCollapsed = !filterCollapsed"
+              >
+                <i class="{{ filterButtonIcon }}"></i>
+              </button>
+
+              <!-- Bouton de refresh -->
+              <button 
+                type="button" 
+                class="btn btn-icon btn-outline-secondary"
+                title="Actualiser"
+                (click)="loadInitialData()"
+                [disabled]="isLoading"
+              >
+                <i class="ri-refresh-line" [class.spin]="isLoading"></i>
+              </button>
+
+              <!-- Dropdown d'actions -->
+              <div ngbDropdown>
+                <button 
+                  type="button" 
+                  class="btn btn-primary" 
+                  id="btnAction" 
+                  ngbDropdownToggle
+                  [disabled]="isLoading"
+                >
+                  <i class="ri-add-line me-1"></i>
+                  Ajouter 
+                  <i class="ri-arrow-down-s-line ms-1"></i>
+                </button>
+                
+                <div ngbDropdownMenu aria-labelledby="btnAction">
+                  <button 
+                    ngbDropdownItem 
+                    type="button"
+                    (click)="add(ActionType.CLASSES)"
+                    *ngxPermissionsOnly="'ABSENCE:PRINTER:LIST'"
+                  >
+                    <i class="ri-folder-line me-2"></i>
+                    Classe
+                  </button>
+                  
+                  <button 
+                    ngbDropdownItem 
+                    type="button"
+                    (click)="add(ActionType.COMPTES)"
+                    *ngxPermissionsOnly="'ABSENCE:EXPORT:LIST'"
+                  >
+                    <i class="ri-file-list-line me-2"></i>
+                    Compte principal
+                  </button>
+                  
+                  <button 
+                    ngbDropdownItem 
+                    type="button"
+                    (click)="add(ActionType.SOUS_COMPTES)"
+                    *ngxPermissionsOnly="'ABSENCE:EXPORT:LIST'"
+                  >
+                    <i class="ri-file-list-2-line me-2"></i>
+                    Sous compte
+                  </button>
+                  
+                  <button 
+                    ngbDropdownItem 
+                    type="button"
+                    (click)="add(ActionType.COMPTES_AUX)"
+                    *ngxPermissionsOnly="'ABSENCE:EXPORT:LIST'"
+                  >
+                    <i class="ri-file-list-3-line me-2"></i>
+                    Compte divisionnaire
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section de filtrage -->
+          <div [ngbCollapse]="!filterCollapsed">
+            <div class="border-bottom bg-light p-3">
+              <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+            </div>
+          </div>
+
+          <!-- Message d'erreur -->
+          <div *ngIf="hasError && !isLoading" class="alert alert-danger m-3">
+            <i class="ri-error-warning-line me-2"></i>
+            {{ errorMessage }}
+          </div>
+
+          <!-- Contenu principal -->
+          <div class="p-3" *ngIf="!isLoading">
+            <ng-container *ngIf="hasComptables; else noDataTemplate">
+              <div class="plan-comptable-list">
+                <div 
+                  *ngFor="let item of comptables; trackBy: trackByClasse" 
+                  class="classe-container mb-4"
+                >
+                  <!-- En-tête de classe -->
+                  <div class="classe-header bg-info rounded-top p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <h4 class="mb-0 text-white fw-bold">
+                        <i class="ri-folder-line me-2"></i>
+                        Classe {{ item?.numero }} - {{ item?.libelle }}
+                      </h4>
+                      
+                      <div class="btn-group">
+                        <button 
+                          (click)="editItem(item, ItemType.CLASSE)"
+                          class="btn btn-sm btn-outline-light"
+                          title="Modifier"
+                          tooltip="Modifier la classe"
+                        >
+                          <i class="ri-edit-line"></i>
+                        </button>
+                        
+                        <button 
+                          (click)="deleteItem(item, ItemType.CLASSE)"
+                          class="btn btn-sm btn-outline-danger"
+                          title="Supprimer"
+                          tooltip="Supprimer la classe"
+                        >
+                          <i class="ri-delete-bin-line"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Contenu de la classe -->
+                  <div class="classe-body border border-top-0 rounded-bottom p-3">
+                    <div 
+                      *ngFor="let compte of item?.comptes; trackBy: trackByCompte" 
+                      class="compte-item mb-3"
+                    >
+                      <!-- En-tête du compte -->
+                      <div class="compte-header d-flex justify-content-between align-items-center p-2 bg-light rounded">
+                        <h5 class="mb-0 text-warning fw-bold">
+                          <i class="ri-file-list-line me-2"></i>
+                          {{ compte?.numero }} {{ compte?.libelle }}
+                        </h5>
+                        
+                        <div class="btn-group btn-group-sm">
+                          <button 
+                            (click)="editItem(compte, ItemType.COMPTE)"
+                            class="btn btn-outline-primary"
+                            title="Modifier"
+                            tooltip="Modifier le compte"
+                          >
+                            <i class="ri-edit-line"></i>
+                          </button>
+                          
+                          <button 
+                            (click)="deleteItem(compte, ItemType.COMPTE)"
+                            class="btn btn-outline-danger"
+                            title="Supprimer"
+                            tooltip="Supprimer le compte"
+                          >
+                            <i class="ri-delete-bin-line"></i>
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- Sous-comptes -->
+                      <div class="sous-comptes-container ms-4 mt-2">
+                        <div 
+                          *ngFor="let sousCompte of compte?.sousComptes; trackBy: trackBySousCompte" 
+                          class="sous-compte-item mb-2"
+                        >
+                          <!-- En-tête du sous-compte -->
+                          <div class="sous-compte-header d-flex justify-content-between align-items-center p-2 border-start border-3 border-info bg-light">
+                            <h6 class="mb-0 text-dark fw-semibold">
+                              <i class="ri-file-list-2-line me-2"></i>
+                              {{ sousCompte?.numero }} {{ sousCompte?.libelle }}
+                            </h6>
+                            
+                            <div class="btn-group btn-group-sm">
+                              <button 
+                                (click)="editItem(sousCompte, ItemType.SOUS_COMPTE)"
+                                class="btn btn-outline-primary"
+                                title="Modifier"
+                                tooltip="Modifier le sous-compte"
+                              >
+                                <i class="ri-edit-line"></i>
+                              </button>
+                              
+                              <button 
+                                (click)="deleteItem(sousCompte, ItemType.SOUS_COMPTE)"
+                                class="btn btn-outline-danger"
+                                title="Supprimer"
+                                tooltip="Supprimer le sous-compte"
+                              >
+                                <i class="ri-delete-bin-line"></i>
+                              </button>
+                            </div>
+                          </div>
+
+                          <!-- Comptes auxiliaires -->
+                          <div 
+                            *ngIf="sousCompte?.comptesAuxiliaires?.length > 0" 
+                            class="comptes-auxiliaires ms-4 mt-2"
+                          >
+                            <div 
+                              *ngFor="let compteAux of sousCompte?.comptesAuxiliaires; trackBy: trackByCompteAux" 
+                              class="compte-aux-item d-flex justify-content-between align-items-center p-2 border-start border-2 border-primary bg-light mb-1"
+                            >
+                              <span class="text-primary fw-medium">
+                                <i class="ri-file-list-3-line me-2"></i>
+                                {{ compteAux?.numero }} {{ compteAux?.libelle }}
+                              </span>
+                              
+                              <div class="btn-group btn-group-sm">
+                                <button 
+                                  (click)="editItem(compteAux, ItemType.COMPTE_AUX)"
+                                  class="btn btn-outline-primary"
+                                  title="Modifier"
+                                  tooltip="Modifier le compte auxiliaire"
+                                >
+                                  <i class="ri-edit-line"></i>
+                                </button>
+                                
+                                <button 
+                                  (click)="deleteItem(compteAux, ItemType.COMPTE_AUX)"
+                                  class="btn btn-outline-danger"
+                                  title="Supprimer"
+                                  tooltip="Supprimer le compte auxiliaire"
+                                >
+                                  <i class="ri-delete-bin-line"></i>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Template de formulaire de filtre -->
+<ng-template #filterFormTemplate>
+  <form [formGroup]="filterForm" (ngSubmit)="onFilter($event)">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label for="name" class="form-label mb-1">         
+          Libellé
+        </label>
+        <input 
+          type="text" 
+          id="name" 
+          formControlName="name" 
+          class="form-control"
+          placeholder="Rechercher par libellé..."
+          autocomplete="off"
+        >
+      </div>
+      
+      <div class="col-md-4">
+        <label for="dateC" class="form-label mb-1">
+          Date de création
+        </label>
+        <input 
+          type="date" 
+          id="dateC" 
+          formControlName="dateC" 
+          class="form-control"
+        >
+      </div>
+      
+      <div class="col-md-4">
+        <label for="count" class="form-label mb-1">
+          Nombre d'éléments
+        </label>
+        <select 
+          id="count" 
+          formControlName="count" 
+          class="form-select"
+        >
+          <option 
+            *ngFor="let item of counts" 
+            [value]="item.value"
+          >
+            {{ item.label }}
+          </option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="d-flex justify-content-end gap-2 mt-3">
+      <button 
+        type="button" 
+        class="btn btn-light" 
+        (click)="onResetFilterForm()"
+      >
+        <i class="ri-eraser-line me-1"></i>
+        Réinitialiser
+      </button>
+      
+      <button 
+        type="submit" 
+        class="btn btn-primary"
+        [disabled]="isLoading"
+      >
+        <i class="ri-search-line me-1"></i>
+        Filtrer
+      </button>
+    </div>
+  </form>
+</ng-template>
+
+<!-- Template sans données -->
+<ng-template #noDataTemplate>
+  <div class="text-center py-5">
+    <div class="mb-4">
+      <i class="ri-file-list-line text-muted" style="font-size: 4rem;"></i>
+    </div>
+    <h5 class="text-muted">Aucune donnée trouvée</h5>
+    <p class="text-muted mb-4">
+      Il n'y a actuellement aucun compte comptable dans le système.
+    </p>
+    <button 
+      type="button" 
+      class="btn btn-primary"
+      (click)="add(ActionType.CLASSES)"
+    >
+      <i class="ri-add-line me-1"></i>
+      Ajouter une classe
+    </button>
+  </div>
+</ng-template>

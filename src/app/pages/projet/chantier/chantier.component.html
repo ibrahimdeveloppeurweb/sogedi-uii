@@ -1,0 +1,43 @@
+<tabset class="nav nav-pills arrow-navtabs nav-info mb-3">
+  @for (tab of onGetTabMenus(); track tab.id) {
+    <tab class="nav-item">
+      <ng-template tabHeading>
+        <div class="d-flex gap-1 align-items-center justify-content-center"
+             (click)="onSelectTabs(tab.id)">
+          <i class="{{tab.icon}} me-1"></i>
+          <span [innerHTML]="tab.label"></span>
+          @if (tab.itemCount > 0) {
+            <span class="badge bg-secondary-subtle text-secondary ms-3">
+              {{ tab.itemCount }}
+            </span>
+          }
+        </div>
+      </ng-template>
+    </tab>
+  }
+</tabset> 
+
+ <div *ngIf="displayedTab === 'DQE' && type === 'DQE'">
+  <div class="card card-box border-0 p-0 mt-3">
+    <div class="card-body p-2">
+      <app-dqe [isChild]="true" [devisQuantitatifs]="dqe"></app-dqe>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="displayedTab === 'PLANNING_PROJET' && type === 'PLANNING_PROJET'">
+  <div class="card card-box border-0 p-0 mt-3">
+    <div class="card-body p-2">
+      <app-planning-projet [isChild]="true" [plannings]="plannings"></app-planning-projet>
+    </div>
+  </div>
+</div>
+<div *ngIf="displayedTab === 'PLANNING_DECOMPTE' && type === 'PLANNING_DECOMPTE'">
+  <div class="card card-box border-0 p-0 mt-3">
+    <div class="card-body p-2">
+      <app-planning-decompte-list [isChild]="true" [planningDecomptes]="planningDecomptes"></app-planning-decompte-list>
+    </div>
+  </div>
+</div> 
+
+

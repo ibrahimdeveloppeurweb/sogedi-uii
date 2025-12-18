@@ -1,0 +1,119 @@
+<section 
+    class="auth-page-wrapper py-5 position-relative bg-light d-flex align-items-center justify-content-center min-vh-100"
+    [ngStyle]="{
+        'background-image': 'url(assets/images/sogedi/image-de-fond.svg)',
+        'background-size': 'cover',
+        'background-position': 'center',
+        'background-repeat': 'no-repeat'
+    }">
+    <div class="blur-overlay position-absolute top-0 start-0 w-100 h-100"></div>
+    <div class="container position-relative z-1">
+        <div class="row justify-content-center">
+            <div class="col-lg-11">
+                <div class="card mb-0">
+                    <div class="card-body">
+                        <div class="row g-0 align-items-center">
+                            <div class="col-xxl-6 mx-auto border-end">
+                                <div class="card mb-0 border-0 shadow-none mb-0">
+                                    <div class="card-body p-sm-5 m-lg-4">
+                                        <div class="text-center mt-5">
+                                            <h5 class="fs-3xl">Content de vous revoir!</h5>
+                                            <p class="text-muted">Connectez-vous pour continuer.</p>
+                                        </div>
+                                        <div class="p-2 mt-5">
+                                            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+                                                <div class="mb-3">
+                                                    <div class="input-group">
+                                                        <span class="input-group-text" id="username-icon"><i class="ri-user-3-line"></i></span>
+                                                        <input type="text" class="form-control" id="username" formControlName="username" 
+                                                        [ngClass]="{ 'is-invalid': submitted && f['username'].errors }" placeholder="E-mail">
+                                                    </div>
+                                                    @if (submitted && f['username'].errors) {
+                                                        <div class="invalid-feedback">
+                                                            @if (f['username'].errors['required']) {<span>{{validation.required}}</span>}
+                                                            @if (f['username'].errors['email']) {<span>{{validation.noemail}}</span>}
+                                                        </div>
+                                                    }
+                                                </div>
+                                                
+                                                <div class="mb-3">
+                                                    <div class="position-relative auth-pass-inputgroup overflow-hidden">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text" id="password-icon"><i class="ri-lock-2-line"></i></span>
+                                                            <input [type]="fieldTextType ? 'text' : 'password'" class="form-control pe-5 password-input" formControlName="password" 
+                                                            [ngClass]="{ 'is-invalid': submitted && f['password'].errors }" placeholder="Mot de passe" id="password">
+                                                        </div>
+                                                        <button type="button" title="Toggle password" class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted password-addon">
+                                                            <i class="ri-eye-fill align-middle" (click)="toggleFieldTextType()" [ngClass]="{'mdi-eye-off-outline': !fieldTextType, 'mdi-eye-outline': fieldTextType}"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <div class="float-end">
+                                                    <a routerLink="/auth/pass-reset" class="text-muted">Mot de passe oublié?</a>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" value="" id="auth-remember-check">
+                                                    <label class="form-check-label" for="auth-remember-check">Souviens-toi de moi</label>
+                                                </div>
+                                                
+                                                <div class="mt-4">
+                                                    <button class="btn btn-primary w-100" type="submit" [disabled]="loading">
+                                                        @if (!loading) {<span>Se connecter</span>}
+                                                        @if (loading) {
+                                                            <ng-container>
+                                                                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                                                <span class="sr-only"> Veuillez patienter...</span>
+                                                            </ng-container>
+                                                        }
+                                                    </button>
+                                                </div>
+                                                <div class="mt-4 pt-2 text-center">
+                                                    <div class="signin-other-title position-relative">
+                                                        <h5 class="fs-sm mb-4 title">Connectez-vous avec</h5>
+                                                    </div>
+                                                    <div>
+                                                        <button type="button" class="btn btn-subtle-light" (click)="loginWithGoogle()">
+                                                            <div class="d-flex justify-content-center align-items-center gap-2">
+                                                                <img src="assets/images/sogedi/google.png" alt="Google" width="6%" height="6%">
+                                                                <span class="text-danger">Google</span>
+                                                            </div>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xxl-6">
+                                <div class="border-0 shadow-none d-none d-sm-block mb-0">
+                                    <div class="card-body py-5 d-flex justify-content-between flex-column">
+                                        <div class="text-center">
+                                            <h5 class="text-white"></h5>
+                                            <p class="text-white opacity-75"></p>
+                                        </div>
+                                        <div class="auth-effect-main my-5 position-relative rounded-circle d-flex align-items-center justify-content-center mx-auto">
+                                            <!-- <div class="auth-user-list list-unstyled"> -->
+                                                <!-- <img src="assets/images/sogedi/prodestic.png" alt="" class="img-fluid"> -->
+                                                <img src="assets/images/sogedi/logo.png" alt="" class="img-fluid">
+                                            <!-- </div> -->
+                                        </div>
+                                        <div class="text-center">
+                                            <p class="text-white opacity-75 mb-0 mt-3">
+                                                &copy;
+                                                {{year}} SOGEDI  
+                                                <!-- Develop with <i class="ti ti-heart-filled text-danger"></i> by Prodestic -->
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

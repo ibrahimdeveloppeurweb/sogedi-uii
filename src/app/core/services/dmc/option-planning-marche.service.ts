@@ -1,0 +1,104 @@
+import { Injectable } from '@angular/core';
+import {Observable, throwError} from 'rxjs';
+import {catchError, map} from 'rxjs/operators';
+import { Marche } from '@core/models/dmc/marche';
+import { ApiService } from '../extra/api.service';
+import { NoInternetHelper } from 'src/app/global-component';
+import { OptionPlanningMarche } from '@core/models/dmc/option-planning-marche';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class OptionPlanningMarcheService {
+  OptionPlanningMarche: OptionPlanningMarche;
+  public type: string = "";
+  private url: string = "secure/dmc/marche/planning/option";
+  public edit: boolean = false;
+
+  constructor(private api: ApiService) {
+  }
+
+  setOptionPlanningMarche(OptionPlanningMarche: OptionPlanningMarche) {
+    this.OptionPlanningMarche = OptionPlanningMarche;
+  }
+
+  getOptionPlanningMarche(): OptionPlanningMarche {
+    return this.OptionPlanningMarche;
+  }
+
+  add(data: FormData): Observable<any> {
+    const form = JSON.parse(data.get('data').toString())
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return Observable.create(obs => {
+        obs.next();
+        obs.complete();
+      });
+    }
+    if (form.uuid) {
+      return this.update(data);
+    } else {
+      return this.create(data);
+    }
+  }
+
+  create(data: FormData): Observable<any> {
+    return this.api._post(`${this.url}/new`, data).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+
+  update(data: FormData): Observable<any> {
+    const uuid = JSON.parse(data.get('data').toString()).uuid;
+    return this.api._post(`${this.url}/${uuid}/edit`, data).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+
+  index(marcheUuid): Observable<OptionPlanningMarche[]> {
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return Observable.create(obs => {
+        obs.next(),
+        obs.complete()
+      });
+    }
+
+    return this.api._get(`${this.url}/${marcheUuid}`).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+
+  show(uuid: string): Observable<OptionPlanningMarche> {
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return Observable.create(obs => {
+        obs.next(),
+        obs.complete()
+      });
+    }
+
+    return this.api._get(`${this.url}/${uuid}/show`).pipe(
+      map((response: any) => response.data),
+      catchError((error: any) => throwError(error))
+    )
+  }
+
+  delete(id: string): Observable<Marche> {
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return Observable.create(obs => {
+        obs.next(),
+        obs.complete()
+      });
+    }
+
+    return this.api._delete(`${this.url}/${id}/delete`).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+}

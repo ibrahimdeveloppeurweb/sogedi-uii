@@ -1,0 +1,45 @@
+
+import { OptionValidation } from "../extra/option-validation";
+import { AbsenceMotif } from "./absence-motif";
+import { Agent } from "./agent";
+
+export interface Absence {
+  uuid?: any,
+  id?: any,
+  dateD?: string,
+  heureD?: string,
+  dateR?: string,
+  heureR?: string,
+  dateRE?: string
+  demarer?: string,
+  autorisation?: string,
+  chauffeur?: string,
+  carburant?: string,
+  type?: string,
+  etat?: string,
+  jourC?: string,
+  nbV?: number,
+  distance?: number,
+  distanceT?: number,
+  majoration?: number,
+  montant?: number,
+  description?: string,
+  etatCourante?: OptionValidation,
+  agent?: Agent,
+  motif?: AbsenceMotif,
+  etatCourant?: any,
+  nbJour?: number,
+  options?: any[],
+  itineraires?: any[],
+  validation?: any,
+  folder?: any,
+  createdAt?: string,
+  updatedAt?: string,
+  validatedAt?: string,
+  create?: string,
+  list?: any,
+  update?: string,
+  validate?: string,
+  prelevement?: string,
+  isDelete?: boolean,
+}

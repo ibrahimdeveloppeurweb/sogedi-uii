@@ -1,0 +1,244 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="closeModal()"></button>
+</div>
+
+<!-- État de chargement -->
+<div *ngIf="loading" class="d-flex justify-content-center align-items-center p-5">
+  <div class="spinner-border text-primary me-3" role="status"></div>
+  <span>Chargement du rapport...</span>
+</div>
+<div *ngIf="!loading && rapport" class="bg-white border border-top-0 rounded-bottom p-4">
+    <!-- Informations générales -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                <i class="bi bi-info-circle me-2"></i>
+                Informations sur le rapport
+            </h6>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-muted">Type de rapport</label>
+                    <div class="form-control-plaintext border rounded p-2 bg-light">
+                        <span class="badge" 
+                              [ngClass]="rapport.type === 'AVANT MISSION' ? 'bg-info' : 'bg-success'">
+                            {{ rapport.type }}
+                        </span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-muted">Date début</label>
+                    <div class="form-control-plaintext border rounded p-2 bg-light">
+                        <i class="bi bi-calendar3 me-2 text-primary"></i>
+                        {{ rapport.dateD | date: 'dd/MM/yyyy' }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-muted">Date fin</label>
+                    <div class="form-control-plaintext border rounded p-2 bg-light">
+                        <i class="bi bi-calendar3 me-2 text-primary"></i>
+                        {{ rapport.dateF | date: 'dd/MM/yyyy' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informations véhicule -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                <i class="bi bi-truck me-2"></i>
+                Informations véhicule et mission
+            </h6>
+        </div>
+        <div class="card-body">
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-muted">Immatriculation véhicule</label>
+                    <div class="form-control-plaintext border rounded p-2 bg-light">
+                        <strong>{{ rapport.vehicule?.immatriculation || 'Non renseigné' }}</strong>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold text-muted">Index au départ</label>
+                    <div class="form-control-plaintext border rounded p-2 bg-light">
+                        {{ rapport.indexD | number }} km
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold text-muted">Distance à parcourir</label>
+                    <div class="form-control-plaintext border rounded p-2 bg-light">
+                        {{ rapport.distance }} km
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section pour AVANT MISSION -->
+            <div *ngIf="rapport.type !== 'APRES MISSION'" class="row g-3">
+                <div class="col-md-4" *ngIf="rapport.agent">
+                    <label class="form-label fw-bold text-muted">Agent</label>
+                    <div class="form-control-plaintext border rounded p-2 bg-light">
+                        {{ rapport.agent.nom }} {{ rapport.agent.prenom }}
+                    </div>
+                </div>
+                <div class="col-md-4" *ngIf="rapport.vehicule?.chauffeur">
+                    <label class="form-label fw-bold text-muted">Chauffeur</label>
+                    <div class="form-control-plaintext border rounded p-2 bg-light">
+                        {{ rapport.vehicule.chauffeur.nom }} {{ rapport.vehicule.chauffeur.prenom }}
+                    </div>
+                </div>
+                <div class="col-md-8" *ngIf="rapport.objet">
+                    <label class="form-label fw-bold text-muted">Objet de la mission</label>
+                    <div class="form-control-plaintext border rounded p-2 bg-light">
+                        {{ rapport.objet }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section pour APRES MISSION -->
+            <div *ngIf="rapport.type === 'APRES MISSION'" class="row g-3">
+                <div class="col-md-6" *ngIf="rapport.mission">
+                    <label class="form-label fw-bold text-muted">Mission</label>
+                    <div class="form-control-plaintext border rounded p-2 bg-light">
+                        {{ rapport.mission.reference }}
+                    </div>
+                </div>
+                <div class="col-md-3" *ngIf="rapport.indexR">
+                    <label class="form-label fw-bold text-muted">Index retour</label>
+                    <div class="form-control-plaintext border rounded p-2 bg-light">
+                        {{ rapport.indexR | number }} km
+                    </div>
+                </div>
+                <div class="col-md-3" *ngIf="rapport.lavage">
+                    <label class="form-label fw-bold text-muted">Lavage véhicule</label>
+                    <div class="form-control-plaintext border rounded p-2 bg-light">
+                        <span class="badge" [ngClass]="rapport.lavage === 'OUI' ? 'bg-success' : 'bg-warning'">
+                            {{ rapport.lavage }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contrôles obligatoires -->
+    <div class="card mb-4" *ngIf="getControlesObligatoires().length > 0">
+        <div class="card-header">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                <i class="bi bi-check-circle me-2"></i>
+                Contrôles Obligatoires
+            </h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="fw-bold text-muted">Désignation</th>
+                            <th class="fw-bold text-muted">État</th>
+                            <th class="fw-bold text-muted">Observation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let controle of getControlesObligatoires()">
+                            <td class="align-middle">
+                                {{ controle.designation }}
+                            </td>
+                            <td class="align-middle">
+                                <span class="badge fs-6" [ngClass]="getEtatClass(controle.etat)">
+                                    {{ controle.etat }}
+                                </span>
+                            </td>
+                            <td class="align-middle">
+                                <em [ngClass]="getTextClass(controle.etat)">
+                                    {{ controle.observation || 'Aucune observation' }}
+                                </em>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pneumatiques et éclairages -->
+    <div class="card mb-4" *ngIf="getPneumatiques().length > 0">
+        <div class="card-header">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                <i class="bi bi-circle me-2"></i>
+                Pneumatiques et Éclairages
+            </h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="fw-bold text-muted">Désignation</th>
+                            <th class="fw-bold text-muted">État</th>
+                            <th class="fw-bold text-muted">Observation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let pneu of getPneumatiques()">
+                            <td class="align-middle">
+                                <i [ngClass]="{
+                                     'bi bi-record-circle me-2 text-dark': pneu.designation?.toLowerCase().includes('pneu'),
+                                     'bi bi-lightbulb me-2 text-warning': !pneu.designation?.toLowerCase().includes('pneu')
+                                   }"></i>
+                                {{ pneu.designation }}
+                            </td>
+                            <td class="align-middle">
+                                <span class="badge fs-6" [ngClass]="getEtatClass(pneu.etat)">
+                                    {{ pneu.etat }}
+                                </span>
+                            </td>
+                            <td class="align-middle">
+                                <em [ngClass]="getTextClass(pneu.etat)">
+                                    {{ pneu.observation || 'Aucune observation' }}
+                                </em>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Niveau de carburant -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                <i class="bi bi-fuel-pump me-2"></i>
+                Niveau de carburant {{ rapport.type === 'APRES MISSION' ? 'après la mission' : 'avant le départ' }}
+            </h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-muted">Niveau</label>
+                    <div class="form-control-plaintext border rounded p-2 bg-light">
+                        <span class="badge bg-info fs-6">{{ rapport.nivCarburant }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer avec actions -->
+    <div class="d-flex justify-content-end align-items-center border-top pt-3">
+        <div>
+            <button type="button" class="btn btn-primary me-2" (click)="editReport(rapport)">
+                <i class="bi bi-pencil me-1"></i>
+                Modifier
+            </button>
+            <button type="button" class="btn btn-light" (click)="closeModal()">
+                <i class="bi bi-x-circle me-1"></i>
+                Fermer
+            </button>
+        </div>
+    </div>
+</div>

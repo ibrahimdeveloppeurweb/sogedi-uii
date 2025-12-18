@@ -1,0 +1,126 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+  <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal"
+    (click)="modale.close('ferme')">
+  </button>
+</div>
+
+<div class="modal-body">
+  <div class="card card-height-100">
+    <div class="card-body">
+      <div class=" row">
+        <div class="col-md-6">
+          <div class="border-bottom py-2">
+            <span>Type:</span>
+            <span class="ms-2 fw-bold">{{type?.type}} </span>
+          </div>
+          <div class="border-bottom py-2">
+            <span>Libellé:</span>
+            <span class="ms-2 fw-bold">{{type?.libelle}}</span>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="border-bottom py-2">
+            <span>Crée le:</span>
+            <span class="ms-2 fw-bold">{{type?.createdAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }} </span>
+          </div>
+          <div class="border-bottom py-2">
+            <span>Par:</span>
+            <span class="ms-2 fw-bold">{{type?.create}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center my-4">
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+      DETAILS DE LA COMPOSITION
+    </h6>
+  </div>
+
+  <div class="scrollable-container">
+    <div class="p-3">
+      <div class="scrollable-container">
+        <div class="p-3">
+          <div *ngIf="type.listOptionBudgets?.length > 0; else noComptes">
+            <div *ngFor="let item of type.listOptionBudgets; let i = index" class="compte-group mb-3">
+              <!-- En-tête de classe -->
+              <div class="bg-info rounded-top p-2">
+                <div class="d-flex justify-content-between align-items-center">
+                  <h4 class="mb-0 text-white">
+                    <i class="fas fa-folder"></i> Classe {{ item?.classe }}
+                  </h4>
+                </div>
+              </div>
+
+              <!-- Comptes de la classe -->
+              <div class="border border-info rounded-bottom p-3">
+                <div *ngFor="let compte of item?.comptes; let compteIndex = index" class="compte-item mb-3">
+                  <div class="d-flex align-items-center mb-2">
+                    <h5 class="mb-0 text-warning">
+                      <i class="fas fa-circle text-warning" style="font-size: 0.5rem;"></i>
+                      {{ compte?.compte }}
+                    </h5>
+                  </div>
+
+                  <!-- Sous-comptes -->
+                  <div class="ml-4">
+                    <div *ngFor="let sousCompte of compte?.sousComptes; let sousCompteIndex = index"
+                      class="sous-compte-item mb-2">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 text-black" [title]="sousCompte?.description">
+                          <i class="fas fa-circle text-info" style="font-size: 0.3rem;"></i>
+                          {{ sousCompte?.libelle }}
+                        </h6>
+                      </div>
+
+                      <!-- Comptes auxiliaires -->
+                      <div *ngIf="sousCompte?.comptesAuxiliaires.length > 0" class="ml-4 mt-2">
+                        <div *ngFor="let compteAux of sousCompte?.comptesAuxiliaires; let auxIndex = index"
+                          class="compte-auxiliaire mb-2">
+                          <div *ngIf="compteAux?.libComptAuxilaire !== null" class="card card-body p-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                              <span class="text-primary font-weight-bold">
+                                <i class="ri-minus"></i>
+                                {{ compteAux?.libComptAuxilaire ? compteAux?.libComptAuxilaire : compteAux?.libelle }}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Message si aucun compte -->
+          <ng-template #noComptes>
+            <div class="alert alert-info text-center">
+              <i class="fas fa-info-circle"></i>
+              Aucun compte ajouté pour le moment. Utilisez le formulaire ci-dessus pour ajouter des comptes.
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<hr class="m-0">
+<div class="d-flex justify-content-between align-items-center modal-footer">
+  <div>
+    <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+  </div>
+  <div>
+    <button (click)="modale.close('ferme')" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+      <i class="ri-close-circle-line"></i> Fermer
+    </button>
+    <button (click)="editType(type)" type="button" class="btn btn-primary m-1">
+      <i class="ri-save-line"></i>  Modifier
+    </button>
+  </div>
+</div>

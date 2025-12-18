@@ -1,0 +1,155 @@
+<app-breadcrumbs [title]="'Administrations'" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body p-2">
+                <div class="row align-items-center">
+                     <div class="col-lg-6 d-flex justify-content-between align-items-center p-3">                    
+                        <h5 class="d-flex flex-shrink-0 text-uppercase m-0 fw-bold">
+                            Liste des missions en attente d'assignation de vehicule
+                        </h5>
+                    </div>                   
+                    <div class="col-lg-auto ms-xl-auto">                                          
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter" 
+                                class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                        <button type="button" title="Imprimer" tooltip="Imprimer" class="btn btn-icon btn-subtle-success me-1" (click)="onPrinter()">
+                            <i class="ri-printer-line"></i>
+                        </button>
+                        <button type="button" title="Export" tooltip="Exporter" class="btn btn-icon btn-subtle-success me-1" (click)="onExport()">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                    </div>
+                </div>
+        
+                 <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>       
+    </div>
+</div>
+
+<div class="d-flex justify-content-end"  *ngIf="typeList === 'liste'">
+  <div class="btn-group btn-group-xs m-2 mb-4 " role="group" aria-label="Basic example">                     
+      <button (click)="onSelectEtat('ATTENTE')" type="button" class="btn active btn-secondary me-2">En attente de traitement </button>
+      <button (click)="onSelectEtat('VALIDE')" type="button" class="btn  btn-success me-2"> Demandes Traitées</button>
+      <br>
+  </div>   
+</div>
+
+<div class="col-md-12">
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-secondary text-uppercase" *ngIf="showAttente">Liste des missions en attente de traitement</h6>
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase"*ngIf="!showAttente">Liste des missions traitées</h6>
+</div>
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+        <div class="row g-3">
+            <div class="col-md">
+                <label for="libelle" class="form-label mb-1">Libellé</label>
+                <input type="text" id="name" formControlName="name" 
+                       class="form-control bg-transparent" placeholder="Libellé de l'année">
+            </div>
+            <div class="col-md">
+                <label for="dateD" class="form-label mb-1">Date de création</label>
+                <input type="date" id="dateC" formControlName="dateC" 
+                       class="form-control bg-transparent" placeholder="Date de création">
+            </div>           
+            <div class="col-md">
+                <label for="count" class="form-label mb-1">Nombre</label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-2 ">
+            <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="submit" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>
+
+@if (missions && missions.length > 0) {
+    <div class="card bg-white shadow">
+        <div class="card-body p-0">
+            <div [ngStyle]="{ padding: '10px' }">
+                <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="missions"
+                    [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                    <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                    <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                    <dxo-filter-row [visible]="true"></dxo-filter-row>
+                    <dxo-search-panel [visible]="true"></dxo-search-panel>
+                    <dxo-group-panel [visible]="true"></dxo-group-panel>
+                    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                    <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                    <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                    <dxo-paging [pageSize]="25"> </dxo-paging>
+                    <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                        [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                    </dxo-pager>
+
+                    
+                    <dxi-column dataField="departement" caption="Direction/Département" cellTemplate="direction_template"></dxi-column>
+                    <dxi-column dataField="demandeur" caption="Demandeur" cellTemplate="demandeur_template"></dxi-column>
+                    <dxi-column dataField="nombre" caption="Nombre" cellTemplate="nombre_template"></dxi-column>
+                    <dxi-column dataField="periode" caption="Periode" cellTemplate="periode_template"></dxi-column>                    
+                    <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                   
+                    <div *dxTemplate="let cell of 'direction_template'">
+                        {{ cell.data?.text }}
+                    </div>
+
+                     <div *dxTemplate="let cell of 'demandeur_template'">
+                        {{ cell.data?.agent }}
+                    </div>
+
+                    <div *dxTemplate="let cell of 'nombre_template'">                       
+                        <span class="text-black-50 d-block">
+                            Participants: {{cell?.data?.nbP}}
+                        </span>
+                    </div>
+                     <div *dxTemplate="let cell of 'periode_template'">
+                        <div class="d-flex align-items-center">
+                        <div>
+                            <span class="text-black-50 d-block">
+                            Départ : {{cell.data?.debut|date: "d MMMM y" : '' : 'fr-FR'}}
+                            </span>
+                            <span class="text-black-50 d-block">
+                            Retour : {{cell.data?.fin|date: "d MMMM y" : '' : 'fr-FR'}}
+                            </span>
+                        </div>
+                        </div>
+                    </div>
+
+                    <div *dxTemplate="let cell of 'actions_template'">
+                        <div class="d-flex align-items-center gap-1">
+                             <button type="button" *ngxPermissionsOnly="'MISSION:SHOW'" title="Détails" ngbTooltip="Détails" (click)="showMission(cell?.data)"
+                                class="btn btn-icon btn-subtle-info">
+                                <i class="ri-eye-line"></i>
+                            </button>    
+                            <button type="button" *ngxPermissionsOnly="'VEHICULE:ASSIGN:MISSION'" title="Assigner un véhicule" ngbTooltip="Assigner un véhicule" (click)="assigner(cell?.data)"
+                                class="btn btn-icon btn-subtle-warning">
+                               <i class="ri-car-line"></i>
+                            </button>                                                                              
+                        </div>
+                    </div>
+                </dx-data-grid>
+            </div>
+        </div>
+    </div>
+} @else {
+    <app-no-data [title]="'Aucune donnée trouvée'"></app-no-data>
+}

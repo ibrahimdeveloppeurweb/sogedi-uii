@@ -1,0 +1,62 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div class="row">
+      <div class="" style="font-size: 12px;font-weight: bold;margin-bottom: 16px;color: #008000;border: 2px solid green;border-radius: 5px;text-align: center;font-family: Heebo, sans-serif;text-transform : uppercase;">INFORMATION SUR LA JOURNEE</div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="date">Date: <span class="asterix mr-2">*</span></label>
+          <input type="date" formControlName="date" class="form-control"
+            [ngClass]="{ 'is-invalid': submit && f['date'].errors, 'is-valid': submit && f['date'].valid }"
+            placeholder="Date" id="date">
+          <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+            <div *ngIf="f['date'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="theoriqueI">Montant de Théorique: <span class="asterix mr-2">*</span></label>
+          <input type="text" [mask]="'separator'" formControlName="theoriqueI" class="form-control"
+            [ngClass]="{ 'is-invalid': submit && f['theoriqueI'].errors, 'is-valid': submit && f['theoriqueI'].valid }"
+            [mask]="'separator'" placeholder="Montant de base" id="theoriqueI">
+          <div class="invalid-feedback" *ngIf="submit && f['theoriqueI'].errors">
+            <div *ngIf="f['theoriqueI'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="reelI">Montant de réel: <span class="asterix mr-2">*</span></label>
+          <input type="text" [mask]="'separator'"  formControlName="reelI" class="form-control"
+            [ngClass]="{ 'is-invalid': submit && f['reelI'].errors, 'is-valid': submit && f['reelI'].valid }"
+            [mask]="'separator'" placeholder="Montant de base" id="reelI">
+          <div class="invalid-feedback" *ngIf="submit && f['reelI'].errors">
+            <div *ngIf="f['reelI'].errors?.['required']">{{validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="m-0">
+  <div class="p-3 d-flex flex-column align-items-end">
+    <div class="w-100 d-flex justify-content-end">
+      <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+    </div>
+    <div class="w-100 d-flex justify-content-end">
+      <button (click)="onClose()" type="button" class="btn btn-secondary mr-2" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning mx-2">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+        <i class="ion-md-save"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</form>

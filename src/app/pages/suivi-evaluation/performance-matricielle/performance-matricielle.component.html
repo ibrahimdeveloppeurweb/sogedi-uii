@@ -1,0 +1,557 @@
+<!-- <app-search
+  [type]="true"
+  [typeRow]="typeRow"
+  [inputs]="inputs"
+  (typeEvent)="onChangeLoad(false, $event)"
+  (filterEvent)="onFilter($event)">
+</app-search> -->
+
+ <!-- FILTER -->
+ <!-- <app-search 
+ [type]="true" 
+ [inputs]="inputs" 
+ [typeRow]="typeRow" 
+ (filterEvent)="onFilter($event)"
+ (typeEvent)="onChangeLoad($event)">
+</app-search> -->
+
+<div class="mb-3">
+    <div class="row">
+        <div class="col-md-4 col-xl-3 mb-3">
+            <button container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Détails'" class="card card-box btn bg-white text-left p-3 w-100 border-0 rounded-lg" type="button">
+                <div class="d-flex align-items-center">
+                    <div class="d-40 rounded-circle bg-primary text-white text-center font-size-lg mr-3">
+                        <i class="fas fa-road"></i>
+                    </div>
+                    <div>
+                        <div class="text-black-50">Nombre de projets</div>
+                        <h5 class="bold mb-0 mt-3">{{datas?.totalProjets}}</h5>
+                    </div>
+                </div>
+            </button>
+        </div>
+        <div class="col-md-4 col-xl-3 mb-3">
+            <button container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Détails'" class="card card-box btn bg-white text-left p-3 w-100 border-0 rounded-lg" type="button">
+                <div class="d-flex align-items-center">
+                    <div class="d-40 rounded-circle bg-success text-white text-center font-size-lg mr-3">
+                        <i class="fas fa-money-bill"></i>
+                    </div>
+                    <div>
+                        <div class="text-black-50">Coût des travaux</div>
+                        <h5 class="bold mb-0 mt-3">{{datas?.sommeTravaux | number}} <span class="text-muted ml-1">XOF</span></h5>
+                    </div>
+                </div>
+            </button>
+        </div>
+        <div class="col-md-4 col-xl-3 mb-3">
+            <button container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Détails'" class="card card-box btn bg-white text-left p-3 w-100 border-0 rounded-lg" type="button">
+                <div class="d-flex align-items-center">
+                    <div class="d-40 rounded-circle bg-success text-white text-center font-size-lg mr-3">
+                        <i class="fas fa-money-bill"></i>
+                    </div>
+                    <div>
+                        <div class="text-black-50">Coût des contrôles</div>
+                        <h5 class="bold mb-0 mt-3">{{datas?.sommeMission | number}} <span class="text-muted ml-1">XOF</span></h5>
+                    </div>
+                </div>
+            </button>
+        </div>
+        <div class="col-md-4 col-xl-3 mb-3">
+            <button container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Détails'" class="card card-box btn bg-white text-left p-3 w-100 border-0 rounded-lg" type="button">
+                <div class="d-flex align-items-center">
+                    <div class="d-40 rounded-circle bg-primary text-white text-center font-size-lg mr-3">
+                        <i class="fas fa-road"></i>
+                    </div>
+                    <div>
+                        <div class="text-black-50">Longueur (Axe principal)</div>
+                        <h5 class="bold mb-0 mt-3">{{datas?.lAxePrincipale}} <span class="text-muted ml-1">Km</span></h5>
+                    </div>
+                </div>
+            </button>
+        </div>
+        <div class="col-md-4 col-xl-3 mb-3">
+            <button container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Détails'" class="card card-box btn bg-white text-left p-3 w-100 border-0 rounded-lg" type="button">
+                <div class="d-flex align-items-center">
+                    <div class="d-40 rounded-circle bg-primary text-white text-center font-size-lg mr-3">
+                        <i class="fas fa-road"></i>
+                    </div>
+                    <div>
+                        <div class="text-black-50">Longueur (Voirie)</div>
+                        <h5 class="bold mb-0 mt-3">{{datas?.lVoirie}} <span class="text-muted ml-1">Km</span></h5>
+                    </div>
+                </div>
+            </button>
+        </div>
+        <div class="col-md-4 col-xl-3 mb-3">
+            <button container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Détails'" class="card card-box btn bg-white text-left p-3 w-100 border-0 rounded-lg" type="button">
+                <div class="d-flex align-items-center">
+                    <div class="d-40 rounded-circle bg-primary text-white text-center font-size-lg mr-3">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div>
+                        <div class="text-black-50">Taux de dengagement</div>
+                        <h5 class="bold mb-0 mt-3">{{datas?.tauxEnga| number: '1.2-2'}}<span class="text-muted ml-1">%</span></h5>
+                    </div>
+                </div>
+            </button>
+        </div>
+        <div class="col-md-4 col-xl-3 mb-3">
+            <button container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Détails'" class="card card-box btn bg-white text-left p-3 w-100 border-0 rounded-lg" type="button">
+                <div class="d-flex align-items-center">
+                    <div class="d-40 rounded-circle bg-primary text-white text-center font-size-lg mr-3">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div>
+                        <div class="text-black-50">Taux d'évolution financier</div>
+                        <h5 class="bold mb-0 mt-3">{{datas?.tauxFinance| number: '1.2-2'}} <span class="text-muted ml-1">%</span></h5>
+                    </div>
+                </div>
+            </button>
+        </div>
+        <div class="col-md-4 col-xl-3 mb-3">
+            <button container="body" triggers="mouseenter:mouseleave" placement="right" [popover]="'Détails'" class="card card-box btn bg-white text-left p-3 w-100 border-0 rounded-lg" type="button">
+                <div class="d-flex align-items-center">
+                    <div class="d-40 rounded-circle bg-primary text-white text-center font-size-lg mr-3">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div>
+                        <div class="text-black-50">Taux de consommation de délai</div>
+                        <h5 class="bold mb-0 mt-3">{{datas?.comsDelai| number: '1.2-2'}} <span class="text-muted ml-1">%</span></h5>
+                    </div>
+                </div>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="d-flex align-items-center" *ngIf="viewFilter === false">
+            <h4 class="bold m-0">{{libelleProjet}}</h4>
+        </div>      
+        <div>
+            <!-- <button class="btn btn-primary mr-2" (click)="openLegendModal(modalDialog)">
+                <i class="pe-7s-help1"></i> Aides et légende
+            </button> -->
+            <div class="btn-group" dropdown>
+                <button class="btn btn-warning dropdown-toggle caret mr-2" dropdownToggle type="button">
+                    <i class="fas fa-tools"></i> Outils
+                </button>
+                <div *dropdownMenu class="dropdown-menu dropdown-menu-right dropdown-menu rounded border-0 overflow-hidden p-0">
+                    <ul class="nav nav-pills flex-column p-3">
+                        <!-- <li class="nav-item">
+                            <a  (click)="viewAll(allProjetcts)" class="nav-link cursor-pointer">
+                            <i class="mr-1 pe-7s-expand1"></i><span>Tout voir</span>
+                            </a>
+                        </li> -->
+                        <li class="nav-item">
+                            <a (click)="print(datas.projets, 'PDF')" class="nav-link cursor-pointer">
+                                <i class="mr-1 fas fa-paperclip"></i><span>Imprimer</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a (click)="print(datas.projets, 'EXCEL')"  class="nav-link cursor-pointer">
+                                 <i class="mr-1 pe-7s-menu"></i><span>Extraire les données</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <div class="col-md-12">
+            <dx-data-grid
+              id="gridContainer"
+              [dataSource]="datas.projets"
+              keyExpr="id"
+              [remoteOperations]="false"
+              [allowColumnReordering]="true"
+              [rowAlternationEnabled]="true"
+              [showBorders]="false"
+              [showColumnLines]="false"
+              [allowColumnResizing]="true"
+              [columnAutoWidth]="true"
+            >
+              <dxo-paging [pageSize]="5"></dxo-paging>
+              <dxo-scrolling columnRenderingMode="virtual"></dxo-scrolling>
+              <dxo-search-panel [visible]="true" [highlightCaseSensitive]="true" placeholder="Rechercher..."></dxo-search-panel>
+              <dxo-group-panel [visible]="true" [emptyPanelText]="'Faites glisser un en-tête de colonne ici pour regrouper par cette colonne'"></dxo-group-panel>
+              <dxo-grouping [autoExpandAll]="false"></dxo-grouping>
+              <dxo-column-chooser [enabled]="true" mode="select" [emptyPanelText]="'Faites glisser une colonne ici pour la masquer'" [title]="'Sélecteur de colonnes'"></dxo-column-chooser>
+              <dxo-header-filter [visible]="true"></dxo-header-filter>
+        
+              <dxi-column dataField="numero" caption="Numéro" [allowGrouping]="true"  cellTemplate="libelle_template"></dxi-column>
+              <dxi-column dataField="libelle" caption="Types / Intitulé du projet" cellTemplate="numero_template" [allowGrouping]="true"></dxi-column>              
+              <dxi-column dataField="nature" caption="Nature" [allowGrouping]="true" cellTemplate="nature_template"></dxi-column>
+ 
+              <dxi-column dataField="region" caption="Région" [allowGrouping]="true" cellTemplate="region_template"></dxi-column>
+
+              <dxi-column dataField="departement" caption="Département" [allowGrouping]="true" cellTemplate="departement_template"></dxi-column>
+
+              <dxi-column dataField="dateD" caption="Date de démarrage du projet" dataType="date" [allowGrouping]="true"></dxi-column>
+           
+              <dxi-column dataField="dateF" caption="Date de fin du projet" dataType="date" [allowGrouping]="true"></dxi-column>
+                     
+              <dxi-column dataField="etat" caption="État" [allowGrouping]="true" cellTemplate="etat_template"></dxi-column>
+
+              <dxi-column dataField="mode" caption="Mode de financement" [allowGrouping]="true" cellTemplate="mode_template"></dxi-column>
+              
+              <dxi-column dataField="cout" caption="Coût des travaux" cellTemplate="cout_template" [allowGrouping]="true"></dxi-column>
+              
+              <dxi-column dataField="lineaireA" caption="Linéaire attendu au {{datas?.dateP_F}} " cellTemplate="lineaireA_template"  [allowGrouping]="true"></dxi-column>             
+              
+              <dxi-column dataField="lineaireR" caption="Linéaire réalisé au {{datas?.dateP_F}} "cellTemplate="lineaireR_template"   [allowGrouping]="true"></dxi-column> 
+
+             <dxi-column dataType="number"  dataField="TauxTepA" caption="TEP attendu au {{datas?.dateP_F}} (A) " [allowGrouping]="true"></dxi-column>
+           
+              <dxi-column dataType="number"   dataField="tepR" caption="TEP réalisé au {{datas?.dateP_F}} (B)" [allowGrouping]="true"></dxi-column>
+                            
+              <dxi-column dataField="ecart" caption="Ecart (B-A)" alignment="center" [allowGrouping]="true"></dxi-column>
+                           
+              <dxi-column dataField="tauxCD" caption="TCD (délai)"  cellTemplate="tcd_template"  alignment="center" [allowGrouping]="true"></dxi-column>
+
+              <dxi-column dataField="nbrDE" caption="Décomptes émis" dataType="number" alignment="center" [allowGrouping]="true">
+                <dxo-format type="decimal"></dxo-format>
+              </dxi-column>
+
+              <dxi-column dataField="montantDE" caption="Montant décomptes émis" dataType="number" alignment="center"  cellTemplate="decompte_template"  [allowGrouping]="true"></dxi-column>
+              
+              <dxi-column dataField="nbrDP" caption="Décomptes payés" dataType="number" alignment="center" [allowGrouping]="true">
+                <dxo-format type="decimal"></dxo-format>
+              </dxi-column>
+
+              <dxi-column dataField="montantDEP" caption="Montant décomptes payés" dataType="number" alignment="center" [allowGrouping]="true">
+                <dxo-format type="decimal"></dxo-format>
+              </dxi-column>
+
+              <dxi-column dataField="tauxEn" caption="Taux d'engagement" dataType="number" alignment="center"  cellTemplate="taux_template" [allowGrouping]="true"></dxi-column>
+              
+              <dxi-column caption="Actions" cellTemplate="actions_template" [allowGrouping]="false"></dxi-column>
+             
+             <div *dxTemplate="let cell of 'libelle_template'">
+                <span class="cursor-pointer" (click)="show(cell.data)">
+                  {{cell.text ? cell.text : 0}}
+                </span>
+              </div>
+
+              <div *dxTemplate="let cell of 'tcd_template'">
+                <span class="cursor-pointer" (click)="show(cell.data)">
+                  {{cell.text ? (cell.text| number: '1.2-2' ): 0}}
+                </span>
+              </div>
+              
+              <div *dxTemplate="let cell of 'decompte_template'">
+                <span class="cursor-pointer" >
+                  {{cell.text ? (cell.text| number: '1.2-2'): 0}}
+                </span>
+              </div>
+
+              <div *dxTemplate="let cell of 'lineaireA_template'">
+                <span class="cursor-pointer" >
+                  {{cell.text ? (cell.text| number: '1.2-2'): 0}}
+                </span>
+              </div>
+
+              <div *dxTemplate="let cell of 'lineaireR_template'">
+                <span class="cursor-pointer" >
+                  {{cell.text ? (cell.text| number: '1.2-2'): 0}}
+                </span>
+              </div>
+
+              <div *dxTemplate="let cell of 'taux_template'">
+                <span class="cursor-pointer">
+                  {{cell.text ? (cell.text| number: '1.2-2' ): 0}}
+                </span>
+              </div>
+
+
+              <div *dxTemplate="let cell of 'cout_template'">
+                <span class="cursor-pointer">
+                  {{cell.text ? (cell.text| number) : ''}}
+                </span>
+              </div>
+
+              <div *dxTemplate="let cell of 'numero_template'">
+                <span class="font-weight-bold text-black">{{cell.text}}</span>
+              </div>
+
+            <div *dxTemplate="let cell of 'departement_template'">
+                <span class="badge badge-secondary">{{ cell.text }}</span>
+            </div>
+
+             <div *dxTemplate="let cell of 'nature_template'">
+                <span class="badge badge-info">{{ NATURE_TRAVAUX(cell.text) }}</span>
+            </div>
+
+            <div *dxTemplate="let cell of 'region_template'">
+                <span class="badge badge-primary">{{ cell.text}}</span>
+            </div>
+
+        
+            <div *dxTemplate="let cell of 'etat_template'">
+                <span class="badge badge-{{
+                  cell.text === 'TERMINE' ? 'success' :
+                  cell.text === 'SUSPENDU' ? 'warning' :
+                  cell.text === 'ATTENTE' ? 'danger' :
+                  cell.text === 'EN COURS' ? 'first' : 'info'
+                  }}">{{ETAT_PROJET(cell.text)}}
+                </span>
+              </div>
+
+              <div *dxTemplate="let cell of 'mode_template'">
+                <span class="badge badge-info">{{ MODE_FINANCEMENT(cell.text) }}</span>
+              </div>
+
+            <!--       <div *dxTemplate="let cell of 'nature_template'">
+                <span class="badge badge-info">{{ NATURE_TRAVAUX(cell.text) }}</span>
+            </div>
+            <div *dxTemplate="let cell of 'libelle_template'">
+              <span class="cursor-pointer" (click)="show(cell.data)">
+                {{cell.text ? cell.text : ''}}
+              </span>
+            </div>
+            <div *dxTemplate="let cell of 'numero_template'">
+              <span class="font-weight-bold text-black">{{cell.text}}</span>
+            </div>
+        
+            <div *dxTemplate="let cell of 'type_template'">
+              <span class="text-uppercase cursor-pointer badge badge-warning"
+                container="body" triggers="mouseenter:mouseleave"
+                placement="right" [popover]="TYPE_PROJET(cell.text)">
+                {{ TYPE_PROJET(cell.text).substr(0, 20) }}
+              </span>
+            </div>
+        
+            <div *dxTemplate="let cell of 'nature_template'">
+              <span class="badge badge-info">{{ NATURE_TRAVAUX(cell.text) }}</span>
+            </div>
+            
+            <div *dxTemplate="let cell of 'chef_template'">
+              <div class="d-flex align-items-center">
+                <div class="avatar-icon-wrapper mr-2">
+                  <div class="avatar-icon">
+                    <img [alt]="cell?.data?.chef?.nom"  [src]="cell.data.chef ? publicUrl+'/'+ cell.data.chef?.photo : 'assets/images/avatars/avatar.png'"
+                     onerror="this.onerror=null; this.src ='assets/images/avatars/avatar.png'" >
+                  </div>
+                </div>
+                <div>
+                  <a class="font-weight-bold text-black">
+                    {{ cell?.data?.chef?.nom ? cell.data?.chef?.nom : 'Inconnu' }}
+                  </a>
+                </div>
+              </div>
+            </div>
+        
+            <div *dxTemplate="let cell of 'tauxP_template'">
+              <ngx-gauge
+                append="%"
+                thick="6"
+                type="full"
+                cap="round"
+                class="img-fluid"
+                backgroundColor="#edeef1"
+                max="100" min="0" size="70"
+                [value]="cell.data.tauxP"
+                foregroundColor="{{
+                  cell.data.tauxP >= 0 && cell.data.tauxP <= 25 ? '#f83245':
+                  cell.data.tauxP >= 26 && cell.data.tauxP <= 70 ? '#f4772e':
+                  cell.data.tauxP >= 71 && cell.data.tauxP <= 99 ? '#4191ff':
+                  cell.data.tauxP == 100 ? '#1bc943':'#7a7b97'
+                }}">
+              </ngx-gauge>
+            </div> -->
+
+            <div *dxTemplate="let cell of 'actions_template'">
+              <button
+                placement="auto" tooltip="Plus d'infos" class="btn d-40 p-0 btn-pill mr-1 btn-info"
+                type="button" (click)="show(cell.data)">
+                <span class="btn-wrapper--icon"><i class="ion-md-eye"></i></span>
+              </button>
+              <!-- <button
+                *ngIf="cell.data.etat === 'ATTENTE'" placement="auto" tooltip="Modifier" class="btn d-40 p-0 btn-pill mr-1 btn-primary"
+                type="button" (click)="edit(cell.data)">
+                <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+              </button>
+              <button
+                *ngIf="cell.data.etat === 'ATTENTE'" placement="auto" tooltip="Démarrer" class="btn d-40 p-0 btn-pill mr-1 btn-success"
+                type="button" (click)="validate(cell.data)">
+                <span class="btn-wrapper--icon"><i class="fas fa-power-off"></i></span>
+              </button>
+              <button
+                *ngIf="cell.data.etat === 'EN COURS'" placement="auto" tooltip="Suspendre" class="btn d-40 p-0 btn-pill mr-1 btn-danger"
+                type="button" (click)="suspendre(cell.data)">
+                <span class="btn-wrapper--icon"><i class="fas fa-window-close"></i></span>
+              </button>
+              <button
+                placement="auto" tooltip="Supprimer" class="btn d-40 p-0 btn-pill btn-danger"
+                type="button" (click)="delete(cell.data)">
+                <span class="btn-wrapper--icon"><i class="ion-md-trash"></i></span>
+              </button> -->
+            </div>
+        
+            </dx-data-grid>
+          </div>
+    </div>
+
+
+
+
+
+
+
+
+
+    <!-- <div class="table-responsive"  id="head-sticky">
+        <table class="table table-bordered text-nowrap">
+            <thead class="thead-light" style="position: -webkit-sticky; position: sticky;">
+                <tr class="bg-light">
+                    <td rowspan="2" class="text-center">N°</td>
+                    <td rowspan="2" class="text-center">Types/ Intitulé de projets</td>
+                    <td rowspan="2" class="text-center">Date de démarrage du projet</td>
+                    <td rowspan="2" class="text-center">Date de fin du projet</td>
+                    <td rowspan="2" class="text-center">Réalisation à fin Déc 2021</td>
+                    <td rowspan="2" class="text-center"><span class="text-danger">TEP attendu au 31/12/2022 (A)</span></td>
+                    <td rowspan="2" class="text-center"><span class="text-danger">Réalisation au 31/12/2022</span></td>
+                    <td rowspan="2" class="text-center">Ecart (B-A)</td>
+                    <td rowspan="2" class="text-center"><span class="text-danger">TCD (délai)</span></td>
+                    <td rowspan="2" class="text-center">Alerte sur Ecart= (TCD)- (B)</td>
+                    <td rowspan="2" class="text-center">Description de l'alerte</td>
+                    <td rowspan="2" class="text-center">Observations</td>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="background: #f4b084;">
+                    <td colspan="4" class="text-center bold">TRAVAUX DES DIRECTIONS TERRITORIALES DE ZONES</td>
+                    <td class="text-center bold"></td>
+                    <td class="text-center bold"></td>
+                    <td class="text-center bold"></td>
+                    <td class="text-center bold"></td>
+                    <td class="text-center bold"></td>
+                    <td class="text-center bold"></td>
+                    <td class="text-center bold" style="background: #cccccc;"></td>
+                    <td class="text-center bold"></td>
+                </tr>
+                <ng-container *ngFor="let data of datas?.dtz">
+                    <tr style="background: #305496;">
+                        <td colspan="4">
+                            <span class="head-dtz">{{data?.nom}}</span>
+                        </td>
+                        <td class="text-center"><span class="head-dtz">{{0}}</span></td>
+                        <td class="text-center"><span class="head-dtz">{{0}}</span></td>
+                        <td class="text-center"><span class="head-dtz">{{0}}</span></td>
+                        <td class="text-center"><span class="head-dtz">{{0}}</span></td>
+                        <td class="text-center"><span class="head-dtz">{{0}}</span></td>
+                        <td class="text-center"><span class="head-dtz">{{0}}</span></td>
+                        <td class="text-center"><span class="head-dtz">{{0}}</span></td>
+                        <td class="text-center"><span class="head-dtz">{{0}}</span></td>
+                    </tr>
+
+                    <ng-container *ngFor="let nature of data?.natures">
+                        <tr style="background: #8ea9db;">
+                            <td class="text-center"></td>
+                            <td class="text-center">{{nature?.nom}}</td>
+                            <td class="text-center"></td>
+                            <td class="text-center"></td>
+        
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                        </tr>
+                        <tr *ngFor="let item of nature?.projets; let i = index">
+                            <td class="text-center">{{i+1}}</td>
+                            <td class="text-center">PROJET {{i+1}}</td>
+                            <td class="text-center">01/01/2020</td>
+                            <td class="text-center">01/01/2025</td>
+        
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                            <td class="text-center">{{0}}</td>
+                        </tr>
+                    </ng-container>
+                </ng-container>
+            </tbody>
+        </table>
+    </div> -->
+</div>  
+
+<!-- LEGENDE -->
+<ng-template #modalDialog let-modal>
+    <div class="modal-header">
+        <h5 class="modal-title">Légende</h5>
+        <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close" (click)="modal.dismiss('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="table-responsive m-0">
+            <table class="table table-bordered m-0">
+                <tbody>
+                    <tr>
+                        <td></td>
+                        <td style="background: #feff67;">
+                            <div class="text-center">
+                                <div class="mb-2 bold">CONSOMMATION DE DELAI</div>
+                                <div>Alerte Ecart (TCD-B)</div>
+                            </div>
+                        </td>
+                        <td style="background: #feff67;">
+                            <div class="text-center">
+                                <div class="mb-2 bold">EXECUTION PHYSIQUE</div>
+                                <div>Alerte Ecart (B-A)</div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background: #ff0100;">
+                            <div class="text-center">inapproprié</div>
+                        </td>
+                        <td>
+                            <div class="text-center">Ecart > 15%</div>
+                        </td>
+                        <td>
+                            <div class="text-center"> < -10% </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background: #ffc003;">
+                            <div class="text-center">acceptable</div>
+                        </td>
+                        <td>
+                            <div class="text-center"> 5% < Ecart <= 15% </div>
+                        </td>
+                        <td>
+                            <div class="text-center"> -5% > écart > -10% </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background: #03b050;">
+                            <div class="text-center">Optimisé</div>
+                        </td>
+                        <td>
+                            <div class="text-center"> Ecart <= 5% </div>
+                        </td>
+                        <td>
+                            <div class="text-center"> > -5% </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="modal-footer">
+      <button (click)="modal.dismiss('Cross click')" type="button" class="btn btn-dark" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+    </div>
+</ng-template>

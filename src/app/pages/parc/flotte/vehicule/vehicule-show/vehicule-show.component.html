@@ -1,0 +1,840 @@
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+        <div class="card bg-white shadow">
+            <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="flex-shrink-0 fw-bold text-uppercase m-0">
+                            Détail du véhicule: <span class="text-primary">{{vehicule?.immatriculation}}</span>
+                        </h5>
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" title="Modifier" ngbTooltip="Modifier" (click)="onEdit(vehicule)" class="btn btn-icon btn-subtle-primary">
+                                <i class="ri-edit-line"></i>
+                            </button>
+                            
+                        </div>
+                    </div>
+            </div>
+        </div>
+        <div class="row">
+        <div class="col-xl-12 col-lg-12">
+            <tabset tabset class="nav nav-pills nav-primary mb-3" role="tablist">
+            <tab customClass="pl-0 pr-1 py-2">
+                <ng-template  tabHeading >
+                 <span><i class="ri-file-list-3-line"></i> Fiche</span>
+                </ng-template>
+                <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">Détails du véhicule</div>
+                <div class="card card-height-100">
+                    <div class="card-body">
+                        <div class=" row">
+                            <div class="col-md-4">
+                                <div class="card-img-wrapper rounded mt-2 mr-1 mb-2">
+                                <img alt="..." class="card-img-top rounded"
+                                    [src]="vehicule?.file ? publicUrl+'/'+ vehicule?.file.fullPath : 'assets/images/avatars/vehicule.png'"
+                                    onerror="this.onerror=null; this.src ='assets/images/avatars/vehicule.png'" />
+                                </div>
+                                <div class="row">
+                                <div class="col-md mt-2">
+                                    <p class="lh-4"><span class="bold">Crée le: </span><span>{{vehicule?.createdAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</span></p>
+                                    <p class="lh-4"><span class="bold">Par: </span><span>{{vehicule?.create}}</span></p>
+                                    <p class="lh-4"><span class="bold">Modifié le: </span><span>{{vehicule?.updatedAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</span></p>
+                                    <p class="lh-4"><span class="bold">Par: </span> <span>{{vehicule?.update}}</span></p>
+                                </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border-bottom py-2">
+                                    <span>Immatriculation:</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.immatriculation}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>N° du chassis :</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.chassis}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>N° de la carte grise :</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.carte}}</span>
+                                </div>
+                                
+                                <div class="border-bottom py-2">
+                                    <span>Date d'acquisition :</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.date | date: "d MMMM y " : '' : 'fr-FR'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Energie :</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.carburant?.libelle}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Année du véhicule :</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.annee | date: "MMMM y " : '' : 'fr-FR'}}</span>
+                                </div>
+                                 <div class="border-bottom py-2">
+                                    <span>Date de mise en circulation : </span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.dateMiseC | date: "MMMM y " : '' : 'fr-FR'}}</span>                                    
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Type de véhicule :</span>
+                                    <span class="ms-2 fw-bold">{{typeVehi}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Type :</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.serie?.modele?.libelle}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Marque :</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.serie?.modele?.marque?.libelle}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Agent :</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.agent ? vehicule?.agent?.nom : "Aucun"}}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border-bottom py-2">
+                                    <span>Chauffeur:</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.chauffeur ? vehicule?.chauffeur?.agent?.nom : "Aucun"}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Parc:</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.parc?.libelle}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Série:</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.serie?.libelle}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Catégorie:</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.categorie?.libelle}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Couleur:</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.couleur}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>État:</span>
+                                    <span class="badge bg-{{ getEtatBadgeColor(vehicule?.etat) }}">{{vehicule?.etat}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Couleur:</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.couleur}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Kilométrage Compteur (Km/h):</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.kilometrage}}</span>
+                                </div>
+                                
+                                <div class="border-bottom py-2">
+                                    <span>Nombre de place:</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.place}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Coût utilisation (par jour):</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.cout|number }} XOF</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Consommation / 100 KM:</span>
+                                    <span class="ms-2 fw-bold">{{vehicule?.conso }}</span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </tab>
+                <tab customClass="pl-0 pr-1 py-2">
+                    <ng-template tabHeading><span (click)="onViewFilter(true,'MISSION')"><i class="ri-road-map-line mr-2"></i>
+                        Missions</span><span class="badge badge-primary bg-warning width-0 f-14">{{ vehicule?.nbMission}}</span>
+                    </ng-template>
+                    <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">Liste des missions</div>
+                    @if (missions && missions.length > 0) {
+                        <div class="card bg-white shadow">
+                            <div class="card-body p-0">
+                                <div [ngStyle]="{ padding: '10px' }">
+                                    <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="missions"
+                                        [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                                        <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                            [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                                        </dxo-pager>
+
+                                        
+                                        <dxi-column dataField="departement" caption="Direction/Département" cellTemplate="direction_template"></dxi-column>
+                                        <dxi-column dataField="demandeur" caption="Demandeur" cellTemplate="demandeur_template"></dxi-column>
+                                        <dxi-column dataField="projet" caption="Projet" cellTemplate="projet_template"></dxi-column>
+                                        <dxi-column dataField="nombre" caption="Nombre" cellTemplate="nombre_template"></dxi-column>
+                                        <dxi-column dataField="periode" caption="Periode" cellTemplate="periode_template"></dxi-column> 
+                                    
+                                        <div *dxTemplate="let cell of 'direction_template'">
+                                            {{ cell.data?.list?.text }}
+                                        </div>
+
+                                        <div *dxTemplate="let cell of 'demandeur_template'">
+                                            {{ cell.data.list?.agent }}
+                                        </div>
+                                        <div *dxTemplate="let cell of 'projet_template'">
+                                            {{ cell.data.list?.projet }}
+                                        </div>
+
+                                        <div *dxTemplate="let cell of 'nombre_template'">                       
+                                            <span class="text-black-50 d-block">
+                                                Participant : {{cell?.data?.list?.nbP}}
+                                            </span>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'periode_template'">
+                                            <div class="d-flex align-items-center">
+                                            <div>
+                                                <span class="text-black-50 d-block">
+                                                Départ : {{cell.data.list?.debut|date: "d MMMM y" : '' : 'fr-FR'}}
+                                                </span>
+                                                <span class="text-black-50 d-block">
+                                                Retour : {{cell.data.list?.fin|date: "d MMMM y" : '' : 'fr-FR'}}
+                                                </span>
+                                            </div>
+                                            </div>
+                                        </div>
+                                    </dx-data-grid>
+                                </div>
+                            </div>
+                        </div>
+                    } @else {
+                        <app-no-data [title]="'Aucune donnée trouvée'"></app-no-data>
+                    }                
+                </tab>
+                 <!-- AGENT -->
+                <tab customClass="pl-0 pr-1 py-2">
+                    <ng-template tabHeading><span (click)="onViewFilter(true,'AGENT')"><i class="ri-user-3-line mr-2"></i> Agents
+                    </span><span class="badge badge-primary bg-warning width-0 f-14">{{vehicule?.nbAgent}}</span>
+                    </ng-template>
+                    <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">Liste des Agents</div>
+                    @if (agents && agents.length > 0) {
+                            <div class="card bg-white shadow">
+                            <div class="card-body p-0">
+                                <div [ngStyle]="{ padding: '10px' }">
+                                    <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="agents"
+                                        [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                                        <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                            [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                                        </dxo-pager>
+
+                                        
+                                        <dxi-column dataField="nom" caption="Nom et Prénoms" cellTemplate="nom_template"></dxi-column>
+                                        <dxi-column dataField="etat" caption="Etat" cellTemplate="etat_template"></dxi-column>
+                                        <dxi-column dataField="dateD" caption="Date début" cellTemplate="dateD_template"></dxi-column>
+                                        <dxi-column dataField="dateF" caption="date fin" cellTemplate="dateF_template"></dxi-column> 
+                                    
+                                        <div *dxTemplate="let cell of 'nom_template'"> {{ cell.data.nom }}</div>
+
+                                        <div *dxTemplate="let cell of 'etat_template'">                  
+                                            <span [ngClass]="(vehicule?.agent?.uuid === cell.data?.uuid && cell.data?.dateF === null) ?
+                                             'badge bg-success' : 'badge bg-danger'">{{ (vehicule?.agent?.uuid === cell.data.agent?.uuid && cell.data?.dateF === null)  ? 'ACTIF' : 'INACTIF'}}</span>
+
+                                        </div>
+
+                                        <div *dxTemplate="let cell of 'dateD_template'"> {{ cell.data?.dateD| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR'}}</div>
+                                        <div *dxTemplate="let cell of 'dateF_template'">{{ cell.data?.dateF| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR'}}</div>
+                                    </dx-data-grid>
+                                </div>
+                            </div>
+                        </div>
+                        } @else { 
+                            <app-no-data></app-no-data>
+
+                        }
+                </tab>
+
+                <!-- CHAUFFEUR -->
+                <tab customClass="pl-0 pr-1 py-2">
+                    <ng-template tabHeading><span (click)="onViewFilter(true,'CHAUFFEUR')"><i class="ri-user-3-line mr-2"></i>
+                        Chauffeurs </span><span class="badge bg-primary bg-warning width-0 f-14">{{vehicule?.nbChauffeur}}</span>
+                    </ng-template>
+                    <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">Liste des Chauffeurs</div>
+
+                     @if (chauffeurs && chauffeurs.length > 0) {
+                        @for (item of chauffeurs; track $index) {
+                        <div class="col-xl-4 px-2 mb-4">
+                            <div class="card card-box-alt mb-2 mt-1 card-border-top border-first position-relative">
+                            <div class="position-absolute top-0 end-0 m-2">
+                                @if (item?.disponibilite === 'DISPONIBLE') {
+                                    <span class="bg bg-success">
+                                    {{ item?.disponibilite }}
+                                    </span>
+                                } @else if (item?.disponibilite === 'INDISPONIBLE') {
+                                    <span class="bg bg-danger">
+                                    {{ item?.disponibilite }}
+                                    </span>
+                                }
+                                </div>
+
+                            <div class="card-body pb-1">
+                                <div class="text-left w-100">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="avatar-lg img-thumbnail rounded-circle me-3">
+                                            @if (item?.chauffeur.agent?.file?.fullPath) {
+                                                <img alt="Avatar" class="rounded-circle"
+                                                    width="100" height="100"
+                                                    [src]="publicUrl + '/' + item.chauffeur?.agent.file.fullPath" />
+                                            } @else {
+                                                <div class="avatar-title rounded-circle bg-primary-subtle text-primary fs-4xl">
+                                                {{ item.chauffeur.agent?.nom?.charAt(0) + item.chauffeur.agent?.nom?.charAt(1) }}
+                                                </div>
+                                            }
+                                        </div>
+                                        <div>
+                                        <small class="text-muted">
+                                            Matricule:
+                                            <span class="fw-bold">{{ item?.chauffeur?.agent?.matricule }}</span>
+                                        </small>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2 mb-2 line-height-sm">
+                                        <span class="font-size-md pr-1"><b>Nom et prénoms:</b> {{item?.chauffeur?.agent?.nom}}</span>
+                                    </div>
+                                    <div class="mt-2 mb-2 line-height-sm d-flex justify-content-between">
+                                    <span class="font-size-md pr-2">
+                                        <b>Contact:</b> {{ item?.chauffeur?.agent?.contact }} <i class="ri-phone-line"></i>
+                                    </span>
+                                    <b class="font-size-md ps-2">
+                                        <i class="ri-file-list-2-line"></i> {{ item?.vehicule ? 1 : 0 }} Véhicule
+                                    </b>
+                                    </div>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+                        }
+                    } @else {
+                        <app-no-data [title]="'Aucune donnée n’a été trouvée'"></app-no-data>            
+                    }
+                        <app-no-data *ngIf="vehicule?.nbChauffeur === 0" [title]="'Aucun chauffeur trouvé'"></app-no-data>
+                </tab>
+                
+
+                <tab customClass="pl-0 pr-1 py-2">
+                    <ng-template tabHeading><span (click)="onViewFilter(true,'ASSURANCE')"><i class="ri-car-washing-line mr-2"></i>
+                        Assurances</span><span
+                        class="badge badge-primary text-center bg-warning width-0 f-14">{{vehicule?.nbAssurance}}</span>
+                    </ng-template>
+                    <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">Liste des Assurances</div>
+                    @if (assurances && assurances.length > 0) {
+                            <div class="card bg-white shadow">
+                                <div class="card-body p-0">
+                                    <div [ngStyle]="{'padding':'10px'}">
+                                        <dx-data-grid
+                                            keyExpr="uuid"
+                                            [width]="'100%'"
+                                            id="gridContainer"
+                                            [showBorders]="true"
+                                            [dataSource]="assurances"
+                                            [allowColumnReordering]="true"
+                                            [columnAutoWidth]="true"
+                                            [rowAlternationEnabled]="true">
+                            
+                                            <!-- Autres configurations de DataGrid -->
+                                            <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                            <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                            <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                            <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                            <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                            <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                            <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                                            <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                            <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                            <dxo-paging [pageSize]="25"> </dxo-paging>
+                                            <dxo-pager
+                                                [visible]="true"
+                                                [displayMode]="'full'"
+                                                [showPageSizeSelector]="true"
+                                                [showInfo]="true"
+                                                [showNavigationButtons]="true"
+                                                [allowedPageSizes]="[10, 25, 50, 100]">
+                                            </dxo-pager>
+                                            
+                                            <!-- Equivalence Thead -->
+                                            <dxi-column dataField="compagnie" caption="Compagnie" cellTemplate="compagnie_template"></dxi-column>
+                                            <dxi-column dataField="nombre" caption="Nbre de véhicules" cellTemplate="nombre_template"></dxi-column>
+                                            <dxi-column dataField="date" caption="Date fin" cellTemplate="date_template"></dxi-column>
+                                            <dxi-column dataField="montant" caption="Montant" cellTemplate="montant_template"></dxi-column>
+                                            <dxi-column dataField="statut" caption="Statut" cellTemplate="status_template"></dxi-column>
+                                            <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                                            
+                                            <div *dxTemplate="let cell of 'compagnie_template'">{{ cell.data.compagnie?.nom }}</div>
+                                            <div *dxTemplate="let cell of 'nombre_template'">{{ cell.data.vehicules?.length }}</div>
+                                            
+                                            <div *dxTemplate="let cell of 'date_template'">{{cell.data?.dateD|date: "dd MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+                                            <div *dxTemplate="let cell of 'montant_template'">
+                                                <span class="badge bg-warning text-dark">{{cell.data?.facture ? cell.data?.facture?.montant :0 | number}} XOF </span>
+                                            </div>
+                                            
+                                            <div *dxTemplate="let cell of 'status_template'">
+                                            <span class="badge bg-{{ getEtatBadgeColor(cell.data?.etat) }}">{{ cell.data?.etat || '—' }}</span>
+
+                                            </div>
+                                            <div *dxTemplate="let cell of 'actions_template'">
+                                                <div class="d-flex align-items-center gap-1">
+                                                    <button type="button" *ngxPermissionsOnly="'ASSURANCE:SHOW'" title="Détails" ngbTooltip="Détails" (click)="showAssurance(cell.data)" class="btn btn-icon btn-subtle-info">
+                                                        <i class="ri-eye-line"></i>
+                                                    </button>
+                                                        <button type="button" *ngxPermissionsOnly="'ASSURANCE:EDIT'" title="Modifier" ngbTooltip="Modifier" (click)="editAssurence(cell.data)" class="btn btn-icon btn-subtle-primary">
+                                                            <i class="ri-edit-line"></i>
+                                                        </button>
+                                                </div>
+                                            </div>
+                                        </dx-data-grid>
+                                    </div>
+                                </div>
+                            </div>
+                    } @else {
+                            <app-no-data *ngIf="vehicule?.nbAssurance === 0" [title]="'Aucune assurance trouvée'"></app-no-data>
+                        }
+                </tab>
+
+                <tab customClass="pl-0 pr-1 py-2">
+                    <ng-template tabHeading><span (click)="onViewFilter(true,'VIDANGE')"><i class="ri-contacts-book-line mr-2"></i>
+                        Vidanges</span><span
+                        class="badge badge-primary text-center bg-warning width-0 f-14">{{vehicule?.nbVidange}}</span></ng-template>
+                    <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">Liste des Vidanges</div>
+                    @if (vidanges && vidanges.length > 0) {
+                        <div class="card bg-white shadow">
+                            <div class="card-body p-0">
+                                <div [ngStyle]="{'padding':'10px'}">
+                                    <dx-data-grid
+                                        keyExpr="uuid"
+                                        [width]="'100%'"
+                                        id="gridContainer"
+                                        [showBorders]="true"
+                                        [dataSource]="vidanges"
+                                        [allowColumnReordering]="true"
+                                        [columnAutoWidth]="true"
+                                        [rowAlternationEnabled]="true">
+                                        <!-- Autres configurations de DataGrid -->
+                                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                        <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                                        <dxo-pager
+                                            [visible]="true"
+                                            [displayMode]="'full'"
+                                            [showPageSizeSelector]="true"
+                                            [showInfo]="true"
+                                            [showNavigationButtons]="true"
+                                            [allowedPageSizes]="[10, 25, 50, 100]">
+                                        </dxo-pager>
+                                        <!-- Equivalence Thead -->
+                                        <dxi-column dataField="numero" caption="N° de la vidange" cellTemplate="numero_template"></dxi-column>
+                                        <dxi-column dataField="vehicule" caption="Vehicule" cellTemplate="vehicule_template"></dxi-column>
+                                        <dxi-column dataField="dateRen" caption="date de Rénouvellement" cellTemplate="dateRen_template"></dxi-column>
+                                        <dxi-column dataField="montant" caption="montant" cellTemplate="montant_template"></dxi-column>
+                                        <dxi-column dataField="etat" caption="Statut" cellTemplate="etat_template"></dxi-column>
+                                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                                        <!-- Equivalence Tbody -->
+                                        <div *dxTemplate="let cell of 'numero_template'">
+                                        <div class="d-flex align-items-center gap-3 py-3 px-3">{{ cell.data?.numero }}</div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'vehicule_template'">
+                                        <div class="d-flex align-items-center gap-3 py-3 px-3">{{ cell.data?.vehicule?.immatriculation }} {{cell.data?.vehicule?.detail}}</div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'dateRen_template'">
+                                        <div class="d-flex align-items-center gap-3 py-3 px-3">{{ cell.data?.dateRen|date: "d MMMM y" : '' : 'fr-FR' }}</div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'montant_template'">
+                                        <div class="d-flex align-items-center gap-3 py-3 px-3">
+                                            <span class="badge bg-warning text-dark">
+                                            {{cell.data?.facture ? cell.data?.facture?.montant : 0 | number}} XOF
+                                            </span>
+                                        </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'etat_template'">
+                                        <div class="d-flex align-items-center gap-3 py-3 px-3">
+                                            Etat : <span class="badge" [ngClass]="{
+                                            'badge-danger' : cell.data?.etat === 'EXPIRE',
+                                            'badge bg-success' : cell.data?.etat === 'ACTIF',
+                                            'badge-warning' : cell.data?.etat === 'INACTIF'
+                                            }">{{cell.data?.etat}}</span>
+                                        </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'actions_template'">
+                                            <div class="d-flex align-items-center gap-2 py-3 px-3" style="min-width: 200px; min-height: 48px;">
+                                                <!--class="d-flex align-items-center gap-1"-->
+                                                <button type="button" *ngxPermissionsOnly="'VIDANGE:SHOW'" title="Détails" ngbTooltip="Détails" (click)="showVidange(cell.data)"  class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35">
+                                                    <i class="ri-eye-line"></i>
+                                                </button>
+                                                @if (cell.data?.etat == 'ACTIF') {
+                                                    <button type="button" *ngxPermissionsOnly="'VIDANGE:EDIT'" title="Modifier" ngbTooltip="Modifier" (click)="editVidange(cell.data)" class="btn btn-icon btn-subtle-primary waves-effect rounded-circle fs-35">
+                                                        <i class="ri-edit-line"></i>
+                                                    </button>
+                                                }
+                                                @if (cell.data?.etat === 'ACTIF') {
+                                                    <button type="button" *ngxPermissionsOnly="'VIDANGE:PRINTER:SHOW'" title="Imprimer" ngbTooltip="Imprimer" (click)="printerVidange(cell.data)" class="btn btn-icon btn-subtle-warning waves-effect rounded-circle fs-35">
+                                                        <i class="ri-printer-line"></i>
+                                                    </button>
+                                                }
+                                                
+                                            </div>
+                                        </div>
+                                    </dx-data-grid>
+                                </div>
+                            </div>
+                        </div>
+                    } @else {
+                        <app-no-data *ngIf="vehicule?.nbVidange === 0" [title]="'Aucune vidange trouvée'"></app-no-data>
+                    }
+                </tab>
+                <tab customClass="pl-0 pr-1 py-2">
+                        <ng-template tabHeading><span (click)="onViewFilter(true,'VISITE')"><i class="ri-tools-line mr-2"></i> Visites
+                            techniques</span><span class="badge badge-primary bg-warning width-0 f-14">{{vehicule?.nbVisite}}</span>
+                        </ng-template>
+                    <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">Liste des Visites techniques</div>
+                    @if (visites && visites.length > 0) {
+                                <div class="card bg-white">
+                                    <div class="card-body p-2">
+                                    <!--(editAction)="editVisite($event)"-->
+                                        <app-datagrid
+                                            [columns]="columns"
+                                            [dataSource]="visites"
+                                            [actions]="{show: true}"
+                                            (detailAction)="showVisite($event)"
+                                            (selectionChanged)="handleSelectionChange($event)"
+                                        ></app-datagrid>
+                                    </div>
+                                </div>
+                            }  @else {
+                            <app-no-data></app-no-data>
+                        }                
+                </tab>
+                <!-- CONTRAVENTIONS -->
+                <tab customClass="pl-0 pr-1 py-2">
+                    <ng-template tabHeading><span (click)="onViewFilter(true,'CONTRAVENTION')"><i class="ri-error-warning-line mr-2"></i>
+                        Contraventions </span><span
+                        class="badge badge-primary bg-warning width-0 f-14">{{vehicule?.nbContravention}}</span>
+                    </ng-template>
+                    <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">Liste des Contraventions</div>
+                    @if (contraventions && contraventions.length > 0) {
+                        <div class="card bg-white shadow">
+                            <div class="card-body p-0">
+                                <div [ngStyle]="{'padding':'10px'}">
+                                    <dx-data-grid
+                                        keyExpr="uuid"
+                                        [width]="'100%'"
+                                        id="gridContainer"
+                                        [showBorders]="true"
+                                        [dataSource]="contraventions"
+                                        [allowColumnReordering]="true"
+                                        [columnAutoWidth]="true"
+                                        [rowAlternationEnabled]="true">
+                                        <!-- Autres configurations de DataGrid -->
+                                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                        <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                                        <dxo-pager
+                                            [visible]="true"
+                                            [displayMode]="'full'"
+                                            [showPageSizeSelector]="true"
+                                            [showInfo]="true"
+                                            [showNavigationButtons]="true"
+                                            [allowedPageSizes]="[10, 25, 50, 100]">
+                                        </dxo-pager>
+                                        <!-- Equivalence Thead -->
+                                        <dxi-column dataField="code" caption="Code" cellTemplate="code_template"></dxi-column>
+                                        <dxi-column dataField="vehicule" caption="Vehicule" cellTemplate="vehicule_template"></dxi-column>
+                                        <dxi-column dataField="infraction" caption="Infraction" cellTemplate="infraction_template"></dxi-column>
+                                        <dxi-column dataField="modele" caption="modele" cellTemplate="modele_template"></dxi-column>
+                                        <dxi-column dataField="chauffeur" caption="chauffeur" cellTemplate="chauffeur_template"></dxi-column>
+                                        <dxi-column dataField="montant" caption="montant" cellTemplate="montant_template"></dxi-column>
+                                        <dxi-column dataField="createdAt" caption="Crée le" cellTemplate="createdAt_template"></dxi-column>
+                                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                                        <!-- Equivalence Tbody -->
+                                        <div *dxTemplate="let cell of 'code_template'">
+                                        <div>{{ cell.data?.code ? cell.data?.code : 'NON DEFINI'}}</div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'vehicule_template'">
+                                        <div>{{ cell.data?.vehicule?.immatriculation }} <br> Marque: {{ cell.data?.vehicule?.marque}}</div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'infraction_template'">
+                                        <div>{{ cell.data?.infraction }}</div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'modele_template'">
+                                        <div>
+                                            {{cell.data?.vehicule ? cell.data?.vehicule?.modele : 'NON DEFINI' }}
+                                        </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'chauffeur_template'">
+                                        <div>
+                                            {{cell.data?.chauffeur?.agent?.nom}}
+                                        </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'montant_template'">
+                                            <div>
+                                                <span class="badge bg-warning text-dark">{{cell.data?.montant| number}} XOF</span>
+                                            </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'createdAt_template'">
+                                            <div>
+                                                <div>{{ cell.data?.createdAt|date: "d MMMM y" : '' : 'fr-FR' }}</div>
+                                            </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'actions_template'">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <button type="button" *ngxPermissionsOnly="'CONTRAVENTION:SHOW'" title="Détails" ngbTooltip="Détails" (click)="showContravention(cell.data)" class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35">
+                                                    <i class="ri-eye-line"></i>
+                                                </button>
+                                                    <button type="button" *ngxPermissionsOnly="'CONTRAVENTION:PRINTER:SHOW'" title="Imprimer" ngbTooltip="Imprimer" (click)="printerContravention(cell.data)" class="btn btn-icon btn-subtle-warning waves-effect rounded-circle fs-35">
+                                                        <i class="ri-printer-line"></i>
+                                                    </button>
+                                                
+                                            </div>
+                                        </div>
+                                    </dx-data-grid>
+                                </div>
+                            </div>
+                        </div>
+                    } @else {                   
+                         <app-no-data *ngIf="vehicule?.nbContravention === 0" [title]="'Aucune contravention trouvée'"></app-no-data>
+                    }
+                    
+                </tab>
+
+                <!-- STATIONNEMENT -->
+                <tab customClass="pl-0 pr-1 py-2">
+                    <ng-template tabHeading><span (click)="onViewFilter(true,'STATIONNEMENT')"><i class="ri-parking-box-line mr-2"></i>
+                        Carte de stationnements </span><span
+                        class="badge badge-primary text-center bg-warning width-0 f-14">{{vehicule?.nbStationnement}}</span>
+                    </ng-template>
+                    <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">Liste des cartes de stationnement</div>
+                    @if (stationnements && stationnements.length > 0) {
+                        <div class="card bg-white shadow">
+                            <div class="card-body p-0">
+                                <div [ngStyle]="{'padding':'10px'}">
+                                    <dx-data-grid
+                                        keyExpr="uuid"
+                                        [width]="'100%'"
+                                        id="gridContainer"
+                                        [showBorders]="true"
+                                        [dataSource]="stationnements"
+                                        [allowColumnReordering]="true"
+                                        [columnAutoWidth]="true"
+                                        [rowAlternationEnabled]="true">
+                                        <!-- Autres configurations de DataGrid -->
+                                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                        <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                                        <dxo-pager
+                                            [visible]="true"
+                                            [displayMode]="'full'"
+                                            [showPageSizeSelector]="true"
+                                            [showInfo]="true"
+                                            [showNavigationButtons]="true"
+                                            [allowedPageSizes]="[10, 25, 50, 100]">
+                                        </dxo-pager>
+                                        <!-- Equivalence Thead -->
+                                        <dxi-column dataField="fournisseur" caption="Fournisseur" cellTemplate="fournisseur_template"></dxi-column>
+                                        <dxi-column dataField="vehicule" caption="N° De Vehicule" cellTemplate="vehicule_template"></dxi-column>
+                                        <dxi-column dataField="datef" caption="date de fin" cellTemplate="datef_template"></dxi-column>
+                                        <dxi-column dataField="montant" caption="montant" cellTemplate="montant_template"></dxi-column>
+                                        <dxi-column dataField="etat" caption="Statut" cellTemplate="etat_template"></dxi-column>
+                                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                                        <!-- Equivalence Tbody -->
+                                        <div *dxTemplate="let cell of 'fournisseur_template'">
+                                        <div>{{ cell.data?.compagnie ? cell.data?.compagnie?.nom : 'NON DEFINI'}}</div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'vehicule_template'">
+                                        <div>{{ cell.data?.vehicules?.length }}</div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'datef_template'">
+                                        <div>{{ cell.data?.dateF|date: "d MMMM y" : '' : 'fr-FR' }}</div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'montant_template'">
+                                        <div>
+                                            {{cell.data?.facture ? cell.data?.facture?.montant : 0 | number}} XOF
+                                        </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'etat_template'">
+                                        <div>
+                                            <span class="badge bg-{{ getEtatBadgeColor(cell.data?.etat) }}">{{ cell.data?.etat || '—' }}</span>
+                                        </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'actions_template'">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <button type="button" *ngxPermissionsOnly="'STATIONNEMENT:SHOW'" title="Détails" ngbTooltip="Détails" (click)="showStationnement(cell.data)" class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35">
+                                                    <i class="ri-eye-line"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </dx-data-grid>
+                                </div>
+                            </div>
+                        </div>
+                    } @else {
+                        <app-no-data *ngIf="vehicule?.nbStationnement === 0" [title]="'Aucune carte de stationnement trouvée'"></app-no-data>
+                    }
+                </tab>
+
+                <!-- PATENTE -->
+                <tab customClass="pl-0 pr-1 py-2">
+                    <ng-template tabHeading><span (click)="onViewFilter(true,'PATENTE')"><i class="ri-government-line mr-2"></i>
+                        Patentes </span><span
+                        class="badge badge-primary text-center bg-warning width-0 f-14">{{vehicule?.nbPatente}}</span>
+                    </ng-template>
+                    <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">Liste des Patentes </div>
+                    @if (patentes && patentes.length > 0) {
+                        <div class="card bg-white shadow">
+                            <div class="card-body p-0">
+                                <div [ngStyle]="{'padding':'10px'}">
+                                    <dx-data-grid
+                                        keyExpr="uuid"
+                                        [width]="'100%'"
+                                        id="gridContainer"
+                                        [showBorders]="true"
+                                        [dataSource]="patentes"
+                                        [allowColumnReordering]="true"
+                                        [columnAutoWidth]="true"
+                                        [rowAlternationEnabled]="true">
+                                        <!-- Autres configurations de DataGrid -->
+                                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                                        <dxo-pager
+                                            [visible]="true"
+                                            [displayMode]="'full'"
+                                            [showPageSizeSelector]="true"
+                                            [showInfo]="true"
+                                            [showNavigationButtons]="true"
+                                            [allowedPageSizes]="[10, 25, 50, 100]">
+                                        </dxo-pager>
+                                        <!-- Equivalence Thead -->
+                                        <dxi-column dataField="fournisseur" caption="Fournisseur" cellTemplate="fournisseur_template"></dxi-column>
+                                        <dxi-column dataField="datef" caption="date de fin" cellTemplate="datef_template"></dxi-column>
+                                        <dxi-column dataField="montant" caption="montant" cellTemplate="montant_template"></dxi-column>
+                                        <dxi-column dataField="etat" caption="Statut" cellTemplate="etat_template"></dxi-column>
+                                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                                        <!-- Equivalence Tbody -->
+                                        <div *dxTemplate="let cell of 'fournisseur_template'">
+                                        <div>{{cell.data?.facture?.nomFournisseur}}</div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'datef_template'">
+                                        <div>{{ cell.data?.dateF|date: "d MMMM y" : '' : 'fr-FR' }}</div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'montant_template'">
+                                        <div>
+                                            {{cell.data?.facture?.montant | number}} XOF
+                                        </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'etat_template'">
+                                        <div>
+                                            <span class="badge bg-{{ getEtatBadgeColor(cell.data?.etat) }}">{{ cell.data?.etat || '—' }}</span>
+                                        </div>
+                                        </div>
+                                        <div *dxTemplate="let cell of 'actions_template'">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <button type="button" *ngxPermissionsOnly="'PATENTE:SHOW'" title="Détails" ngbTooltip="Détails" (click)="showPatente(cell.data)" class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35">
+                                                    <i class="ri-eye-line"></i>
+                                                </button>
+                                                
+                                            </div>
+                                        </div>
+                                    </dx-data-grid>
+                                </div>
+                            </div>
+                        </div>
+                    } @else {
+                        <app-no-data *ngIf="vehicule?.nbPatente === 0" [title]="'Aucune patente trouvée'"></app-no-data>
+                    }
+                </tab>
+                <tab customClass="pl-0 pr-1 py-2">
+                    <ng-template tabHeading>
+                    <span (click)="onViewFilter(false)"><i class="ri-folder-3-line"></i> Fichiers</span>
+                    </ng-template>
+                    <div class="row g-3">
+                        <div class="col-md-3 col-sm-6" *ngFor="let item of vehicule?.folder?.files; let i = index">
+                            <div class="card shadow-sm h-100">
+                            <div class="card-body d-flex flex-column">
+                                
+                                <!-- Menu d’action -->
+                                <div class="d-flex justify-content-end mb-2">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-light" data-bs-toggle="dropdown">
+                                    <i class="ri-more-2-fill"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item cursor-pointer" (click)="showFile(item)">
+                                        <i class="ri-eye-line me-2"></i> Voir le fichier
+                                        </a>
+                                    </li>
+                                    </ul>
+                                </div>
+                                </div>
+
+                                <!-- Image -->
+                                <div class="rounded mb-3 overflow-hidden" style="height: 200px;">
+                                <img 
+                                    [src]="item?.fullPath ? publicUrl + '/' + item?.fullPath : 'assets/images/1.jpg'" 
+                                    class="img-fluid w-100 h-100 object-fit-cover"
+                                    alt="document" />
+                                </div>
+
+                                <!-- Infos -->
+                                <h6 class="fw-bold mb-2">Document {{ i + 1 }}</h6>
+                                <p class="mb-1">Type : <span class="text-muted">{{ item?.name }}</span></p>
+                                <p class="mb-1">Ajouté le : 
+                                <span class="text-muted">{{ item?.createdAt | date:"d MMMM y 'à' H:mm:ss" : '' : 'fr-FR' }}</span>
+                                </p>
+                                <p class="mb-0">Par : <span class="text-muted">{{ item?.create }}</span></p>
+                                
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </tab>
+            </tabset>
+        </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,127 @@
+<div class="modal-body">
+    <div *ngIf="type === 'EVALUATION'" class="p-1">
+        <span>
+            La méthode <span class="bold">FIFO (« first in, first out »)</span> est une méthode de gestion de stock utilisée pour évaluer la valeur 
+            des produits en stock. Cette méthode suppose que les premiers produits entrés dans le stock sont les premiers 
+            à en sortir, ce qui signifie que les coûts des produits vendus sont basés sur les coûts des produits les plus anciens en stock.
+        </span><br>
+        <hr class="my-1">
+        <span>
+            La méthode <span class="bold">PEPS (« premier entré, premier sorti »)</span> est une méthode de gestion de stock similaire à la méthode FIFO,
+            qui suppose également que les premiers produits entrés dans le stock sont les premiers à en sortir. Cependant, 
+            la différence entre les deux méthodes réside dans la manière dont le coût des produits vendus est évalué.
+        </span><br>
+        <hr class="my-1">
+        <span>
+            La méthode <span class="bold">LIFO (« last in, first out »)</span> est une méthode de gestion de stock qui suppose que les derniers produits
+            entrés dans le stock sont les premiers à en sortir. Cela signifie que le coût des produits vendus est basé sur le 
+            coût des produits les plus récents en stock, plutôt que sur le coût des produits les plus anciens, comme c'est le cas avec la méthode FIFO.
+        </span>
+    </div>
+    <div *ngIf="type === 'LIVRE'" class="p-1">
+        <span>
+            Le <span class="bold">Livre d'Immobilisations</span> est un registre comptable qui permet à une entreprise d'enregistrer tous les biens qu'elle possède et qui sont
+             destinés à être utilisés pour une longue période, généralement plus d'un an.
+        </span><br>
+        <hr class="my-1">
+        <span>
+            Si la réponse est <span class="bold">"Oui"</span> et qu'elle figure dans une commande fournisseur, elle sera enregistrée dans le livre d'immobilisations.
+        </span>
+    </div>
+    <div *ngIf="type === 'PRORATA'" class="p-1">
+        <span>
+            le <span class="bold">Prorata Temporis de l'Actif</span> est un calcul qui permet de répartir une dépense ou un revenu sur une période donnée, en fonction
+             du temps pendant lequel cette dépense ou ce revenu a été généré. Cela permet de refléter de manière plus précise la réalité économique
+              d'une entreprise et d'assurer une gestion financière efficace.
+        </span>
+    </div>
+    <div *ngIf="type === 'RESIDUELLE'" class="p-1">
+        <span>
+            La <span class="bold">Valeur Résiduelle de l'Actif</span> est la valeur estimée de l'actif à la fin de sa durée de vie utile. C'est la valeur nette que l'entreprise
+             peut espérer obtenir en vendant l'actif à la fin de sa durée de vie utile, une fois que toutes les charges d'amortissement ont été déduites.
+        </span>
+    </div>  
+    <div *ngIf="type === 'RECUPERATION'" class="p-1">
+        <span>
+            La <span class="bold">Valeur de Récupération d'un Actif</span> immobilisé est la valeur estimée de cet actif à la fin de sa durée d'utilisation utile. Cette valeur 
+            représente le montant que l'entreprise pourrait raisonnablement s'attendre à récupérer en vendant l'actif à la fin de sa durée d'utilisation utile.
+        </span>
+    </div>
+    <div *ngIf="methode === 'LINEAIRE'">
+        <div *ngIf="type === 'ANNEE'" class="p-1">
+            <span>
+                Dépréciation annuelle = (Prix moyen pondéré - Valeur résiduelle) / Durée de vie de l'actif en année
+            </span>
+        </div>
+        <div *ngIf="type === 'MOIS'" class="p-1">
+            <span>
+                Dépréciation mensuelle = (Prix moyen pondéré - Valeur résiduelle) / Durée de vie de l'actif en année
+            </span>
+        </div>
+        <div *ngIf="type === 'JOUR'" class="p-1">
+            <span>
+                Dépréciation journalière = (Prix moyen pondéré - Valeur résiduelle) / Durée de vie de l'actif en année
+            </span>
+        </div>
+    </div>
+    <div *ngIf="methode === 'DEGRESSIF'">
+        <div *ngIf="type === 'ANNEE'" class="p-1">
+            <span>
+                Dépréciation annuelle = (Prix moyen pondéré - Valeur résiduelle) * (1 / Durée de vie de l'actif) * le taux de l'actif
+            </span>
+        </div>
+        <div *ngIf="type === 'MOIS'" class="p-1">
+            <span>
+                Dépréciation mensuelle = (Prix moyen pondéré * Taux dégréssive mensuelle) <br>
+                Taux dégréssive mensuelle = Taux dégréssive annuel / 12 <br>
+                Taux dégréssive annuel = 2 / (Durée de vie de l'actif / 12)
+            </span>
+        </div>
+        <div *ngIf="type === 'JOUR'" class="p-1">
+            <span>
+                Dépréciation journalière = (Prix moyen pondéré * Taux dégréssive) <br>
+                Taux dégréssive = 1 / Durée de l'actif
+            </span>
+        </div>
+    </div>
+    <div *ngIf="type === 'ACCUMULE'">
+        <div *ngIf="methode === 'LINEAIRE'" class="p-1">
+            <span>
+                Dépréciation Accumulée = Dépréciation Annuelle ou Mensuelle ou Journalière * Durée de vie de l'actif
+            </span>
+        </div>
+        <div *ngIf="methode === 'DEGRESSIF'" class="p-1">
+            <span>
+                Dépréciation Accumulée = Somme de la dépréciation Annuelle ou Mensuelle ou Journalière pour chaque année ou mois ou jour d'utilisation de l'actif
+            </span>
+        </div>
+    </div>
+    <div *ngIf="type === 'COMPTABLE'" class="p-1">
+        <span>
+            Valeur Comptable = Prix Moyen Pondéré - Dépréciation Accumulée
+        </span>
+    </div>
+    <div *ngIf="type === 'PONDERE'" class="p-1">
+        <span>
+            Prix moyen pondéré (PMP) = L a somme de tout les montants HT / La somme de tout les quantités Minimum
+        </span>
+    </div>
+    <div *ngIf="type === 'MEILLEUR'" class="p-1">
+        <span>
+            Meilleur prix d'achat = Le plus petit montant TTC chez les tiers
+        </span>
+    </div>
+    <div *ngIf="type === 'FINANCIERE'" class="p-1">
+        <span>
+            Valeur financière =  Prix moyen pondéré (PMP) * La quantité
+        </span>
+    </div>
+</div>
+<div class="d-flex justify-content-between align-items-center modal-footer">
+    <div> </div>
+    <div>
+        <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+            <i class="ion-md-close-circle"></i> Fermer
+        </button>
+    </div>
+</div>

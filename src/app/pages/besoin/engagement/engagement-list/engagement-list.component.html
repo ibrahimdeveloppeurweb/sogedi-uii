@@ -1,0 +1,114 @@
+<div class="card bg-white shadow" *ngIf="engagements && engagements.length > 0">
+  <div class="card-body p-0">
+    <div [ngStyle]="{'padding':'10px'}">
+      <dx-data-grid
+        [width]="'100%'"
+        id="gridContainer"
+        [showBorders]="true"
+        [dataSource]="engagements"
+        [allowColumnReordering]="true"
+        [columnAutoWidth]="true"
+        [rowAlternationEnabled]="true">
+
+        <!-- Configs DataGrid -->
+        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+        <dxo-filter-row [visible]="true"></dxo-filter-row>
+        <dxo-search-panel [visible]="true"></dxo-search-panel>
+        <dxo-group-panel [visible]="true"></dxo-group-panel>
+        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+        <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
+        <dxo-paging [pageSize]="25"></dxo-paging>
+        <dxo-pager
+          [visible]="true"
+          [displayMode]="'full'"
+          [showPageSizeSelector]="true"
+          [showInfo]="true"
+          [showNavigationButtons]="true"
+          [allowedPageSizes]="[10, 25, 50, 100]">
+        </dxo-pager>
+
+        <!-- Colonnes -->
+        <dxi-column dataField="code" caption="Reference"></dxi-column>
+        <dxi-column dataField="libelle" caption="Libellé"></dxi-column>
+        <dxi-column dataField="date" caption="Date " cellTemplate="date_template"></dxi-column>
+        <dxi-column dataField="dateLivraison" caption="Date Livraison" cellTemplate="dateLivraison_template"></dxi-column>
+        <dxi-column dataField="options" caption="Options du devis" cellTemplate="options_template"></dxi-column>
+        <dxi-column dataField="tiers" caption="Fournisseurs" cellTemplate="tiers_template"></dxi-column>
+       <!-- <dxi-column dataField="etatCourant" caption="Statut" cellTemplate="statut_template"></dxi-column>-->
+        <dxi-column dataField="createdAt" caption="Créé le" cellTemplate="createdAt_template"></dxi-column>
+        <dxi-column caption="Action" cellTemplate="actions_template"></dxi-column>
+
+      
+
+        <div *dxTemplate="let cell of 'date_template'">
+          {{ cell.data?.date | date: "d MMMM y" : '' : 'fr-FR' }}
+        </div>
+
+        <div *dxTemplate="let cell of 'dateLivraison_template'">
+          {{ cell.data?.dateLivraison | date: "d MMMM y" : '' : 'fr-FR' }}
+        </div>
+
+        <div class="text-center" *dxTemplate="let cell of 'options_template'">
+          <span class="badge bg-primary">{{ cell.data?.options?.length }}</span>
+        </div>
+
+        <div *dxTemplate="let cell of 'tiers_template'">
+          <ng-container *ngFor="let t of cell.data?.tiers">
+            <span class="badge bg-secondary me-1">{{ t.nom }}</span> <br>
+          </ng-container>
+        </div>
+
+
+        <!--  <div *dxTemplate="let cell of 'statut_template'">
+                <span class=" d-block">
+                Niveau: <span class="badge" [ngClass]="{
+                    'bg-danger' : cell.data?.etatCourant?.etat === 'REJETE',
+                    'bg-success' : cell.data?.etatCourant?.etat === 'VALIDE',
+                    'bg-warning' : cell.data?.etatCourant?.etat === 'ATTENTE',
+                    'bg-info' : cell.data?.etatCourant?.etat === 'REVISION'
+                    }"> {{cell.data?.etatCourant?.libelle}}</span>
+                </span>
+                <span class=" d-block">
+                Etat: <span class="badge" [ngClass]="{
+                    'bg-danger' : cell.data?.etatCourant?.etat === 'REJETE',
+                    'bg-success' : cell.data?.etatCourant?.etat === 'VALIDE',
+                    'bg-warning' : cell.data?.etatCourant?.etat === 'ATTENTE',
+                    'bg-info' : cell.data?.etatCourant?.etat === 'REVISION'
+                    }"> {{cell.data?.etatCourant?.etat}}</span>
+                </span>
+        </div>-->
+
+        <div *dxTemplate="let cell of 'createdAt_template'">
+          {{ cell.data?.createdAt | date: "dd MMMM y" : '' : 'fr-FR' }}
+        </div>
+
+      
+
+        <div *dxTemplate="let cell of 'actions_template'">
+          <div class="d-flex align-items-center gap-1">
+            <button type="button" title="Détails" (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+              <i class="ri-eye-line"></i>
+            </button>
+            <button type="button"  *ngIf="cell.data.etat !== 'VALIDE'" placement="auto" title="Modifier" ngbTooltip="Modifier" (click)="edit(cell.data)" class="btn btn-icon btn-subtle-primary">
+                  <i class="ri-edit-line"></i>
+              </button>
+             
+            <button type="button" *ngIf="cell.data.etat !== 'VALIDE'" title="Supprimer" ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                  <i class="ri-delete-bin-6-line"></i>
+              </button>
+              
+              <button type="button" *ngIf="cell.data?.etat == 'VALIDE'"  title="Imprimer" ngbTooltip="Imprimer" (click)="printerEngagement(cell.data)" class="btn btn-icon btn-subtle-warning">
+                  <i class="ri-printer-line"></i>
+              </button>
+          </div>
+        </div>
+      </dx-data-grid>
+    </div>
+  </div>
+</div>
+  <div *ngIf="engagements && engagements.length === 0">
+    <app-no-data *ngIf="type === 'ENGAGEMENT'" [title]="'Aucune demande d\'agrement trouvée'"></app-no-data>
+  </div>
+

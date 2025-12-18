@@ -1,0 +1,338 @@
+<div class="modal-header p-3 bg-info-subtle border-bottom">
+    <h5 class="modal-title">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <div class="border-bottom mb-3">
+            <h5 class="fw-bold">Information du Dossier de paiement</h5>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-2">
+                <label for="numero" class="form-label mb-1">Numero <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="numero" formControlName="numero" [ngClass]="{ 'is-invalid': submitted && f['numero'].errors }" placeholder="Numero" />
+                @if(submitted && f['numero'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['numero'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-4 mb-2">
+                <label for="constat" class="form-label mb-1">Constat <span class="text-danger">*</span></label>
+                <select class="form-control" id="constat" (change)="selectConstat($event)" formControlName="constat" [ngClass]="{ 'is-invalid': submitted && f['constat'].errors }">
+                    <option *ngFor="let item of constats" [value]="item?.uuid">{{item?.title}}</option>
+                </select>
+                @if(submitted && f['constat'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['constat'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-4 mb-2">
+                <label for="attachement" class="form-label mb-1">Attachement <span class="text-danger">*</span></label>
+                <select class="form-control" id="attachement" (change)="selectAttachement($event)" formControlName="attachement" [ngClass]="{ 'is-invalid': submitted && f['attachement'].errors }">
+                    <option *ngFor="let item of attachements" [value]="item?.uuid">{{item?.numero}}</option>
+                </select>
+                @if(submitted && f['attachement'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['attachement'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card bg-white shadow mt-3">
+            <div class="card-body p-0">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 text-uppercase fw-bold">Information sur l'attachement</h6>
+                </div>
+
+                <div class="p-3">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Numero : </span>
+                                    <span class="fw-bold">{{attachement?.numero}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Reference : </span>
+                                    <span class="fw-bold">{{attachement?.code}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Date : </span>
+                                    <span class="fw-bold">{{attachement?.date | date: "d MMMM y hh:mm:ss" : '' : 'fr-FR'}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Période : </span>
+                                    @for (item of attachement?.periodes; track $index) {
+                                        <!-- <span class="fw-bold">{{item|date: "MMMM y" : '' : 'fr-FR'}}</span> -->
+                                        <span class="fw-bold">{{item}}</span>
+                                    }
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Périodicite : </span>
+                                    <span class="fw-bold">{{attachement?.periodicite}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Montant HT : </span>
+                                    <span class="fw-bold">{{attachement?.montant|number}} XOF</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>MontantN-1 HT : </span>
+                                    <span class="fw-bold">{{attachement?.montantPrecedent|number}} XOF</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Montant Cummulé HT : </span>
+                                    <span class="fw-bold">{{attachement?.montantCumul|number}} XOF</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Etat : </span>
+                                    <span class="badge" [ngClass]="{
+                                    'bg-danger' : attachement?.etatCourant?.etat === 'REJETE',
+                                    'bg-success' : attachement?.etatCourant?.etat === 'VALIDE',
+                                    'bg-warning' : attachement?.etatCourant?.etat === 'ATTENTE'
+                                    }">{{attachement?.etatCourant?.etat}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Niveau : </span>
+                                    <span class="badge" [ngClass]="{
+                                    'bg-danger' : attachement?.etatCourant?.etat === 'REJETE',
+                                    'bg-success' : attachement?.etatCourant?.etat === 'VALIDE',
+                                    'bg-warning' : attachement?.etatCourant?.etat === 'ATTENTE',
+                                    'bg-info' : attachement?.etatCourant?.etat === 'REVISION'
+                                    }">{{attachement?.etatCourant?.libelle}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Statut : </span>
+                                    <span class="badge bg-{{attachement?.validate === 'BROUILLON' ? 'warning' : 'dark'}}">
+                                        {{attachement?.validate === 'VALIDE' ? 'TRANSMIS' : attachement?.validate}}
+                                    </span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Date de création : </span>
+                                    <span class="fw-bold">{{attachement?.createdAt | date: "d MMMM y hh:mm:ss" : '' : 'fr-FR'}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Créer par : </span>
+                                    <span class="fw-bold">{{attachement?.create}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Date de modification : </span>
+                                    <span class="fw-bold">{{attachement?.updatedAt | date: "d MMMM y hh:mm:ss" : '' : 'fr-FR'}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Modifier par : </span>
+                                    <span class="fw-bold">{{attachement?.update}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Périodicite : </span>
+                                    <span class="fw-bold">{{attachement?.periodicite}}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="border-bottom my-3">
+                        <h5 class="fw-bold">Itineraire</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-nowrap m-0">
+                            <thead class="bg-light">
+                                <tr class="align-middle">
+                                    <td>Code</td>
+                                    <td>Libellé</td>
+                                    <td>Point de depart</td>
+                                    <td>Point d'arrivéee</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="align-middle" *ngFor="let item of attachement?.groupeAttachement">
+                                    <td>{{item?.code}}</td>
+                                    <td>{{item?.libelle}}</td>
+                                    <td>{{item?.depart}}</td>
+                                    <td>{{item?.arrive}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card bg-white shadow mt-3">
+            <div class="card-body p-0">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 text-uppercase fw-bold">IInformation sur le décompte</h6>
+                </div>
+
+                <div class="p-3">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Numero: </span>
+                                    <span class="fw-bold">{{decompte?.numero}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Libellé: </span>
+                                    <span class="fw-bold">{{decompte?.title}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Montant généré HT : </span>
+                                    <span class="fw-bold">{{decompte?.montantG|number}} XOF</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Montant Actulaisé HT : </span>
+                                    <span class="fw-bold">{{decompte?.montant|number}} XOF</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Date de création : </span>
+                                    <span class="fw-bold">{{decompte?.createdAt | date: "d MMMM y hh:mm:ss" : '' : 'fr-FR'}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Créer par : </span>
+                                    <span class="fw-bold">{{decompte?.create}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Date de modification : </span>
+                                    <span class="fw-bold">{{decompte?.updatedAt | date: "d MMMM y hh:mm:ss" : '' : 'fr-FR'}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Modifier par : </span>
+                                    <span class="fw-bold">{{decompte?.update}}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="border-bottom my-3">
+                        <h5 class="fw-bold">Information complémentaire</h5>
+                    </div>
+                    <div class="row">
+                        <!-- Colonne gauche -->
+                        <div class="col-md-6">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Entreprise : </span>
+                                    <span class="fw-bold">{{decompte?.details?.entreprise}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Numéro du compte contribuable : </span>
+                                    <span class="fw-bold"></span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Domiciliation Bancaire : </span>
+                                    <span class="fw-bold"></span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>N° de compte Bancaire : </span>
+                                    <span class="fw-bold"></span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Type de marché : </span>
+                                    <span class="fw-bold"></span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Projet : </span>
+                                    <span class="fw-bold">{{decompte?.details?.projet}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Objet : </span>
+                                    <span class="fw-bold">{{decompte?.objet}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Montant initial du marché HTVA : </span>
+                                    <span class="fw-bold">{{decompte?.details?.montantInitial | number}} XOF</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Montant total du marché HTVA : </span>
+                                    <span class="fw-bold">{{decompte?.details?.montantTotalInitial | number}} XOF</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Montant total du marché TTC : </span>
+                                    <span class="fw-bold">{{decompte?.details?.montantInitialTotalTTC | number}} XOF</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Colonne droite -->
+                        <div class="col-md-6">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Numéro du marché : </span>
+                                    <span class="fw-bold">{{decompte?.details?.numeroMarche}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Date d'approbation : </span>
+                                    <span class="fw-bold">{{decompte?.details?.dateApprobation | date: "d MMMM y" : '' : 'fr-FR'}}</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Imputation budgétaire : </span>
+                                    <span class="badge bg-danger">{{decompte?.details?.montantIpuBuget | number}} XOF</span>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Part Bailleur : </span>
+                                    <div *ngIf="!edit && decompte?.details?.numContribuable?.bailleurs?.length > 0">
+                                        <ul style="list-style-type: disc; padding-left: 20px;">
+                                            <li *ngFor="let item of decompte?.details?.numContribuable?.bailleurs">
+                                                {{item?.libelle}}:
+                                                <span class="badge bg-success">{{item?.parts[0]['prc'] | number}} %</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div *ngIf="!edit && decompte?.details?.numContribuable?.bailleurs?.length == 0">
+                                        <span class="badge bg-danger">0 %</span>
+                                    </div>
+                                </li>
+                                <li class="list-group-item px-0 py-2">
+                                    <span>Part Etat : </span>
+                                    <span class="badge bg-danger">
+                                        {{!edit && decompte?.details?.numContribuable?.bailleurs.length == 0 ? 100 : 0}} %
+                                    </span>
+                                </li>
+                                <li class="list-group-item px-0 py-2" *ngIf="decompte?.details?.avenants?.length > 0">
+                                    <span>Avenants : </span>
+                                    <ul style="list-style-type: disc; padding-left: 20px;">
+                                        <li *ngFor="let item of decompte?.details?.avenants; let i = index">
+                                            <span class="fw-bold">Avenant {{i + 1}} HTVA: </span>
+                                            <span class="badge bg-success">{{item[0] | number}} XOF</span>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer border-top">
+        <div class="hstack gap-2 justify-content-end">
+            <button type="button" class="btn btn-{{theming.buttons.closeModal}}" [disabled]="loading" data-bs-dismiss="modal" (click)="onClose()">
+                <i class="ri-close-line align-bottom"></i> Fermer
+            </button>
+            <button type="button" (click)="onConfirm()" class="btn btn-{{theming.buttons.save}}" [disabled]="loading">
+                <div class="d-flex justify-content-center align-items-center gap-1">
+                    @if (!loading) {<i class="ri-save-3-line"></i>}
+                    @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                    <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+                </div>
+            </button>
+        </div>
+    </div>
+</form>

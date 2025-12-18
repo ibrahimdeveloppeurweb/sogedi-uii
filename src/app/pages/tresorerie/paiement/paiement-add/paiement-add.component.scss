@@ -1,0 +1,87 @@
+.paiement-section {
+    padding: 20px;
+
+    .section-title {
+        margin-block-end: 20px;
+    }
+
+    .decompte__details {
+        margin-block-start: 10px;
+        padding: 15px;
+        background-color: #f8fafc;
+        border-radius: 5px;
+
+        .decompte__details__item {
+            display: flex;
+            display: -ms-flexbox;
+            display: -webkit-flex;
+            align-items: flex-start;
+            margin-block-end: 15px;
+
+            &:last-of-type {
+                margin-block-end: 0;
+            }
+    
+            .libelle {
+                flex-shrink: 0;
+                width: 150px;
+                text-align: left;
+                margin-inline-end: 15px;
+            }
+    
+            .text {
+                flex-grow: 1;
+                font-weight: 600;
+            }
+        }
+    }
+
+    .actions {
+        display: flex;
+        display: -ms-flexbox;
+        display: -webkit-flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-block-end: 15px;
+    }
+
+    .list-paiements {
+        app-paiement-item {
+            display: block;
+            margin-block-end: 15px;
+
+            &:last-of-type {
+                margin-block-end: 0;
+            }
+        }
+    }
+
+    .montant-paiements {
+        width: 100%;
+        align-items: center;
+        justify-content: flex-end;
+        margin-block-start: 20px;
+
+        .somme {
+            display: inline-block;
+            padding: 10px 14px;
+            font-size: 16px;
+            font-weight: 600;
+            background-color: #F4772E;
+            border-radius: 4px;
+            color: white;
+            margin-inline-start: 10px;
+        }
+    }
+
+}
+
+.modal-footer {
+    .form-btns-action {
+        display: flex;
+        display: -ms-flexbox;
+        display: -webkit-box;
+        align-items: center;
+        justify-content: flex-end;
+    }
+}

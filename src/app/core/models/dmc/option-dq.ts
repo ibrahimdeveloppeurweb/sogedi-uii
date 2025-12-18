@@ -1,0 +1,30 @@
+export interface OptionDq {
+    id?: any;
+    uuid?: any;
+    code?: string;
+    numero?: string;
+    designation?: string;
+    text?: string;
+    priorite?: string;
+    libelle?: string;
+    unite?: string;
+    prix?: number;
+    quantite?: number;
+    total?: number;
+    level?: number;
+    parent?: any;
+    niveau?: number;
+    duration?: number;
+    ordre?: string;
+    progress?: number;
+    isSection?: boolean;
+    dateD?: string;
+    dateF?: string;
+    canDelete?: boolean;
+    start_date?: any;
+    end_date?: any;
+    createdAt?: string;
+    updatedAt?: string;
+    create?: string;
+    update?: string;
+  }

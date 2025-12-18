@@ -1,0 +1,125 @@
+<div class="col-md-12">
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase" *ngIf="showAttente">Liste des besoins en attente de traitement</h6>
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase"*ngIf="!showAttente && interface !== 'GESTION'">Liste des besoins traités</h6>
+</div>
+<div class="d-flex justify-content-end"  *ngIf="typeList === 'liste' && interface !== 'GESTION'">
+  <div class="btn-group btn-group-xs m-2 mb-4 " role="group" aria-label="Basic example">                     
+      <button (click)="onSelectStock('ATTENTE')" type="button" class="btn active btn-primary me-2">En attente de traitement </button>
+      <button (click)="onSelectStock('VALIDE')" type="button" class="btn  btn-success me-2"> Demandes Traitées</button>
+      <br>
+  </div>   
+</div>
+  <div class="card bg-white shadow" *ngIf="besoins && besoins.length > 0 && typeList === 'liste'">
+    <div class="card-body p-0">
+        <div [ngStyle]="{'padding':'10px'}">
+            <!-- keyExpr="id" -->
+            <dx-data-grid
+                [width]="'100%'"
+                id="gridContainer"
+                [showBorders]="true"
+                [dataSource]="besoins"
+                [allowColumnReordering]="true"
+                [columnAutoWidth]="true"
+                [rowAlternationEnabled]="true">
+
+                <!-- Autres configurations de DataGrid -->
+                <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                <dxo-filter-row [visible]="true"></dxo-filter-row>
+                <dxo-search-panel [visible]="true"></dxo-search-panel>
+                <dxo-group-panel [visible]="true"></dxo-group-panel>
+                <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                <dxo-paging [pageSize]="25"> </dxo-paging>
+                <dxo-pager
+                    [visible]="true"
+                    [displayMode]="'full'"
+                    [showPageSizeSelector]="true"
+                    [showInfo]="true"
+                    [showNavigationButtons]="true"
+                    [allowedPageSizes]="[10, 25, 50, 100]">
+                </dxo-pager>
+                 
+                <!-- Equivalence Thead -->
+                <dxi-column dataField="code" caption="Réference" cellTemplate="code_template"></dxi-column>
+                <dxi-column dataField="libelle" caption="Libellé" cellTemplate="libelle_template"></dxi-column>
+                <dxi-column dataField="text" caption="Direction / Département" cellTemplate="text_template"></dxi-column>
+                <dxi-column dataField="agent" caption="Demandeur" cellTemplate="agent_template"></dxi-column>
+                <dxi-column dataField="options" caption="Nbre de ressources" cellTemplate="options_template"></dxi-column>
+                <dxi-column dataField="priorite" caption="Priorité" cellTemplate="priorite_template"></dxi-column>
+                 <!-- <dxi-column dataField="cout"  caption="Côut total HT estimatif" cellTemplate="cout_template"></dxi-column> -->
+                <dxi-column dataField="date" caption="Creé le" cellTemplate="date_template"></dxi-column>
+                <dxi-column dataField="etatCourant" caption="Statut" cellTemplate="statut_template"></dxi-column>
+                <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                <!-- Equivalence Tbody -->
+               <div *dxTemplate="let cell of 'code_template'">{{ cell.data?.code }}</div>
+
+                <div *dxTemplate="let cell of 'libelle_template'">{{ cell.data?.libelle }}</div>
+                <div *dxTemplate="let cell of 'text_template'">{{ cell.data?.text }}</div>
+                <div *dxTemplate="let cell of 'agent_template'">{{ cell.data?.agent?.title }}</div>
+                 <div class="text-center" *dxTemplate="let cell of 'options_template'"> <span class="badge bg-primary">{{ cell.data?.options?.length }}</span></div>
+                <div class="text-center" *dxTemplate="let cell of 'priorite_template'">
+                     <span class="badge" [ngClass]="{
+                                'bg-danger' : cell.data?.priorite === 'URGENT',
+                                'bg-warning' : cell.data?.priorite === 'NORMAL',
+                                'bg-info' : cell.data?.priorite === 'FAIBLE'
+                              }">{{cell.data?.priorite}}</span>
+                   
+                </div>
+                <!-- <div class="text-center"  *dxTemplate="let cell of 'cout_template'"  >
+                    <span class="badge bg-warning">{{ cell.data?.cout|number }} XOF</span>
+                </div> -->
+                <div *dxTemplate="let cell of 'date_template'">{{cell.data?.createdAt| date: "d MMMM y" : '' : 'fr-FR'}}</div>
+
+                <div *dxTemplate="let cell of 'statut_template'">
+                       <span class=" d-block">
+                        Niveau: <span class="badge" [ngClass]="{
+                            'bg-danger' : cell.data?.etatCourant?.etat === 'REJETE',
+                            'bg-success' : cell.data?.etatCourant?.etat === 'VALIDE',
+                            'bg-warning' : cell.data?.etatCourant?.etat === 'ATTENTE',
+                            'bg-info' : cell.data?.etatCourant?.etat === 'REVISION'
+                            }"> {{cell.data?.etatCourant?.libelle}}</span>
+                        </span>
+                        <span class=" d-block">
+                        Etat: <span class="badge" [ngClass]="{
+                            'bg-danger' : cell.data?.etatCourant?.etat === 'REJETE',
+                            'bg-success' : cell.data?.etatCourant?.etat === 'VALIDE',
+                            'bg-warning' : cell.data?.etatCourant?.etat === 'ATTENTE',
+                            'bg-info' : cell.data?.etatCourant?.etat === 'REVISION'
+                            }"> {{cell.data?.etatCourant?.etat}}</span>
+                        </span>
+                </div>
+                <div *dxTemplate="let cell of 'createdAt_template'">{{cell.data.list?.createdAt|date: "dd MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+                    <div *dxTemplate="let cell of 'actions_template'" style="min-width: 300px">
+            <div class="d-flex align-items-center gap-1">
+                <button type="button"  title="Détails" ngbTooltip="Détails" (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                    <i class="ri-eye-line"></i>
+                </button>
+                
+                <button type="button"  *ngIf="cell.data.etat !== 'VALIDE' && cell.data.etat !== 'REJETER'" placement="auto" title="Modifier" ngbTooltip="Modifier" (click)="edit(cell.data)" class="btn btn-icon btn-subtle-primary">
+                    <i class="ri-edit-line"></i>
+                </button>
+                <!--*ngIf="cell.data.etat == 'VALIDE'"-->
+                 <button type="button" *ngIf="cell.data.etat == 'VALIDE' && interface !== 'GESTION' && cell.data.traitement !== 'ATTENTE'"  placement="auto" title="Sortie" ngbTooltip="Effectuer une sortie" (click)="sortie(cell.data)" class="btn btn-icon btn-subtle-primary">
+                    <i class="ri-send-plane-fill"></i>
+                </button>
+              <button type="button" *ngIf="cell.data?.isDelete && cell.data.etat !== 'REJETER'"  title="Supprimer" ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                    <i class="ri-delete-bin-6-line"></i>
+                </button>
+                
+                <!-- <button type="button" *ngIf="cell.data?.etat !== 'VALIDE'"  title="Imprimer" ngbTooltip="Imprimer" (click)="printerBesoin(cell.data)" class="btn btn-icon btn-subtle-warning">
+                    <i class="ri-printer-line"></i>
+                </button>
+                     -->
+           
+            </div>
+        </div>
+            </dx-data-grid>
+        </div>
+    </div>
+</div>
+
+<app-no-data *ngIf="besoins && besoins.length == 0"[title]="'Aucun besoin trouvée'"></app-no-data>

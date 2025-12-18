@@ -1,0 +1,334 @@
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <button type="button" class="btn btn-{{theming.buttons.goBack}} mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+        <div class="card bg-white shadow">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="flex-shrink-0 fw-bold text-uppercase m-0">
+                        <div style="margin-left: 10px;">{{title}}</div>
+                    </h5>
+                </div>
+            </div>
+        </div>
+
+            <!-- Formulaire principal -->
+            <div class="card shadow-sm mb-4">
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+                        <i class="ri-file-text-line me-2"></i>Informations de l'attachement
+                    </h6>
+                <div class="card-body">
+                    <form [formGroup]="form">
+                        <!-- Première ligne : Numéro, Date, Périodicité -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="numero" class="form-label fw-semibold">
+                                        Numéro <span class="text-danger">*</span>
+                                    </label>
+                                    <input
+                                        type="number"
+                                        class="form-control"
+                                        id="numero"
+                                        formControlName="numero"
+                                        placeholder="Saisir le numéro"
+                                        [class.is-invalid]="submit && f['numero'].errors"
+                                        [class.is-valid]="submit && f['numero'].valid"
+                                    />
+                                    <div class="invalid-feedback" *ngIf="submit && f['numero'].errors">
+                                        <div *ngIf="f['numero'].errors['required']">
+                                            <i class="ri-error-warning-line me-1"></i>{{ validation.required }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="date" class="form-label fw-semibold">
+                                        Date <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="ri-calendar-line"></i>
+                                        </span>
+                                        <input
+                                            type="text"
+                                            id="date"
+                                            formControlName="date"
+                                            class="form-control"
+                                            bsDatepicker
+                                            [bsConfig]="{
+                                                containerClass: 'theme-primary',
+                                                isAnimated: true,
+                                                dateInputFormat: 'DD/MM/YYYY'
+                                            }"
+                                            [daysDisabled]="[6, 0]"
+                                            placeholder="Sélectionner une date"
+                                            [class.is-invalid]="submit && f['date'].errors"
+                                            [class.is-valid]="submit && f['date'].valid"
+                                            (onHidden)="onSelectDate(null)"
+                                        />
+                                    </div>
+                                    <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+                                        <div *ngIf="f['date'].errors['required']">
+                                            <i class="ri-error-warning-line me-1"></i>{{ validation.required }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="periodicite" class="form-label fw-semibold">
+                                        Périodicité <span class="text-danger">*</span>
+                                    </label>
+                                    <select
+                                        class="form-select"
+                                        id="periodicite"
+                                        formControlName="periodicite"
+                                        (change)="onSelectMonth()"
+                                        [class.is-invalid]="submit && f['periodicite'].errors"
+                                        [class.is-valid]="submit && f['periodicite'].valid"
+                                    >
+                                        <option value="" disabled>Choisir une périodicité</option>
+                                        <option *ngFor="let item of periodicites" [value]="item?.value">
+                                            {{ item?.label }}
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback" *ngIf="submit && f['periodicite'].errors">
+                                        <div *ngIf="f['periodicite'].errors['required']">
+                                            <i class="ri-error-warning-line me-1"></i>{{ validation.required }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Deuxième ligne : Montants -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="montantN" class="form-label fw-semibold">
+                                        Montant N <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="montantN"
+                                            formControlName="montantN"
+                                            placeholder="Montant N"
+                                            readonly
+                                            [class.is-invalid]="submit && f['montantN'].errors"
+                                            [class.is-valid]="submit && f['montantN'].valid"
+                                        />
+                                    </div>
+                                    <div class="invalid-feedback" *ngIf="submit && f['montantN'].errors">
+                                        <div *ngIf="f['montantN'].errors['required']">
+                                            <i class="ri-error-warning-line me-1"></i>{{ validation.required }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="montantPrecedent" class="form-label fw-semibold">
+                                        Montant N-1 <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="montantPrecedent"
+                                            formControlName="montantPrecedent"
+                                            placeholder="Montant N-1"
+                                            readonly
+                                            [class.is-invalid]="submit && f['montantPrecedent'].errors"
+                                            [class.is-valid]="submit && f['montantPrecedent'].valid"
+                                        />
+                                    </div>
+                                    <div class="invalid-feedback" *ngIf="submit && f['montantPrecedent'].errors">
+                                        <div *ngIf="f['montantPrecedent'].errors['required']">
+                                            <i class="ri-error-warning-line me-1"></i>{{ validation.required }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="montantCumul" class="form-label fw-semibold">
+                                        Montant Cumulé <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="montantCumul"
+                                            formControlName="montantCumul"
+                                            placeholder="Montant cumulé"
+                                            readonly
+                                            [class.is-invalid]="submit && f['montantCumul'].errors"
+                                            [class.is-valid]="submit && f['montantCumul'].valid"
+                                        />
+                                    </div>
+                                    <div class="invalid-feedback" *ngIf="submit && f['montantCumul'].errors">
+                                        <div *ngIf="f['montantCumul'].errors['required']">
+                                            <i class="ri-error-warning-line me-1"></i>{{ validation.required }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section des mois (si applicable) -->
+                        <div *ngIf="moisTab.length > 0" class="mb-4">
+                            <div class="card bg-light border">
+                                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+                                        <i class="ri-calendar-check-line me-2"></i>Sélection des mois
+                                    </h6>
+                                <div class="card-body">
+                                    <div class="row g-3" formArrayName="moisTab">
+                                        <div
+                                            class="col-md-4"
+                                            *ngFor="let item of moisTab.controls; let i = index"
+                                            [formGroupName]="i"
+                                        >
+                                            <div class="form-group">
+                                                <label for="mois-{{i}}" class="form-label fw-semibold">
+                                                    Mois {{i + 1}} <span class="text-danger">*</span>
+                                                </label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text">
+                                                        <i class="ri-calendar-2-line"></i>
+                                                    </span>
+                                                    <input
+                                                        type="text"
+                                                        id="mois-{{i}}"
+                                                        formControlName="mois"
+                                                        bsDatepicker
+                                                        [bsConfig]="{
+                                                            containerClass: 'theme-primary',
+                                                            isAnimated: true,
+                                                            dateInputFormat: 'MMMM YYYY'
+                                                        }"
+                                                        class="form-control"
+                                                        placeholder="Sélectionner un mois"
+                                                        [disabled]="item.get('etat')?.value"
+                                                        [readonly]="item.get('etat')?.value"
+                                                        (onHidden)="onSelectDate(item)"
+                                                        (onShown)="onOpenCalendar($event)"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bouton d'ajout d'attachement -->
+                        <div class="text-end">
+                            <button
+                                *ngIf="form.valid"
+                                (click)="addAttachement()"
+                                class="btn btn-primary"
+                                type="button"
+                            >
+                                <i class="ri-add-circle-line me-2"></i>
+                                Ajouter Attachement par Itinéraire
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Liste des attachements -->
+            <div class="card shadow-sm mb-4">
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+                    <i class="ri-list-check-3 me-2 text-primary"></i>Liste des Attachements par Itinéraire
+                    </h6>
+
+                <div class="card-body p-0">
+                    <!-- Table -->
+                    <div class="table-responsive" *ngIf="attachements?.value?.length > 0">
+                    <table class="table table-hover table-striped align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th class="fw-semibold text-center" style="width: 60px;">N°</th>
+                            <th class="fw-semibold">Itinéraire</th>
+                            <th class="fw-semibold text-center">Montant de Base HT</th>
+                            <th class="fw-semibold text-center">Montant Exécuté HT</th>
+                            <th class="fw-semibold text-center" style="width: 120px;">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr *ngFor="let item of attachements.value; let i = index">
+                            <td class="text-center">
+                            <span class="badge bg-secondary">{{ i + 1 }}</span>
+                            </td>
+                            <td>
+                            <span
+                                class="badge bg-info text-dark cursor-pointer"
+                                [title]="item?.itineraire.itineraireLibelle"
+                            >
+                                <i class="ri-route-line me-1"></i>
+                                {{ item?.itineraire.itineraireLibelle }}
+                            </span>
+                            </td>
+                            <td class="text-center">
+                            <span class="fw-bold text-success">
+                                {{ onCalculMontantDeBase(item?.itineraire.options) | number:'1.2-2' }} 
+                            </span>
+                            </td>
+                            <td class="text-center">
+                            <span class="fw-bold text-warning">
+                                {{ onCalculMontantExecute(item?.itineraire.options) | number:'1.2-2' }} 
+                            </span>
+                            </td>
+                            <td class="text-center">
+                                <button
+                                    class="btn btn-outline-primary btn-sm me-2"
+                                    title="Modifier"
+                                    (click)="onEditAttachementItineraire(item)"
+                                >
+                                    <i class="ri-edit-line"></i>
+                                </button>
+
+                                <button
+                                    class="btn btn-outline-danger btn-sm"
+                                    title="Supprimer"
+                                    (click)="onDeleteAttachementItineraire(item?.itineraire.itineraire)"
+                                >
+                                    <i class="ri-delete-bin-line"></i>
+                                </button>
+                            </td>
+
+                        </tr>
+                        </tbody>
+                    </table>
+                    </div>
+
+                    <!-- Message si vide -->
+                    <div class="text-center py-4" *ngIf="!attachements || attachements.length === 0">
+                    <i class="ri-inbox-line display-4 text-muted"></i>
+                    <p class="text-muted mt-2">Aucun attachement ajouté pour le moment</p>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Bouton d'enregistrement final -->
+            <div class="text-end" *ngIf="form.valid && attachements?.value?.length > 0">
+                <button (click)="onSubmit()" class="btn btn-primary mb-3" type="button">
+                    <i class="ri-save-line me-2"></i>
+                    Enregistrer l'Attachement
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

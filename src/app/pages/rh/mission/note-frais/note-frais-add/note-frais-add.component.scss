@@ -1,0 +1,64 @@
+agm-map {
+    height: 500px;
+      // height: 75vh;
+  
+    }
+  .pac-container {
+    z-index: 9999999999 !important;
+  }  
+  .bg-orange {
+    background-color: #dd6d07;
+  }
+  .bg-total {
+      background: #f8f9ff;
+  }
+
+  .conexionhaut
+  {
+  border-color:#CCCCCC; /* on affiche la couleur de la bordure */
+    border-style: solid; /*  on affiche le style de l'a bordure */
+  border-width:0px 0px 0px 0px; /* top right bottom left */
+  margin:0px 0px 0px 0px;/* top right bottom left */
+  padding:10px 10px 10px 10px;/* top right bottom left */
+  overflow:hidden;
+  min-height:40px;
+  }
+
+.icon-connexionutilisateur:before, .icon-connexionmotpasse:before
+{
+position: absolute;
+top:0;
+left:245px;
+}	  
+  .icon-masquerdemasquermdp:before
+  {
+  content: "\f06e";
+position: absolute;
+top:-15px;
+right:240px;
+  }
+  .icon-connexionutilisateur:before
+  {
+  content: "\f007";
+  }
+
+  .icon-connexionmotpasse:before
+  {
+  content: "\f023";
+  }
+
+  .inputglob
+  {
+  position: relative;
+  }
+
+  .inputglob input
+  {
+  background-color:#FFFFFF; /* Couleur de fond */
+  min-height:20px;
+  border-color:#CCCCCC; /* on affiche la couleur de la bordure */
+    border-style: solid; /*  on affiche le style de l'a bordure */
+  border-width:1px 1px 1px 1px; /* top right bottom left */
+  margin:-5px 0px 0px 0px;/* top right bottom left */
+  padding:0px 0px 0px 40px;/* top right bottom left */
+  }

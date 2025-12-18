@@ -1,0 +1,1763 @@
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+        <div class="card bg-white shadow">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="flex-shrink-0 fw-bold text-uppercase m-0">
+                        <div style="margin-left: 10px;">{{title}}</div>
+                    </h5>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="col-xl-12 mx-auto">
+                <div class="card card-height-100">
+                    <div class="card-body"></div>
+                    <form autocomplete="off" [formGroup]="form" ngForm (ngSubmit)="onConfirme()">
+                        <div class="modal-body">
+                            <div class="d-flex p-3 align-items-center border-bottom">
+                                <ng-container *ngFor="let s of [1, 2, 3, 4, 5, 6, 7]; let last = last">
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle border fw-bold me-2 d-flex justify-content-center align-items-center"
+                                            [ngClass]="step === s ? 'bg-primary text-white' : 'bg-light text-muted'"
+                                            style="width: 35px; height: 35px; cursor: pointer;" (click)="step = s">
+                                            {{ s }}
+                                        </div>
+                                        <span class="me-2" style="cursor: pointer; font-size: 12px; min-width: 60px; display: inline-block;" (click)="step = 1">
+                                            <ng-container *ngIf="s === 1">Informations générale</ng-container>
+                                            <ng-container *ngIf="s === 2">Informations financières</ng-container>
+                                            <ng-container *ngIf="s === 3">Qualité,<br>Audit</ng-container> 
+                                            <ng-container *ngIf="s === 4">Ressources humaines</ng-container>
+                                            <ng-container *ngIf="s === 5">Projets réalisés</ng-container>
+                                            <ng-container *ngIf="s === 6">Documents</ng-container>
+                                            <ng-container *ngIf="s === 7">Recapitulatif</ng-container>
+                                        </span>
+                                        <span *ngIf="!last" class="mx-2 fs-4 text-muted">→</span>
+                                    </div>
+                                </ng-container>
+                            </div>
+                            <!--ETAPE 1-->
+                            <div  [hidden]="step !== 1">
+                                <div class="p-4">
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            INFORMATION SUR LE TIERS
+                                        </h6>
+                                    </div>
+                                    <div class="border border-dark rounded p-2">
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="groupe">Type de tiers<span class="asterix mr-2">*</span></label>
+                                                    <ng-select [multiple]="true" id="groupe" formControlName="groupe"
+                                                        [ngModel]="datasGroupes" [virtualScroll]="true"
+                                                        [ngClass]="{ 'is-invalid': submit && f['groupe'].errors, 'is-valid': submit && f['groupe'].valid }">
+                                                        <ng-option *ngFor="let item of groupeRow"
+                                                            [value]="item.value">{{item?.label}}</ng-option>
+                                                    </ng-select>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['groupe'].errors">
+                                                        <div *ngIf="f['groupe'].errors?.['pattern']">{{validation['novide']}}</div>
+                                                        <div *ngIf="f['groupe'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="type">Nature du tiers <span class="asterix mr-2">*</span></label>
+                                                    <select class="form-control" id="type" (change)="onNature()" formControlName="type"
+                                                        [ngClass]="{ 'is-invalid': submit && f['type'].errors, 'is-valid': submit && f['type'].valid }">
+                                                        <option *ngFor="let item of typeRow" [value]="item.value">{{item.label}}</option>
+                                                    </select>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['type'].errors">
+                                                        <div *ngIf="f['type'].errors?.['pattern']">{{validation['novide']}}</div>
+                                                        <div *ngIf="f['type'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!--<div class="col-md-4 mb-1">
+                                                <div class="position-relative form-group">
+                                                    <label for="tiersType">Catégorie <span class="asterix mr-2">*</span></label>
+                                                    <select class="form-control" id="tiersType" formControlName="tiersType"
+                                                        [ngClass]="{ 'is-invalid': submit && f['tiersType'].errors, 'is-valid': submit && f['tiersType'].valid }">
+                                                        <option *ngFor="let item of tiersTypeRow" [value]="item.value">{{item.label}}</option>
+                                                    </select>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['tiersType'].errors">
+                                                        <div *ngIf="f['tiersType'].errors?.['pattern']">{{validation['novide']}}</div>
+                                                        <div *ngIf="f['tiersType'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>-->
+                                            <div class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="metiers">Corps de métier <span class="asterix mr-2">*</span></label>
+                                                    <ng-select id="metiers" formControlName="metiers" [multiple]="true"
+                                                        [addTag]="addCorpsMetier" [selectOnTab]="true" [items]="metiers"
+                                                        (change)="onSelectMetier($event)" [ngModel]="datasMetiers"
+                                                        [virtualScroll]="true" bindValue="uuid" bindLabel="libelle" labelForId="metier"
+                                                        [ngClass]="{ 'is-invalid': submit && f['metiers'].errors, 'is-valid': submit && f['metiers'].valid }">
+                                                        <ng-template ng-tag-tmp let-search="searchTerm">
+                                                            <b>Ajouter</b>: {{search}}
+                                                        </ng-template>
+                                                    </ng-select>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['metiers'].errors">
+                                                        <div *ngIf="f['metiers'].errors?.['pattern']">{{validation['novide']}}</div>
+                                                        <div *ngIf="f['metiers'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-8 mb-3">
+                                                    <!-- Warning Alert -->
+                                                    <div class="alert alert-warning alert-dismissible alert-label-icon label-arrow fade show mt-3" role="alert">
+                                                        <i class="ri-arrow-left-line label-icon"></i> <i class="ri-alert-fill"></i> <strong>Information :</strong> Veuillez renseigner le champ et ajouter votre corps de métier.
+                                                    </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div *ngIf="f && f['tiersType'] && f['tiersType'].value === 'MOD'" class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="categorie">Type MOD <span class="asterix mr-2">*</span></label>
+                                                    <app-entity-finder class="CategorieTiers" [namespace]="'Tiers'"
+                                                        [groups]="['categorieTiers']" [required]="true" [selected]="categorieSelected"
+                                                        (uuid)="setCategorieUuid($event)">
+                                                    </app-entity-finder>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f && f['type'] && f['type'].value === 'PARTICULIER'" class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="civilite">Civilité <span class="asterix mr-2">*</span></label>
+                                                    <select (change)="onSexe()" class="form-control" id="civilite"
+                                                        formControlName="civilite"
+                                                        [ngClass]="{ 'is-invalid': submit && f['civilite'].errors, 'is-valid': submit && f['civilite'].valid }">
+                                                        <option *ngFor="let item of civiliteRow" [ngValue]="item.value">{{item.label}}</option>
+                                                    </select>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['civilite'].errors">
+                                                        <div *ngIf="f['civilite'].errors?.['pattern']">{{validation['novide']}}</div>
+                                                        <div *ngIf="f['civilite'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="nom">{{f['type']?.value === 'PARTICULIER' ? 'Nom & prénoms' : 'Raison sociale'}} <span class="asterix mr-2">*</span></label>
+                                                    <input type="text" class="form-control" id="nom" formControlName="nom"
+                                                        placeholder="Nom & prénoms"
+                                                        [ngClass]="{ 'is-invalid': submit && f['nom'].errors, 'is-valid': submit && f['nom'].valid }">
+                                                    <div class="invalid-feedback" *ngIf="submit && f['nom'].errors">
+                                                        <div *ngIf="f['nom'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f['type']?.value === 'PARTICULIER'" class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="sexe">Genre <span class="asterix mr-2">*</span></label>
+                                                    <input type="text" formControlName="sexe" class="form-control bg-light text-muted" id="sexe"
+                                                        placeholder="Ex: Masculin"
+                                                        [ngClass]="{'is-invalid': submit && f['sexe'].errors, 'is-valid': submit && f['sexe'].valid}"
+                                                        readonly>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['sexe'].errors">
+                                                        <div *ngIf="f['sexe'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div [ngClass]="'col-md-' + (f && f['type'] && f['type'].value === 'ENTREPRISE' ? '3 mb-3' : '4 mb-3')">
+                                                <div class="position-relative form-group">
+                                                    <label for="dateN">{{f['type']?.value === 'PARTICULIER' ? 'Date de naissance' : 'Date de Création'}}: </label>
+                                                    <div class="input-group">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text">
+                                                                <i class="ri-calendar-fill"></i>
+                                                            </span>
+                                                        </div>
+                                                        <input type="date" id="dateN" formControlName="dateN" class="form-control"
+                                                            placeholder="Date de naissance">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f['type']?.value === 'PARTICULIER'" class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="lieuN">Lieu de Naissance </label>
+                                                    <input type="text" class="form-control" id="lieuN" formControlName="lieuN"
+                                                        placeholder="Lieu de Naissance"
+                                                        [ngClass]="{ 'is-invalid': submit && f['lieuN'].errors, 'is-valid': submit && f['lieuN'].valid }">
+                                                    <div class="invalid-feedback" *ngIf="submit && f['lieuN'].errors">
+                                                        <div *ngIf="f['lieuN'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f['type']?.value === 'PARTICULIER'" class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="nationalite">Nationalité </label>
+                                                    <input type="text" class="form-control" id="nationalite"
+                                                        formControlName="nationalite" placeholder="Nationalité"
+                                                        [ngClass]="{ 'is-invalid': submit && f['nationalite'].errors, 'is-valid': submit && f['nationalite'].valid }">
+                                                    <div class="invalid-feedback" *ngIf="submit && f['nationalite'].errors">
+                                                        <div *ngIf="f['nationalite'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f['type']?.value === 'ENTREPRISE'" class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="siege">Siège social </label>
+                                                    <input type="text" class="form-control" id="siege" formControlName="siege"
+                                                        placeholder="Siège social">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <br>
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            LOCALISATION DU TIERS
+                                        </h6>
+                                    </div>
+                                    <div class="border border-dark rounded p-2">
+                                        <div class="row">
+                                            <div [ngClass]="'col-md-' + (f && f['type'] && f['type'].value === 'PARTICULIER' ? '3 mb-3' : '4 mb-3')">
+                                                <div class="position-relative form-group">
+                                                    <label for="pays">Pays <span class="asterix mr-2">*</span></label>
+                                                    <app-entity-finder class="Country" [namespace]="'Extra'" [groups]="['pays']"
+                                                        [required]="true" (uuid)="setPaysUuid($event)" [selected]="paysSelected">
+                                                    </app-entity-finder>
+                                                </div>
+                                            </div>
+                                            <div [ngClass]="'col-md-' + (f && f['type'] && f['type'].value === 'PARTICULIER' ? '3 mb-3' : '4 mb-3')">
+                                                <div class="position-relative form-group">
+                                                    <label for="ville">Ville </label>
+                                                    <input type="text" class="form-control" id="ville" formControlName="ville"
+                                                        placeholder="Ville"
+                                                        [ngClass]="{ 'is-invalid': submit && f['ville'].errors, 'is-valid': submit && f['ville'].valid }">
+                                                </div>
+                                            </div>
+                                            <div [ngClass]="'col-md-' + (f && f['type'] && f['type'].value === 'PARTICULIER' ? '3 mb-3' : '4 mb-3')">
+                                                <div class="position-relative form-group">
+                                                    <label for="commune">Commune </label>
+                                                    <input type="text" class="form-control" id="commune" formControlName="commune"
+                                                        placeholder="Commune"
+                                                        [ngClass]="{ 'is-invalid': submit && f['commune'].errors, 'is-valid': submit && f['commune'].valid }">
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f && f['type'] && f['type'].value === 'PARTICULIER'" class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="quartier">Quartier </label>
+                                                    <input type="text" class="form-control" id="quartier" formControlName="quartier"
+                                                        placeholder="Quartier"
+                                                        [ngClass]="{ 'is-invalid': submit && f['quartier'].errors, 'is-valid': submit && f['quartier'].valid }">
+                                                    <div class="invalid-feedback" *ngIf="submit && f['quartier'].errors">
+                                                        <div *ngIf="f['quartier'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <br>
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            AUTRES
+                                        </h6>
+                                    </div>
+                                    <div class="border border-dark rounded p-2">
+                                        <div class="row">
+                                            <div [ngClass]="'col-md-' + (f && f['type'] && f['type'].value === 'PARTICULIER' ? '3 mb-3' : '4 mb-3')">
+                                                <div class="position-relative form-group">
+                                                    <label for="email">E-mail <span class="asterix mr-2">*</span></label>
+                                                    <input type="email" formControlName="email" class="form-control" id="email"
+                                                        placeholder="E-mail"
+                                                        [ngClass]="{'is-invalid': submit && f['email']?.errors,'is-valid': submit && f['email']?.valid}">
+                                                    <div class="invalid-feedback" *ngIf="submit && f['email']?.errors">
+                                                        <div *ngIf="f['email']?.errors?.['required']">{{validation['novide']}}</div>
+                                                        <div *ngIf="f['email']?.errors?.['pattern']">{{validation['noemail']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div [ngClass]="'col-md-' + (f && f['type'] && f['type'].value === 'PARTICULIER' ? '3 mb-3' : '4 mb-3')">
+                                                <div class="position-relative form-group">
+                                                    <label for="adressePostal">Adresse postal </label>
+                                                    <input type="text" class="form-control" id="adressePostal"
+                                                        formControlName="adressePostal" placeholder="Adresse postal"
+                                                        [ngClass]="{ 'is-invalid': submit && f['adressePostal'].errors, 'is-valid': submit && f['adressePostal'].valid }">
+                                                </div>
+                                            </div>
+                                            <div [ngClass]="'col-md-' + (f && f['type'] && f['type'].value === 'PARTICULIER' ? '3 mb-3' : '4 mb-3')">
+                                                <div class="position-relative form-group">
+                                                    <label for="contact">Contact <span class="asterix mr-2">*</span></label>
+                                                    
+                                                        <!--<input type="text" class="form-control" id="contact" formControlName="contact"
+                                                        placeholder="225 XXXXXXXX"
+                                                        [ngClass]="{ 'is-invalid': submit && f['contact'].errors, 'is-valid': submit && f['contact'].valid }">-->
+
+                                                    <input formControlName="contact" (change)="onCheckContact()"
+                                                    prefix="+225 " mask="00 00 00 00 00" [showMaskTyped]="true"
+                                                    placeholder="Contact" type="text" id="contact" class="form-control" 
+                                                    [ngClass]="{ 'is-invalid': submit && f['contact'].errors, 'is-valid': submit && f['contact'].valid }"/>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['contact'].errors">
+                                                        <div *ngIf="f['contact'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div [ngClass]="'col-md-' + (f && f['type'] && f['type'].value === 'PARTICULIER' ? '3 mb-3' : '4 mb-3')">
+                                                <div class="position-relative form-group">
+                                                    <label for="numRegistre">Numéro du registre </label>
+                                                    <input type="text" class="form-control" id="numRegistre"
+                                                        formControlName="numRegistre" placeholder="Numéro du registre">
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f['type'].value === 'PARTICULIER'" class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="piece">Nature de la pièce </label>
+                                                    <select class="form-control" id="piece" formControlName="piece"
+                                                        [ngClass]="{ 'is-invalid': submit && f['piece'].errors, 'is-valid': submit && f['piece'].valid }">
+                                                        <option *ngFor="let item of pieceRow" [ngValue]="item.value">{{item.label}}</option>
+                                                    </select>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['piece'].errors">
+                                                        <div *ngIf="f['piece'].errors?.['pattern']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f && f['type'] && f['type'].value === 'PARTICULIER'" class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="numPiece">Numéro de la pièce </label>
+                                                    <input type="text" class="form-control" id="numPiece" formControlName="numPiece"
+                                                        placeholder="Numéro de la pièce"
+                                                        [ngClass]="{ 'is-invalid': submit && f['numPiece'].errors, 'is-valid': submit && f['numPiece'].valid }">
+                                                    <div class="invalid-feedback" *ngIf="submit && f['numPiece'].errors">
+                                                        <div *ngIf="f['numPiece'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f && f['type'] && f['type'].value === 'PARTICULIER'" class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="dateDelivre">Date de délivrance: </label>
+                                                    <div class="input-group">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text">
+                                                                <i class="ri-calendar-fill"></i>
+                                                            </span>
+                                                        </div>
+                                                        <input type="date" id="dateDelivre" formControlName="dateDelivre"
+                                                            class="form-control" placeholder="Date de délivrance"
+                                                            [ngClass]="{ 'is-invalid': submit && f['dateDelivre'].errors, 'is-valid': submit && f['dateDelivre'].valid }">
+                                                        <div class="invalid-feedback" *ngIf="submit && f['dateDelivre'].errors">
+                                                            <div *ngIf="f['dateDelivre'].errors?.['required']">{{validation['novide']}}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f && f['type'] && f['type'].value === 'PARTICULIER'" class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="dateExpire">Date d'expiration: </label>
+                                                    <div class="input-group">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text">
+                                                                <i class="ri-calendar-fill"></i>
+                                                            </span>
+                                                        </div>
+                                                        <input type="date" id="dateExpire" formControlName="dateExpire"
+                                                            class="form-control" placeholder="Date d'expiration"
+                                                            [ngClass]="{ 'is-invalid': submit && f['dateExpire'].errors, 'is-valid': submit && f['dateExpire'].valid }">
+                                                        <div class="invalid-feedback" *ngIf="submit && f['dateExpire'].errors">
+                                                            <div *ngIf="f['dateExpire'].errors?.['required']">{{validation['novide']}}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f && f['type'] && f['type'].value === 'ENTREPRISE'" class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="piece">Nature de la pièce du représentant</label>
+                                                    <select class="form-control" id="piece" formControlName="piece"
+                                                        [ngClass]="{ 'is-invalid': submit && f['piece'].errors, 'is-valid': submit && f['piece'].valid }">
+                                                        <option *ngFor="let item of pieceRow" [value]="item.value">{{item.label}}</option>
+                                                    </select>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['piece'].errors">
+                                                        <div *ngIf="f['piece'].errors?.['pattern']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f && f['type'] && f['type'].value === 'ENTREPRISE'" class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="pieceRepresentant">La pièce du représentant</label>
+                                                    <div class="custom-file">
+                                                        <input type="file" id="pieceRepresentant" (change)="uploadDfeFiles($event)"
+                                                        formControlName="pieceRepresentant" class="form-control" [ngModel]="dataDfe">
+                                                        <!--<input type="file" id="pieceRepresentant" (change)="uploadPieceFiles($event)"
+                                                            formControlName="pieceRepresentant" class="custom-file-input">
+                                                        <label class="custom-file-label" for="pieceRepresentant">{{ filePieceName?.name
+                                                            ? filePieceName?.name : 'Selectionner le fichier'}}</label>-->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f && f['type'] && f['type'].value === 'ENTREPRISE'" class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="dateOldPieceRepresentant">Date d'expiration de la pièce du représentant</label>
+                                                    <div class="input-group">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text">
+                                                                <i class="ri-calendar-fill"></i>
+                                                            </span>
+                                                        </div>                                                        
+                                                        <input type="date" id="dateOldPieceRepresentant"
+                                                            formControlName="dateOldPieceRepresentant" class="form-control"
+                                                            placeholder="Date d'expiration">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f && f['type'] && f['type'].value === 'ENTREPRISE'" class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="juridique">Forme juridique </label>
+                                                    <input type="text" class="form-control" id="juridique" formControlName="juridique"
+                                                        placeholder="Forme juridique"
+                                                        [ngClass]="{ 'is-invalid': submit && f['juridique'].errors, 'is-valid': submit && f['juridique'].valid }">
+                                                    <div class="invalid-feedback" *ngIf="submit && f['juridique'].errors">
+                                                        <div *ngIf="f['juridique'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f && f['type'] && f['type'].value === 'ENTREPRISE'" class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="compte">Compte contribuable </label>
+                                                    <input type="text" class="form-control" id="compte" formControlName="compte"
+                                                        placeholder="Compte contribuable"
+                                                        [ngClass]="{ 'is-invalid': submit && f['compte'].errors, 'is-valid': submit && f['compte'].valid }">
+                                                    <div class="invalid-feedback" *ngIf="submit && f['compte'].errors">
+                                                        <div *ngIf="f['compte'].errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f && f['type'] && f['type'].value === 'ENTREPRISE'" class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="prestation">Prestation </label>
+                                                    <select class="form-control" id="prestation" formControlName="prestation"
+                                                        [ngClass]="{ 'is-invalid': submit && f['prestation'].errors, 'is-valid': submit && f['prestation'].valid }">
+                                                        <option *ngFor="let item of prestationRow" [ngValue]="item.value">{{item.label}}</option>
+                                                    </select>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['prestation'].errors">
+                                                        <div *ngIf="f['prestation'].errors?.['pattern']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="registreCom">Registre de commerce</label>
+                                                    <div class="custom-file">
+                                                        <input type="file" id="registreCom" (change)="uploadRegistreFiles($event)"
+                                                            formControlName="registreCom" class="form-control">
+                                                        
+                                                        <!--<label class="custom-file-label" for="registreCom">{{ fileRegistreName?.name ?
+                                                            fileRegistreName?.name : 'Selectionner le fichier'}}</label>-->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="statutEntreprise">Statut de l'entreprise</label>
+                                                    <div class="custom-file">
+                                                        <input type="file" id="statutEntreprise" (change)="uploadStatutFiles($event)"
+                                                            formControlName="statutEntreprise" class="form-control"
+                                                            [ngModel]="dataStatutEntre">
+                                                        
+                                                    </div>
+                                                    <!--<label class="custom-file-label" for="statutEntreprise">{{ fileStatutName?.name
+                                                            ? fileStatutName?.name : 'Selectionner le fichier'}}</label>-->
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="dfe">DFE</label>
+                                                    <div class="custom-file">
+                                                        <input type="file" id="dfe" (change)="uploadDfeFiles($event)"
+                                                            formControlName="dfe" class="form-control" [ngModel]="dataDfe">
+                                                       
+                                                            <!-- <label class="custom-file-label" for="dfe">{{ fileDfeName?.name ?
+                                                            fileDfeName?.name : 'Selectionner le fichier DFE'}}</label>-->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <hr class="m-0">
+                                <div class="d-flex justify-content-end px-4 py-2">
+                                    <button (click)="goToNextStep()" class="btn btn-subtle-primary" type="button">
+                                        Suivant <i class="ri-arrow-right-line ml-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!--ETAPE 2-->
+                            <div [hidden]="step !== 2">
+                                <div class="p-4">
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            INFORMATIONS FINANCIÈRES DU TIERS
+                                        </h6>
+                                    </div>
+                                    <div class="border border-dark rounded p-2">
+                                        <div class="form-row">
+                                            <div class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="capital">Capital social XOF (XOF) </label>
+                                                    <input type="number" min="0" class="form-control" id="capital"
+                                                        formControlName="capital" placeholder="Capital social"
+                                                        [class.is-invalid]="submit && f['capital'].errors"
+                                                        [class.is-valid]="submit && f['capital'].valid">
+                                                    <div class="invalid-feedback" *ngIf="submit && f['capital'].errors">
+                                                        <div *ngIf="f['capital'].errors && f['capital'].errors['required']">Ce champ est obligatoire.</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- tiers -->
+                                        <div formArrayName="tiersBanque" *ngIf="tiersBanque.length > 0" class="row">
+                                            <ng-container *ngFor="let item of tiersBanque.controls; let j = index">
+                                                <div class="form-group col-md-12" [formGroupName]="j">
+                                                    <div class="row align-items-end">
+                                                        <div class="col-md-5 mb-3">
+                                                            <div class="position-relative form-group mb-0">
+                                                                <label for="domiciliationBancaire">Banque {{j+1}}</label>
+                                                                <input type="text" class="form-control" [id]="'domiciliationBancaire' + j"
+                                                                    formControlName="domiciliationBancaire"
+                                                                    placeholder="Domiciliation bancaire"
+                                                                    [class.is-invalid]="submit && item.get('domiciliationBancaire')?.errors"
+                                                                    [class.is-valid]="submit && item.get('domiciliationBancaire')?.valid">
+                                                                <div class="invalid-feedback"
+                                                                    *ngIf="submit && item.get('domiciliationBancaire')?.errors">
+                                                                    <div *ngIf="item.get('domiciliationBancaire')?.errors && item.get('domiciliationBancaire')?.errors['required']">Ce champ est obligatoire.</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-5 mb-3">
+                                                            <div class="position-relative form-group mb-0">
+                                                                <label for="compteBancaire">Compte bancaire {{j+1}}</label>
+                                                                <input type="text" class="form-control" [id]="'compteBancaire' + j"
+                                                                    formControlName="compteBancaire" placeholder="Compte bancaire"
+                                                                    [class.is-invalid]="submit && item.get('compteBancaire')?.errors"
+                                                                    [class.is-valid]="submit && item.get('compteBancaire')?.valid">
+                                                                <div class="invalid-feedback" *ngIf="submit && item.get('compteBancaire')?.errors">
+                                                                    <div *ngIf="item.get('compteBancaire')?.errors && item.get('compteBancaire')?.errors['required']">Ce champ est obligatoire.</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 text-end mb-3">
+                                                            <div class="d-flex justify-content-center gap-2 mb-0">
+                                                                <button type="button"
+                                                                class="btn btn-icon btn-subtle-danger waves-effect rounded-circle fs-35" (click)="deleteTiersBanque(j)" placement="auto" tooltip="Supprimer">
+                                                                    <span class="btn-wrapper--icon"><i class="ri-delete-bin-6-line"></i></span>
+                                                                </button>
+                                                                <button type="button" class="btn btn-icon btn-subtle-primary waves-effect rounded-circle fs-35"
+                                                                    (click)="addTiersBanque()" placement="auto" tooltip="Ajouter une banque">
+                                                                    <i class="ri-add-fill align-bottom"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </ng-container>
+                                        </div>
+                                        <!-- tiers -->
+
+                                        <div class="form-row">
+                                            <div class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="chiffAffaire">Chiffre d'affaire des 3 dernieres années ?</label>
+                                                    <select class="form-control" id="chiffAffaire" formControlName="chiffAffaire"
+                                                        (change)="OnChangeFinance()"
+                                                        [class.is-invalid]="submit && f['chiffAffaire'].errors"
+                                                        [class.is-valid]="submit && f['chiffAffaire'].valid">
+                                                        <option *ngFor="let item of demarcheRow" [ngValue]="item.value">{{item.label}}</option>
+                                                    </select>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['chiffAffaire'].errors">
+                                                        <div *ngIf="f['chiffAffaire'].errors['required']">Ce champ est obligatoire.</div>
+                                                        <div *ngIf="f['chiffAffaire'].errors['pattern']">Format invalide.</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div *ngIf="f['chiffAffaire'].value === 'OUI'" class="p-2 bg-secondary">
+                                            <h6 class="font-weight-bold m-0">Information chiffre d'affaire des trois(3) dernières années
+                                            </h6>
+                                        </div>
+                                        <div *ngIf="f['chiffAffaire'].value === 'OUI'" class="border border-dark rounded p-2">
+                                            <div formArrayName="informationFinancieres" *ngIf="informationFinancieres.length > 0">
+                                                <div class="form-group">
+                                                    <div class="row">
+                                                        <div class="col-md-2 mb-3">
+                                                            <label for="annee">Année <span class="asterix mr-2">*</span></label>
+                                                        </div>
+                                                        <div class="col-md-3 mb-3">
+                                                            <label>Activité <span class="asterix mr-2">*</span></label>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label>Montant <span class="asterix mr-2">*</span></label>
+                                                        </div>
+                                                        <div class="col-md-3 mb-3">
+                                                            <label>Etat financier <span class="asterix mr-2">*</span></label>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <label>Bilan comptable <span class="asterix mr-2">*</span></label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <ng-container *ngFor="let item of informationFinancieres.controls; let i = index">
+                                                    <div class="form-group" [formGroupName]="i">
+                                                        <div class="row">
+                                                            <div class="col-md-2 mb-3">
+                                                                <div class="position-relative form-group">
+                                                                    <input type="number" min="0" class="form-control" [id]="'annee' + i"
+                                                                        formControlName="annee" placeholder="Année"
+                                                                        [class.is-invalid]="submit && item.get('annee')?.errors"
+                                                                        [class.is-valid]="submit && item.get('annee')?.valid">
+                                                                    <div class="invalid-feedback" *ngIf="submit && item.get('annee')?.errors">
+                                                                        <div *ngIf="item.get('annee')?.errors?.['pattern']">Ce champ est invalide.</div>
+                                                                        <div *ngIf="item.get('annee')?.errors?.['required']">Ce champ est obligatoire.</div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <div class="position-relative form-group">
+                                                                    <input type="text" class="form-control" [id]="'activite' + i"
+                                                                        formControlName="activite" placeholder="Activité"
+                                                                        [class.is-invalid]="submit && item.get('activite')?.errors"
+                                                                        [class.is-valid]="submit && item.get('activite')?.valid">
+                                                                    <div class="invalid-feedback" *ngIf="submit && item.get('activite')?.errors">
+                                                                        <div *ngIf="item.get('activite')?.errors?.['pattern']">Ce champ est invalide.</div>
+                                                                        <div *ngIf="item.get('activite')?.errors?.['required']">Ce champ est obligatoire.</div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-2 mb-3">
+                                                                <div class="position-relative form-group">
+                                                                    <input type="number" min="0" class="form-control" [id]="'montant' + i"
+                                                                        formControlName="montant" placeholder="Montant"
+                                                                        [class.is-invalid]="submit && item.get('montant')?.errors"
+                                                                        [class.is-valid]="submit && item.get('montant')?.valid">
+                                                                    <div class="invalid-feedback" *ngIf="submit && item.get('montant')?.errors">
+                                                                        <div *ngIf="item.get('montant')?.errors?.['pattern']">Ce champ est invalide.</div>
+                                                                        <div *ngIf="item.get('montant')?.errors?.['required']">Ce champ est obligatoire.</div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-3 mb-3">
+                                                                <div class="position-relative form-group">
+                                                                    <div class="custom-file">
+                                                                        <input type="file" [id]="'etat' + i" (change)="uploadEF($event, item)"
+                                                                            formControlName="etat"  class="form-control">
+                                                                        <label class="custom-file-label">{{ EtatFinance[i]?.name}}</label>
+                                                                        <label *ngIf="edit === true && editEtat === false"
+                                                                            class="custom-file-label">{{item?.get('etat')?.value?.label}}</label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-2 mb-3">
+                                                                <div class="position-relative form-group">
+                                                                    <div class="custom-file">
+                                                                        <input type="file" [id]="'bilanCompta' + i"
+                                                                            (change)="uploadBC($event, item)" formControlName="bilanCompta"
+                                                                            class="form-control">
+                                                                        <label class="custom-file-label">{{ bilanComptable[i]?.name}}</label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </ng-container>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <br>
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            TAXES APPLICABLES AU TIERS
+                                        </h6>
+                                    </div>
+                                    <div class="border border-dark rounded p-2">
+                                        <!-- taxes -->
+                                        <div formArrayName="taxes" *ngIf="taxes.length > 0" class="row">
+                                            <ng-container *ngFor="let item of taxes.controls; let k = index;">
+                                                <div class="form-group col-md-6" [formGroupName]="k">
+                                                    <div class="row align-items-end">
+                                                        <div class="col-md-9">
+                                                            <div class="position-relative form-group">
+                                                                <label for="taxe">Taxe {{k+1}}</label>
+                                                                <select class="form-control" (change)="onChangeTaxe($event)" [id]="'taxe' + k" formControlName="uuid"
+                                                                    [class.is-invalid]="submit && item.get('taxe')?.errors"
+                                                                    [class.is-valid]="submit && item.get('taxe')?.valid">
+                                                                    <option *ngFor="let taxe of taxeList" [ngValue]="taxe.uuid">{{taxe.libelle}} - {{taxe.valeur}}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <!--<div class="col-md-3">
+                                                            <div class="d-flex justify-content-center">
+                                                                <button type="button" class="btn d-40 p-0 btn-pill btn-danger mt-4"
+                                                                    (click)="deleteTiersTaxe(k)" placement="auto" tooltip="Supprimer la taxe">
+                                                                    <span class="btn-wrapper--icon"><i class="ion-md-trash"></i></span>
+                                                                </button>
+                                                                <button type="button" class="btn d-40 p-0 btn-pill btn-primary mt-4"
+                                                                    (click)="addTiersTaxe()" placement="auto" tooltip="Ajouter une taxe">
+                                                                    <i class="fa fa-plus"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>-->
+                                                        <div class="col-md-3">
+                                                            <div class="d-flex justify-content-center gap-2 mb-0">
+                                                                <button type="button"
+                                                                class="btn btn-icon btn-subtle-danger waves-effect rounded-circle fs-35" (click)="deleteTiersTaxe(k)" placement="auto" tooltip="Supprimer la taxe">
+                                                                    <span class="btn-wrapper--icon"><i class="ri-delete-bin-6-line"></i></span>
+                                                                </button>
+                                                                <button type="button" class="btn btn-icon btn-subtle-primary waves-effect rounded-circle fs-35"
+                                                                    (click)="addTiersTaxe()" placement="auto" tooltip="Ajouter une taxe">
+                                                                    <i class="ri-add-fill align-bottom"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </ng-container>
+                                        </div>
+                                        <!-- taxes -->
+                                    </div>
+                                </div>
+                                <hr class="m-0">
+                                <div class="d-flex justify-content-between px-4 py-2">
+                                    <div class="text-left">
+                                        <button type="button" (click)="goToPreviousStep()"
+                                                class="btn btn-primary flex align-items-center" [disabled]="step === 1">
+                                            <i class="ri-arrow-left-line me-2"></i> Précédent
+                                        </button>
+                                    </div>
+                                    <div class="text-right">
+                                        <button (click)="goToNextStep()" class="btn btn-subtle-primary" type="button">
+                                            Suivant <i class="ri-arrow-right-line ml-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--ETAPE 3-->
+                            <div [hidden]="step !== 3">
+                                <div class="p-4">
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            QUALITÉ ET AUDIT DU TIERS
+                                        </h6>
+                                    </div>
+                                    <div class="border border-dark rounded p-2">
+                
+                                        <div class="row">
+                                            <div class="col-md-5 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label></label>
+                                                    <div class="text-right" class="float-end text-end w-100">
+                                                        <p>
+                                                            Avez-vous une certification ou êtes-vous au moins engagé dans une démarche de
+                                                            service qualité ?
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="demarcheQualite">Démarche qualité </label>
+                                                    <select class="form-control" id="demarcheQualite" formControlName="demarcheQualite"
+                                                        [ngClass]="{ 'is-invalid': submit && f['demarcheQualite']?.errors, 'is-valid': submit && f['demarcheQualite']?.valid }">
+                                                        <option *ngFor="let item of demarcheRow" [ngValue]="item.value">{{item.label}}</option>
+                                                    </select>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['demarcheQualite']?.errors">
+                                                        <div *ngIf="f['demarcheQualite']?.errors?.['pattern']">{{validation['novide']}}</div>
+                                                        <div *ngIf="f['demarcheQualite']?.errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f['demarcheQualite']?.value === 'OUI'" class="col-md-5 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="demarcheQualiteFile">Fichier démarche qualité</label>
+                                                    <div class="custom-file">
+                                                        <input type="file" id="demarcheQualiteFile"
+                                                            (change)="uploadQualiteFiles($event)" formControlName="demarcheQualiteFile"
+                                                            class="form-control" [ngModel]="dataQualite">
+                                                        
+                                                        <!--<label class="custom-file-label" for="demarcheQualiteFile">
+                                                            {{fileQualiteName?.name ? fileQualiteName?.name : 'Cliquez pour selectionner le fichier'}}
+                                                        </label>-->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+
+                                            <div *ngIf="f['demarcheQualite']?.value === 'OUI'" class="col-md-5 mb-3 text-right">
+                                                <label for="dateOlddemarcheQualiteFile" class="float-end text-end w-100">Date d'expiration</label>
+                                            </div>
+
+                                            <div *ngIf="f['demarcheQualite']?.value === 'OUI'" class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <div class="input-group input-group">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text">
+                                                                <i class="ri-calendar-fill"></i>
+                                                            </span>
+                                                        </div>
+                                                        <input type="date" id="dateOlddemarcheQualiteFile"
+                                                            formControlName="dateOlddemarcheQualiteFile" class="form-control"
+                                                            placeholder="Date d'expiration">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <hr>
+                                        <div class="row">
+                                            <div class="col-md-5 mb-3">
+                                                <div class="position-relative">
+                                                    <label></label>
+                                                    <div class="text-right pm-0" class="float-end text-end w-100">
+                                                        Réalisez-vous des audits internes ?
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="auditInterne">Audit interne </label>
+                                                    <select class="form-control" id="auditInterne" formControlName="auditInterne"
+                                                        [ngClass]="{ 'is-invalid': submit && f['auditInterne']?.errors, 'is-valid': submit && f['auditInterne']?.valid }">
+                                                        <option *ngFor="let item of demarcheRow" [ngValue]="item.value">{{item.label}}</option>
+                                                    </select>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['auditInterne']?.errors">
+                                                        <div *ngIf="f['auditInterne']?.errors?.['pattern']">{{validation['novide']}}</div>
+                                                        <div *ngIf="f['auditInterne']?.errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f['auditInterne']?.value === 'OUI'" class="col-md-5 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="auditInterneFile">Fichier audit interne</label>
+                                                    <div class="custom-file">
+                                                        <input type="file" id="auditInterneFile" (change)="uploadAuditFiles($event)"
+                                                            formControlName="auditInterneFile" class="form-control">
+                                                            <!--<label class="custom-file-label" for="auditInterneFile">{{ fileAuditName?.name ?
+                                                            fileAuditName?.name : 'Cliquez pour selectionner le fichier'}}</label>-->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+
+                                            <div *ngIf="f['auditInterne']?.value === 'OUI'" class="col-md-5 text-right mb-3">
+                                                <label for="dateOldauditInterneFile" class="float-end text-end w-100">Date d'expiration</label>
+                                            </div>
+
+                                            <div *ngIf="f['auditInterne']?.value === 'OUI'" class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <div class="input-group input-group">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text">
+                                                                <i class="ri-calendar-fill"></i>
+                                                            </span>
+                                                        </div>
+                                                        <input type="date" id="dateOldauditInterneFile"
+                                                            formControlName="dateOldauditInterneFile" class="form-control"
+                                                            placeholder="Date d'expiration">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="row">
+                                            <div class="col-md-5 mb-3">
+                                                <div class="position-relative">
+                                                    <label></label>
+                                                    <div class="text-right pm-0" class="float-end text-end w-100">
+                                                        Avez-vous une attestation de non failite ?
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 mb-3 mr-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="attesNonFailite">Attestation non faillite</label>
+                                                    <select class="form-control" id="attesNonFailite" formControlName="attesNonFailite"
+                                                        [ngClass]="{ 'is-invalid': submit && f['attesNonFailite']?.errors, 'is-valid': submit && f['attesNonFailite']?.valid }">
+                                                        <option *ngFor="let item of demarcheRow" [ngValue]="item.value">{{item.label}}</option>
+                                                    </select>
+                                                    <div class="invalid-feedback" *ngIf="submit && f['attesNonFailite']?.errors">
+                                                        <div *ngIf="f['attesNonFailite']?.errors?.['pattern']">{{validation['novide']}}</div>
+                                                        <div *ngIf="f['attesNonFailite']?.errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div *ngIf="f['attesNonFailite']?.value === 'OUI'" class="col-md-5">
+                                                <div class="position-relative form-group">
+                                                    <label for="failiteFile">Fichier attestation non faillite</label>
+                                                    <div class="custom-file">
+                                                        <input type="file" id="failiteFile" (change)="uploadFailiteFiles($event)"
+                                                            formControlName="failiteFile" class="form-control">
+                                                        <!--<label class="custom-file-label" for="failiteFile">{{ fileFailiteName?.name ?
+                                                            fileFailiteName?.name : 'Cliquez pour selectionner le fichier'}}</label>-->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+
+                                            <div *ngIf="f['attesNonFailite']?.value === 'OUI'" class="col-md-5 mb-3 text-right">
+                                                <label for="dateOldfailiteFile" class="float-end text-end w-100">Date d'expiration</label>
+                                            </div>
+
+                                            <div *ngIf="f['attesNonFailite']?.value === 'OUI'" class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <div class="input-group input-group">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text">
+                                                                <i class="ri-calendar-fill"></i>
+                                                            </span>
+                                                        </div>
+                                                        <input type="date" id="dateOldfailiteFile" formControlName="dateOldfailiteFile"
+                                                            class="form-control" placeholder="Date d'expiration">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="row">
+                                            <div class="col-md-5 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label></label>
+                                                    <div class="text-right" class="float-end text-end w-100">
+                                                        <p>Attestation d'assurance professionnelle multirisque </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="assuranceFile">Fichier attestation d'assurance</label>
+                                                    <div class="custom-file">
+                                                        <input type="file" id="assuranceFile" (change)="uploadAssuranceFiles($event)"
+                                                            formControlName="assuranceFile" class="form-control"
+                                                            [ngModel]="dataAssurance">
+                                                            <!--<label class="custom-file-label" for="assuranceFile">{{ fileAssuranceName?.name
+                                                            ? fileAssuranceName?.name : 'Cliquez pour selectionner le fichier'}}</label>-->
+                                                        
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                
+                                        <div class="row">
+                
+                                            <div class="col-md-5 mb-3 text-right">
+                                                <label for="dateOldassuranceFile" class="float-end text-end w-100">Date d'expiration</label>
+                                            </div>
+                
+                                            <div class="col-md-4 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <div class="input-group input-group">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text">
+                                                                <i class="ri-calendar-fill"></i>
+                                                            </span>
+                                                        </div>
+                                                        <input type="date" id="dateOldassuranceFile"
+                                                            formControlName="dateOldassuranceFile" class="form-control"
+                                                            placeholder="Date d'expiration">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                
+                                    </div>
+                                </div>
+                                <hr class="m-0">
+                                <div class="d-flex justify-content-between px-4 py-2">
+                                    <div class="text-left">
+                                        <button type="button" (click)="goToPreviousStep()"
+                                                class="btn btn-primary flex align-items-center" [disabled]="step === 1">
+                                            <i class="ri-arrow-left-line me-2"></i> Précédent
+                                        </button>
+                                    </div>
+                                    <div class="text-right">
+                                        <button (click)="goToNextStep()" class="btn btn-subtle-primary" type="button">
+                                            Suivant <i class="ri-arrow-right-line ml-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--ETAPE 4-->
+                            <div [hidden]="step !== 4">
+                                <div class="p-4">
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            RESSOURCES HUMAINES
+                                        </h6>
+                                    </div>
+                                    <div class="border border-dark rounded p-2">
+                                        <div class="row">
+                                            <div class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="permanent">Personnel permanent </label>
+                                                    <input type="number"
+                                                        class="form-control"
+                                                        id="permanent"
+                                                        formControlName="permanent"
+                                                        min="0"
+                                                        placeholder="Personnel permanent"
+                                                        [ngClass]="{ 'is-invalid': submit && f['permanent']?.errors, 'is-valid': submit && f['permanent']?.valid }">
+                                                    <div class="invalid-feedback" *ngIf="submit && f['permanent']?.errors">
+                                                        <div *ngIf="f['permanent']?.errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="temporaire">Personnel temporaire </label>
+                                                    <input type="number"
+                                                        class="form-control"
+                                                        id="temporaire"
+                                                        formControlName="temporaire"
+                                                        min="0"
+                                                        placeholder="Personnel temporaire"
+                                                        [ngClass]="{ 'is-invalid': submit && f['temporaire']?.errors, 'is-valid': submit && f['temporaire']?.valid }">
+                                                    <div class="invalid-feedback" *ngIf="submit && f['temporaire']?.errors">
+                                                        <div *ngIf="f['temporaire']?.errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="effectifTotal">Effectif total </label>
+                                                    <input type="number"
+                                                        class="form-control"
+                                                        id="effectifTotal"
+                                                        formControlName="effectifTotal"
+                                                        min="0"
+                                                        placeholder="Effectif total"
+                                                        [ngClass]="{ 'is-invalid': submit && f['effectifTotal']?.errors, 'is-valid': submit && f['effectifTotal']?.valid }">
+                                                    <div class="invalid-feedback" *ngIf="submit && f['effectifTotal']?.errors">
+                                                        <div *ngIf="f['effectifTotal']?.errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="declaresCnps">Employés déclarés à la CNPS </label>
+                                                    <input type="number"
+                                                        class="form-control"
+                                                        id="declaresCnps"
+                                                        formControlName="declaresCnps"
+                                                        min="0"
+                                                        placeholder="Employés déclarés à la CNPS"
+                                                        [ngClass]="{ 'is-invalid': submit && f['declaresCnps']?.errors, 'is-valid': submit && f['declaresCnps']?.valid }">
+                                                    <div class="invalid-feedback" *ngIf="submit && f['declaresCnps']?.errors">
+                                                        <div *ngIf="f['declaresCnps']?.errors?.['required']">{{validation['novide']}}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6 ">
+                                                <div class="position-relative form-group">
+                                                    <label for="cnps">Attestation de mise à jour CNPS</label>
+                                                    <div class="custom-file">
+                                                        <input type="file"
+                                                            id="cnps"
+                                                            (change)="uploadCnpsFiles($event)"
+                                                            formControlName="cnps"
+                                                            class="form-control"
+                                                            [ngModel]="dataCNPS">
+                                                        <label class="custom-file-label" for="cnps">
+                                                            <!--{{ fileCnpsName?.name ? fileCnpsName?.name : 'Cliquez pour selectionner le fichier'}}-->
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="position-relative form-group">
+                                                    <label for="dateOldcnps">Date d'expiration</label>
+                                                    <div class="input-group input-group">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text">
+                                                                <i class="ri-calendar-fill"></i>
+                                                            </span>
+                                                        </div>
+                                                        <input type="date"
+                                                            id="dateOldcnps"
+                                                            formControlName="dateOldcnps"
+                                                            class="form-control"
+                                                            placeholder="Date d'expiration">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <div class="position-relative form-group">
+                                                    <label for="organigramme">Organigramme</label>
+                                                    <div class="custom-file">
+                                                        <input type="file"
+                                                            id="organigramme"
+                                                            (change)="uploadOrganigrammeFiles($event)"
+                                                            formControlName="organigramme"
+                                                            class="form-control"
+                                                            [ngModel]="dataOrganigramme">
+                                                        <label class="custom-file-label" for="organigramme">
+                                                            
+                                                            <!--{{ fileOrganigrammeName?.name ? fileOrganigrammeName?.name : 'Cliquez pour selectionner le fichier'}}-->
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <hr class="m-0">
+                                <div class="d-flex justify-content-between px-4 py-2">
+                                    <div class="text-left">
+                                        <button type="button" (click)="goToPreviousStep()"
+                                                class="btn btn-primary flex align-items-center" [disabled]="step === 1">
+                                            <i class="ri-arrow-left-line me-2"></i> Précédent
+                                        </button>
+                                    </div>
+                                    <div class="text-right">
+                                        <button (click)="goToNextStep()" class="btn btn-subtle-primary" type="button">
+                                            Suivant <i class="ri-arrow-right-line ml-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--ETAPE 5-->
+                            <div [hidden]="step !== 5">
+                                <div class="p-4">
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            PROJETS RÉALISÉS
+                                        </h6>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <div class="position-relative form-group">
+                                                <label for="realisation">Avez-vous déjà realisé des projets ? <span class="asterix mr-2">*</span></label>
+                                                <select
+                                                    class="form-control"
+                                                    id="realisation"
+                                                    (change)="onChangeResProjet()"
+                                                    formControlName="realisation"
+                                                    [ngClass]="{
+                                                        'is-invalid': submit && f['realisation']?.errors,
+                                                        'is-valid': submit && f['realisation']?.valid
+                                                    }"
+                                                >
+                                                    <option *ngFor="let item of demarcheRow" [ngValue]="item.value">{{ item.label }}</option>
+                                                </select>
+                                                <div class="invalid-feedback" *ngIf="submit && f['realisation']?.errors">
+                                                    <div *ngIf="f['realisation']?.errors?.['pattern']">{{ validation['novide'] }}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div *ngIf="f['realisation']?.value === 'OUI'">
+                                        <div formArrayName="projets" *ngIf="projets?.length > 0">
+                                            <div
+                                                class="form-group"
+                                                *ngFor="let item of projets.controls; let j = index"
+                                                [formGroupName]="j"
+                                            >
+                                                <div class="border border-dark rounded p-2 mt-3">
+                                                    <div class="row mb-3">
+                                                        <div class="col-md-4">
+                                                            <div class="position-relative form-group">
+                                                                <label for="type{{j}}">Type projet <span class="asterix mr-2">*</span></label>
+                                                                <input
+                                                                    type="text"
+                                                                    class="form-control"
+                                                                    id="type{{j}}"
+                                                                    formControlName="type"
+                                                                    placeholder="Type projet"
+                                                                    [ngClass]="{
+                                                                        'is-invalid': submit && item.get('type')?.errors,
+                                                                        'is-valid': submit && item.get('type')?.valid
+                                                                    }"
+                                                                />
+                                                                <div class="invalid-feedback" *ngIf="submit && item.get('type')?.errors">
+                                                                    <div *ngIf="item.get('type')?.errors?.['required']">{{ validation['novide'] }}</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="position-relative form-group">
+                                                                <label for="libelle{{j}}">Libellé projet <span class="asterix mr-2">*</span></label>
+                                                                <input
+                                                                    type="text"
+                                                                    class="form-control"
+                                                                    id="libelle{{j}}"
+                                                                    formControlName="libelle"
+                                                                    placeholder="Libellé"
+                                                                    [ngClass]="{
+                                                                        'is-invalid': submit && item.get('libelle')?.errors,
+                                                                        'is-valid': submit && item.get('libelle')?.valid
+                                                                    }"
+                                                                />
+                                                                <div class="invalid-feedback" *ngIf="submit && item.get('libelle')?.errors">
+                                                                    <div *ngIf="item.get('libelle')?.errors?.['required']">{{ validation['novide'] }}</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="position-relative form-group">
+                                                                <label for="maitreOuvrage{{j}}">Maître d'ouvrage</label>
+                                                                <input
+                                                                    type="text"
+                                                                    class="form-control"
+                                                                    id="maitreOuvrage{{j}}"
+                                                                    formControlName="maitreOuvrage"
+                                                                    placeholder="Maître d'ouvrage"
+                                                                    [ngClass]="{
+                                                                        'is-invalid': submit && item.get('maitreOuvrage')?.errors,
+                                                                        'is-valid': submit && item.get('maitreOuvrage')?.valid
+                                                                    }"
+                                                                />
+                                                                <div class="invalid-feedback" *ngIf="submit && item.get('maitreOuvrage')?.errors">
+                                                                    <div *ngIf="item.get('maitreOuvrage')?.errors?.['required']">{{ validation['novide'] }}</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <div class="col-md-3">
+                                                            <div class="position-relative form-group">
+                                                                <label for="duree{{j}}">Durée (Nombre de mois) <span class="asterix mr-2">*</span></label>
+                                                                <input
+                                                                    type="number"
+                                                                    min="0"
+                                                                    class="form-control"
+                                                                    id="duree{{j}}"
+                                                                    formControlName="duree"
+                                                                    placeholder="Durée du projet"
+                                                                    [ngClass]="{
+                                                                        'is-invalid': submit && item.get('duree')?.errors,
+                                                                        'is-valid': submit && item.get('duree')?.valid
+                                                                    }"
+                                                                />
+                                                                <div class="invalid-feedback" *ngIf="submit && item.get('duree')?.errors">
+                                                                    <div *ngIf="item.get('duree')?.errors?.['required']">{{ validation['novide'] }}</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <div class="position-relative form-group">
+                                                                <label for="annee{{j}}">Année de réalisation <span class="asterix mr-2">*</span></label>
+                                                                <input
+                                                                    type="number"
+                                                                    min="0"
+                                                                    class="form-control"
+                                                                    id="annee{{j}}"
+                                                                    formControlName="annee"
+                                                                    placeholder="Année de réalisation"
+                                                                    [ngClass]="{
+                                                                        'is-invalid': submit && item.get('annee')?.errors,
+                                                                        'is-valid': submit && item.get('annee')?.valid
+                                                                    }"
+                                                                />
+                                                                <div class="invalid-feedback" *ngIf="submit && item.get('annee')?.errors">
+                                                                    <div *ngIf="item.get('annee')?.errors?.['required']">{{ validation['novide'] }}</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <div class="position-relative form-group">
+                                                                <label for="budget{{j}}">Montant du projet</label>
+                                                                <input
+                                                                    type="number"
+                                                                    min="0"
+                                                                    class="form-control"
+                                                                    id="budget{{j}}"
+                                                                    formControlName="budget"
+                                                                    placeholder="Montant du projet"
+                                                                    [ngClass]="{
+                                                                        'is-invalid': submit && item.get('budget')?.errors,
+                                                                        'is-valid': submit && item.get('budget')?.valid
+                                                                    }"
+                                                                />
+                                                                <div class="invalid-feedback" *ngIf="submit && item.get('budget')?.errors">
+                                                                    <div *ngIf="item.get('budget')?.errors?.['required']">{{ validation['novide'] }}</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <div class="position-relative form-group">
+                                                                <label for="bonRealisa{{j}}">Attestation de bonne réalisation</label>
+                                                                <div class="custom-file">
+                                                                    <input
+                                                                        type="file"
+                                                                        id="bonRealisa{{j}}"
+                                                                        (change)="uploadBonRealisaFiles($event, item, j)"
+                                                                        formControlName="bonRealisa"
+                                                                        class="form-control"
+                                                                    />
+                                                                    <!--<label class="custom-file-label" for="bonRealisa{{j}}">
+                                                                        {{
+                                                                            item?.get('bonRealisaFileName')?.value
+                                                                                ? item?.get('bonRealisaFileName')?.value
+                                                                                : 'Sélectionner un fichier'
+                                                                        }}
+                                                                    </label>-->
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-3">
+                                                        <div class="col-md-12">
+                                                            <div class="position-relative form-group">
+                                                                <label for="description{{j}}">Description</label>
+                                                                <textarea
+                                                                    class="form-control"
+                                                                    formControlName="description"
+                                                                    name="description"
+                                                                    id="description{{j}}"
+                                                                    cols="30"
+                                                                    rows="10"
+                                                                ></textarea>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-12 text-end mt-2">
+                                                            <button
+                                                                class="btn btn-msg-send btn-danger me-2"
+                                                                (click)="deleteProjetRealise(j)"
+                                                                type="button"
+                                                            >
+                                                                <i class="fa fa-trash"></i> Supprimer
+                                                            </button>
+                                                            <button
+                                                                class="btn btn-msg-send btn-primary"
+                                                                (click)="AdditemProjetRealise()"
+                                                                type="button"
+                                                            >
+                                                                <i class="fa fa-plus"></i> Ajouter
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <hr class="m-0">
+                                <div class="d-flex justify-content-between px-4 py-2">
+                                    <div class="text-left">
+                                        <button type="button" (click)="goToPreviousStep()"
+                                                class="btn btn-primary flex align-items-center" [disabled]="step === 1">
+                                            <i class="ri-arrow-left-line me-2"></i> Précédent
+                                        </button>
+                                    </div>
+                                    <div class="text-right">
+                                        <button (click)="goToNextStep()" class="btn btn-subtle-primary" type="button">
+                                            Suivant <i class="ri-arrow-right-line ml-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--ETAPE 6-->
+                            <div [hidden]="step !== 6">
+                                <div class="p-4">
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            DOCUMENTS
+                                        </h6>
+                                    </div>
+                                    <div class="border border-dark rounded p-2">
+                                        <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                                    </div>
+                                </div>
+                                <hr class="m-0">
+                                <div class="d-flex justify-content-between px-4 py-2">
+                                    <div class="text-left">
+                                        <button type="button" (click)="goToPreviousStep()"
+                                                class="btn btn-primary flex align-items-center" [disabled]="step === 1">
+                                            <i class="ri-arrow-left-line me-2"></i> Précédent
+                                        </button>
+                                    </div>
+                                    <div class="text-right">
+                                        <button (click)="goToNextStep()" class="btn btn-subtle-primary" type="button">
+                                            Suivant <i class="ri-arrow-right-line ml-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--ETAPE 7-->
+                            <div [hidden]="step !== 7">
+                                <div class="p-4">
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            INFORMATIONS GÉNÉRALES
+                                        </h6>
+                                    </div>
+                                    <div class="border border-dark rounded p-2">
+                                        <div class="col-md-12">
+                                            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                                INFORMATIONS SUR LE TIERS
+                                            </h6>
+                                        </div>
+                                        <div class="row mb-3">
+                                            <p class="mb-3 col-md-4">Type de tiers : <b>{{ f['groupe'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Catégorie : <b>{{ f['tiersType'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Nature du tiers : <b>{{ f['type'].value }}</b></p>
+                                            <p *ngIf="f['tiersType'].value === 'MOD' && categorieFournisseur" class="mb-0 col-md-4">
+                                                Type MOD : <b>{{ categorieFournisseur.libelle }}</b>
+                                            </p>
+                                            <p class="mb-3 col-md-4">
+                                                Corps de métier :
+                                                <ng-container *ngFor="let item of metierList">
+                                                    <span class="badge bg-primary">{{ item.libelle }}</span>
+                                                </ng-container>
+                                            </p>
+                                        </div>
+                                        <div class="row mb-3" *ngIf="f['type'].value === 'PARTICULIER'">
+                                            <p class="mb-3 col-md-4">Civilité : <b>{{ f['civilite'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Nom & prénoms : <b>{{ f['nom'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Sexe : <b>{{ f['sexe'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">
+                                                Date de naissance :
+                                                <b>{{ f['dateN'].value | date: 'd MMMM y' : '' : 'fr-FR' }}</b>
+                                            </p>
+                                            <p class="mb-3 col-md-4">Lieu de naissance : <b>{{ f['lieuN'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Nationalité : <b>{{ f['nationalite'].value }}</b></p>
+                                        </div>
+                                        <div class="row mb-3" *ngIf="f['type'].value === 'ENTREPRISE'">
+                                            <p class="mb-3 col-md-4">Raison sociale : <b>{{ f['nom'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Siège social : <b>{{ f['siege'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Catégorie : <b>{{ categorieFournisseur?.libelle }}</b></p>
+                                            <p class="mb-3 col-md-4">Forme juridique : <b>{{ f['juridique'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Compte contribuable : <b>{{ f['compte'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Prestation : <b>{{ f['prestation'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">
+                                                Registre de commerce :
+                                                <b>
+                                                    <span placement="top" [ngbTooltip]="fileRegistreName?.src">
+                                                        {{ fileRegistreName?.name }}
+                                                    </span>
+                                                </b>
+                                            </p>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                                LOCALISATION DU TIERS
+                                            </h6>
+                                        </div>
+                                        <div class="row mb-3" >
+                                            <p class="mb-3 col-md-4">Pays : <b>{{ country?.nom }}</b></p>
+                                            <p class="mb-3 col-md-4">Ville : <b>{{ f['ville'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Commune : <b>{{ f['commune'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Quartier : <b>{{ f['quartier'].value }}</b></p>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                                AUTRES INFORMATIONS
+                                            </h6>
+                                        </div>
+                                        <div class="row mb-3">
+                                            <p class="mb-3 col-md-4">E-mail : <b>{{ f['email'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Adresse postale : <b>{{ f['adressePostal'].value }}</b></p>
+                                            <p class="mb-3col-md-4">Contact : <b>{{ f['contact'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Nature de la pièce : <b>{{ f['piece'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">Numéro de la pièce : <b>{{ f['numPiece'].value }}</b></p>
+                                            <p class="mb-3 col-md-4">
+                                                Date de délivrance :
+                                                <b>{{ f['dateDelivre'].value | date: 'd MMMM y' : '' : 'fr-FR' }}</b>
+                                            </p>
+                                            <p class="mb-3 col-md-4">
+                                                Date d'expiration :
+                                                <b>{{ f['dateExpire'].value | date: 'd MMMM y' : '' : 'fr-FR' }}</b>
+                                            </p>
+                                            <hr class="my-2">
+                                            <p class="mb-3 col-md-4">
+                                                Registre de commerce :
+                                                <b>
+                                                    <span placement="top" [ngbTooltip]="fileRegistreName?.src">
+                                                        {{ fileRegistreName?.name }}
+                                                    </span>
+                                                </b>
+                                            </p>
+                                            <p class="mb-3 col-md-4">
+                                                Statut de l'entreprise :
+                                                <b>
+                                                    <span placement="top" [ngbTooltip]="fileStatutName?.src">
+                                                        {{ fileStatutName?.name }}
+                                                    </span>
+                                                </b>
+                                            </p>
+                                            <p class="mb-3 col-md-4">
+                                                DFE :
+                                                <b>
+                                                    <span placement="top" [ngbTooltip]="fileDfeName?.src">
+                                                        {{ fileDfeName?.name }}
+                                                    </span>
+                                                </b>
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <br>
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            INFORMATIONS FINANCIÈRES
+                                        </h6>
+                                    </div>
+                                    <div class="border border-dark rounded p-2">
+                                        <div class="col-md-12">
+                                            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                                INFORMATIONS FINANCIÈRES DU TIERS
+                                            </h6>
+                                        </div>
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <p class="mb-0">Capital social : <b>{{ f['capital'].value }} XOF</b></p>
+                                            </div>
+                                        </div>
+                                        <ng-container *ngFor="let item of tiersBanque.controls">
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <p class="mb-0">Banque : <b>{{ item?.get('domiciliationBancaire')?.value }}</b></p>
+                                                    <hr class="my-2">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <p class="mb-0">Compte bancaire : <b>{{ item?.get('compteBancaire')?.value }}</b></p>
+                                                </div>
+                                            </div>
+                                        </ng-container>
+                                        <span *ngIf="f['chiffAffaire']?.value === 'OUI'" class="fw-bold badge bg-primary mb-2 f-14 width">
+                                            Chiffre d'affaires des 3 dernières années
+                                        </span>
+                                        <table *ngIf="f['chiffAffaire']?.value === 'OUI'" class="table table-hover text-nowrap m-0 table-with-100-percent">
+                                            <thead>
+                                                <tr>
+                                                    <th>Année</th>
+                                                    <th>Activité</th>
+                                                    <th>Montant</th>
+                                                    <th>Etat financier</th>
+                                                    <th>Bilan comptable</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr *ngFor="let item of informationFinancieres.controls; let i = index">
+                                                    <td>
+                                                        <span class="badge bg-primary-subtle text-primary">
+                                                            {{ item?.get('annee')?.value }}
+                                                        </span>
+                                                    </td>
+                                                    <td><span>{{ item?.get('activite')?.value }}</span></td>
+                                                    <td><span>{{ item?.get('montant')?.value }}</span></td>
+                                                    <td>
+                                                        <span placement="auto" [ngbTooltip]="EtatFinanceName?.src">
+                                                            {{ EtatFinance[i]?.name }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <span placement="auto" [ngbTooltip]="bilanComptaName?.src">
+                                                            {{ bilanComptable[i]?.name }}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <div class="col-md-12">
+                                            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                                TAXES APPLICABLES AU TIERS
+                                            </h6>
+                                        </div>
+                                        <br>
+                                        <!--
+                                        <ng-container *ngFor="let item of taxes.controls; let i = index">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <p class="mb-0">Taxe : <b>{{ item?.get('domiciliationBancaire')?.value }}</b></p>
+                                                    <hr class="my-2">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <p class="mb-0">Compte bancaire : <b>{{ item?.get('compteBancaire')?.value }}</b></p>
+                                                </div>
+                                            </div>
+                                        </ng-container>
+                                        -->
+                                    </div>
+                                    <br>
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            QUALITE ET AUDIT
+                                        </h6>
+                                    </div>
+                                    <div class="border border-dark rounded p-2">
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <p class="mb-0">Démarche qualité : <b>{{ f['demarcheQualite'].value }}</b></p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p class="mb-0">
+                                                    Fichier :
+                                                    <b>
+                                                        <span placement="top" [ngbTooltip]="fileQualiteName?.src">
+                                                            {{ fileQualiteName?.name }}
+                                                        </span>
+                                                    </b>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <p class="mb-0">Audit interne : <b>{{ f['auditInterne'].value }}</b></p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p class="mb-0">
+                                                    Fichier :
+                                                    <b>
+                                                        <span placement="auto" [ngbTooltip]="fileAuditName?.src">
+                                                            {{ fileAuditName?.name }}
+                                                        </span>
+                                                    </b>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <p class="mb-0">Attestation de non faillite : <b>{{ f['attesNonFailite'].value }}</b></p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p class="mb-0">
+                                                    Fichier :
+                                                    <b>
+                                                        <span placement="top" [ngbTooltip]="fileFailiteName?.src">
+                                                            {{ fileFailiteName }}
+                                                        </span>
+                                                    </b>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-3">
+                                            <div class="col-md-8">
+                                                <p class="mb-0">
+                                                    Attestation d'assurance :
+                                                    <b>
+                                                        <span placement="auto" [ngbTooltip]="fileAssuranceName?.src">
+                                                            {{ fileAssuranceName?.name }}
+                                                        </span>
+                                                    </b>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <br>
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            RESSOURCES HUMAINES
+                                        </h6>
+                                    </div>
+                                    <div class="border border-dark rounded p-2">
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <p class="mb-0">Personnel permanent : <b>{{ f['permanent'].value }}</b></p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p class="mb-0">Personnel temporaire : <b>{{ f['temporaire'].value }}</b></p>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <p class="mb-0">Effectif total : <b>{{ f['effectifTotal'].value }}</b></p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p class="mb-0">Employés déclarés à la CNPS : <b>{{ f['declaresCnps'].value }}</b></p>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <p class="mb-0">
+                                                    Attestation de mise à jour CNPS :
+                                                    <b>
+                                                        <span placement="auto" [ngbTooltip]="fileCnpsName?.src">
+                                                            {{ fileCnpsName?.name }}
+                                                        </span>
+                                                    </b>
+                                                </p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p class="mb-0">
+                                                    Organigramme :
+                                                    <b>
+                                                        <span placement="auto" [ngbTooltip]="fileOrganigrammeName?.src">
+                                                            {{ fileOrganigrammeName?.name }}
+                                                        </span>
+                                                    </b>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <br>
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                                            PROJET RÉALISÉ
+                                        </h6>
+                                    </div>
+                                    <div *ngIf="f['realisation'].value === 'OUI'" class="border border-dark rounded p-2">
+                                        <table class="table table-hover text-nowrap m-0 table-with-100-percent">
+                                            <thead>
+                                                <tr>
+                                                    <th>Type projet</th>
+                                                    <th>Libellé</th>
+                                                    <th>Maître d'ouvrage</th>
+                                                    <th class="text-center">Durée (Nombre de mois)</th>
+                                                    <th class="text-center">Année de réalisation</th>
+                                                    <th>Montant</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr *ngFor="let item of projets.controls">
+                                                    <td>
+                                                        <span class="badge bg-primary-subtle text-primary">
+                                                            {{ item?.get('type')?.value }}
+                                                        </span>
+                                                    </td>
+                                                    <td><span>{{ item?.get('libelle')?.value }}</span></td>
+                                                    <td><span>{{ item?.get('maitreOuvrage')?.value }}</span></td>
+                                                    <td class="text-center"><span>{{ item?.get('duree')?.value }}</span></td>
+                                                    <td class="text-center"><span>{{ item?.get('annee')?.value }}</span></td>
+                                                    <td>
+                                                        <span class="text-warning">
+                                                            {{ item?.get('budget')?.value | number }}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <hr class="m-0">
+                                <div class="d-flex justify-content-between px-4 py-2">
+                                    <div class="text-left">
+                                        <button type="button" (click)="goToPreviousStep()"
+                                                class="btn btn-primary flex align-items-center" [disabled]="step === 1">
+                                            <i class="ri-arrow-left-line me-2"></i> Précédent
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr class="m-0">
+                        <div class="d-flex justify-content-end align-items-center p-3">
+                            <div>
+                                <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+                                <i class="ri-brush-line"></i> Vider
+                            </button>
+                            <button [disabled]="form.invalid" type="submit" class="btn btn-primary m-1">
+                                <i class="ri-save-line"></i> Enregistrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

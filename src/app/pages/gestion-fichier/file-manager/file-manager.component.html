@@ -1,0 +1,273 @@
+<!-- file-manager.component.html -->
+<app-breadcrumbs title="Gestion de fichiers" [breadcrumbItems]="breadCrumbItems">
+</app-breadcrumbs>
+
+<div class="file-manager-container">
+
+    <!-- Header with tabs -->
+    <div class="card mb-3">
+        <div class="card-body py-2">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn" [class.btn-primary]="activeView === 'own'"
+                        [class.btn-outline-primary]="activeView !== 'own'" (click)="switchView('own')">
+                        <i class="ri-folder-line me-1"></i>
+                        Mes dossiers
+                    </button>
+                    <button type="button" class="btn" [class.btn-primary]="activeView === 'shared'"
+                        [class.btn-outline-primary]="activeView !== 'shared'" (click)="switchView('shared')">
+                        <i class="ri-share-line me-1"></i>
+                        Partagés avec moi
+                    </button>
+                </div>
+
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-info-subtle text-info-emphasis me-2" *ngIf="currentDirectory">
+                        <i class="ri-folder-open-line me-1"></i>
+                        {{ currentDirectory.name }}
+                    </span>
+                    <span class="badge bg-primary-subtle text-primary-emphasis">
+                        <i class="ri-cursor-line me-1"></i>
+                        {{ selectedItems.length }} sélectionné(s)
+                    </span>
+                    <!-- Show view mode badge -->
+                    <span class="badge ms-2" 
+                          [class.bg-warning-subtle]="activeView === 'shared'"
+                          [class.text-warning-emphasis]="activeView === 'shared'"
+                          [class.bg-success-subtle]="activeView === 'own'"
+                          [class.text-success-emphasis]="activeView === 'own'">
+                        <i class="ri-eye-line me-1"></i>
+                        {{ activeView === 'shared' ? 'Lecture seule' : 'Accès complet' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Manager -->
+    <div class="card">
+        <div class="card-body p-0">
+            <dx-file-manager 
+                [fileSystemProvider]="fileSystemProvider" 
+                [permissions]="dynamicPermissions"
+                [allowedFileExtensions]="allowedFileExtensions" 
+                [upload]="uploadConfig" 
+                height="calc(100vh - 200px)"
+                [rootFolderName]="activeView === 'shared' ? 'Dossiers Partagés' : 'Mes Documents'"
+                (onSelectionChanged)="onItemSelectionChanged($event)"
+                (onCurrentDirectoryChanged)="onCurrentDirectoryChanged($event)"
+                (onErrorOccurred)="onErrorOccurred($event)" 
+                (onToolbarItemClick)="onToolbarItemClick($event)"
+                (onContextMenuItemClick)="onContextMenuItemClick($event)"
+                (onSelectedFileOpened)="onSelectedFileOpened($event)" 
+                (onFileUploading)="onFileUploading($event)"
+                (onFileUploaded)="onFileUploaded($event)" 
+                (onFileUploadError)="onFileUploadError($event)"
+                (onDirectoryCreating)="onDirectoryCreating($event)" 
+                (onDirectoryCreated)="onDirectoryCreated($event)"
+                (onItemRenaming)="onItemRenaming($event)" 
+                (onItemRenamed)="onItemRenamed($event)"
+                (onItemDeleting)="onItemDeleting($event)" 
+                (onItemDeleted)="onItemDeleted($event)"
+                (onItemMoving)="onItemMoving($event)" 
+                (onItemMoved)="onItemMoved($event)"
+                (onItemCopying)="onItemCopying($event)" 
+                (onItemCopied)="onItemCopied($event)"
+                (onContextMenuShowing)="onContextMenuShowing($event)"
+                [customizeThumbnail]="customizeIcon">
+
+                <!-- Item View -->
+                <dxo-item-view [showParentFolder]="false" mode="thumbnails">
+                    <dxo-details>
+                        <dxi-column dataField="thumbnail"></dxi-column>
+                        <dxi-column dataField="name" caption="Nom"></dxi-column>
+                        <dxi-column dataField="dateModified" caption="Date de modification"></dxi-column>
+                        <dxi-column dataField="size" caption="Taille"></dxi-column>
+                        <!-- Show shared by column for shared view -->
+                        <dxi-column *ngIf="activeView === 'shared'" 
+                                   dataField="dataItem.sharedBy" 
+                                   caption="Partagé par">
+                        </dxi-column>
+                    </dxo-details>
+                </dxo-item-view>
+
+                <!-- Toolbar -->
+                <dxo-toolbar>
+                    <dxi-item name="showNavPane"></dxi-item>
+                    <dxi-item name="create" *ngIf="activeView === 'own'"></dxi-item>
+                    <dxi-item name="upload" *ngIf="activeView === 'own'"></dxi-item>
+                    <dxi-item name="refresh"></dxi-item>
+                    <dxi-item name="switchView"></dxi-item>
+
+                    <!-- File selection items based on view -->
+                    <!-- <dxi-file-selection-item name="rename" *ngIf="activeView === 'own'"></dxi-file-selection-item>
+                    <dxi-file-selection-item name="delete" *ngIf="activeView === 'own'"></dxi-file-selection-item>
+                    <dxi-file-selection-item name="move" *ngIf="activeView === 'own'"></dxi-file-selection-item>
+                    <dxi-file-selection-item name="copy"></dxi-file-selection-item>
+
+                    <Share button for own files only 
+                    <dxi-file-selection-item widget="dxButton" location="before" [options]="shareButtonOptions"
+                        *ngIf="activeView === 'own'">
+                    </dxi-file-selection-item> -->
+
+                    <dxi-file-selection-item name="separator"></dxi-file-selection-item>
+                    <dxi-file-selection-item name="clearSelection"></dxi-file-selection-item>
+                </dxo-toolbar>
+
+                <!-- Context Menu - Different for each view -->
+                <dxo-context-menu>
+                    <!-- Own files context menu -->
+                    <ng-container *ngIf="activeView === 'own'">
+                        <dxi-item name="create"></dxi-item>
+                        <dxi-item name="upload"></dxi-item>
+                        <dxi-item name="refresh"></dxi-item>
+                        <dxi-item name="rename"></dxi-item>
+                        <dxi-item name="move"></dxi-item>
+                        <dxi-item name="copy"></dxi-item>
+                        <dxi-item name="delete"></dxi-item>
+                        <dxi-item name="download"></dxi-item>
+                        <dxi-item text="Partager" icon="share" beginGroup="true"></dxi-item>
+                    </ng-container>
+
+                    <!-- Shared files context menu (restricted) -->
+                    <ng-container *ngIf="activeView === 'shared'">
+                        <dxi-item name="refresh"></dxi-item>
+                        <dxi-item name="download"></dxi-item>
+                        <dxi-item name="copy"></dxi-item>
+                    </ng-container>
+                </dxo-context-menu>
+
+                <dxo-notifications [showPopup]="true" [showPanel]="true">
+                </dxo-notifications>
+
+            </dx-file-manager>
+        </div>
+    </div>
+    <!-- Permission Information for Shared View -->
+    <div class="alert alert-info mt-3" *ngIf="activeView === 'shared'">
+        <div class="d-flex align-items-center">
+            <i class="ri-information-line me-2"></i>
+            <div>
+                <strong>Mode dossiers partagés</strong>
+                <p class="mb-0">
+                    Vous êtes en mode lecture seule. Vous pouvez seulement <strong>actualiser</strong>, <strong>télécharger</strong> et <strong>copier</strong> les fichiers.
+                    Les actions de création, modification, suppression et déplacement sont désactivées.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <dx-load-panel [visible]="isLoading" message="Chargement..." [showIndicator]="true">
+    </dx-load-panel>
+</div>
+
+<!-- File Preview Modal -->
+<div class="modal fade" [class.show]="showPreview" [style.display]="showPreview ? 'block' : 'none'" *ngIf="showPreview"
+    tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="ri-file-line me-2"></i>
+                    {{ previewFile?.name }}
+                    <!-- Show shared badge if in shared view -->
+                    <span *ngIf="activeView === 'shared'" 
+                          class="ms-2 badge bg-warning-subtle text-warning-emphasis">
+                        <i class="ri-share-line me-1"></i>Partagé
+                    </span>
+                </h5>
+                <div class="d-flex align-items-center">
+                    <button *ngIf="previewFile.canCopy" class="btn btn-outline-primary btn-sm me-2" (click)="downloadPreviewFile()">
+                        <i class="ri-download-line me-1"></i>Télécharger
+                    </button>
+                    <button type="button" class="btn-close" (click)="closePreview()"></button>
+                </div>
+            </div>
+
+            <div class="modal-body p-0" style="height: 75vh; position: relative;">
+                <!-- Loading indicator -->
+                <div *ngIf="isPreviewLoading"
+                    class="d-flex justify-content-center align-items-center position-absolute w-100 h-100"
+                    style="background: rgba(255,255,255,0.9); z-index: 10;">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary mb-2"></div>
+                        <p class="text-muted">Chargement de la prévisualisation...</p>
+                    </div>
+                </div>
+
+                <!-- Image Preview -->
+                <div *ngIf="previewType === 'image'" class="d-flex justify-content-center align-items-center h-100 p-3">
+                    <img [src]="previewUrl" [alt]="previewFile?.name" class="img-fluid" (load)="onPreviewLoad()"
+                        (error)="onPreviewError()"
+                        style="max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 0.5rem;">
+                </div>
+
+                <!-- Universal Preview (Google Docs Viewer) -->
+                <iframe *ngIf="previewType === 'universal'" [src]="safePreviewUrl" width="100%" height="100%"
+                    frameborder="0" (load)="onPreviewLoad()" (error)="onPreviewError()">
+                </iframe>
+
+                <!-- Text Preview -->
+                <div *ngIf="previewType === 'text'" class="h-100 p-3">
+                    <iframe [src]="previewUrl" width="100%" height="100%" frameborder="0" (load)="onPreviewLoad()"
+                        (error)="onPreviewError()" class="border rounded" style="background: white;">
+                    </iframe>
+                </div>
+
+                <!-- Video Preview -->
+                <div *ngIf="previewType === 'video'" class="d-flex justify-content-center align-items-center h-100 p-3">
+                    <video controls class="w-100 h-100" style="max-height: 100%; border-radius: 0.5rem;"
+                        (loadeddata)="onPreviewLoad()" (error)="onPreviewError()">
+                        <source [src]="previewUrl" type="video/mp4">
+                        <source [src]="previewUrl" type="video/webm">
+                        <source [src]="previewUrl" type="video/ogg">
+                        Votre navigateur ne supporte pas la lecture vidéo.
+                    </video>
+                </div>
+
+                <!-- Audio Preview -->
+                <div *ngIf="previewType === 'audio'" class="d-flex justify-content-center align-items-center h-100">
+                    <div class="text-center">
+                        <i class="ri-music-line"
+                            style="font-size: 4rem; color: var(--bs-primary); margin-bottom: 1rem;"></i>
+                        <h5 class="mb-3">{{ previewFile?.name }}</h5>
+                        <audio controls class="mt-3" (loadeddata)="onPreviewLoad()" (error)="onPreviewError()"
+                            style="width: 300px;">
+                            <source [src]="previewUrl" type="audio/mpeg">
+                            <source [src]="previewUrl" type="audio/wav">
+                            <source [src]="previewUrl" type="audio/ogg">
+                            Votre navigateur ne supporte pas la lecture audio.
+                        </audio>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <div class="d-flex w-100 justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted">
+                            <i class="ri-file-line me-1"></i>
+                            Taille: {{ formatFileSize(previewFile?.size) }}
+                        </small>
+                        <span class="mx-2">•</span>
+                        <small class="text-muted">
+                            <i class="ri-calendar-line me-1"></i>
+                            {{ previewFile?.dateModified | date:'short' }}
+                        </small>
+                        <span class="mx-2" *ngIf="activeView === 'shared' && previewFile?.dataItem?.sharedBy">•</span>
+                        <small class="text-muted" *ngIf="activeView === 'shared' && previewFile?.dataItem?.sharedBy">
+                            <i class="ri-user-line me-1"></i>
+                            Partagé par: {{ previewFile.dataItem.sharedBy }}
+                        </small>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-primary" (click)="closePreview()">
+                            Fermer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-backdrop fade" [class.show]="showPreview" *ngIf="showPreview"></div>

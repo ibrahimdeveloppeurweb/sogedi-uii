@@ -1,0 +1,370 @@
+<!-- HEADER DU MODAL -->
+<div class="modal-header p-3 bg-info-subtle border-bottom">
+  <h5 class="modal-title">{{title}}</h5>
+  <button 
+    type="button" 
+    class="btn-close" 
+    data-bs-dismiss="modal" 
+    aria-label="Close" 
+    id="close-modal" 
+    (click)="onClose()">
+  </button>
+</div>
+
+<!-- FORMULAIRE PRINCIPAL -->
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    
+    <!-- ====================================== -->
+    <!-- SECTION: INFORMATIONS PRINCIPALES -->
+    <!-- ====================================== -->
+    <div class="row">
+      <!-- Numéro d'ordre -->
+      <div class="col-md-4 mb-2">
+        <label for="numOrdre" class="form-label mb-1">
+          Numéro d'ordre <span class="text-danger">*</span>
+        </label>
+        <input 
+          type="text" 
+          class="form-control" 
+          id="numOrdre" 
+          formControlName="numOrdre" 
+          [ngClass]="{ 'is-invalid': submitted && f['numOrdre'].errors }" 
+          placeholder="Numéro d'ordre" />
+        @if(submitted && f['numOrdre'].errors){
+          <div class="invalid-feedback" align="left">
+            @if(f['numOrdre'].errors['required']){
+              <div>{{validation.required}}</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Libellé -->
+      <div class="col-md-4 mb-2">
+        <label for="libelle" class="form-label mb-1">
+          Libéllé <span class="text-danger">*</span>
+        </label>
+        <input 
+          type="text" 
+          class="form-control" 
+          id="libelle" 
+          formControlName="libelle" 
+          [ngClass]="{ 'is-invalid': submitted && f['libelle'].errors }" 
+          placeholder="Libéllé" 
+          [readonly]="addNewVersion" />
+        @if(submitted && f['libelle'].errors){
+          <div class="invalid-feedback" align="left">
+            @if(f['libelle'].errors['required']){
+              <div>{{validation.required}}</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Catégorie de document -->
+      <div class="col-md-4 mb-2">
+        <label for="categorie" class="form-label mb-1">
+          Catégorie de document <span class="text-danger">*</span>
+        </label>
+        <ng-select 
+          [(ngModel)]="selectedCategorie" 
+          formControlName="categorie" 
+          [addTag]="addCategorie"
+          [items]="categories" 
+          [selectOnTab]="true" 
+          bindValue="uuid" 
+          bindLabel="libelle" 
+          [readonly]="addNewVersion"
+          [ngClass]="{ 'is-invalid': submitted && f['categorie'].errors }"
+          labelForId="categorie">
+          <ng-template ng-tag-tmp let-search="searchTerm">
+            <b>Ajouter</b>: {{search}}
+          </ng-template>
+        </ng-select>
+        @if(submitted && f['categorie'].errors){
+          <div class="invalid-feedback" align="left">
+            @if(f['categorie'].errors['pattern']){
+              <div>{{validation.required}}</div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Numéro de document -->
+      <div class="col-md-4 mb-2">
+        <label for="numDoc" class="form-label mb-1">
+          Numéro de document <span class="text-danger">*</span>
+        </label>
+        <input 
+          type="text" 
+          class="form-control" 
+          id="numDoc" 
+          formControlName="numDoc" 
+          [ngClass]="{ 'is-invalid': submitted && f['numDoc'].errors }" 
+          placeholder="Numéro de document" 
+          [readonly]="addNewVersion" />
+        @if(submitted && f['numDoc'].errors){
+          <div class="invalid-feedback" align="left">
+            @if(f['numDoc'].errors['required']){
+              <div>{{validation.required}}</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Date de transmission -->
+      <div class="col-md-4 mb-2">
+        <label for="dateTransmission" class="form-label mb-1">
+          Date de transmission <span class="text-danger">*</span>
+        </label>
+          <input 
+            type="date" 
+            id="dateTransmission" 
+            formControlName="dateTransmission" 
+            class="form-control" 
+            placeholder="Date de transmission"
+            [ngClass]="{ 'is-invalid': submitted && f['dateTransmission'].errors }" />
+        @if(submitted && f['dateTransmission'].errors){
+          <div class="invalid-feedback" align="left">
+            @if(f['dateTransmission'].errors['required']){
+              <div>{{validation.required}}</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Visibilité du document -->
+      <div class="col-md-4 mb-2">
+        <label for="visibilite" class="form-label mb-1">
+          Visibilité du document <span class="text-danger">*</span>
+        </label>
+        <ng-select 
+          [searchable]="true" 
+          [clearable]="true" 
+          formControlName="visibilite"
+          [ngClass]="{ 'is-invalid': submitted && f['visibilite'].errors }">
+          <ng-option [value]="null" disabled>Sélectionner</ng-option>
+          <ng-option *ngFor="let item of visibilities" [value]="item.value">
+            {{item?.label}}
+          </ng-option>
+        </ng-select>
+        @if(submitted && f['visibilite'].errors){
+          <div class="invalid-feedback" align="left">
+            @if(f['visibilite'].errors['pattern']){
+              <div>{{validation.required}}</div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- ====================================== -->
+    <!-- SECTION: DESCRIPTION -->
+    <!-- ====================================== -->
+    <div class="row">
+      <div class="col-md-12 mb-2">
+        <label for="description" class="form-label mb-1">
+          Description <span class="text-danger">*</span>
+        </label>
+        <input 
+          type="text" 
+          class="form-control" 
+          id="description" 
+          formControlName="description"
+          placeholder="Description" 
+          [readonly]="addNewVersion"
+          [ngClass]="{ 'is-invalid': submitted && f['description'].errors }" />
+        @if(submitted && f['description'].errors){
+          <div class="invalid-feedback" align="left">
+            @if(f['description'].errors['required']){
+              <div>{{validation.required}}</div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- ====================================== -->
+    <!-- SECTION: VALIDATION -->
+    <!-- ====================================== -->
+    <div class="row">
+      <!-- Validation interne -->
+      <div class="col-md-4 mb-2">
+        <label for="needValidation" class="form-label mb-1">
+          Nécessite une validation interne ?
+        </label>
+        <ng-select 
+          [searchable]="true" 
+          [clearable]="true"
+          formControlName="needValidation" 
+          (change)="onChangeValidationNeedInterne($event)"
+          [ngClass]="{ 'is-invalid': submitted && f['needValidation'].errors }">
+          <ng-option [value]="null" disabled>Sélectionner</ng-option>
+          <ng-option *ngFor="let item of booleans" [value]="item.value">
+            {{item?.label}}
+          </ng-option>
+        </ng-select>
+        @if(submitted && f['needValidation'].errors){
+          <div class="invalid-feedback" align="left">
+            @if(f['needValidation'].errors['pattern']){
+              <div>{{validation.required}}</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Validation externe -->
+      <div class="col-md-4 mb-2">
+        <label for="needExValidation" class="form-label mb-1">
+          Nécessite une validation externe ?
+        </label>
+        <ng-select 
+          [searchable]="true" 
+          [clearable]="true"
+          formControlName="needExValidation" 
+          (change)="onChangeValidationNeedExterne($event)"
+          [ngClass]="{ 'is-invalid': submitted && f['needExValidation'].errors }">
+          <ng-option [value]="null" disabled>Sélectionner</ng-option>
+          <ng-option *ngFor="let item of booleans" [value]="item.value">
+            {{item?.label}}
+          </ng-option>
+        </ng-select>
+        @if(submitted && f['needExValidation'].errors){
+          <div class="invalid-feedback" align="left">
+            @if(f['needExValidation'].errors['pattern']){
+              <div>{{validation.required}}</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Acteurs externes -->
+      @if(showValidateurExterneField){
+        <div class="col-md-4 mb-2">
+          <label for="externalActor" class="form-label mb-1">
+            Acteur(s) externe(s)
+          </label>
+          <ng-select 
+            [searchable]="true" 
+            [clearable]="true"
+            formControlName="externalActor" 
+            (change)="onChangeExternalActor($event)"
+            [ngClass]="{ 'is-invalid': submitted && f['externalActor'].errors }">
+            <ng-option [value]="null" disabled>Sélectionner</ng-option>
+            <ng-option *ngFor="let item of actors" [value]="item.value">
+              {{item?.label}}
+            </ng-option>
+          </ng-select>
+          @if(submitted && f['externalActor'].errors){
+            <div class="invalid-feedback" align="left">
+              @if(f['externalActor'].errors['pattern']){
+                <div>{{validation.required}}</div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- ====================================== -->
+    <!-- SECTION: AVERTISSEMENT -->
+    <!-- ====================================== -->
+    <div class="row">
+      <div class="col-md-12 my-2 alert-warning text-center">
+        <span class="bold">NB :</span> <br>
+        <span>Notez que la validation du document se fera selon l'ordre des validateurs choisi.</span> <br>
+        <span>Aussi, si le document nécessite des validations en interne et en externe, les validations internes devront être exécutées en premier lieu.</span>
+      </div>
+    </div>
+
+    <!-- ====================================== -->
+    <!-- SECTION: VALIDATEURS -->
+    <!-- ====================================== -->
+    <!-- Validateurs internes -->
+    @if(showValidateurInterneField){
+      <div class="row">
+        <div class="col-md-12 mb-2">
+          <label for="validateurs" class="form-label mb-1">
+            Validateurs internes
+          </label>
+          <app-searchable-select 
+            [controlName]="'validateurs'" 
+            [namespace]="'Rh'"
+            [groups]="['agent']" 
+            [class]="'Agent'"
+            [bindLabel]="'nom'" 
+            [bindValue]="'uuid'"
+            [multiple]="true">
+          </app-searchable-select>
+        </div>
+      </div>
+    }
+
+    <!-- Validateurs externes -->
+    @if(showValidateurExterneField){
+      <div class="row">
+        <div class="col-md-12 mb-2">
+          <label for="externes" class="form-label mb-1">
+            Validateurs externes
+          </label>
+          <ng-select 
+            [searchable]="true" 
+            [clearable]="true" 
+            [multiple]="true" 
+            formControlName="externes"
+            [ngClass]="{ 'is-invalid': submitted && f['externes'].errors }">
+            <ng-option [value]="null" disabled>Sélectionner</ng-option>
+            <ng-option *ngFor="let item of actorsList" [value]="item.uuid">
+              {{item?.nom}}
+            </ng-option>
+          </ng-select>
+          @if(submitted && f['externes'].errors){
+            <div class="invalid-feedback" align="left">
+              @if(f['externes'].errors['pattern']){
+                <div>{{validation.required}}</div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ====================================== -->
+    <!-- SECTION: UPLOAD DE FICHIER -->
+    <!-- ====================================== -->
+    <div class="row">
+      <div class="col-md-12">
+        <app-file-upload [file]="file" [inFile]="inFile"></app-file-upload>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ====================================== -->
+  <!-- FOOTER DU MODAL -->
+  <!-- ====================================== -->
+  <div class="d-flex justify-content-between align-items-center modal-footer">
+    <div>
+      <p class="text-danger mt-2">
+        L'étoile (*) signifie que ce champ est obligatoire.
+      </p>
+    </div>
+    <div>
+      <button 
+        (click)="onClose()" 
+        type="button" 
+        class="btn btn-secondary text-left m-1" 
+        data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button 
+        type="submit" 
+        class="btn btn-primary m-1">
+        <i class="ion-md-save"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</form>

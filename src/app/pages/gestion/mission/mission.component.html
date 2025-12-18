@@ -1,0 +1,308 @@
+
+@if(!isChild) {
+    <!-- Start Breadcrumbs -->
+    <app-breadcrumbs title="Gestion des missions" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+    <!-- End Breadcrumbs -->
+}
+
+<div class="row">
+    <div class="col-12">
+        @if(!isChild) {
+            <div class="card shadow">
+                <div class="card-body p-2">
+                    <div class="row align-items-center">
+                        <div class="col-lg-4 d-flex justify-content-between align-items-center p-3">
+                            <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des mes demandes de missions</h5>
+                        </div>
+                            
+                        <div class="col-lg-auto ms-xl-auto">
+                            <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                                <i class="ri-equalizer-line"></i>
+                            </button>
+                            <button type="button" class="btn btn-primary" (click)="onAdd()">
+                                <i class="ri-add-fill align-bottom"></i> Ajouter
+                            </button>
+                        </div>
+                    </div>
+    
+                    <div [collapse]="!filterCollapsed">
+                        <div class="collapse collapse-horizontal show p-0">
+                            <div class="border-top mt-2 pt-2">
+                                <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                                    <div class="row">
+                                        <div class="col-xl-3">
+                                            <label for="numero" class="form-label mb-1">N° Référence </label>
+                                            <input type="text" id="numero" formControlName="numero" class="form-control bg-transparent" placeholder="Ex: SOG-00-0000-00">
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="region" class="form-label mb-1">Direction </label>
+                                            <app-entity-finder [class]="'Direction'" [namespace]="'Setting'" [groups]="['direction']"
+                                              [required]="true" (uuid)="setUuid($event, 'DIRECTION')" [selected]="directionSelected">
+                                            </app-entity-finder>
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="departement" class="form-label mb-1">Département </label>
+                                            <app-entity-finder [class]="'Departement'" [namespace]="'Setting'" [groups]="['departement']"
+                                              [required]="true" (uuid)="setUuid($event, 'DEPARTEMENT')" [selected]="departementSelected">
+                                            </app-entity-finder>
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="dtz" class="form-label mb-1">Service </label>
+                                            <app-entity-finder [class]="'Service'" [namespace]="'Setting'" [groups]="['service']"
+                                              [required]="true" (uuid)="setUuid($event, 'SERVICE')" [selected]="serviceSelected">
+                                            </app-entity-finder>
+                                        </div>
+
+
+                                        <div class="col-xl-3">
+                                            <label for="etat" class="form-label mb-1">Etat de la mission </label>
+                                            <ng-select id="etat" formControlName="etat" placeholder="Sélectionnez l'état">
+                                                @for (item of etats; track $index) {
+                                                    <ng-option [value]="item?.value">{{item?.label}}</ng-option>
+                                                }
+                                            </ng-select>
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="dateD" class="form-label mb-1">Date de début </label>
+                                            <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="dateF" class="form-label mb-1">Date de fin </label>
+                                            <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+                                        </div>
+                                        <div class="col-xl-3">
+                                            <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                                            <select id="count" formControlName="count" class="form-control bg-transparent">
+                                                @for (item of counts; track $index) {
+                                                    <option [value]="item.value">{{item?.label}}</option>
+                                                }
+                                            </select>
+                                        </div>
+    
+                                    </div>
+    
+                                    <div class="d-flex justify-content-end gap-2 mt-2">
+                                        <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                                            <i class="ri-brush-line align-bottom"></i> Vider les champs
+                                        </button>
+                                        <button type="submit" class="btn btn-subtle-primary">
+                                            <i class="ri-filter-line align-bottom"></i> Filtrer
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (missions && missions.length > 0) {
+            <div class="card bg-white">
+                <div class="card-body p-2">
+                    <dx-data-grid
+                        keyExpr="uuid"
+                        [width]="'100%'"
+                        id="gridContainer"
+                        [showBorders]="true"
+                        [dataSource]="missions"
+                        [allowColumnReordering]="true"
+                        [columnAutoWidth]="true"
+                        [rowAlternationEnabled]="true"
+                        (onSelectionChanged)="handleSelectionChange($event)">
+        
+                        <!-- Autres configurations de DataGrid -->
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager
+                            [visible]="true"
+                            [displayMode]="'full'"
+                            [showPageSizeSelector]="true"
+                            [showInfo]="true"
+                            [showNavigationButtons]="true"
+                            [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+                        
+                        <!-- Equivalence Thead -->
+                        <dxi-column dataField="numero" caption="Numéro" cellTemplate="numero_template"></dxi-column>
+                        <dxi-column dataField="demandeur" caption="Demandeur" cellTemplate="demandeur_template"></dxi-column>
+                        <dxi-column dataField="structure" caption="Direction/Département" cellTemplate="structure_template"></dxi-column>
+                        <dxi-column dataField="nbParticipants" caption="Nbr Participants" cellTemplate="nbr_participants_template"></dxi-column>
+                        <dxi-column dataField="cout" caption="Coût" cellTemplate="cout_template"></dxi-column>
+                        <dxi-column dataField="projet" caption="Projet" cellTemplate="projet_template"></dxi-column>
+                        <dxi-column dataField="periode" caption="Période" cellTemplate="periode_template"></dxi-column>
+                        <dxi-column dataField="cree" caption="Crée le" cellTemplate="createAt_template"></dxi-column>
+                        <dxi-column dataField="status" caption="Status de la mission" cellTemplate="status_template"></dxi-column>
+                        <dxi-column dataField="action" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                        <div *dxTemplate="let cell of 'numero_template'">{{cell?.data?.list?.code}}</div>
+                        <div *dxTemplate="let cell of 'demandeur_template'">{{cell?.data?.list?.agent}}</div>
+                        <div *dxTemplate="let cell of 'structure_template'">{{cell?.data?.list?.text}}</div>
+                        <div *dxTemplate="let cell of 'nbr_participants_template'">
+                              <div class="d-flex align-items-center">
+                                    {{cell?.data?.list?.nbP}}
+                              </div>
+                        </div>
+                        <div *dxTemplate="let cell of 'cout_template'">
+                             <span class="fw-bold text-danger">
+                                    {{ cell.data?.list?.cout | currency:'XOF':'symbol':'1.0-0' }}
+                            </span>                         
+                        </div>                       
+                        <div *dxTemplate="let cell of 'projet_template'">{{cell?.data?.list?.projet}}</div>
+                        <div *dxTemplate="let cell of 'periode_template'">
+                          <div class="d-flex align-items-center">
+                            <div>
+                              <span class="text-black-50 d-block">
+                                Départ : {{cell?.data?.list?.debut|date: "d MMMM y" : '' : 'fr-FR'}}
+                              </span>
+                              <span class="text-black-50 d-block">
+                                Retour : {{cell?.data?.list?.fin|date: "d MMMM y" : '' : 'fr-FR'}}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div *dxTemplate="let cell of 'createAt_template'">
+                          <td>{{cell?.data?.list?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</td>
+                        </div>
+                        <div *dxTemplate="let cell of 'status_template'">
+                          <div class="d-flex align-items-center">
+                            <div   *ngIf="cell?.data?.list?.annuler === 'NON' && cell?.data?.list?.assignation == 'ASSIGNER'">
+                              <span class="text-black-50 d-block">
+                                Niveau :
+                                <span class="badge bg-{{ getNiveauBadgeColor(cell?.data?.list?.etatCourant) }}">
+                                {{ cell?.data?.list?.libelle || '—' }}
+                                </span>
+                              </span>
+                              <span class="text-black-50 d-block">
+                                Etat :
+                                <span class="badge bg-{{ getNiveauBadgeColor(cell?.data?.list?.etatCourant) }}">
+                                {{ cell?.data?.list?.etatCourant || '—' }}
+                                </span>
+                              </span>
+                              <!-- <span class=" d-block">
+                                Risque : <span class="badge" [ngClass]="{
+                                      'badge-danger' : cell?.data?.list?.risque === 'ELEVE',
+                                      'badge-success' : cell?.data?.list?.risque === 'FAIBLE',
+                                      'badge-warning' : cell?.data?.list?.risque === 'MOYEN'
+                                    }">{{cell?.data?.list?.risque === 'ELEVE' ? 'ÉLEVÉ' : cell?.data?.list?.risque }}</span>
+                              </span> -->
+                            </div>
+                            <div   *ngIf="cell?.data?.list?.annuler === 'NON' && cell?.data?.list?.assignation == 'ATTENTE'">
+                              <span class="text-black-50 d-block">
+                                Niveau :
+                                <span class="badge bg-{{ getNiveauBadgeColor('ATTENTE') }}">
+                                {{ 'PARC AUTO' }}
+                                </span>
+                              </span>
+                              <span class="text-black-50 d-block">
+                                Etat :
+                                <span class="badge bg-{{ getNiveauBadgeColor('ATTENTE') }}">
+                                {{ 'ATTENTE' }}
+                                </span>
+                              </span>
+                              <!-- <span class="text-black-50 d-block">
+                                Risque : <span class="badge" [ngClass]="{
+                                      'badge-danger' : cell?.data?.list?.risque === 'ELEVE',
+                                      'badge-success' : cell?.data?.list?.risque === 'FAIBLE',
+                                      'badge-warning' : cell?.data?.list?.risque === 'MOYEN'
+                                    }">{{cell?.data?.list?.risque === 'ELEVE' ? 'ÉLEVÉ' : cell?.data?.list?.risque }}</span>
+                              </span> -->
+                            </div>
+                            <div *ngIf="cell?.data?.list?.annuler === 'OUI'">
+                              <span class="text-black-50 d-block"> <span class="badge bg-danger">ANNULER</span></span>
+                              <span class="text-black-50 d-block"> Annuler le : {{cell?.data?.list?.annulerAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</span>
+                              <span class="text-black-50 d-block"> Annuler par : {{cell?.data?.list?.annule}}</span>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div *dxTemplate="let cell of 'actions_template'" style="min-width: 400px">
+                             <button placement="auto" (click)="onShow(cell?.data?.list)"
+                                tooltip="Plus d'infos" class="btn btn-sm btn-icon btn-subtle-info  me-1" type="button">
+                                <span class=""><i class="ri-eye-line"></i></span>
+                                </button>                             
+                                <!-- <button *ngIf="(item?.list?.annuler === 'NON' && item?.list?.type === 'SPONTANEE' && item?.list?.niveau === 1 && item?.list?.etatCourant === 'ATTENTE') || isRoot" -->
+                                <button *ngIf="cell?.data?.list?.annuler !== 'OUI' && cell?.data?.list?.etat !== 'VALIDE'" placement="auto" tooltip="Modifier" class="btn btn-sm btn-icon btn-subtle-success me-1"
+                                    type="button" (click)="onEdit(cell?.data?.list)">
+                                     <i class="ri-edit-line"></i>
+                                </button>                              
+                                <button
+                                    *ngIf="cell?.data?.list?.annuler !== 'OUI' && cell?.data?.list?.etat === 'VALIDE'"
+                                    (click)="rapport(cell?.data?.list)" placement="auto" tooltip="Faire le rapport"
+                                    class="btn btn-sm btn-icon btn-subtle-success me-1" type="button">
+                                    <span class=""><i class=" ri-handbag-fill"></i></span>
+                                </button>                               
+                                <button *ngIf="cell?.data?.list?.annuler !== 'OUI' && cell?.data?.list?.etat === 'VALIDE'" placement="auto"
+                                    (click)="repporter(cell?.data?.list)" tooltip="Report" class="btn btn-sm btn-icon btn-subtle-dark me-1 "
+                                    type="button">
+                                    <span class=""><i class="ri-calendar-line"></i></span>
+                                </button>                                
+                                <button *ngIf="cell?.data?.list?.annuler !== 'OUI'" placement="auto"
+                                    (click)="annuler(cell.data.list.uuid, 'MISSION')" tooltip="Annulation"
+                                    class="btn btn-sm btn-icon  btn-subtle-danger me-1" type="button">
+                                    <span class=""><i class="ri-close-line"></i></span>
+                                </button>                                
+                                <!-- <button *ngIf="cell?.data?.list?.annuler !== 'OUI' && cell.data.list.etatCourant != 'REJETE' " placement="auto"
+                                    (click)="rejet(cell.data.list.uuid)" tooltip="Rejeter"
+                                    class="btn btn-sm btn-icon  btn-subtle-warning me-1" type="button">
+                                    <span class=""><i class="ri-close-line"></i></span>
+                                </button>                                 -->
+                                <button *ngIf="cell?.data?.etat === 'VALIDE' && cell?.data?.list?.annuler !== 'OUI' && cell?.data?.isProlonge"
+                                    tooltip="Prolongement" class="btn btn-sm btn-icon  btn-subtle-primary me-1 " type="button">
+                                    <span class=""><i class="ri-chat-forward-line"></i></span>
+                                </button>                                
+                                <button *ngIf="cell?.data?.list?.annuler !== 'OUI' && cell?.data?.list?.etat === 'VALIDE'"
+                                    (click)="printerMission(cell?.data?.list, 'SIMPLE')" placement="auto"
+                                    tooltip="Imprimer ordre de mission simple" class="btn  btn-sm btn-icon btn-subtle-warning me-1"
+                                    type="button">
+                                    <span class=""><i class="ri-printer-line"></i></span>
+                                </button>                                
+                                <button *ngIf="cell?.data?.list?.annuler !== 'OUI' && cell?.data?.list?.etat === 'VALIDE'"
+                                    (click)="printerMission(cell?.data?.list, 'DETAILS')" placement="auto"
+                                    tooltip="Imprimer ordre de mission détails" class="btn btn-sm btn-icon btn-subtle-primary me-1 "
+                                    type="button">
+                                     <span class=""><i class="ri-printer-line"></i></span>
+                                </button>                                
+                                <button *ngIf="cell?.data?.list?.annuler !== 'OUI' && cell?.data?.etat === 'VALIDE'"
+                                    (click)="printerMission(cell?.data?.list, 'URGENCE')" placement="auto"
+                                    tooltip="Imprimer le formulaire de mission d'urgence"
+                                    class="btn btn-sm btn-icon btn-subtle-secondary me-1 " type="button">
+                                   <span class=""><i class="ri-printer-line"></i></span>
+                                </button>                             
+                                <button *ngIf="cell?.data?.list?.annuler !== 'OUI' && cell?.data?.list?.etat === 'VALIDE'"
+                                    (click)="printerMission(cell?.data?.list, 'AUTORISATION')" placement="auto"
+                                    tooltip="Imprimer l' autorisation de mission" class="btn btn-sm btn-icon btn-subtle-info me-1 "
+                                    type="button">
+                                   <span class=""><i class="ri-printer-line"></i></span>
+                                </button>
+                                <button *ngIf="cell?.data?.list?.annuler !== 'OUI' && cell?.data?.list?.etat === 'VALIDE'"
+                                    (click)="printerMission(cell?.data?.list, 'TRACABILITE')" placement="auto"
+                                    tooltip="Imprimer la fiche de tracabilite et d'evaluation des missions"
+                                    class="btn btn-sm btn-icon btn-subtle-warning me-1 " type="button">
+                                    <span class=""><i class="ri-printer-line"></i></span>
+                                </button>
+                                <button
+                                    *ngIf="cell?.data?.list?.annuler !== 'OUI' && cell?.data?.list?.etat === 'VALIDE' && (cell?.data?.list?.rapport)"
+                                    (click)="printerMission(cell?.data?.list, 'RAPPORT')" placement="auto"
+                                    tooltip="Imprimer le rapport de mission" class="btn btn-sm btn-icon mr-1 btn-primary"
+                                    type="button">
+                                    <span class=""><i class="ri-printer-line"></i></span>
+                                </button>                                                          
+                        </div>
+                        
+                    </dx-data-grid>
+                </div>
+            </div>
+        } @else {
+            <app-no-data></app-no-data>
+        }
+    </div>
+</div>

@@ -1,0 +1,31 @@
+
+<div class="table-responsive m-0">
+    <table class="table">
+        <thead class="bg-light">
+            <tr>
+                <th>Nom et prénom(s)</th>
+                <th>Fonction</th>
+                <th>Contact</th>
+                <th>Email</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (item of membres; let m = $index; track m) {
+                <tr class="align-middle">
+                    <td>
+                        <a href="javaScript:void(0);" class="fw-bold" [routerLink]="['/admin/rh/agents/show/'+item?.agent?.uuid]" target="_blank">{{item?.agent?.nom}}</a>
+                    </td>
+                    <td>{{item?.agent?.contrat?.fonction?.libelle ?? 'N/A'}}</td>
+                    <td>{{item?.agent?.contact ?? 'N/A'}}</td>
+                    <td>{{item?.agent?.email ?? 'N/A'}}</td>
+                    <td class="text-center">
+                        <button type="button" title="Supprimer" tooltip="Supprimer" (click)="onDelete(item)" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                            <i class="ri-delete-bin-6-line"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

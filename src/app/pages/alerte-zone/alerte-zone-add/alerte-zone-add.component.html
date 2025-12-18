@@ -1,0 +1,297 @@
+<div class="modal-header p-3 bg-danger-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">
+        <i class="ri-alarm-warning-fill me-2"></i>{{title}}
+    </h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()" ngForm>
+    <div class="modal-body">
+        <!-- Section: Informations générales -->
+        <h6 class="text-white rounded p-2 fw-bold text-center bg-danger text-uppercase mb-3">
+            <i class="ri-information-fill me-2"></i>Informations générales
+        </h6>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="position-relative form-group">
+                    <label for="libelle">Libellé de l'alerte <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="libelle" formControlName="libelle"
+                        placeholder="Ex: Fuite de gaz, Incendie, Panne électrique..."
+                        [ngClass]="{ 'is-invalid': submit && f['libelle']?.errors, 'is-valid': submit && f['libelle']?.valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['libelle']?.errors">
+                        <div *ngIf="f['libelle']?.errors?.['required']">{{validation['novide']}}</div>
+                        <div *ngIf="f['libelle']?.errors?.['minlength']">Le libellé doit contenir au moins 3 caractères</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="niveau_gravite">Niveau de gravité <span class="text-danger">*</span></label>
+                    <select class="form-select" id="niveau_gravite" formControlName="niveau_gravite"
+                        [ngClass]="{ 'is-invalid': submit && f['niveau_gravite']?.errors, 'is-valid': submit && f['niveau_gravite']?.valid }">
+                        <option *ngFor="let niveau of niveauGraviteRow" [value]="niveau.value">
+                            {{niveau.label}}
+                        </option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="submit && f['niveau_gravite']?.errors">
+                        <div *ngIf="f['niveau_gravite']?.errors?.['required']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="etat">État initial</label>
+                    <select class="form-select" id="etat" formControlName="etat">
+                        <option *ngFor="let etat of etatRow" [value]="etat.value">
+                            {{etat.label}}
+                        </option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="position-relative form-group">
+                    <label for="description">Description détaillée <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="description" formControlName="description" rows="3"
+                        placeholder="Décrivez la situation, les risques potentiels, les actions déjà entreprises..."
+                        [ngClass]="{ 'is-invalid': submit && f['description']?.errors, 'is-valid': submit && f['description']?.valid }"></textarea>
+                    <div class="invalid-feedback" *ngIf="submit && f['description']?.errors">
+                        <div *ngIf="f['description']?.errors?.['required']">{{validation['novide']}}</div>
+                        <div *ngIf="f['description']?.errors?.['minlength']">La description doit contenir au moins 10 caractères</div>
+                    </div>
+                    <small class="text-muted">Soyez précis pour faciliter l'intervention</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Localisation -->
+        <h6 class="text-white rounded p-2 fw-bold text-center bg-primary text-uppercase mb-3 mt-4">
+            <i class="ri-map-pin-fill me-2"></i>Localisation
+        </h6>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <label for="zone">Zone industrielle <span class="text-danger">*</span></label>
+                <app-entity-finder [class]="'ZoneIndustrielle'" [namespace]="'Extra'" [groups]="['zone']" [required]="true"
+                    (uuid)="setZoneUuid($event)" [selected]="zoneSelected" [disabled]="edit">
+                </app-entity-finder>
+            </div>
+            <div class="col-md-6">
+                <label for="entreprise">Entreprise concernée (optionnel)</label>
+                <app-entity-finder [class]="'Tiers'" [namespace]="'Tiers'" [groups]="['tiers']" [required]="false"
+                    (uuid)="setEntrepriseUuid($event)" [selected]="entrepriseSelected">
+                </app-entity-finder>
+            </div>
+            
+            <!-- <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="secteur">Secteur d'activité</label>
+                    <input type="text" class="form-control" [value]="zoneSecteur" placeholder="Secteur de la zone" disabled>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="adresse">Adresse</label>
+                    <input type="text" class="form-control" [value]="zoneAdresse" placeholder="Adresse de la zone" disabled>
+                </div>
+            </div> -->
+        </div>
+
+        <!-- <div class="row">
+            <div class="col-md-6">
+                <label for="entreprise">Entreprise concernée (optionnel)</label>
+                <app-entity-finder [class]="'Tiers'" [namespace]="'Tiers'" [groups]="['tiers']" [required]="false"
+                    (uuid)="setEntrepriseUuid($event)" [selected]="entrepriseSelected">
+                </app-entity-finder>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="entreprise_nom">Raison sociale</label>
+                    <input type="text" class="form-control" [value]="entrepriseNom" placeholder="Nom de l'entreprise" disabled>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="entreprise_contact">Contact urgence</label>
+                    <input type="text" class="form-control" [value]="entrepriseContact" placeholder="Téléphone" disabled>
+                </div>
+            </div>
+        </div> -->
+
+        <!-- Coordonnées GPS -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="position-relative form-group">
+                    <label for="lat">Latitude</label>
+                    <div class="input-group">
+                        <input type="number" step="0.000001" class="form-control" id="lat" formControlName="lat"
+                            placeholder="5.3364" 
+                            [ngClass]="{ 'is-invalid': submit && f['lat']?.errors }">
+                        <button type="button" class="btn btn-outline-primary" (click)="getCurrentLocation()">
+                            <i class="ri-map-pin-2-fill"></i>
+                        </button>
+                    </div>
+                    <div class="invalid-feedback" *ngIf="submit && f['lat']?.errors">
+                        <div *ngIf="f['lat']?.errors?.['min'] || f['lat']?.errors?.['max']">Latitude invalide (-90 à 90)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                    <label for="lng">Longitude</label>
+                    <input type="number" step="0.000001" class="form-control" id="lng" formControlName="lng"
+                        placeholder="-4.0266"
+                        [ngClass]="{ 'is-invalid': submit && f['lng']?.errors }">
+                    <div class="invalid-feedback" *ngIf="submit && f['lng']?.errors">
+                        <div *ngIf="f['lng']?.errors?.['min'] || f['lng']?.errors?.['max']">Longitude invalide (-180 à 180)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-2">
+                <div class="position-relative form-group">
+                    <label>&nbsp;</label>
+                    <div>
+                        <button type="button" class="btn btn-sm btn-outline-info" (click)="previewLocation()">
+                            <i class="ri-external-link-line me-1"></i>Voir sur la carte
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Contact et Actions -->
+        <h6 class="text-white rounded p-2 fw-bold text-center bg-warning text-uppercase mb-3 mt-4">
+            <i class="ri-phone-fill me-2"></i>Contact et Actions immédiates
+        </h6>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="position-relative form-group">
+                    <label for="contact_sur_site">Contact sur site (optionnel)</label>
+                    <input type="tel" class="form-control" id="contact_sur_site" formControlName="contact_sur_site"
+                        placeholder="+225 XX XX XX XX"
+                        [ngClass]="{ 'is-invalid': submit && f['contact_sur_site']?.errors }">
+                    <div class="invalid-feedback" *ngIf="submit && f['contact_sur_site']?.errors">
+                        <div *ngIf="f['contact_sur_site']?.errors?.['pattern']">Format de téléphone invalide</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="date_incident">Date incident</label>
+                    <input type="date" class="form-control" id="date_incident" formControlName="date_incident">
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="heure_incident">Heure incident</label>
+                    <input type="time" class="form-control" id="heure_incident" formControlName="heure_incident">
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions immédiates -->
+        <div class="row">
+            <div class="col-md-12">
+                <label class="form-label">Actions immédiates nécessaires</label>
+                <div class="row">
+                    <div class="col-md-3" *ngFor="let action of actionsImmediatesOptions">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" 
+                                [id]="'action_' + action.value"
+                                [checked]="action.checked"
+                                (change)="onActionImmediateChange(action, $event)">
+                            <label class="form-check-label" [for]="'action_' + action.value">
+                                {{action.label}}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Documents -->
+        <h6 class="text-white rounded p-2 fw-bold text-center bg-success text-uppercase mb-3 mt-4">
+            <i class="ri-file-upload-fill me-2"></i>Documents joints
+        </h6>
+        
+        <div class="section-title">Document(s) recommandé(s)</div>
+        <accordion class="accordion" id="accordionFlushExample">
+            <accordion-group class="accordion-item bg-transparent" [isOpen]="false">
+                <h2 accordion-heading class="accordion-header">
+                    <button class="accordion-button collapsed" type="button">
+                        <i class="ri-information-line me-2"></i>Documents recommandés
+                    </button>
+                </h2>
+                <div class="row alert-info">
+                    <div class="col-md-12 mt-2">
+                        <ul class="mb-0">
+                            <li *ngFor="let item of piecesJustificatives">
+                                <span class="fw-medium">{{item?.label}}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </accordion-group>
+        </accordion>
+
+        <!-- Upload de fichiers -->
+        <accordion class="accordion mt-3" id="accordionUpload">
+            <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-upload-2-fill me-2"></i>Télécharger des fichiers
+                    </button>
+                </h2>
+                <div class="accordion-body p-2">
+                    @if(!isLoading) {
+                        <div class="col-12">
+                            <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                        </div>
+                    }
+                </div>
+            </accordion-group>
+        </accordion>
+
+        <!-- Alerte pour niveau critique -->
+        <div class="alert alert-danger d-flex align-items-center mt-3" 
+             *ngIf="f['niveau_gravite']?.value === 'Critique'" role="alert">
+            <i class="ri-alarm-warning-fill fs-4 me-2"></i>
+            <div>
+                <strong>Attention !</strong> Une alerte critique sera immédiatement diffusée à tous les services SOGEDI et partenaires.
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer avec boutons -->
+    <div class="modal-footer d-flex justify-content-between">
+        <p class="text-danger m-0">
+            <i class="ri-asterisk me-1"></i>L'étoile (*) signifie que ce champ est obligatoire.
+        </p>
+        <div>
+            <button type="button" class="btn btn-secondary" (click)="close()" [disabled]="loading">
+                <i class="ri-close-line me-1"></i> Fermer
+            </button>
+            <button type="button" class="btn btn-warning ms-2" (click)="resetForm()" [disabled]="loading">
+                <i class="ri-refresh-line me-1"></i> Réinitialiser
+            </button>
+            <button type="submit" class="btn btn-danger ms-2" [disabled]="form.invalid || loading">
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                <i class="ri-alarm-warning-fill me-1" *ngIf="!loading"></i>
+                {{edit ? 'Modifier' : 'Créer'}} l'alerte
+            </button>
+        </div>
+    </div>
+</form>

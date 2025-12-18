@@ -1,0 +1,81 @@
+<div class="modal-header bg-gradient-primary text-white">
+  <h5 class="modal-title">{{ paiement?.libelle }}</h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="onClose()"></button>
+</div>
+
+<div class="modal-body">
+  <!-- Informations principales -->
+  <div class="card border-0 shadow-sm mb-4">
+    <h6 class="badge badge-sm bg-primary text-white mb-2">INFORMATIONS SUR LA PER DIEM</h6>
+    <div class="card card-height-100">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <p class="border-bottom">Numéro de mission: <span class="ms-2 fw-bold">{{ paiement?.code }}</span></p> 
+            <p class="border-bottom">Nom de L'agent : <span class="ms-2 fw-bold">{{ paiement?.agent }}</span></p>
+            <p class="border-bottom">Date de Création : <span class="ms-2 fw-bold">{{ paiement?.createdAt| date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR' }}</span></p>
+          </div>
+          <div class="col-md-6">
+            <p class="border-bottom">Motif  : <span class="ms-2 fw-bold">{{paiement?.motif ? paiement?.motif : null}}</span></p>
+            <p class="border-bottom">Participants : <span class="ms-2 fw-bold">{{ paiement?.agent }}</span></p>
+            <p class="border-bottom">Libéllé : <span class="ms-2 fw-bold">{{ paiement?.libelle }}</span></p>
+            <p class="border-bottom">
+              Statut : 
+              <span class="badge"
+                [class.bg-danger]="paiement?.etat === 'REJETE'"
+                [class.bg-success]="paiement?.etat === 'VALIDE'"
+                [class.bg-warning]="paiement?.etat === 'ATTENTE'"
+              >{{ paiement?.etat }}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="badge badge-sm bg-primary text-white mb-2">INFORMATIONS SUR LE PAIEMENT DE LA PER DIEM</div>
+      <div class="table-responsive p-3">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th scope="col" class="long-text">N°</th>
+                    <th scope="col" style="width: 40%;">Descriptions</th>
+                    <th scope="col">Qté/(Nb Jours Mission)</th>
+                    <th scope="col">PU(ht)</th>
+                    <th scope="col">Prix Total</th>
+                </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>65</td>
+                <td>Null</td>
+                <td>27</td>
+                <td>Orange Money</td>
+                <td>10000 XOF</td>
+              </tr>
+            </tbody>
+        </table>
+      </div>
+      <div style="margin-left: 75%;">
+        <div class="table-responsive p-3">
+          <table class="table table-bordered">
+            <tr style="display: flex;">
+              <td class="center" style="background-color: #F0F0F2">TOTAL(HT)</td>
+              <td class="center">10000000 XOF</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Footer -->
+<div class="modal-footer border-top mt-3">
+  <button (click)="delete(paiement)" placement="auto" tooltip="Supprimer" class="btn btn-danger" type="button">
+    <i class="ri-delete-bin-line"></i>
+    Supprimer <span class="btn-wrapper--icon"></span>
+  </button>
+  <button (click)="printPaiement(paiement)" placement="auto" tooltip="Imprimer" class="btn btn-warning mr-1"
+    type="button"><i class="ri-printer-line"></i>
+    Imprimer <span class="btn-wrapper--icon"></span>
+  </button>
+</div>

@@ -1,0 +1,1090 @@
+<!-- Start Breadcrumbs -->
+<!-- End Breadcrumbs -->
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between py-3">
+            <div class="flex-grow-3">
+                <h5 class="flex-shrink-0 fw-bold  m-0 mb-1">
+                    Détail de la mission: <span class="text-primary">{{ mission?.code}}</span>
+                </h5>
+                <h1>
+                    <p class="fs-md mb-2">{{ mission?.motif }}</p>
+                </h1>
+                <p class="mb-2 d-flex align-items-start justify-content-start"
+                    title="Date départ et date retour du demandeur">
+                    <i class="ri-calendar-line me-2"></i>
+                    <span>
+                        Du {{mission?.debut|date: "d MMMM y" : '' : 'fr-FR'}}
+                        au {{mission?.fin|date: "d MMMM y" : '' : 'fr-FR'}}
+                    </span>
+                </p>
+                <!-- <p class="mb-0 d-flex align-items-start justify-content-start">
+                    <b>Niveau de risque</b>:
+                    <span class="badge badge-label ms-2"
+                        [ngClass]="mission?.risque === 'FAIBLE' ? 'bg-success' : mission?.risque === 'ELEVE' ? 'bg-danger' : 'bg-warning'">
+                        <i class="ti ti-point-filled"></i> {{ mission?.risque === 'ELEVE' ? 'ÉLEVÉ' : mission?.risque }}
+                    </span>
+                </p> -->
+            </div>
+
+            <div class="ms-4">
+                <span *ngIf="mission?.annuler == 'OUI'" class="d-inline-flex align-items-center gap-2 mt-1">
+                    <span class="fw-semibold text-muted">État :</span>
+                    <span class="badge rounded-pill bg-danger px-3 py-2 shadow-sm">
+                        ANNULÉ
+                    </span>
+                </span>
+
+                <ng-template [ngxPermissionsOnly]="['MISSION:EDIT']">
+                    <button *ngIf="mission?.annuler !== 'OUI' && mission?.etat !== 'VALIDE'" placement="auto"
+                        tooltip="Modifier" class="btn btn-icon btn-subtle-success me-1" type="button"
+                        (click)="edit(mission)">
+                        <i class="ri-edit-line"></i>
+                    </button>
+                </ng-template>
+                <ng-template [ngxPermissionsOnly]="['MISSION:RAPPORT']">
+                    <button *ngIf="mission?.annuler !== 'OUI' && mission?.etat === 'VALIDE'"
+                        (click)="rapport(mission)" placement="auto" tooltip="Faire le rapport"
+                        class="btn btn-icon btn-subtle-success me-1" type="button">
+                        <span class=""><i class=" ri-handbag-fill"></i></span>
+                    </button>
+                </ng-template>
+                <ng-template [ngxPermissionsOnly]="['MISSION:REPORTER']">
+                    <button *ngIf="mission?.annuler !== 'OUI' && mission?.etat === 'VALIDE'" placement="auto"
+                        (click)="repporter(mission)" tooltip="Report" class="btn btn-icon btn-subtle-dark me-1 "
+                        type="button">
+                        <span class=""><i class="ri-calendar-line"></i></span>
+                    </button>
+                </ng-template>
+                <ng-template [ngxPermissionsOnly]="['MISSION:ANNULER']">
+                    <button *ngIf="mission?.annuler !== 'OUI'" placement="auto"
+                        (click)="annuler(mission.uuid, 'MISSION')" tooltip="Annulation"
+                        class="btn btn-icon  btn-subtle-danger me-1" type="button">
+                        <span class=""><i class="ri-close-line"></i></span>
+                    </button>
+                </ng-template>
+
+                <ng-template [ngxPermissionsOnly]="['MISSION:REJET']">
+                    <button *ngIf="mission?.annuler !== 'OUI' && mission.etatCourant != 'REJETE' " placement="auto"
+                        (click)="rejet(mission.uuid)" tooltip="Rejeter" class="btn btn-icon  btn-subtle-warning me-1"
+                        type="button">
+                        <span class=""><i class="ri-close-line"></i></span>
+                    </button>
+                </ng-template>
+
+                <!-- <ng-template [ngxPermissionsOnly]="['MISSION:PROLONGER']">
+                                <button *ngIf="mission.etat === 'VALIDE' && mission.list?.annuler !== 'OUI' && mission?.isProlonge"
+                                    tooltip="Prolongement" class="btn btn-icon btn-subtle-primary me-1 " type="button">
+                                    <span class=""><i class="ri-chat-forward-line"></i></span>
+                                </button>
+                                </ng-template> -->
+                <ng-template [ngxPermissionsOnly]="['MISSION:PRINTER:SHOW']">
+                    <button *ngIf="mission?.annuler !== 'OUI' && mission?.etat === 'VALIDE'"
+                        (click)="printerMission(mission, 'SIMPLE')" placement="auto"
+                        tooltip="Imprimer ordre de mission simple" class="btn  btn-icon btn-subtle-warning me-1"
+                        type="button">
+                        <span class=""><i class="ri-printer-line"></i></span>
+                    </button>
+                </ng-template>
+                <ng-template [ngxPermissionsOnly]="['MISSION:PRINTER:SHOW']">
+                    <button *ngIf="mission?.annuler !== 'OUI' && mission?.etat === 'VALIDE'"
+                        (click)="printerMission(mission, 'DETAILS')" placement="auto"
+                        tooltip="Imprimer ordre de mission détails" class="btn btn-icon btn-subtle-primary me-1 "
+                        type="button">
+                        <span class=""><i class="ri-printer-line"></i></span>
+                    </button>
+                </ng-template>
+                <ng-template [ngxPermissionsOnly]="['MISSION:PRINTER:SHOW']">
+                    <button *ngIf="mission?.annuler !== 'OUI' && mission.etat === 'VALIDE'"
+                        (click)="printerMission(mission, 'URGENCE')" placement="auto"
+                        tooltip="Imprimer le formulaire de mission d'urgence"
+                        class="btn btn-icon btn-subtle-secondary me-1 " type="button">
+                        <span class=""><i class="ri-printer-line"></i></span>
+                    </button>
+                </ng-template>
+                <ng-template [ngxPermissionsOnly]="['MISSION:PRINTER:SHOW']">
+                    <button *ngIf="mission?.annuler !== 'OUI' && mission?.etat === 'VALIDE'"
+                        (click)="printerMission(mission, 'AUTORISATION')" placement="auto"
+                        tooltip="Imprimer l' autorisation de mission" class="btn btn-icon btn-subtle-info me-1 "
+                        type="button">
+                        <span class=""><i class="ri-printer-line"></i></span>
+                    </button>
+                </ng-template>
+                <ng-template [ngxPermissionsOnly]="['MISSION:PRINTER:SHOW']">
+                    <button *ngIf="mission?.annuler !== 'OUI' && mission?.etat === 'VALIDE'"
+                        (click)="printerMission(mission, 'TRACABILITE')" placement="auto"
+                        tooltip="Imprimer la fiche de tracabilite et d'evaluation des missions"
+                        class="btn btn-icon btn-subtle-warning me-1 " type="button">
+                        <span class=""><i class="ri-printer-line"></i></span>
+                    </button>
+                </ng-template>
+                <ng-template [ngxPermissionsOnly]="['MISSION:PRINTER:SHOW']">
+                    <button
+                        *ngIf="mission?.annuler !== 'OUI' && mission?.etat === 'VALIDE' && (mission?.rapport)"
+                        (click)="printerMission(mission, 'RAPPORT')" placement="auto"
+                        tooltip="Imprimer le rapport de mission" class="btn btn-icon mr-1 btn-primary" type="button">
+                        <span class=""><i class="ri-printer-line"></i></span>
+                    </button>
+                </ng-template>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-container *ngIf="mission?.annuler === 'OUI'" class="mb-4">
+    <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+        <accordion-group class="card card-box shadow-none">
+            <button accordion-heading
+                class="btn btn-subtle-danger d-flex align-items-center justify-content-between w-100 " type="button">
+                <span>
+                    <i class="ri-git-branch-line me-2"></i>
+                    CLIQUEZ POUR VOIR LE MOTIF D'ANNULATION
+                </span>
+                <fa-icon [icon]="['fas', 'angle-up']"></fa-icon>
+            </button>
+            <div class="p-1">
+                <p> {{mission?.motifA}}</p>
+            </div>
+        </accordion-group>
+    </accordion>
+</ng-container>
+
+
+<div *ngIf="mission?.annuler !== 'OUI'" class="card mt-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="ri-git-branch-line me-2"></i>
+            Processus de Validation
+        </h5>
+    </div>
+    <div class="card-body p-4">
+        <div class="row">
+     
+            <div class="col-lg-2 col-md-3 col-6"
+                *ngFor="let item of mission?.validation?.optionValidations; let i = index">
+                <div class="validation-step h-100">
+                    <div class="d-flex flex-column align-items-center text-center h-100">
+                        <!-- Étape numéro avec logique de couleur -->
+                        <div class="step-number mb-2"
+                            [ngClass]="getValidationStepClass(item, mission?.etatCourant?.niveau)">
+                            {{i + 1}}
+                        </div>
+
+                        <!-- Titre validateur -->
+                        <h6 class="mb-2 fw-bold text-center small">
+                            {{item?.libelle}}
+
+                        </h6>
+
+                        <!-- Badge statut avec logique de couleur -->
+                        <span class="badge rounded-pill mb-3"
+                            [ngClass]="getValidationBadgeClass(item, mission?.etatCourant?.niveau)">
+                            {{getValidationStatus(item, mission?.etatCourant?.niveau)}}
+                        </span>
+
+                        <!-- Détails validation -->
+                        <div class="validation-details small text-muted">
+                            <!-- Si validé -->
+                            <div *ngIf="item?.etat === 'VALIDE'">
+                                <div class="mb-1">
+                                    <i class="ri-calendar-check-line me-1"></i>
+                                    {{item?.validateAt | date: "d MMM y" : '' : 'fr-FR'}}
+                                </div>
+                                <div class="mb-1">
+                                    <i class="ri-user-line me-1"></i>
+                                    {{item?.validate}}
+                                </div>
+                                <div class="text-success">
+                                    <i class="ri-time-line me-1"></i>
+                                    {{ getTimeDifferenceTwoDate(item?.oldValidate, item?.validateAt) }}
+                                </div>
+                            </div>
+
+                            <!-- Si rejeté -->
+                            <div *ngIf="item?.etat === 'REJETE'">
+                                <div class="mb-1">
+                                    <i class="ri-calendar-close-line me-1"></i>
+                                    {{item?.rejectAt | date: "d MMM y" : '' : 'fr-FR'}}
+                                </div>
+                                <div class="mb-1">
+                                    <i class="ri-user-line me-1"></i>
+                                    {{item?.reject}}
+                                </div>
+                                <div class="text-danger" *ngIf="item?.motif">
+                                    <i class="ri-alert-line me-1"></i>
+                                    {{item?.motif}}
+                                </div>
+                            </div>
+
+                            <!-- Si en attente et niveau courant -->
+                            <div *ngIf="item?.niveau === mission?.etatCourant?.niveau && item?.etat === 'ATTENTE'">
+                                <div class="text-warning">
+                                    <i class="ri-time-line me-1"></i>
+                                    Temps écoulé: <strong>{{ getTimeDifference(item?.oldValidate)
+                                        }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ligne de connexion entre étapes -->
+                    <div *ngIf="i < mission?.validation?.optionValidations?.length - 1" class="connection-line"
+                        [ngClass]="getConnectionLineClass(item, mission?.etatCourant?.niveau)">
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+<tabset class="nav nav-pills nav-primary mb-3" role="tablist">
+    <tab customClass="pl-0 pr-1 py-2">
+        <ng-template tabHeading>
+            <!-- (click)="onViewFilter(true, 'AGENT')" -->
+            <span class="bold" style="font-size: 14px">Fiche de mission</span>
+        </ng-template>
+        <div class="mb-3">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Detail de la mission</h6>
+            <div class="card card-height-100">
+                <div class="card-body">
+                    <div class=" row">
+                        <div class="col-md-4">
+                            <div class="border-bottom py-2">
+                                <th class="ps-0" scope="row">Code :</th>
+                                <td class="text-muted">{{mission?.code}}</td>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <th class="ps-0" scope="row">Motif :</th>
+                                <td class="text-muted">{{mission?.motif}}</td>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <th class="ps-0" scope="row">Date depart :</th>
+                                <td class="text-muted">{{mission?.debut|date: "d MMMM y" : '' : 'fr-FR'}}</td>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <th class="ps-0" scope="row">Programme :
+                                </th>
+                                <td class="text-muted">{{mission?.planification?.annee?.libelle}}</td>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <th class="ps-0" scope="row">projets:</th>
+                                <td class="text-muted"><b *ngFor="let item of mission?.projets">{{ item?.title }}</b>
+                                </td>
+
+                            </div>
+
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border-bottom py-2">
+                                <th class="ps-0" scope="row">Moyen de transport :</th>
+                                <td class="text-muted">
+                                    <span *ngIf="mission?.typeV === 'SERVICE'">Véhicule de service</span>
+                                    <span *ngIf="mission?.typeV === 'PARC'">Véhicule du parc auto</span>
+                                    <span *ngIf="mission?.typeV === 'LOCATION'">Vehicule de location</span>
+                                    <span *ngIf="mission?.typeV === 'TP_COMMUN'">Transport en commun</span>
+                                    <span *ngIf="mission?.typeV === 'AVION'">Avion</span>
+                                </td>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <th class="ps-0" scope="row">Date retour :</th>
+                                <td class="text-muted">{{mission?.fin|date: "d MMMM y" : '' : 'fr-FR'}}</td>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <th class="ps-0" scope="row">Demandeur :</th>
+                                <td class="text-muted">{{mission?.agent?.nom}}</td>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <th class="ps-0" scope="row">Nombre :
+                                </th>
+                                <td class="text-muted">{{mission?.nbV}}</td>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border-bottom py-2">
+                                <th class="ps-0" scope="row">Créer le :</th>
+                                <td class="text-muted">{{mission?.createdAt|date: "d MMMM y 'à' H:mm:ss " : ''
+                                    :'fr-FR'}}</td>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <th class="ps-0" scope="row">Créer par :</th>
+                                <td class="text-muted">{{mission?.create}}</td>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <th class="ps-0" scope="row">Modifier :</th>
+                                <td class="text-muted">{{mission?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : '' :'fr-FR'
+                                    }}</td>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <th class="ps-0" scope="row">Modifier par :
+                                </th>
+                                <td class="text-muted">{{mission?.update}}</td>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+           
+            <hr class="m-0">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Resultats attendu</h6>
+            <div class="table-responsive m-0">
+                <table class="table table-hover m-0">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Resultat attendu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of mission?.resultatMissions; let i=index">
+                            <td>{{ i + 1}}</td>
+                            <td>{{item?.attendu}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <h6 class="badge bg-info text-white py-2 px-3 mt-4 mb-2 w-100">DOCUMENTS JOINTS</h6>
+            <accordion class="accordion shadow-none mb-2" [closeOthers]="true" [isAnimated]="true">
+                <accordion-group class="card card-box shadow-none">
+                    <button accordion-heading
+                        class="btn btn-link w-100 d-flex justify-content-between align-items-center text-start">
+                        <span><i class="ri-upload-line text-primary me-2"></i>Cliquer
+                            pour voir les pièces justificatives</span>
+                        <i class="ri-arrow-up-s-line ms-auto"></i>
+                    </button>
+                    <div class="row alert-warning p-3">
+                        <div class="col-md-12">
+                            <app-folder-upload [isAdd]="false" [files]="filesM"
+                                [inFiles]="inFilesM"></app-folder-upload>
+                        </div>
+                    </div>
+                </accordion-group>
+            </accordion>
+        </div>
+    </tab>
+    <tab customClass="pl-0 pr-1 py-2">
+        <ng-template tabHeading>
+            <!-- (click)="onViewFilter(true, 'AGENT')" -->
+            <span class="bold" style="font-size: 14px">Itineraire de mission</span>
+        </ng-template>
+        <div class="mb-3">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Liste des itinéraires de la
+                mission</h6>
+            <div class="d-flex justify-content-center">
+                <h3>Distance Total
+                    <span popover="Σ (Sous distance total)" class="badge bg-success"> </span>: {{mission?.dist}} Km
+                </h3>
+            </div>
+            <div class="card card-height-100">
+                <div class="card-body">
+                    <div class=" row">
+                        <div class="col-md-6">
+                            <div class="row" style="margin: 0%">
+                                <div class="table-responsive m-0">
+                                    <table class="table table-hover m-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Départ</th>
+                                                <th>Arrivée</th>
+                                                <th>Distance</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr *ngFor="let item of mission?.itineraires; let i=index">
+                                                <td>{{item?.depart}}</td>
+                                                <td>{{item?.arrive}}</td>
+                                                <td>{{item?.distance}} Km</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <span class="bold">Majoration: </span><br><span
+                                            class="f-14">{{mission?.distanceM | number}} Km</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <span class="bold">Sous Distance Total
+                                            <span className="btn-wrapper--icon" container="body"
+                                                triggers="mouseenter:mouseleave" placement="top"
+                                                popover="Majoration + Distance par parcours">
+                                            </span>: </span><br><span class="badge bg-success f-14">{{mission?.distanceT
+                                            | number}} Km</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <app-map-itinerary-manager [initialData]="existingItineraries">
+                            </app-map-itinerary-manager>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+            <h6 *ngIf="mission?.calendrierMissions.length > 0"
+                class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Calendrier de la mission</h6>
+            <div *ngIf="mission?.calendrierMissions.length > 0" class="card card-box border-0">
+                <div class="card-body p-3">
+                    <div class="form-row mt-3">
+                        <div class="col-md-12">
+                            <div class="row" style="margin: 0%">
+                                <div class="table-responsive m-0">
+                                    <table class="table table-hover m-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Départ</th>
+                                                <th>Arrivée</th>
+                                                <th>Distance/Jour</th>
+                                                <th>Activité</th>
+                                                <th>Observation</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr *ngFor="let item of mission?.calendrierMissions; let i=index">
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <div>
+                                                            <span class="text-black-50 d-block">
+                                                                Départ : {{item?.debut|date: "d MMMM y" : '' : 'fr-FR'}}
+                                                            </span>
+                                                            <span class="text-black-50 d-block">
+                                                                Retour : {{item?.fin|date: "d MMMM y" : '' : 'fr-FR'}}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>{{item?.depart}}</td>
+                                                <td>{{item?.arrive}}</td>
+                                                <td>{{item?.distance}} Km</td>
+                                                <td>{{item?.activite}}</td>
+                                                <td>{{item?.observation}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <span class="bold">Majoration: </span><br><span
+                                            class="f-14">{{mission?.distanceCM | number}}
+                                            Km</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <span class="bold">Sous Distance Total:
+                                            <span container="body" triggers="mouseenter:mouseleave" placement="top"
+                                                popover="Majoration + Distance par parcours">
+                                            </span>: </span><br> <span
+                                            class="badge bg-success f-14">{{mission?.distanceCT | number}} Km</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </tab>
+    <tab customClass="pl-0 pr-1 py-2">
+        <ng-template tabHeading>
+            <!-- (click)="onViewFilter(true, 'AGENT')" -->
+            <span class="bold" style="font-size: 14px">Participants de la mission</span>
+        </ng-template>
+        <div class="mb-3">
+            <div class="card card-height-100">
+                <div class="card-body">
+                    <div class="table-responsive m-0">
+                        <table class="table table-hover text-nowrap m-0 table-with-100-percent">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Maticule</th>
+                                    <th>Nom</th>
+                                    <th>Fonction</th>
+                                    <th>Contact</th>
+                                    <th class="text-center">Responsabilite</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of mission?.participants">
+                                    <td>
+                                        <span class="badge" [ngClass]="{
+                                                    'bg-success' : item?.type === 'INTERNE',
+                                                    'bg-warning' : item?.type === 'EXTERNE'
+                                                    }">{{item?.type}}</span>
+                                    </td>
+                                    <td>{{item?.matricule}}</td>
+                                    <td>{{item?.nom}}</td>
+                                    <td>{{item?.fonction}}</td>
+                                    <td>{{item?.contact}}</td>
+                                    <td class="text-center">
+                                        <span class="badge" [ngClass]="{
+                                    'bg-success' : item?.responsabilite === 'CHEF' || item?.responsabilite === 'CHEF DE MISSION',
+                                    'bg-warning' : item?.responsabilite === 'PARTICIPANT',
+                                    'bg-info' : item?.responsabilite === 'CHAUFFEUR'
+                                    }">{{item?.responsabilite}}</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </tab>
+    <ng-template [ngxPermissionsOnly]="['NOTE:FRAIS:CARBURATION']">
+        <tab customClass="pl-0 pr-1 py-2">
+            <ng-template tabHeading>
+                <span class="bold" (click)="onLoadNoteFrais()" style="font-size: 14px">Note de frais</span>
+            </ng-template>
+            <div class="mb-3">
+                <app-note-frais-add *ngIf="mission" [mission]="mission"></app-note-frais-add>
+            </div>
+        </tab>
+    </ng-template>
+   
+    <tab customClass="pl-0 pr-1 py-2">
+        <ng-template tabHeading>
+            <span class="bold" style="font-size: 14px">Vehicules assignés</span>
+        </ng-template>
+        <div class="mb-3">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Véhicules assignés</h6>
+            <div class="rounded card  bg-white mb-3 mt-4 p-4">
+                <div class="rounded ">
+                    <div class="table-responsive m-0">
+                        <table class="table table-hover text-nowrap m-0 table-with-100-percent">
+                            <thead>
+                                <tr>
+                                    <th>Immatriculation</th>
+                                    <th>Marque</th>
+                                    <th>Type</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of vehiculeAssignes">
+                                    <td>{{item?.vehicule?.immatriculation}}</td>
+                                    <td>{{item?.vehicule?.marque}}</td>
+                                    <td>{{item?.vehicule?.modele}}</td>                                    
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </tab>
+    <tab customClass="pl-0 pr-1 py-2">
+        <ng-template tabHeading>
+            <!-- (click)="onViewFilter(true, 'AGENT')" -->
+            <span class="bold" style="font-size: 14px">Recapitulatif</span>
+        </ng-template>
+        <div class="mb-3">
+            <div>
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Detail de la mission</h6>
+                <div class="rounded card card-box bg-white mb-3 mt-4 p-4">
+                    <div class="rounded ">
+                        <div class=" row">
+                            <div class="col-md-4">
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">Code :</th>
+                                    <td class="text-muted">{{mission?.code}}</td>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">Motif :</th>
+                                    <td class="text-muted">{{mission?.motif}}</td>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">Date depart :</th>
+                                    <td class="text-muted">{{mission?.debut|date: "d MMMM y" : '' : 'fr-FR'}}</td>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">Programme :
+                                    </th>
+                                    <td class="text-muted">{{mission?.planification?.annee?.libelle}}</td>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">projets:</th>
+                                    <td class="text-muted"><b *ngFor="let item of mission?.projets">{{ item?.title
+                                            }}</b></td>
+
+                                </div>
+
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">Moyen de transport :</th>
+                                    <td class="text-muted">
+                                        <span *ngIf="mission?.typeV === 'SERVICE'">Véhicule de service</span>
+                                        <span *ngIf="mission?.typeV === 'PARC'">Véhicule du parc auto</span>
+                                        <span *ngIf="mission?.typeV === 'LOCATION'">Vehicule de location</span>
+                                        <span *ngIf="mission?.typeV === 'TP_COMMUN'">Transport en commun</span>
+                                        <span *ngIf="mission?.typeV === 'AVION'">Avion</span>
+                                    </td>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">Date retour :</th>
+                                    <td class="text-muted">{{mission?.fin|date: "d MMMM y" : '' : 'fr-FR'}}</td>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">Demandeur :</th>
+                                    <td class="text-muted">{{mission?.agent?.nom}}</td>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">Nombre :
+                                    </th>
+                                    <td class="text-muted">{{mission?.nbV}}</td>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">projets:</th>
+                                    <td class="text-muted"><b *ngFor="let item of mission?.projets">{{ item?.title
+                                            }}</b></td>
+
+                                </div>
+
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">Créer le :</th>
+                                    <td class="text-muted">{{mission?.createdAt|date: "d MMMM y 'à' H:mm:ss " : ''
+                                        :'fr-FR'}}</td>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">Créer par :</th>
+                                    <td class="text-muted">{{mission?.create}}</td>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">Modifier :</th>
+                                    <td class="text-muted">{{mission?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : ''
+                                        :'fr-FR' }}</td>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <th class="ps-0" scope="row">Modifier par :
+                                    </th>
+                                    <td class="text-muted">{{mission?.update}}</td>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Itinéraires et vehicules
+                </h6>
+                <div class="rounded card  bg-white mb-3 mt-4 p-4">
+                    <div class=" ">
+                        <div class="row mt-3">
+                            <div class="col-md-12">
+                                <div class="row" style="margin: 0%">
+                                    <div class="table-responsive m-0">
+                                        <table class="table table-hover m-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Départ</th>
+                                                    <th>Arrivée</th>
+                                                    <th>Distance</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr *ngFor="let item of mission?.itineraires; let i=index">
+                                                    <td>{{item?.depart}}</td>
+                                                    <td>{{item?.arrive}}</td>
+                                                    <td>{{item?.distance}} Km</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-4">
+                                        <div class="mb-2">
+                                            <span class="bold">Distance à parcourir: </span><br><span
+                                                class="f-14">{{mission?.distance |
+                                                number}} Km</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-2">
+                                            <span class="bold">Majoration: </span><br><span
+                                                class="f-14">{{mission?.distanceM | number}}
+                                                Km</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-2">
+                                            <span class="bold">Distance Total: </span><br><span
+                                                class="badge  bg-successbadge bg-success f-14">{{mission?.distanceT |
+                                                number}}
+                                                Km</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>                           
+                        </div>
+                    </div>
+
+                </div>
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Liste des participants
+                </h6>
+                <div class="rounded card card-box bg-white mb-3 mt-4 p-4">
+                    <div class="rounded  p-3">
+                        <div class="table-responsive m-0">
+                            <table class="table table-hover text-nowrap m-0 table-with-100-percent">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Maticule</th>
+                                        <th>Nom</th>
+                                        <th>Fonction</th>
+                                        <th>Contact</th>
+                                        <th class="text-center">Responsabilite</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of mission?.participants">
+                                        <td>
+                                            <span class="badge" [ngClass]="{
+                                            'bg-success' : item?.type === 'INTERNE',
+                                            'bg-warning' : item?.type === 'EXTERNE'
+                                          }">{{item?.type}}</span>
+                                        </td>
+                                        <td>{{item?.matricule}}</td>
+                                        <td>{{item?.nom}}</td>
+                                        <td>{{item?.fonction}}</td>
+                                        <td>{{item?.contact}}</td>
+                                        <td class="text-center">
+                                            <span class="badge" [ngClass]="{
+                                                'bg-success' : item?.responsabilite === 'CHEF' || item?.responsabilite === 'CHEF DE MISSION',
+                                                'bg-warning' : item?.responsabilite === 'PARTICIPANT',
+                                                'bg-info' : item?.responsabilite === 'CHAUFFEUR'
+                                                }">{{item?.responsabilite}}</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Calendrier des missions
+                </h6>
+                <div class="rounded card card-box bg-white mb-3 mt-4 p-4">
+                    <div class="rounded  p-3">
+                        <div class="table-responsive m-0">
+                            <table class="table table-hover m-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Départ</th>
+                                        <th>Arrivée</th>
+                                        <th>Distance/Jour</th>
+                                        <th>Activité</th>
+                                        <th>Observation</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of mission?.calendrierMissions; let i=index">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div>
+                                                    <span class="text-black-50 d-block">
+                                                        Départ : {{item?.debut|date: "d MMMM y" : '' : 'fr-FR'}}
+                                                    </span>
+                                                    <span class="text-black-50 d-block">
+                                                        Retour : {{item?.fin|date: "d MMMM y" : '' : 'fr-FR'}}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{item?.depart}}</td>
+                                        <td>{{item?.arrive}}</td>
+                                        <td>{{item?.distance}} Km</td>
+                                        <td>{{item?.activite}}</td>
+                                        <td>{{item?.observation}}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <app-note-frais-add *ngIf="mission" [mission]="mission"></app-note-frais-add>
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Véhicules assignés</h6>
+                <div class="rounded card  bg-white mb-3 mt-4 p-4">
+                    <div class="rounded ">
+                        <div class="table-responsive m-0">
+                            <table class="table table-hover text-nowrap m-0 table-with-100-percent">
+                                <thead>                                  
+                                    <tr>
+                                        <th>Immatriculation</th>
+                                        <th>Marque</th>
+                                        <th>Type</th>
+                                        <th>Energie</th>
+                                        <th class="text-center">Chauffeur</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of vehiculeAssignes">
+                                        <td>{{item?.vehicule?.immatriculation}}</td>
+                                        <td>{{item?.vehicule?.marque}}</td>
+                                        <td>{{item?.vehicule?.modele}}</td>
+                                        <td>{{item?.vehicule?.carburant?.libelle}}</td>                                        
+                                        <td>{{item?.chauffeur?.title}}</td>                                        
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </tab>
+    
+    <tab customClass="pl-0 pr-1 py-2">
+        <ng-template tabHeading>
+            <!-- (click)="onViewFilter(true, 'AGENT')" -->
+            <span class="bold" style="font-size: 14px">Rapport de mission</span>
+        </ng-template>
+        <div class="mb-3">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Detail du rapport</h6>
+            <div class="card  bg-white">
+                <div class="card-body p-3">
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <span class="bold">Date retour </span><span>{{mission?.rapport?.dateR|date: "d MMMM y" :
+                                    '' : 'fr-FR'}}
+                                </span>
+                            </div>
+                            <div class="mb-2">
+                                <span class="bold">Caburant consommé(L) </span><span>{{mission?.rapport?.nbLitre}}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <span class="bold">Montant du carburant consommé </span><span>{{mission?.code}} </span>
+                            </div>
+                            <div class="mb-2">
+                                <span class="bold">Montant du carburant restant </span><span>{{mission?.code}} </span>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-2">
+                                <span class="bold">Recommandation: </span><br>
+                                <p>{{mission?.rapport?.recommandation}}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <hr class="m-0">
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Calendrier de mission
+                    </h6>
+                    <div class="table-responsive m-0">
+                        <table class="table table-hover m-0">
+                            <thead>
+                                <tr>
+                                    <th>N°</th>
+                                    <th>Date</th>
+                                    <th>Activité</th>
+                                    <th>sejour</th>
+                                    <th>observation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of mission?.calendrierMissions; let i=index">
+                                    <td>{{ i + 1}}</td>
+                                    <td>{{onFormat(item)}}</td>
+                                    <td>{{item?.activite}}</td>
+                                    <td>{{item?.sejour}}</td>
+                                    <td>{{item?.observationR}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <hr class="m-0">
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Resultats attendu</h6>
+                    <div class="table-responsive m-0">
+                        <table class="table table-hover m-0">
+                            <thead>
+                                <tr>
+                                    <th>N°</th>
+                                    <th>Attendu</th>
+                                    <th>Realisés</th>
+                                    <th>Observation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of mission?.resultatMissions; let i=index">
+                                    <td>{{ i + 1}}</td>
+                                    <td>{{item?.attendu}}</td>
+                                    <td>{{item?.realise}}</td>
+                                    <td>{{item?.observation}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+
+                    <h6 class="badge bg-info text-white py-2 px-3 mt-4 mb-2 w-100">DOCUMENTS JOINTS</h6>
+                    <accordion class="accordion shadow-none mb-2" [closeOthers]="true" [isAnimated]="true">
+                        <accordion-group class="card card-box shadow-none">
+                            <button accordion-heading
+                                class="btn btn-link w-100 d-flex justify-content-between align-items-center text-start">
+                                <span><i class="ri-upload-line text-primary me-2"></i>Cliquer
+                                    pour voir les pièces justificatives</span>
+                                <i class="ri-arrow-up-s-line ms-auto"></i>
+                            </button>
+                            <div class="row alert-warning p-3">
+                                <div class="col-md-12">
+                                    <app-folder-upload [isAdd]="false" [files]="filesR"
+                                        [inFiles]="inFilesR"></app-folder-upload>
+                                </div>
+                            </div>
+                        </accordion-group>
+                    </accordion>
+                </div>
+            </div>
+        </div>
+    </tab>
+
+     <tab customClass="pl-0 pr-1 py-2">
+        <ng-template tabHeading>
+            <span (click)="onLoadPaiements('MISSION_AFFICHE')" class="bold" style="font-size: 14px">Paiement
+                perdiems</span>
+        </ng-template>
+        <div class="mb-3">
+            <div *ngIf="affiche === 'MISSION_AFFICHE'" class="mb-2">
+                <app-paiement-mission-list *ngIf="paiements.length > 0"
+                    [paiements]="paiements"></app-paiement-mission-list>
+            </div>
+        </div>
+    </tab>
+    <tab customClass="pl-0 pr-1 py-2">
+        <ng-template tabHeading>
+            <!-- (click)="onViewFilter(true, 'AGENT')" -->
+            <span class="bold" style="font-size: 14px">Repport</span>
+        </ng-template>
+        <div class="mb-3">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">Historique des reports</h6>
+            <div class="rounded card  bg-white mb-3 mt-4 p-4">
+                <div *ngFor="let item of mission?.repports; let i=index" class="mb-2">
+                    <accordion class="accordion shadow-none mb-2" [closeOthers]="true" [isAnimated]="true">
+                        <accordion-group class="card card-box shadow-none">
+                            <button accordion-heading
+                                class="btn btn-link w-100 d-flex justify-content-between align-items-center text-start">
+                                <span class="mb-0">
+                                    <h2> Report N° {{ i + 1}}</h2>
+                                </span>
+                                <i class="ri-arrow-up-s-line ms-auto"></i>
+                            </button>
+                            <div class="m-2">
+                                <div class="row mb-1">
+                                    <div class="col-md-3 mb-1">
+                                        <div class="d-flex justify-content-between">
+                                            <label for="type">date debut <span class="asterix">*</span></label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 mb-1">
+                                        <div class="d-flex justify-content-between">
+                                            <label for="libelle">date fin <span class="asterix">*</span></label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-1">
+                                        <div class="d-flex justify-content-between">
+                                            <label for="libelle">Motif<span class="asterix">*</span></label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mb-1">
+                                    <div class="col-md-3">
+                                        <input type="text" [value]="item?.debut|date: 'd MMMM y' : '' : 'fr-FR'"
+                                            class="form-control" placeholder="depart" readonly>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="text" [value]="item?.debut|date: 'd MMMM y' : '' : 'fr-FR'"
+                                            class="form-control" placeholder="arrive" readonly>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="position-relative form-group">
+                                            <textarea class="form-control" autosize rows="5" [value]="item?.motif"
+                                                readonly></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mb-1 p-2">
+                                    <div class="col-md-12">
+                                        <h6 class="text-white rounded p-1 fw-bold text-center bg-info text-uppercase">
+                                            Calendrier de mission</h6>
+                                        <div class="form-row mt-3">
+                                            <div class="col-md-12">
+                                                <div class="row" style="margin: 0%">
+                                                    <div class="table-responsive m-0">
+                                                        <table class="table table-hover m-0">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Date</th>
+                                                                    <th>Départ</th>
+                                                                    <th>Arrivée</th>
+                                                                    <th>Distance/Jour</th>
+                                                                    <th>Activité</th>
+                                                                    <th>Observation</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr *ngFor="let row of item?.options; let i=index">
+                                                                    <td>
+                                                                        <div class="d-flex align-items-center">
+                                                                            <div>
+                                                                                <span class="text-black-50 d-block">
+                                                                                    Départ : {{row?.debut|date: "d MMMM y" : '' : 'fr-FR'}}
+                                                                                </span>
+                                                                                <span class="text-black-50 d-block">
+                                                                                    Retour : {{row?.fin|date: "d MMMM y"
+                                                                                    : '' : 'fr-FR'}}
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>{{row?.calendrier?.depart}}</td>
+                                                                    <td>{{row?.calendrier?.arrive}}</td>
+                                                                    <td>{{row?.calendrier?.distance}} Km</td>
+                                                                    <td>{{row?.calendrier?.activite}}</td>
+                                                                    <td>{{row?.calendrier?.observation}}</td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </accordion-group>
+                    </accordion>
+                </div>
+
+            </div>
+        </div>
+    </tab>
+
+</tabset>

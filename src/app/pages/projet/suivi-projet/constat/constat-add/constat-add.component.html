@@ -1,0 +1,296 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+  <h5 class="modal-title" id="exampleModalLabel">{{ title }}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div formArrayName="constats" *ngIf="constats.length > 0">
+      <div
+        class="border rounded p-2 mb-2"
+        *ngFor="let elem of constats.controls; let j=index"
+        [formGroupName]="j">
+        <div class="row">
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="code">Dévis quantitatif estimatif
+                <span class="asterix mr-2">*</span>
+              </label>
+              <ng-select
+                placeholder="Section"
+                (change)="setDqeUuid($event, elem)"
+                [searchable]="true"
+                [clearable]="true"
+                formControlName="dqe">
+                <ng-option *ngFor="let item of dqeList" [value]="item.uuid">
+                  {{ item.lot ? item.lot.numero + ' - ' : ''}}
+                  {{onReturnLibelle(item.type)}} - {{item.montantT | number}}
+                  XOF
+                </ng-option>
+              </ng-select>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="code">Section 
+                <span class="asterix mr-2">*</span>
+              </label>
+              <ng-select
+                placeholder="Section"
+                (change)="setSectionUuid($event, elem)"
+                [searchable]="true"
+                [clearable]="true"
+                formControlName="section">
+                <ng-option *ngFor="let item of sectionsDqe" [value]="item.uuid">
+                  {{item.code}} {{item.libelle}}
+                </ng-option>
+              </ng-select>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="designation">Tâche 
+                <span class="asterix mr-2">*</span>
+              </label>
+              <!-- ng-select modifié avec ngValue et compareWith -->
+              <ng-select
+                [searchable]="true"
+                [clearable]="true"
+                (change)="onLog($event, elem)"
+                formControlName="tache"
+                [compareWith]="compareWith"
+                placeholder="Sélectionner une tâche">
+                <ng-option *ngFor="let item of done" [value]="item">
+                  {{item.code}} - {{item.libelle}}
+                </ng-option>
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && elem.get('tache').errors">
+                <div *ngIf="elem.get('tache').errors['required']">Ce champ est obligatoire</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="code">Code 
+                <span class="asterix mr-2">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="code"
+                formControlName="code"
+                placeholder="Code du constat"
+                readonly/>
+              <div class="invalid-feedback" *ngIf="submit && elem.get('code').errors">
+                <div *ngIf="elem.get('code').errors['required']">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="designation">Désignation 
+                <span class="asterix mr-2">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="designation"
+                formControlName="designation"
+                placeholder="Désignation du constat"
+                readonly/>
+              <div class="invalid-feedback" *ngIf="submit && elem.get('designation').errors">
+                <div *ngIf="elem.get('designation').errors['required']">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="unite">Unité 
+                <span class="asterix mr-2">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="unite"
+                formControlName="unite"
+                placeholder="Unité"
+                readonly/>
+              <div class="invalid-feedback" *ngIf="submit && elem.get('unite').errors">
+                <div *ngIf="elem.get('unite').errors['required']">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="periode">Période 
+                <span class="asterix mr-2">*</span>
+              </label>
+              <input
+                type="date"
+                id="periode"
+                formControlName="periode"
+                class="form-control"
+                placeholder="Période du constat"/>
+              <div class="invalid-feedback" *ngIf="submit && elem.get('periode').errors">
+                <div *ngIf="elem.get('periode').errors['required']">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="designation">Itinéraire 
+                <span class="asterix mr-2">*</span>
+              </label>
+              <select
+                *ngIf="!sousProjet"
+                class="form-control"
+                id="itineraire"
+                formControlName="itineraire">
+                <option value="">-- Sélectionner --</option>
+                <option
+                  *ngFor="let item of projet?.itineraires"
+                  [value]="item?.uuid">
+                  Itinéraire : {{ item.libelle }}
+                </option>
+              </select>
+              <select
+                *ngIf="sousProjet"
+                class="form-control"
+                id="itineraire"
+                formControlName="itineraire">
+                <option value="">-- Sélectionner --</option>
+                <option
+                  *ngFor="let item of itinerairesSousProjet"
+                  [value]="item?.uuid">
+                  Itinéraire : {{ item.libelle }}
+                </option>
+              </select>
+              <div class="invalid-feedback" *ngIf="submit && elem.get('itineraire').errors">
+                <div *ngIf="elem.get('itineraire').errors['required']">{{required.novide}}</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="quantite">
+                Quantité exécutée 
+                <span class="text-muted small">
+                  (initiale : {{elem.value.initiale | number:'1.0-2'}} | restante : {{elem.value.maxQuantite | number:'1.0-2'}})
+                </span>
+                <span class="asterix mr-2">*</span>
+              </label>
+              <input
+                type="number"
+                min="0"
+                [max]="elem.value.maxQuantite"
+                class="form-control"
+                id="quantite"
+                formControlName="quantite"
+                placeholder="Quantité cumulée exécutée"/>
+              <div class="invalid-feedback" *ngIf="submit && elem.get('quantite').errors">
+                <div *ngIf="elem.get('quantite').errors['required']">{{required.novide}}</div>
+                <div *ngIf="elem.get('quantite').errors['max']">
+                  La quantité ne peut pas dépasser {{elem.value.maxQuantite | number:'1.0-2'}}
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="fichier">Fichier</label>
+              <div class="custom-file">
+                <input
+                  type="file"
+                  (change)="handleUpload($event, elem)"
+                  class="custom-file-input"
+                  id="fichier-{{j}}"
+                  accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"/>
+                <label class="custom-file-label" for="fichier-{{j}}">
+                  {{ elem.value.fileName ? elem.value.fileName : 'Choisir un fichier'}}
+                </label>
+              </div>
+            </div>
+          </div>
+
+           <div class="row">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <button
+                *ngIf="constats.length > 1"
+                (click)="onDeleteConstat(j)"
+                type="button"
+                class="btn btn-danger">
+                <i class="ion-md-trash"></i> Supprimer ce constat
+                </button>
+                <button
+                *ngIf="(constats.length - 1) === j && !edit"
+                (click)="onAddConstat()"
+                type="button"
+                class="btn btn-success ms-auto">
+                <i class="ion-md-add-circle"></i> Ajouter un nouveau constat
+                </button>
+            </div>
+            </div>
+
+<!--           
+          <div class="col-md-4 d-flex align-items-end">
+            <button
+              *ngIf="constats.length > 1"
+              (click)="onDeleteConstat(j)"
+              type="button"
+              class="btn btn-danger mr-1">
+              <i class="ion-md-trash"></i> Supprimer
+            </button>
+            <div class="ms-auto">
+              <button
+                *ngIf="(constats.length - 1) === j && !edit"
+                (click)="onAddConstat()"
+                type="button"
+                class="btn btn-primary">
+                <i class="ion-md-add"></i> Ajouter
+              </button>
+            </div>
+          </div> -->
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <hr class="m-0" />
+  
+  <div class="d-flex justify-content-between align-items-center p-3">
+    <div>
+      <p class="text-danger mt-2">
+        L'étoile (*) signifie que ce champ est obligatoire.
+      </p>
+    </div>
+    <div>
+      <button
+        (click)="onClose()"
+        type="button"
+        class="btn btn-secondary mr-2"
+        data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button 
+        (click)="form.reset()" 
+        type="button" 
+        class="btn btn-warning mr-2">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button 
+        [disabled]="form.invalid" 
+        type="submit" 
+        class="btn btn-primary">
+        <i class="ion-md-save"></i> Enregistrer en tant que brouillon
+      </button>
+    </div>
+  </div>
+</form>

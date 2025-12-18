@@ -1,0 +1,68 @@
+<div class="modal-header bg-gradient-primary text-white">
+    <button type="button" class="btn-close" aria-label="Close" (click)="onClose()"></button>
+</div>
+
+<div class="modal-body">
+    @if(contrat && data) {
+        <table class="table table-bordered" >
+            <thead class="thead-light">
+            <tr>
+                <th colspan="6">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>Cartographie des risques</div>
+                        <div>
+                            <button type="button" class="btn btn-sm btn-outline-dark" (click)="onShowLengende()">
+                                Légende du tableau
+                            </button>
+                        </div>
+                    </div>
+                </th>
+            </tr>
+            <tr>
+                <th>Catégorie</th>
+                <th>Risques</th>
+                <th>Niveau</th>
+                <th>Probabilité</th>
+                <th>Score</th>
+                <th>Score global</th>
+            </tr>
+            </thead>
+            <tbody>
+            <ng-container *ngFor="let category of objectKeys(data)">
+                <tr *ngFor="let risque of data[category]; let i = index">
+                    <td *ngIf="i === 0" [attr.rowspan]="data[category].length" class="text-center text-danger">{{category}}</td>
+                    <td>{{risque?.libelle}}</td>
+                    <td class="text-center">{{risque?.niveau}}</td>
+                    <td class="text-center">{{risque?.probabilite}}</td>
+                    <td [ngStyle]="{'background-color': risque?.couleur}" class="text-center">{{risque?.score | number}}</td>
+                    <ng-container *ngIf="category === objectKeys(data)[0] && i === 0">
+                        <td *ngIf="i === 0" [attr.rowspan]="contrat.risques.length" [ngStyle]="{'background-color': contrat?.couleur}" class="text-center">{{ contrat.score | number}}</td>
+                    </ng-container>
+                </tr>
+            </ng-container>
+            </tbody>
+        </table>
+    }
+
+    <!-- AFFICHER LA LEGENDE -->
+    <ng-template #viewLegend let-c="close" let-d="dismiss">
+        <div class="modal-header">
+            <h5 class="modal-title"></h5>
+            <button
+                    type="button"
+                    class="close basic-close"
+                    data-dismiss="modal"
+                    aria-label="Close"
+                    (click)="d('Cross click')"
+            >
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body p-0">
+            <div class="legende-wrapper">
+                <img [src]="legendeUrl" alt="legendeUrl" class="legende-img"/>
+            </div>
+        </div>
+        <div class="modal-footer p-4"></div>
+    </ng-template>
+</div>

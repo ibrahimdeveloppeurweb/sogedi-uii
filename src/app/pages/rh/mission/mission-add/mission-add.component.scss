@@ -1,0 +1,361 @@
+.wizard-container {
+    margin: 20px 0;
+}
+
+/* Amélioration de l'en-tête du wizard */
+::ng-deep .ng-wizard .ng-wizard-toolbar {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: none;
+    border-radius: 20px;
+    padding: 40px 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Effet de fond décoratif amélioré */
+::ng-deep .ng-wizard .ng-wizard-toolbar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, 
+        #667eea 0%, 
+        #764ba2 25%, 
+        #f093fb 50%, 
+        #f5576c 75%, 
+        #4facfe 100%);
+    z-index: 1;
+    border-radius: 20px 20px 0 0;
+}
+
+/* Ligne de connexion progressive entre les étapes */
+::ng-deep .ng-wizard .ng-wizard-toolbar::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 15%;
+    right: 15%;
+    height: 4px;
+    background: linear-gradient(90deg, 
+        #28a745 0%, 
+        #28a745 var(--progress-width, 0%), 
+        #dee2e6 var(--progress-width, 0%), 
+        #dee2e6 100%);
+    z-index: 1;
+    border-radius: 2px;
+    transform: translateY(-50%);
+    transition: all 0.5s ease;
+}
+
+/* Style pour les étapes - Distribution égale */
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar {
+    counter-reset: step-counter;
+    --progress-width: 0%;
+}
+
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar[data-step="1"] {
+    --progress-width: 0%;
+}
+
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar[data-step="2"] {
+    --progress-width: 50%;
+}
+
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar[data-step="3"] {
+    --progress-width: 100%;
+}
+
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step {
+    flex: 1;
+    margin-right: 0;
+    position: relative;
+    padding: 25px 20px;
+    border-radius: 16px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    text-align: center;
+    background: transparent;
+    border: 2px solid transparent;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+}
+
+/* Espacement entre les étapes */
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step:not(:last-child) {
+    margin-right: 20px;
+}
+
+/* États des étapes */
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step:hover {
+    background: rgba(102, 126, 234, 0.05);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+}
+
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: 2px solid #667eea;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    transform: translateY(-5px) scale(1.02);
+}
+
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step.completed {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    border: 2px solid #28a745;
+    box-shadow: 0 10px 30px rgba(40, 167, 69, 0.3);
+    transform: translateY(-2px);
+}
+
+/* Numérotation des étapes - Style premium */
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step::before {
+    content: counter(step-counter);
+    counter-increment: step-counter;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    line-height: 1;
+    text-align: center;
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    color: white;
+    border-radius: 50%;
+    font-weight: 700;
+    margin-bottom: 15px;
+    font-size: 18px;
+    border: 4px solid white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 2;
+}
+
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step.active::before {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    color: #667eea;
+    transform: scale(1.15);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    border-color: #667eea;
+}
+
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step.completed::before {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    color: #28a745;
+    content: '✓';
+    counter-increment: none;
+    font-size: 22px;
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+    border-color: #28a745;
+}
+
+/* Titres et descriptions des étapes */
+::ng-deep .ng-wizard .ng-wizard-toolbar .ng-wizard-step-title {
+    font-weight: 700;
+    font-size: 16px;
+    color: #495057;
+    margin-bottom: 8px;
+    line-height: 1.3;
+    transition: all 0.3s ease;
+}
+
+::ng-deep .ng-wizard .ng-wizard-toolbar .ng-wizard-step-description {
+    font-size: 13px;
+    color: #6c757d;
+    line-height: 1.4;
+    transition: all 0.3s ease;
+}
+
+/* Titres et descriptions pour étape active */
+::ng-deep .ng-wizard .ng-wizard-toolbar .ng-wizard-step.active .ng-wizard-step-title {
+    color: #ffffff;
+    font-weight: 800;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+::ng-deep .ng-wizard .ng-wizard-toolbar .ng-wizard-step.active .ng-wizard-step-description {
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+}
+
+/* Titres et descriptions pour étape complétée */
+::ng-deep .ng-wizard .ng-wizard-toolbar .ng-wizard-step.completed .ng-wizard-step-title {
+    color: #ffffff;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+::ng-deep .ng-wizard .ng-wizard-toolbar .ng-wizard-step.completed .ng-wizard-step-description {
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+}
+
+/* Animation d'entrée */
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step {
+    animation: stepFadeIn 0.6s ease-out;
+}
+
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes stepFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Responsive Design amélioré */
+@media (max-width: 992px) {
+    ::ng-deep .ng-wizard .ng-wizard-toolbar {
+        padding: 30px 20px;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    ::ng-deep .ng-wizard .ng-wizard-toolbar::after {
+        display: none;
+    }
+    
+    ::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step {
+        flex: none;
+        margin-right: 0;
+        margin-bottom: 20px;
+        min-height: 120px;
+        padding: 20px;
+    }
+    
+    ::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step:not(:last-child) {
+        margin-right: 0;
+    }
+    
+    ::ng-deep .ng-wizard .ng-wizard-toolbar .ng-wizard-step-title {
+        font-size: 15px;
+    }
+    
+    ::ng-deep .ng-wizard .ng-wizard-toolbar .ng-wizard-step-description {
+        font-size: 12px;
+    }
+    
+    ::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step::before {
+        width: 45px;
+        height: 45px;
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 768px) {
+    ::ng-deep .ng-wizard .ng-wizard-toolbar {
+        padding: 25px 15px;
+        margin-bottom: 25px;
+    }
+    
+    ::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step {
+        padding: 15px;
+        min-height: 100px;
+    }
+    
+    ::ng-deep .ng-wizard .ng-wizard-toolbar .ng-wizard-step-title {
+        font-size: 14px;
+        margin-bottom: 6px;
+    }
+    
+    ::ng-deep .ng-wizard .ng-wizard-toolbar .ng-wizard-step-description {
+        font-size: 11px;
+    }
+    
+    ::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step::before {
+        width: 40px;
+        height: 40px;
+        font-size: 15px;
+        margin-bottom: 10px;
+    }
+}
+
+@media (max-width: 576px) {
+    ::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step {
+        min-height: 85px;
+        padding: 12px;
+    }
+    
+    ::ng-deep .ng-wizard .ng-wizard-toolbar .ng-wizard-step-title {
+        font-size: 13px;
+    }
+    
+    ::ng-deep .ng-wizard .ng-wizard-toolbar .ng-wizard-step-description {
+        font-size: 10px;
+        display: none; /* Masqué sur très petits écrans */
+    }
+    
+    ::ng-deep .ng-wizard.dots .ng-wizard-toolbar .ng-wizard-step::before {
+        width: 35px;
+        height: 35px;
+        font-size: 14px;
+    }
+}
+
+/* Amélioration des boutons de navigation */
+::ng-deep .ng-wizard .ng-wizard-btn-group {
+    margin-top: 30px;
+    padding: 25px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 15px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+::ng-deep .ng-wizard .ng-wizard-btn-group .btn {
+    padding: 12px 30px;
+    font-weight: 600;
+    border-radius: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-transform: uppercase;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+}
+
+::ng-deep .ng-wizard .ng-wizard-btn-group .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+::ng-deep .ng-wizard .ng-wizard-btn-group .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+::ng-deep .ng-wizard .ng-wizard-btn-group .btn-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    border: none;
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+}
+
+::ng-deep .ng-wizard .ng-wizard-btn-group .btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+}

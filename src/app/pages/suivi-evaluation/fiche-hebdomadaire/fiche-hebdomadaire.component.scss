@@ -1,0 +1,116 @@
+.table-responsive {
+  max-height: calc(100vh - 120px);
+  table.table {
+    position: relative;
+
+    th, td {
+      text-align: center;
+      vertical-align: middle;
+    }
+    td.description {
+      background-color: #ffffff !important;
+      color: #134980;
+    }
+    thead {
+      position: sticky;
+      top: 0;
+      tr {
+        td {
+          text-align: center;
+          vertical-align: middle;
+          min-width: 120px;
+
+          &:nth-of-type(1) {
+            min-width: auto;
+          }
+
+          &:nth-of-type(2) {
+            min-width: 200px;
+          }
+        }
+      }
+    }
+
+    tbody {
+      tr {
+        &.type-travaux {
+          td {
+            background-color: #fed7aa;
+            &:first-of-type {
+              text-transform: uppercase;
+              font-size: 13px !important;
+            }
+          }
+        }
+        &.structure {
+          td {
+            background-color: #4C6FAF;
+            color: #ffffff;
+
+            &:first-of-type {
+              text-transform: uppercase;
+              font-size: 13px !important;
+            }
+
+            &:last-of-type {
+              background-color: #ffffff;
+            }
+
+            &.description {
+              background-color: #ffffff !important;
+            }
+          }
+        }
+        &.type-route {
+          td {
+            background-color: #6F8BBE;
+            color: #ffffff;
+
+            &:nth-of-type(2) {
+              text-transform: uppercase;
+              font-size: 13px !important;
+            }
+
+            &:last-of-type {
+              background-color: #ffffff;
+            }
+
+            &.description {
+              background-color: #ffffff !important;
+            }
+          }
+        }
+        td {
+          &.long-text {
+            font-size: 13px !important;
+            min-width: 250px !important;
+            width: 300px !important;
+          }
+        }
+      }
+    }
+  }
+}
+.head-dtz {
+    font-weight: bold;
+    font-size: 25px;
+    color: #ccc;
+}
+.note{
+    font-weight: bold;
+    font-size: 20px;
+    color: #363535;
+}
+::ng-deep .bgRapportHebdo {
+  background: #fefbf2;
+  color: #000;
+}
+::ng-deep .bgRapportMensuel {
+  background: #f4f5fd;
+  color: #000;
+}
+::ng-deep .fullsceen .modal-dialog {
+  max-width: 100%  !important;
+  width: 100% !important;
+  overflow: hidden !important;
+}

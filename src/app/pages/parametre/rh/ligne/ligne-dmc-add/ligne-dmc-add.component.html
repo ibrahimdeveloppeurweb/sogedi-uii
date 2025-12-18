@@ -1,0 +1,65 @@
+<div class="modal-header">
+    <h5 class="modal-title">{{ title }}</h5>
+    <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close" (click)="onClose()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div class="form-row">
+        <div class="col-md-6">
+            <label for="customer">Année <span class="asterix">*</span></label>
+            <app-entity-finder [class]="'Annee'" [namespace]="'Setting'" [groups]="['Annee']" [required]="true"
+                (uuid)="setAnneeUuid($event)" [selected]="anneeSelected" [disabled]="edit">
+            </app-entity-finder>
+        </div>
+        <div class="col-md-6">
+          <div class="position-relative form-group">
+              <label for="codeLigne">Code: <span class="asterix mr-2">*</span></label>
+              <input type="text" class="form-control" id="codeLigne" formControlName="codeLigne" placeholder="Code ligne"
+                  [ngClass]="{ 'is-invalid': submit && f.codeLigne.errors, 'is-valid': submit && f.codeLigne.valid }">
+              <div class="invalid-feedback" *ngIf="submit && f.codeLigne.errors">
+                  <div *ngIf="f.codeLigne.errors.required">{{required.novide}}</div>
+              </div>
+          </div>
+      </div>
+        <div class="col-md-6">
+            <div class="position-relative form-group">
+                <label for="libelle">Libellé: <span class="asterix mr-2">*</span></label>
+                <input type="text" class="form-control" id="libelle" formControlName="libelle" placeholder="Libellé"
+                    [ngClass]="{ 'is-invalid': submit && f.libelle.errors, 'is-valid': submit && f.libelle.valid }">
+                <div class="invalid-feedback" *ngIf="submit && f.libelle.errors">
+                    <div *ngIf="f.libelle.errors.required">{{required.novide}}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="position-relative form-group">
+                <label for="montant">Dotation: <span class="asterix mr-2">*</span></label>
+                <input type="number" class="form-control" id="montant" formControlName="montant" min="0" placeholder="Dotation"
+                    [ngClass]="{ 'is-invalid': submit && f.montant.errors, 'is-valid': submit && f.montant.valid }">
+                <div class="invalid-feedback" *ngIf="submit && f.montant.errors">
+                    <div *ngIf="f.montant.errors.required">{{required.novide}}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+  <hr class="m-0">
+  <div class="d-flex justify-content-between align-items-center p-3">
+    <div>
+      <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+    </div>
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary mr-2" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning mr-2">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+        <i class="ion-md-save"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</form>

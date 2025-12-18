@@ -1,0 +1,495 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" ngForm>
+    <div class="modal-body">
+        <!-- Navigation par étapes -->
+        <div class="d-flex p-3 align-items-center border-bottom">
+            <ng-container *ngFor="let s of [1, 2, 3, 4]; let last = last">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle border fw-bold me-2 d-flex justify-content-center align-items-center"
+                        [ngClass]="step === s ? 'bg-primary text-white' : 'bg-light text-muted'"
+                        style="width: 35px; height: 35px; cursor: pointer;" (click)="step = s">
+                        {{ s }}
+                    </div>
+                    <span class="me-3" style="cursor: pointer;" (click)="step = s">
+                        <ng-container *ngIf="s === 1">Diagnostique</ng-container>
+                        <ng-container *ngIf="s === 2">Devis</ng-container>
+                        <ng-container *ngIf="s === 3">Documents</ng-container>
+                        <ng-container *ngIf="s === 4">Récapitulatif</ng-container>
+                    </span>
+                    <span *ngIf="!last" class="mx-2 fs-4 text-muted">→</span>
+                </div>
+            </ng-container>
+        </div>
+    
+        <!-- ETAPE 1 - DIAGNOSTIQUE -->
+        <div *ngIf="step === 1">
+            <div class="p-4">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                    Informations du diagnostique
+                </h6>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="fournisseur">Garage <span class="asterix">*</span></label>
+                        <ng-select placeholder="Sélectionner un garage" formControlName="fournisseur"
+                                   [ngClass]="{'is-invalid': submit && f['fournisseur'].errors}"
+                                   (change)="setGarageUuid($event)">
+                            <ng-option *ngFor="let item of tiers" [value]="item.uuid">
+                                {{ item.type }} : {{ item.nom }}
+                            </ng-option>
+                        </ng-select>
+                        <div class="invalid-feedback" *ngIf="submit && f['fournisseur'].errors">
+                            <div *ngIf="f['fournisseur'].errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="date">Date du diagnostique <span class="asterix">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="ri-calendar-fill"></i>
+                            </span>
+                            <input type="date" id="date" formControlName="date" class="form-control"
+                                   [ngClass]="{'is-invalid': submit && f['date'].errors}">
+                        </div>
+                        <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+                            <div *ngIf="f['date'].errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-12 mb-3">
+                        <label for="description">Description du diagnostique <span class="asterix">*</span></label>
+                        <textarea class="form-control" id="description" formControlName="description" rows="4"
+                                  placeholder="Décrivez le diagnostic effectué"
+                                  [ngClass]="{'is-invalid': submit && f['description'].errors}"></textarea>
+                        <div class="invalid-feedback" *ngIf="submit && f['description'].errors">
+                            <div *ngIf="f['description'].errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Tâches -->
+            <div class="p-4">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                    Ajouter des tâches à effectuer
+                </h6>
+                <div formArrayName="taches">
+                    <form [formGroup]="tacheForm" ngForm>
+                        <div class="border rounded p-3 mb-3 bg-light">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="descriptionTache">Description de la tâche <span class="asterix">*</span></label>
+                                    <input type="text" class="form-control" id="descriptionTache" 
+                                           formControlName="descriptionTache"
+                                           placeholder="Description de la tâche à effectuer"
+                                           [ngClass]="{'is-invalid': c['descriptionTache'].errors}">
+                                    <div class="invalid-feedback" *ngIf="c['descriptionTache'].errors">
+                                        <div *ngIf="c['descriptionTache'].errors?.['required']">{{validation['novide']}}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="imageTache">Image de la tâche</label>
+                                    <input type="file" class="form-control" id="imageTache" 
+                                           formControlName="imageTache"
+                                           (change)="handleUpload($event)" accept="image/*">
+                                </div>
+                                <div class="col-12">
+                                    <button type="button" class="btn btn-primary" 
+                                            [disabled]="tacheForm.invalid"
+                                            (click)="addItemTache()">
+                                        <i class="ri-add-line me-1"></i> Ajouter la tâche
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Liste des tâches -->
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                    Liste des tâches ({{ taches.length }})
+                </h6>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>N°</th>
+                                <th>Description</th>
+                                <th>Image</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let tache of taches.value; let i = index">
+                                <td>{{ i + 1 }}</td>
+                                <td>{{ tache.descriptionTache }}</td>
+                                <td>
+                                    <span *ngIf="tache.imageTache" class="badge bg-success">
+                                        <i class="ri-image-line me-1"></i>{{ tache.imageTache }}
+                                    </span>
+                                    <span *ngIf="!tache.imageTache" class="text-muted">Aucune image</span>
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                            (click)="onDeleteTache(i)" title="Supprimer">
+                                        <i class="ri-delete-bin-line"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr *ngIf="taches.length === 0">
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    <i class="ri-task-line fs-1 opacity-50"></i>
+                                    <p class="mt-2">Aucune tâche ajoutée</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <div class="d-flex justify-content-end p-3 border-top">
+                <button type="button" (click)="goToNextStep()" class="btn btn-primary">
+                    Suivant <i class="ri-arrow-right-line ms-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ETAPE 2 - DEVIS -->
+        <div *ngIf="step === 2">
+            <div class="p-4">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                    Informations générales
+                </h6>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="montant">Main d'œuvre (XOF) <span class="asterix">*</span></label>
+                                <input type="number" class="form-control" id="montant" formControlName="montant" 
+                                       min="0" placeholder="Montant de la main d'œuvre"
+                                       [ngClass]="{'is-invalid': submit && f['montant'].errors}">
+                                <div class="invalid-feedback" *ngIf="submit && f['montant'].errors">
+                                    <div *ngIf="f['montant'].errors?.['required']">{{validation['novide']}}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="datedevis">Date création devis <span class="asterix">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="ri-calendar-fill"></i>
+                                    </span>
+                                    <input type="date" id="datedevis" formControlName="datedevis" class="form-control"
+                                           [min]="f['date'].value"
+                                           [ngClass]="{'is-invalid': submit && f['datedevis'].errors}">
+                                </div>
+                                <div class="invalid-feedback" *ngIf="submit && f['datedevis'].errors">
+                                    <div *ngIf="f['datedevis'].errors?.['required']">{{validation['novide']}}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                        Articles fournis par le garage
+                </h6>
+                    <div class="card-body">
+                        <!-- Formulaire d'ajout d'article -->
+                        <div formArrayName="ressourcesForm">
+                            <form [formGroup]="ressourceForm" ngForm>
+                                <div class="border rounded p-3 mb-3 bg-light">
+                                    <div class="row">
+                                        <div class="col-md-3 mb-2">
+                                            <label>Désignation <span class="asterix">*</span></label>
+                                            <input type="text" class="form-control" formControlName="designation"
+                                                   placeholder="Nom de l'article"
+                                                   [ngClass]="{'is-invalid': a['designation'].errors}">
+                                        </div>
+                                        <div class="col-md-2 mb-2">
+                                            <label>Unité</label>
+                                            <input type="text" class="form-control" formControlName="unite"
+                                                   placeholder="Unité">
+                                        </div>
+                                        <div class="col-md-2 mb-2">
+                                            <label>Prix unitaire <span class="asterix">*</span></label>
+                                            <input type="number" class="form-control" formControlName="pu"
+                                                   min="0" step="0.01" placeholder="Prix"
+                                                   [ngClass]="{'is-invalid': a['pu'].errors}">
+                                        </div>
+                                        <div class="col-md-2 mb-2">
+                                            <label>Quantité <span class="asterix">*</span></label>
+                                            <input type="number" class="form-control" formControlName="quantite"
+                                                   min="1" placeholder="Qté"
+                                                   [ngClass]="{'is-invalid': a['quantite'].errors}">
+                                        </div>
+                                        <div class="col-md-2 mb-2">
+                                            <label>TVA %</label>
+                                            <input type="number" class="form-control" formControlName="tva"
+                                                   min="0" max="100" placeholder="0">
+                                        </div>
+                                        <div class="col-md-1 d-flex align-items-end mb-2">
+                                            <button type="button" class="btn btn-primary w-100" 
+                                                    [disabled]="ressourceForm.invalid"
+                                                    (click)="addRessource()">
+                                                <i class="ri-add-line"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Liste des articles -->
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>Désignation</th>
+                                        <th>Unité</th>
+                                        <th>P.U</th>
+                                        <th>Qté</th>
+                                        <th>TVA</th>
+                                        <th>Total TTC</th>
+                                        <th class="text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let article of r.value; let i = index">
+                                        <td>{{ i + 1 }}</td>
+                                        <td class="fw-bold">{{ article.designation }}</td>
+                                        <td>{{ article.unite || 'N/A' }}</td>
+                                        <td class="text-end">{{ article.pu | number:'1.0-0' }} XOF</td>
+                                        <td class="text-center">{{ article.quantite }}</td>
+                                        <td class="text-center">{{ article.tva || 0 }}%</td>
+                                        <td class="text-end fw-bold">
+                                            {{ (article.quantite * article.pu * (1 + (article.tva || 0) / 100)) | number:'1.0-0' }} XOF
+                                        </td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                                    (click)="onDeleteArticle(i)" title="Supprimer">
+                                                <i class="ri-delete-bin-line"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr *ngIf="r.length === 0">
+                                        <td colspan="8" class="text-center text-muted py-3">
+                                            Aucun article ajouté
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot *ngIf="r.length > 0" class="table-dark">
+                                    <tr>
+                                        <td colspan="6" class="text-end fw-bold">TOTAL ARTICLES :</td>
+                                        <td class="text-end fw-bold">{{ totalTtc | number:'1.0-0' }} XOF</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                <!-- Articles SOGEDI -->
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                Articles fournis par SOGEDI</h6>
+                        <div formArrayName="ressourcesFournis">
+                            <form [formGroup]="ressourceFournisForm" ngForm>
+                                <div class="border rounded p-3 mb-3 bg-light">
+                                    <div class="row">
+                                        <div class="col-md-8 mb-2">
+                                            <label>Article SOGEDI <span class="asterix">*</span></label>
+                                            <ng-select formControlName="ressource" 
+                                                       (change)="onSelectRessourceFournis($event)"
+                                                       [(ngModel)]="ressourceSelected"
+                                                       [ngModelOptions]="{standalone: true}"
+                                                       placeholder="Sélectionner un article">
+                                                <ng-option *ngFor="let ressource of ressources" [value]="ressource">
+                                                    {{ ressource.libelle }}
+                                                </ng-option>
+                                            </ng-select>
+                                        </div>
+                                        <div class="col-md-3 mb-2">
+                                            <label>Quantité <span class="asterix">*</span></label>
+                                            <input type="number" class="form-control" formControlName="quantite"
+                                                   min="1" placeholder="Quantité">
+                                        </div>
+                                        <div class="col-md-1 d-flex align-items-end mb-2">
+                                            <button type="button" class="btn btn-primary w-100" 
+                                                    [disabled]="ressourceFournisForm.invalid"
+                                                    (click)="addRessourceFournis()">
+                                                <i class="ri-add-line"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Liste des articles SOGEDI -->
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>Article</th>
+                                        <th>Quantité</th>
+                                        <th class="text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let article of ressourcesFournis.value; let i = index">
+                                        <td>{{ i + 1 }}</td>
+                                        <td class="fw-bold">
+                                            {{ article.libelle || article.designation || article.ressource?.libelle }}
+                                        </td>
+                                        <td class="text-center">{{ article.quantite }}</td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                                    (click)="onDeleteArticleFournir(i)" title="Supprimer">
+                                                <i class="ri-delete-bin-line"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr *ngIf="ressourcesFournis.length === 0">
+                                        <td colspan="4" class="text-center text-muted py-3">
+                                            Aucun article SOGEDI ajouté
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="d-flex justify-content-between p-3 border-top">
+                <button type="button" (click)="goToPreviousStep()" class="btn btn-outline-primary">
+                    <i class="ri-arrow-left-line me-1"></i> Précédent
+                </button>
+                <button type="button" (click)="goToNextStep()" class="btn btn-primary">
+                    Suivant <i class="ri-arrow-right-line ms-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ETAPE 3 - DOCUMENTS -->
+        <div *ngIf="step === 3">
+            <div class="p-4">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                    Pièces jointes du devis
+                </h6>
+                <div class="mt-4">
+                    <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="d-flex justify-content-between p-3 border-top">
+                <button type="button" (click)="goToPreviousStep()" class="btn btn-outline-primary">
+                    <i class="ri-arrow-left-line me-1"></i> Précédent
+                </button>
+                <button type="button" (click)="goToNextStep()" class="btn btn-primary">
+                    Suivant <i class="ri-arrow-right-line ms-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ETAPE 4 - RÉCAPITULATIF -->
+        <div *ngIf="step === 4">
+            <br class="p-4">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                   Récapitulatif financier</h6>
+                  
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tbody>
+                                <tr>
+                                    <td class="fw-bold">Main d'œuvre :</td>
+                                    <td class="text-end fw-bold">{{ f['montant'].value | number:'1.0-0' }} XOF</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Articles garage ({{ r.length }}) :</td>
+                                    <td class="text-end fw-bold">{{ totalTtc | number:'1.0-0' }} XOF</td>
+                                </tr>
+                                <tr class="border-top">
+                                    <td class="fw-bold fs-5 text-primary">TOTAL GÉNÉRAL :</td>
+                                    <td class="text-end fw-bold fs-4 text-success">
+                                        {{ ((f['montant'].value || 0) + totalTtc) | number:'1.0-0' }} XOF
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white text-center">
+                            <div class="card-body">
+                                <div class="fs-2 fw-bold">{{ taches.length }}</div>
+                                <div class="small">Tâches</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white text-center">
+                            <div class="card-body">
+                                <div class="fs-2 fw-bold">{{ r.length }}</div>
+                                <div class="small">Articles garage</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white text-center">
+                            <div class="card-body">
+                                <div class="fs-2 fw-bold">{{ ressourcesFournis.length }}</div>
+                                <div class="small">Articles SOGEDI</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-secondary text-white text-center">
+                            <div class="card-body">
+                                <div class="fs-2 fw-bold">{{ files?.length || 0 }}</div>
+                                <div class="small">Documents</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="d-flex justify-content-start p-3 border-top">
+                <button type="button" (click)="goToPreviousStep()" class="btn btn-outline-primary">
+                    <i class="ri-arrow-left-line me-1"></i> Précédent
+                </button>
+            </div>
+        </div>
+
+
+    <!-- Footer -->
+    <div class="modal-footer border-top">
+        <div class="d-flex justify-content-between w-100 align-items-center">
+            <div>
+                <small class="text-danger">
+                    <i class="ri-information-line me-1"></i>
+                    Les champs marqués d'une étoile (*) sont obligatoires
+                </small>
+            </div>
+            <div class="d-flex gap-2">
+                <button (click)="close()" type="button" class="btn btn-secondary">
+                    <i class="ri-close-line me-1"></i> Fermer
+                </button>
+                <button (click)="resetForm()" type="button" class="btn btn-warning">
+                    <i class="ri-refresh-line me-1"></i> Réinitialiser
+                </button>
+                <button [disabled]="form.invalid" (click)="onSubmit()" type="button" class="btn btn-success">
+                    <i class="ri-save-line me-1"></i> Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+</form>

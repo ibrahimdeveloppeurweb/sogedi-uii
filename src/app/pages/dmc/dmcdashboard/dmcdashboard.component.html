@@ -1,0 +1,467 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs *ngIf="dashboardG" [title]="currentTitle" [isLoading]="isLoading"
+    [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Tableau de baord dcpm</h5>
+                    <div class="col-lg-auto ms-xl-auto d-flex">
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter"
+                            class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                    </div>
+                </div>
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 col-xl-4">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Nbre appel d'offre</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.ao?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.ao?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Nbre de marché</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.marche?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.marche?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Nbre accord de financement</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.financement?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.financement?.montant| number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Nbre convention MOD</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.convention?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.convention?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Nbre de caution</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.caution?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.caution?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Nbre de PPM</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.ppm?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.ppm?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card bg-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <!-- Chart container avec taille fixe -->
+                    <div class="avatar-xl d-flex align-items-center justify-content-center"
+                        style="width: 80px; height: 80px;">
+                        <apx-chart class="apex-charts" dir="ltr" [series]="[widget?.ao?.AOAvecP?.value || 0]"
+                            [chart]="status7.chart" [dataLabels]="status7.dataLabels"
+                            [plotOptions]="status7.plotOptions" [colors]="['#008552']" dir="ltr">
+                        </apx-chart>
+                    </div>
+
+                    <!-- Texte container avec flex-grow -->
+                    <div class="flex-grow-1 ms-3 text-end">
+                        <div class="bold m-0 p-0">Appels d'offres planifiés</div>
+                        <h4 class="mb-0 text-primary d-flex align-items-center justify-content-end">
+                            <span class="text-warning">{{widget?.ao?.AOAvecP?.montant | number}}</span>
+                            <small class="text-muted ms-2">XOF</small>
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card bg-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <!-- Chart container avec taille fixe -->
+                    <div class="avatar-xl d-flex align-items-center justify-content-center"
+                        style="width: 80px; height: 80px;">
+                        <apx-chart class="apex-charts" dir="ltr" [series]="[widget?.marche?.AvecOS?.value || 0]"
+                            [chart]="status7.chart" [dataLabels]="status7.dataLabels"
+                            [plotOptions]="status7.plotOptions" [colors]="['#008552']" dir="ltr">
+                        </apx-chart>
+                    </div>
+
+                    <!-- Texte container avec flex-grow -->
+                    <div class="flex-grow-1 ms-3 text-end">
+                        <div class="bold m-0 p-0">Marché avec OS de démarrage</div>
+                        <h4 class="mb-0 text-primary d-flex align-items-center justify-content-end">
+                            <span class="text-warning">{{widget?.marche?.AvecOS?.montant | number}}</span>
+                            <small class="text-muted ms-2">XOF</small>
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card bg-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <!-- Chart container avec taille fixe -->
+                    <div class="avatar-xl d-flex align-items-center justify-content-center"
+                        style="width: 80px; height: 80px;">
+                        <apx-chart class="apex-charts" dir="ltr" [series]="[widget?.marche?.AvecAF?.value || 0]"
+                            [chart]="status7.chart" [dataLabels]="status7.dataLabels"
+                            [plotOptions]="status7.plotOptions" [colors]="['#008552']" dir="ltr">
+                        </apx-chart>
+                    </div>
+
+                    <!-- Texte container avec flex-grow -->
+                    <div class="flex-grow-1 ms-3 text-end">
+                        <div class="bold m-0 p-0">Marché avec accord de financement</div>
+                        <h4 class="mb-0 text-primary d-flex align-items-center justify-content-end">
+                            <span class="text-warning">{{widget?.marche?.AvecAF?.montant | number}}</span>
+                            <small class="text-muted ms-2">XOF</small>
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Marché sans cautionnement</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.marche?.SansCaution?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.marche?.SansCaution?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Marché avec cautionnement</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.marche?.AvecCaution?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.marche?.AvecCaution?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Marché sans convention MOD</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.marche?.SansCON?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.marche?.SansCON?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Marché avec convention MOD</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.marche?.AvecCON?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.marche?.AvecCON?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Marché sans DQE</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.marche?.SansDqe?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.marche?.SansDqe?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Marché avec DQE</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.marche?.AvecDqe?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.marche?.AvecDqe?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Programmes d'entretien routier (PER)</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.per?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.per?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Somme des avenants</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.avenant?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.avenant?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Somme des avenants - Entreprises des Travaux</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.avenantTravaux?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.avenantTravaux?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Somme des avenants - Missions de Contrôles</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.avenantMission?.nbre || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.avenantMission?.montant | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+        <div class="row g-3 p-3">
+            <div class="col-md-12">
+                <label for="exercice" class="form-label mb-1">Année exercice </label>
+                <select class="form-control bg-transparent" id="exercice" formControlName="exercice">
+                    @for (item of annees; track $index) {
+                    <option [value]="item?.value">{{ item?.label }}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 m-3">
+
+            <button type="button" (click)="onFilter()" class="btn btn-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>

@@ -1,0 +1,268 @@
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-{{theming.buttons.goBack}} mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+    
+        <!-- Header -->
+        <div class="card bg-white shadow">
+            <div class="card-body p-2">
+                @if(isLoading) {
+                    <div class="text-center">
+                        <span class="spinner-border text-primary avatar-xxs m-auto m-0" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </span>
+                    </div>
+                } @else {
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="flex-shrink-0 fw-bold text-uppercase m-0">
+                            Programme <span class="text-primary">{{ programme?.libelle }}</span>
+                        </h5>
+                        <div class="d-flex align-items-center gap-1">
+                            @if (programme?.etat === 'ATTENTE') {
+                                <button type="button" title="Modifier" ngbTooltip="Modifier" (click)="onEdit(programme)" class="btn btn-icon btn-{{theming.buttons.edit}}">
+                                    <i class="ri-edit-line"></i>
+                                </button>
+                                <button type="button" title="Valider" ngbTooltip="Valider" (click)="onValidate(programme)" class="btn btn-icon btn-{{theming.buttons.validate}}">
+                                    <i class="ri-check-double-line"></i>
+                                </button>
+                            }
+                            @if (programme?.isDelete) {
+                                <button type="button" title="Supprimer" ngbTooltip="Supprimer" (click)="onDelete(programme)" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                                    <i class="ri-delete-bin-6-line"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <accordion class="accordion custom-accordionwithicon accordion-border-box mb-5" id="default-accordion-example">
+            <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="headingOne">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-file-text-line me-3"></i> Detail du programme
+                    </button>
+                </h2>
+                <div id="collapseOne" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-3">
+                        <div class="row">
+                            <div class="col-lg-6 col-12">
+                                <div class="border-bottom py-2">
+                                    <span>Référence: </span>
+                                    <span class="fw-bold">{{programme?.code}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Libellé: </span>
+                                    <span class="fw-bold">{{programme?.libelle}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Année Budgetaire: </span>
+                                    <span class="fw-bold">{{programme?.annee?.libelle}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Etat: </span>
+                                    <span class="badge bg-{{
+                                        programme?.etat === 'VALIDE' ? 'success' :
+                                        programme?.etat === 'EN COURS' ? 'info' :
+                                        programme?.etat === 'ATTENTE' ? 'warning' : 'dark'
+                                      }}">
+                                      {{
+                                        programme?.etat === 'EN COURS' ? 'EN COURS DE VALIDATION' :
+                                        programme?.etat === 'ATTENTE' ? 'EN ATTENTE DE VALIDATION' : programme?.etat
+                                      }}
+                                    </span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Année de début: </span>
+                                    <span class="fw-bold">{{programme?.dateD|date: 'dd/MM/yyyy'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Année de fin: </span>
+                                    <span class="fw-bold">{{programme?.dateF|date: 'dd/MM/yyyy'}}</span>
+                                </div>
+                            </div>
+                            <div class="col-lg-6 col-12">
+                                <div class="border-bottom py-2">
+                                    <span>Date de création: </span>
+                                    <span class="fw-bold">{{programme?.createdAt|date: "d MMMM y h:m:s" : '' : 'fr-FR'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Créer par: </span>
+                                    <span class="fw-bold">{{programme?.create}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Année de fin: </span>
+                                    <span class="fw-bold">{{programme?.updatedAt|date: "d MMMM y h:m:s" : '' : 'fr-FR'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span>Modifier par: </span>
+                                    <span class="fw-bold">{{programme?.update}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </accordion-group>
+            <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="headingTwo">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-file-text-line me-3"></i> Liste des groupes de projets
+                    </button>
+                </h2>
+                <div id="collapseTwo" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-0">
+                        @if (projets && projets.length > 0) {
+                            <div class="table-responsive m-0 border-top">
+                                <table class="table text-nowrap m-0">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th>Numéro</th>
+                                            <th>Nom du projet</th>
+                                            <th>Budget estimatif</th>
+                                            <th>Etat</th>
+                                            <th>Exécution physique(%)</th>
+                                            <th>Consommation de délai(%)</th>
+                                            <th>Vitesse d'exécution(%)</th>
+                                            <th>Exécution financier(%)</th>
+                                            <th>Nbr de projet</th>
+                                            <th>Indicateur de performance</th>
+                                            <th>Date début</th>
+                                            <th>Date fin</th>
+                                            <th class="text-center">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (item of projets; track $index) {
+                                            <tr class="align-middle">
+                                                <td>{{item?.numero}}</td>
+                                                <td>
+                                                    <p class="m-0">{{item?.libelle}}</p>
+                                                </td>
+                                                <td>{{item?.cout| number}} XOF</td>
+                                                <td>
+                                                    <span class="badge bg-{{ item?.etat === 'TERMINE' ? 'success' : item?.etat === 'EN COURS' ? 'first' : 'danger' }}">
+                                                        {{item?.etat === 'EN COURS' ? 'EN COURS DE REALISATION' : 'EN ATTENTE DE REALISATION'}}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <apx-chart 
+                                                        [series]="[item?.tauxP ? truncated(item?.tauxP) :0 ]" 
+                                                        [chart]="{ type: 'radialBar', height: '100' }" 
+                                                        [plotOptions]="{radialBar: {
+                                                            hollow: {size: '50%', margin: 0,},
+                                                            dataLabels: {
+                                                                name: {show: false},
+                                                                value: {fontSize: '11px', show: true, offsetY: 5,}
+                                                            }
+                                                        }}" 
+                                                        [labels]="['Taux']" 
+                                                        [colors]="['#179faa']" 
+                                                        dir="ltr">
+                                                    </apx-chart>
+                                                </td>
+                                                <td>
+                                                    <apx-chart 
+                                                        [series]="[item?.tauxCD ? truncated(item?.tauxCD) : 0]" 
+                                                        [chart]="{ type: 'radialBar', height: '100'  }" 
+                                                        [plotOptions]="{radialBar: {
+                                                            hollow: {size: '50%', margin: 0,},
+                                                            dataLabels: {
+                                                                name: {show: false},
+                                                                value: {fontSize: '11px', show: true, offsetY: 5,}
+                                                            }
+                                                        }}" 
+                                                        [labels]="['Taux']" 
+                                                        [colors]="['#f83245']" 
+                                                        dir="ltr">
+                                                    </apx-chart>
+                                                </td>
+                                                <td>
+                                                    <apx-chart 
+                                                        [series]="[item?.tauxVE ? truncated(item?.tauxVE) : 0]" 
+                                                        [chart]="{ type: 'radialBar', height: '100'  }" 
+                                                        [plotOptions]="{radialBar: {
+                                                            hollow: {size: '50%', margin: 0,},
+                                                            dataLabels: {
+                                                                name: {show: false},
+                                                                value: {fontSize: '11px', show: true, offsetY: 5,}
+                                                            }
+                                                        }}" 
+                                                        [labels]="['Taux']" 
+                                                        [colors]="['#7a7b97']" 
+                                                        dir="ltr">
+                                                    </apx-chart>
+                                                </td>
+                                                <td>
+                                                    <apx-chart 
+                                                        [series]="[item?.tauxF ? truncated(item?.tauxF) :0 ]" 
+                                                        [chart]="{ type: 'radialBar', height: '100'  }" 
+                                                        [plotOptions]="{radialBar: {
+                                                            hollow: {size: '50%', margin: 0,},
+                                                            dataLabels: {
+                                                                name: {show: false},
+                                                                value: {fontSize: '11px', show: true, offsetY: 5,}
+                                                            }
+                                                        }}" 
+                                                        [labels]="['Taux']" 
+                                                        [colors]="['#008552']" 
+                                                        dir="ltr">
+                                                    </apx-chart>
+                                                </td>
+                                                <td><span class="badge bg-primary">{{item?.nbrP ? item?.nbrP : 0}}</span></td>
+                                                <td>
+                                                    <apx-chart 
+                                                        [series]="[item?.indicateur ? truncated(item?.indicateur) :0 ]" 
+                                                        [chart]="{ type: 'radialBar', height: '100' }" 
+                                                        [plotOptions]="{radialBar: {
+                                                            startAngle: -135,
+                                                            endAngle: 135,
+                                                            dataLabels: {
+                                                                name: {show: false},
+                                                                value: {fontSize: '11px', show: true, offsetY: 25,}
+                                                            }
+                                                        }}" 
+                                                        [labels]="['Taux']" 
+                                                        [fill]="{
+                                                            type: 'gradient',
+                                                            gradient: {
+                                                                shade: 'dark',
+                                                                shadeIntensity: 0.15,
+                                                                inverseColors: false,
+                                                                opacityFrom: 1,
+                                                                opacityTo: 1,
+                                                                stops: [0, 50, 65, 91],
+                                                            },
+                                                        }" 
+                                                        [stroke]="{dashArray: 2}" 
+                                                        [colors]="['#008552']" 
+                                                        dir="ltr">
+                                                    </apx-chart>
+                                                </td>
+                                                <td>{{item?.dateD | date: 'dd/MM/yyyy'}}</td>
+                                                <td>{{item?.dateF | date: 'dd/MM/yyyy'}}</td>
+                                                <td class="text-center">
+                                                    <button type="button" title="Détails" tooltip="Détails" (click)="showGroupeProjet(item)" class="btn btn-sm btn-icon btn-{{theming.buttons.show}} me-2">
+                                                        <i class="ri-eye-line"></i>
+                                                    </button>
+                                                    <button type="button" title="Imprimer" tooltip="Imprimer" (click)="onPrinterGroupeProjet(item)" class="btn btn-sm btn-icon btn-{{theming.buttons.printer}}">
+                                                        <i class="ri-printer-line"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        } @else {
+                            <app-no-data></app-no-data>
+                        }
+                    </div>
+                </div>
+            </accordion-group>
+        </accordion>
+    </div>
+</div>

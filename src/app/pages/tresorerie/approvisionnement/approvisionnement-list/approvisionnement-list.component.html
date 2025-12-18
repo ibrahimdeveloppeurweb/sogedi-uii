@@ -1,0 +1,123 @@
+
+<span class="bold badge badge-primary my-2 f-14 width">Liste des approvisionnements </span>
+<div class="form-row">
+  <div class="col-xl-3">
+    <div class="card mb-3 p-3">
+      <div class="d-flex align-items-center">
+        <div class="d-60 rounded bg-neutral-primary d-flex justify-content-center align-items-center mr-2">
+          <h4 class="m-0 text-primary"><i class="fas fa-archive"></i></h4>
+        </div>
+        <div>
+          <div>
+            <div class="font-weight-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+              <span class="text-black-50">Nbre d'approvisionnement</span> | 
+              <span class="text-primary">100</span>
+            </div>
+          </div>
+          <div class="font-weight-bold mt-2" style="font-size: 15px;">
+            {{100000000000 | number}} XOF
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3">
+    <div class="card mb-3 p-3">
+      <div class="d-flex align-items-center">
+        <div class="d-60 rounded bg-neutral-warning d-flex justify-content-center align-items-center mr-2">
+          <h4 class="m-0 text-warning"><i class="fas fa-archive"></i></h4>
+        </div>
+        <div>
+          <div>
+            <div class="font-weight-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+              <span class="text-black-50">Approvisionnement en cours de traitement</span> | 
+              <span class="text-warning">100</span>
+            </div>
+          </div>
+          <div class="font-weight-bold mt-2" style="font-size: 15px;">
+            {{100000000000 | number}} XOF
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3">
+    <div class="card mb-3 p-3">
+      <div class="d-flex align-items-center">
+        <div class="d-60 rounded bg-neutral-success d-flex justify-content-center align-items-center mr-2">
+          <h4 class="m-0 text-success"><i class="fas fa-archive"></i></h4>
+        </div>
+        <div>
+          <div>
+            <div class="font-weight-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+              <span class="text-black-50">Approvisionnement validé</span> | 
+              <span class="text-success">100</span>
+            </div>
+          </div>
+          <div class="font-weight-bold mt-2" style="font-size: 15px;">
+            {{100000000000 | number}} XOF
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-box rounded border-0">
+  <div class="card-body p-3">
+    <div class="table-responsive m-0">
+      <table datatable [dtOptions]="dtOptions" class="table table-hover text-nowrap m-0 table-with-100-percent">
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Libéllé </th>
+            <th>Date de démande</th>
+            <th>Status</th>
+            <th>Trésorérie</th>
+            <th>Montant </th>
+            <th>Crée le </th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of appros; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ item?.libelle }}</td>
+            <td>{{ item?.date |date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR' }} XOF</td>
+            <td>
+              <div>
+                <span class="mr-2">État: </span>
+                <span class="badge" [ngClass]="{
+                  'badge-danger' : item?.etat === 'REJETER',
+                  'badge-success' : item?.etat === 'VALIDE',
+                  'badge-warning' : item?.etat === 'ATTENTE',
+                  'badge-primary' : item?.etat === 'EN COURS'
+                }">{{ item?.etat }}</span>
+              </div>
+              <div>
+                <span class="mr-2">Niveua de validation: </span>
+                <span></span>
+              </div>
+            </td>
+            <td>
+              <span>Emettrice: <b>{{ item?.emetteur?.libelle }}</b></span><br>
+              <span>Receptrice: <b>{{ item?.recepteur?.libelle }}</b></span>
+            </td>
+            <td>{{ item?.montant | number }} XOF</td>
+            <td>{{item?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</td>
+            <td class="text-right">
+              <button placement="auto" (click)="show(item)" tooltip="Plus d'infos"
+                class="btn d-40 p-0 btn-pill mr-1 btn-info" type="button">
+                <span class="btn-wrapper--icon"><i class="ion-md-eye"></i></span>
+              </button>
+              <button placement="auto" tooltip="Valider l'approvisionnment"
+                class="btn d-40 p-0 btn-pill mr-1 btn-success" type="button" (click)="valider(item)">
+                <span class="btn-wrapper--icon"><i class="fas fa-check"></i></span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

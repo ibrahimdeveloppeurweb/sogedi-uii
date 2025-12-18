@@ -1,0 +1,58 @@
+<div class="modal-header bg-info-subtle p-3 mb-1">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="onClose()" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+  <!-- INFOS SYSTÈME -->
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <p><strong>Nombre de validation :</strong> {{ systeme?.nb }}</p>
+      <p><strong>Circuit de validation :</strong> {{ systeme?.circuit?.libelle }}</p>
+      <p><strong>Valeur du circuit :</strong> {{ systeme?.circuit?.value }}</p>
+    </div>
+    <div class="col-md-6">
+      <p><strong>Créé le :</strong> {{ systeme?.createdAt | date: "d MMMM y 'à' H:mm:ss" : '' : 'fr-FR' }}</p>
+      <p><strong>Par :</strong> {{ systeme?.create }}</p>
+      <p><strong>Modifié le :</strong> {{ systeme?.updatedAt | date: "d MMMM y 'à' H:mm:ss" : '' : 'fr-FR' }}</p>
+      <p><strong>Par :</strong> {{ systeme?.update }}</p>
+    </div>
+  </div>
+
+  <!-- LIGNE D'OPTIONS -->
+   <div class="col-md-12 text-center my-3">
+        <div class="form-divider position-relative">
+          <h5 class="fs-sm title rounded">LIGNE D'OPTION</h5>
+        </div>
+    </div>  
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle text-center">
+      <thead class="table-light">
+        <tr>
+          <th>Validateur</th>
+          <th>Nombre niveau</th>
+          <th>Créé le</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of systeme?.options">
+          <td>{{ item?.validateur }}</td>
+          <td>{{ item?.niveau }}</td>
+          <td>{{ item?.createdAt | date: "d MMMM y 'à' H:mm:ss" : '' : 'fr-FR' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-footer justify-content-end">
+  <button class="btn btn-secondary" type="button" (click)="onClose()" tooltip="Fermer">
+    <i class="ion-md-close-circle"></i> Fermer
+  </button>
+  <button class="btn btn-primary" type="button" (click)="editProcessus(systeme)" tooltip="Modifier">
+    <i class="fas fa-pen"></i> Modifier
+  </button>
+  <button class="btn btn-danger" type="button" (click)="deleteProcessus(systeme)" tooltip="Supprimer">
+    <i class="fas fa-trash-alt"></i> Supprimer
+  </button>
+</div>

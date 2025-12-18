@@ -1,0 +1,802 @@
+
+
+<div class="section-subtitle text-white">Tableau de bord</div>
+<br>
+<div class="row">
+    <div class="col-lg-6 col-xl-3" *ngFor="let card of [
+        { title: 'Nombre de Devis', value: widget?.devis?.tous?.nombre, montant: widget?.devis?.tous?.montant, icon: ' ph-file-text-light text-warning', fa: false },
+        { title: 'Nombre de devis accepté(s)', value: widget?.devis?.selectionner?.nombre, montant: widget?.devis?.selectionner?.nombre, icon: ['ph-check-circle-bold'], iconClass: 'h3 d-block text-success' },
+        { title: 'Nombre de devis refusé(s)', value: widget?.devis?.refuser?.nombre, montant: widget?.devis?.refuser?.nombre, icon: 'ph-x-circle-bold text-danger',iconClass: 'h3 d-block ' },
+        { title: 'Nombre de commandes livrée(s)', value: widget?.commandes?.livrer?.nombre, montant: widget?.commandes?.livrer?.nombre, icon: 'ph-list-dashes-bold text-warning', fa: false }
+    ]; let i = index">
+        <div class="card card-box mb-3 bg-white border-0 text-light">
+            <div class="card-body">
+                <div class="d-flex align-items-start">
+                    <div class="font-weight-bold">
+                        <h6 class="text-black d-block mb-1">{{ card.title }}</h6>
+                        <span class="font-size-xxl mt-1 text-black">{{ card.value | number }}</span>
+                    </div>
+                    <div class="ms-auto">
+                        <div class="bg-white text-center text-primary font-size-xl d-50 rounded-circle">
+                            <ng-container *ngIf="!card.fa">
+                                <i [class]="card.icon"></i>
+                            </ng-container>
+                            <ng-container *ngIf="card.fa">
+                                <fa-icon [icon]="card.icon" [ngClass]="card.iconClass"></fa-icon>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+                <div style="font-size: 20px;">
+                    <span class="text-black">{{ card.montant | number }}</span>
+                    <span class="text-dark">XOF</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <h5 class="mb-2"><b>Nombre de commandes</b></h5>
+        <div class="row">
+            <div class="col-lg-6 col-xl-6">
+                <div class="card card-box mb-3">
+                    <div class="card-indicator-info"></div>
+                    <div class="card-body px-4 py-3">
+                        <div class="pb-3 d-flex justify-content-between">
+                            <span class="bold">Commandes en cours</span>
+                            <span class="ms-2">
+                                <i class="ph-pause-fill h3 d-block mt-1 mb-2" style="color: #11C5DB"></i>
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-start">
+                            <div class="badge px-3" style="background-color: #11C5DB; color: #fff;">En cours</div>
+                            <div class="font-size-sm text-black px-2">
+                                <span class="bold">{{ widget?.commandes?.encours?.nombre|number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 col-xl-6">
+                <div class="card card-box mb-3">
+                    <div class="card-indicator-success"></div>
+                    <div class="card-body px-4 py-3">
+                        <div class="pb-3 d-flex justify-content-between">
+                            <span class="bold">Commandes validé(s)</span>
+                            <span class="ms-2">
+                                <i class="ph-check-circle-bold h3 d-block mt-1 mb-2 text-success"></i>
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-start">
+                            <div class="badge bg-success px-3">Validé(s)</div>
+                            <div class="font-size-sm text-black px-2">
+                                <span class="bold">{{ widget?.commandes?.valider?.nombre|number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <h5 class="mb-2"><b>Nombre de certificats de services faits</b></h5>
+        <div class="row">
+            <div class="col-lg-6 col-xl-6">
+                <div class="card card-box mb-3">
+                    <div class="card-indicator-info"></div>
+                    <div class="card-body px-4 py-3">
+                        <div class="pb-3 d-flex justify-content-between">
+                            <span class="bold">Certificats de services faits en cours</span>
+                            <span class="ms-2">
+                                <i class=" ph-pause-fill h3 d-block mt-1 mb-2" style="color: #11C5DB"></i>
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-start">
+                            <div class="badge px-3" style="background-color: #11C5DB; color: #fff;">En cours</div>
+                            <div class="font-size-sm text-black px-2">
+                                <span class="bold">{{ widget?.certificats?.encours|number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 col-xl-6">
+                <div class="card card-box mb-3">
+                    <div class="card-indicator-success"></div>
+                    <div class="card-body px-4 py-3">
+                        <div class="pb-3 d-flex justify-content-between">
+                            <span class="bold">Certificats de services faits validé(s)</span>
+                            <span class="ms-2">
+                                <i class="ph-check-circle-bold h3 d-block mt-1 mb-2 text-success"></i>
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-start">
+                            <div class="badge bg-success px-3">Validé(s)</div>
+                            <div class="font-size-sm text-black px-2">
+                                <span class="bold">{{ widget?.certificats?.valider|number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <h5 class="mb-2"><b>Nombre de contrats</b></h5>
+        <div class="row">
+            <div class="col-lg-6 col-xl-6">
+                <div class="card card-box mb-b">
+                    <div class="card-indicator-info"></div>
+                    <div class="card-body px-4 py-3">
+                        <div class="pb-3 d-flex justify-content-between">
+                            <span class="bold">Contrats en cours</span>
+                            <span class="ms-2">
+                                <i class=" ph-pause-fill h3 d-block mt-1 mb-2" style="color: #11C5DB"></i>
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-start">
+                            <div class="badge px-3" style="background-color: #11C5DB; color: #fff;">En cours</div>
+                            <div class="font-size-sm text-black px-2">
+                                <span class="bold">{{ widget?.contrats?.encours|number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 col-xl-6">
+                <div class="card card-box mb-3">
+                    <div class="card-indicator-success"></div>
+                    <div class="card-body px-4 py-3">
+                        <div class="pb-3 d-flex justify-content-between">
+                            <span class="bold">Contrats validé(s)</span>
+                            <span class="ms-2">
+                                <i class="ph-check-circle-bold h3 d-block mt-1 mb-2 text-success"></i>
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-start">
+                            <div class="badge bg-success px-3">Validé(s)</div>
+                            <div class="font-size-sm text-dark px-2">
+                                <span class="bold">{{ widget?.contrats?.valider|number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <h5 class="mb-2"><b>Nombre de ressources</b></h5>
+        <div class="row">
+            <div class="col-lg-6 col-xl-6">
+                <div class="card card-box mb-3">
+                    <div class="card-indicator-info"></div>
+                    <div class="card-body px-4 py-3">
+                        <div class="pb-3 d-flex justify-content-between">
+                            <span class="bold">Ressources en cours</span>
+                            <span class="ms-2">
+                                <i class=" ph-pause-fill h3 d-block mt-1 mb-2" style="color: #11C5DB"></i>
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-start">
+                            <div class="badge px-3" style="background-color: #11C5DB; color: #fff;">En cours</div>
+                            <div class="font-size-sm text-black px-2">
+                                <span class="bold">{{ widget?.ressources?.encours|number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 col-xl-6">
+                <div class="card card-box mb-3">
+                    <div class="card-indicator-success"></div>
+                    <div class="card-body px-4 py-3">
+                        <div class="pb-3 d-flex justify-content-between">
+                            <span class="bold"> Ressources validé(s)</span>
+                            <span class="ms-2">
+                                <i class="ph-check-circle-bold h3 d-block mt-1 mb-2 text-success"></i>
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-start">
+                            <div class="badge bg-success px-3">Validé(s)</div>
+                            <div class="font-size-sm text-black px-2">
+                                <span class="bold">{{ widget?.ressources?.valider|number }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card card-box mb-3">
+            <div class="p-1">
+                <h6 class="text-center p-1 bold">Nombre de demandes de prix</h6>
+            </div>
+            <div class="row g-0">
+                <div class="col-lg-6 p-3">
+                    <div class="divider-v divider-v-md"></div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="text-center">
+                                <div>
+                                    <span><i class="ph-check-circle-bold h3 d-block mt-1 mb-2 text-success"></i></span>
+                                </div>
+                                <div class="mt-2 line-height-sm">
+                                    <b class="font-size-lg">{{ widget?.quotation?.reponses|number }}</b>
+                                    <span class="text-black-50 d-block">Reponse(s)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 p-3">
+                    <div class="divider-v divider-v-md"></div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="text-center">
+                                <div>
+                                    <span><i class="ph-x-circle-bold h3 d-block mt-1 mb-2 text-danger"></i></span>
+                                </div>
+                                <div class="mt-2 line-height-sm">
+                                    <b class="font-size-lg">{{ widget?.quotation?.sans_reponses|number }}</b>
+                                    <span class="text-black-50 d-block">Sans reponse(s)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-box mb-3">
+            <div class="p-1">
+                <h6 class="text-center p-1 bold">Nombre d'Ordres de Services</h6>
+            </div>
+            <div class="row g-0">
+                <div class="col-lg-4 p-3">
+                    <div class="divider-v divider-v-md"></div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="text-center">
+                                <div>
+                                    <span><i class=" ph-file-text-bold h3 d-block mt-1 mb-2 text-danger"></i></span>
+                                </div>
+                                <div class="mt-2 line-height-sm">
+                                    <b class="font-size-lg">{{ widget?.os?.brouillon|number }}</b>
+                                    <span class="text-black-50 d-block">Brouillon(s)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 p-3">
+                    <div class="divider-v divider-v-md"></div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="text-center">
+                                <div>
+                                    <span><i class=" ph-pause-fill h3 d-block mt-1 mb-2" style="color: #11C5DB"></i></span>
+                                </div>
+                                <div class="mt-2 line-height-sm">
+                                    <b class="font-size-lg">{{ widget?.os?.encours|number }}</b>
+                                    <span class="text-black-50 d-block">En cours</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 p-3">
+                    <div class="row">
+                        <div class="col">
+                            <div class="text-center">
+                                <div>
+                                    <span><i class="ph-check-circle-bold h3 d-block mt-1 mb-2 text-success"></i></span>
+                                </div>
+                                <div class="mt-2 line-height-sm">
+                                    <b class="font-size-lg">{{ widget?.os?.valider|number }}</b>
+                                    <span class="text-black-50 d-block">Validé(s)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-box mb-3">
+            <div class="p-1">
+                <h6 class="text-center p-1 bold">Nombre de Factures</h6>
+            </div>
+            <div class="row g-0">
+                <div class="col-lg-4 p-3">
+                    <div class="divider-v divider-v-md"></div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="text-center">
+                                <div>
+                                    <span><i class="ph-pause-fill h3 d-block mt-1 mb-2" style="color: #11C5DB"></i></span>
+                                </div>
+                                <div class="mt-2 line-height-sm">
+                                    <b class="font-size-lg">{{ widget?.factures?.encours|number }}</b>
+                                    <span class="text-black-50 d-block">En cours</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 p-3">
+                    <div class="divider-v divider-v-md"></div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="text-center">
+                                <div>
+                                    <span><i class="ph-check-circle-bold h3 d-block mt-1 mb-2 text-success"></i></span>
+                                </div>
+                                <div class="mt-2 line-height-sm">
+                                    <b class="font-size-lg">{{ widget?.factures?.valider|number }}</b>
+                                    <span class="text-black-50 d-block">Validé(s)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 p-3">
+                    <div class="row">
+                        <div class="col">
+                            <div class="text-center">
+                                <div>
+                                    <span><i class="ph-money-fill h3 d-block mt-1 mb-2" style="color: #F4772F;"></i></span>
+                                </div>
+                                <div class="mt-2 line-height-sm">
+                                    <b class="font-size-lg">{{ widget?.factures?.payer|number }}</b>
+                                    <span class="text-black-50 d-block">Payé(s)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-4">
+        <div class="card card-box mb-3">
+            <div class="card-body">
+                <div class="d-flex align-items-start">
+                    <div class="font-weight-bold">
+                        <h6 class="text-black d-block mb-1">Nombre de livraisons partielles</h6>
+                        <span class="font-size-xxl mt-1">{{ widget?.receptions?.partielles?.nombre|number }}</span>
+                    </div>
+                    <div class="ms-auto">
+                        <div class="bg-danger text-center text-white font-size-xl btn btn-icon d-50 rounded-circle">
+                            <span><i class="ph-archive-box-fill"></i></span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <span class="text-black" style="font-size: 20px;">{{ widget?.receptions?.partielles?.montant|number }}</span> <span class="text-dark px-1">XOF</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card card-box mb-3">
+            <div class="card-body">
+                <div class="d-flex align-items-start">
+                    <div class="font-weight-bold">
+                        <h6 class="text-black d-block mb-1">Nombre de livraisons totales</h6>
+                        <span class="font-size-xxl mt-1">{{ widget?.receptions?.tous?.nombre|number }}</span>
+                    </div>
+                    <div class="ms-auto">
+                        <div class="text-center font-size-xl btn btn-icon d-50 rounded-circle" style="background-color: #11C5DB; color: #fff;">
+                            <span><i class="ph-archive-box-fill"></i></span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <span class="text-black" style="font-size: 20px;">{{ widget?.receptions?.tous?.montant|number }}</span> <span class="text-dark px-1">XOF</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card card-box mb-3">
+            <div class="card-body">
+                <div class="d-flex align-items-start">
+                    <div class="font-weight-bold">
+                        <h6 class="text-black d-block mb-1">Nombre de paiements</h6>
+                        <span class="font-size-xxl mt-1">{{ widget?.paiements?.tous?.nombre|number }}</span>
+                    </div>
+                    <div class="ms-auto">
+                        <div class="text-center font-size-xl btn btn-icon d-50 rounded-circle" style="background-color: #6C69CD; color: #fff;">
+                            <span><i class="ph-archive-box-fill"></i></span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <span class="text-black" style="font-size: 20px;">{{ widget?.paiements?.tous?.montant|number }}</span> <span class="text-dark px-1">XOF</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card card-box mb-3">
+            <div class="card-indicator bg-danger"></div>
+            <div class="card-body px-4 py-3">
+                <div class="pb-3 d-flex justify-content-between">
+                    <span class="bold">Nombre de livraisons hors délai(s)</span>
+                </div>
+                <div class="d-flex align-items-center justify-content-start">
+                    <div class="badge bg-danger px-3">Hors délai(s)</div>
+                    <div class="font-size-sm text-black px-2">
+                        <span class="bold">{{ widget?.receptions?.hors_delais|number }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-bottom">
+            <div class="d-flex justify-content-between align-items-center" style="font-size: 0.95em;">
+                <div class="p-2">
+                    <div class="text-black pb-2 font-size-sm" style="font-size: 0.95em;">
+                        <span class="bold">Taux de livraisons dans le temps</span>
+                    </div>
+                    <h4 class="font-weight-bold mb-0 text-black" >
+                        <span>{{ widget?.receptions?.taux_livraison_delais|number }}</span>
+                        <small class="opacity-6 ps-1 text-black-50" style="font-size: 18px;">%</small>
+                    </h4>
+                </div>
+                <div class="pe-2">
+                    <!-- Simulation du ngx-gauge -->
+                    <div class="gauge-simulation mt-1" style="transform: scale(0.9);">
+                        <svg class="progress-ring" width="60" height="60">
+                            <circle class="progress-ring__circle"></circle>
+                            <circle class="progress-ring__progress"></circle>
+                        </svg>
+                        <div class="progress-text" >{{ widget?.receptions?.taux_livraison_delais || 0 }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--<div class="col-md-4">
+        <div class="card card-box card-box-border-bottom border-danger mb-1">
+            <div class="d-flex justify-content-between align-items-center card-bottom">
+                <div class="p-3">
+                    <div class="text-black pb-2 font-size-sm">
+                        <span class="bold">Taux de livraisons dans le temps</span>
+                    </div>
+                    <h3 class="font-weight-bold display-4 mb-0 text-black">
+                        <span [countUp]="widget?.receptions?.taux_livraison_delais"></span>
+                        <small class="opacity-6 ps-1 text-black-50">%</small>
+                    </h3>
+                </div>
+                <div class="pe-3">
+                    <ngx-gauge 
+                        [backgroundColor]="'rgba(248, 50, 69, 0.15)'" 
+                        [cap]="'round'" 
+                        class="mt-1 img-fluid"
+                        [foregroundColor]="'#f83245'"
+                        [max]="100" 
+                        [min]="0" 
+                        [size]="60"
+                        [thick]="4"
+                        [type]="'full'" 
+                        [value]="widget?.receptions?.taux_livraison_delais || 0">
+                    </ngx-gauge>
+                </div>
+                
+            </div>
+        </div>
+    </div>-->
+    
+    <div class="col-md-4">
+        <div class="card card-box mb-3">
+            <div class="card-indicator-success"></div>
+            <div class="card-body px-4 py-3">
+                <div class="pb-3 d-flex justify-content-between">
+                    <span class="bold"> Nombre de livraisons dans le délai(s) </span>
+                </div>
+                <div class="d-flex align-items-center justify-content-start">
+                    <div class="badge bg-success px-3">Validé(s)</div>
+                    <div class="font-size-sm text-black px-2">
+                        <span class="bold">{{ widget?.receptions?.delais|number }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="section-subtitle text-white">LISTE DES DIX (10) DERNIERES DEMANDES DE PRIX</div>
+        <br>
+        <div class="card card-box rounded border-0 mb-3">
+            <div class="card-body p-3">
+                <perfect-scrollbar [autoPropagation]="true" class="scroll-area" style="height: 330px;">
+                    <ng-container *ngIf="listing?.quotation && listing?.quotation?.length > 0; else noData">
+                        <div class="table-responsive m-0">
+                            <table class="table table-hover table-striped text-nowrap m-0 table-with-100-percent">
+                                <thead>
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>Libelle</th>
+                                        <th>Délai de livraison</th>
+                                        <th>Etat</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of listing?.quotation; let i = index">
+                                        <td>{{ item?.code }}</td>
+                                        <td>{{ item?.libelle }}</td>
+                                        <td>{{ item?.delaiLivraison }}</td>
+                                        <td>{{ item?.etat }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </ng-container>
+                </perfect-scrollbar>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="section-subtitle text-white">LISTE DES (10) DIX DERNIERS DEVIS</div>
+        <br>
+        <div class="card card-box rounded border-0 mb-3">
+            <div class="card-body p-3">
+                <perfect-scrollbar [autoPropagation]="true" class="scroll-area" style="height: 330px;">
+                    <ng-container *ngIf="listing?.devis && listing?.devis?.length > 0; else noData">
+                        <div class="table-responsive m-0">
+                            <table class="table table-hover table-striped text-nowrap m-0 table-with-100-percent">
+                                <thead>
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>Fournisseur</th>
+                                        <th>Montant</th>
+                                        <th>Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of listing?.devis; let i = index">
+                                        <td>{{ item?.code }}</td>
+                                        <td>{{ item?.tiers?.nom }}</td>
+                                        <td>{{ item?.montantFinalHT| number: '1.2-2' }}</td>
+                                        <td>{{ item?.status }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </ng-container>
+                </perfect-scrollbar>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-2">
+    <div class="col-md-6">
+        <div class="section-subtitle text-white">LISTE DES DIX (10) DERNIERES COMMANDES</div>
+        <br>
+        <div class="card card-box rounded border-0 mb-3">
+            <div class="card-body p-3">
+                <perfect-scrollbar [autoPropagation]="true" class="scroll-area" style="height: 330px;">
+                    <ng-container *ngIf="listing?.commandes && listing?.commandes?.length > 0; else noData">
+                        <div class="table-responsive m-0">
+                            <table class="table table-hover table-striped text-nowrap m-0 table-with-100-percent">
+                                <thead>
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>Fournisseur</th>
+                                        <th>Montant</th>
+                                        <th>Etat</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of listing?.commandes; let i = index">
+                                        <td>{{ item?.code }}</td>
+                                        <td>{{ item?.tiers?.nom }}</td>
+                                        <td>{{ item?.totalGeneral| number: '1.2-2' }}</td>
+                                        <td>{{ item?.etat }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </ng-container>
+                </perfect-scrollbar>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="section-subtitle text-white">LISTE DES (10) DIX DERNIERES FACTURES</div>
+        <br>
+        <div class="card card-box rounded border-0">
+            <div class="card-body p-3">
+                <perfect-scrollbar [autoPropagation]="true" class="scroll-area" style="height: 330px;">
+                    <ng-container *ngIf="listing?.factures && listing?.factures?.length > 0; else noData">
+                        <div class="table-responsive m-0">
+                            <table class="table table-hover table-striped text-nowrap m-0 table-with-100-percent">
+                                <thead>
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>Fournisseur</th>
+                                        <th>Montant</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of listing?.factures; let i = index">
+                                        <td>{{ item?.code }}</td>
+                                        <td>{{ item?.tiers?.nom }}</td>
+                                        <td>{{ item?.total| number: '1.2-2' }}</td>
+                                        <td>{{ item?.status }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </ng-container>
+                </perfect-scrollbar>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-2">
+    <div class="col-md-6">
+        <div class="section-subtitle text-white">LISTE DES DIX (10) DERNIERS ORDRES DE SERVICE</div>
+        <br>
+        <div class="card card-box rounded border-0 mb-3">
+            <div class="card-body p-3">
+                <perfect-scrollbar [autoPropagation]="true" class="scroll-area" style="height: 330px;">
+                    <ng-container *ngIf="listing?.os && listing?.os?.length > 0; else noData">
+                        <div class="table-responsive m-0">
+                            <table class="table table-hover table-striped text-nowrap m-0 table-with-100-percent">
+                                <thead>
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>Fournisseur</th>
+                                        <th>Type</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of listing?.os; let i = index">
+                                        <td>{{ i+1 }}</td>
+                                        <td>{{ item?.tiers?.nom }}</td>
+                                        <td>{{ item?.typeos?.libelle }}</td>
+                                        <td>{{ item?.dateOs | date: "d MMMM y" : '' : 'fr-FR' }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </ng-container>
+                </perfect-scrollbar>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="section-subtitle text-white">LISTE DES (10) DIX DERNIERS CONTRATS</div>
+        <br>
+        <div class="card card-box rounded border-0 mb-3">
+            <div class="card-body p-3">
+                <perfect-scrollbar [autoPropagation]="true" class="scroll-area" style="height: 330px;">
+                    <ng-container *ngIf="listing?.contrats && listing?.contrats?.length > 0; else noData">
+                        <div class="table-responsive m-0">
+                            <table class="table table-hover table-striped text-nowrap m-0 table-with-100-percent">
+                                <thead>
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>type</th>
+                                        <th>Montant</th>
+                                        <th>Entreprise de travaux</th>
+                                        <th>Mission de contrôle</th>
+                                        <th>Date de signature</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of listing?.contrats; let i = index">
+                                        <td>{{ item?.numero }}</td>
+                                        <td>{{ item?.type }}</td>
+                                        <td>{{ item?.montant| number: '1.2-2' }}</td>
+                                        <td>{{ item?.entreprise?.nom }}</td>
+                                        <td>{{ item?.mission?.nom }}</td>
+                                        <td>{{ item?.dateSign | date: "d MMMM y" : '' : 'fr-FR' }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </ng-container>
+                </perfect-scrollbar>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-2">
+    <div class="col-md-6">
+        <div class="section-subtitle text-white">LISTE DES DIX (10) DERNIERES RÉCEPTIONS</div>
+        <br>
+        <div class="card card-box rounded border-0 mb-3">
+            <div class="card-body p-3">
+                <perfect-scrollbar [autoPropagation]="true" class="scroll-area" style="height: 330px;">
+                    <ng-container *ngIf="listing?.receptions && listing?.receptions?.length > 0; else noData">
+                        <div class="table-responsive m-0">
+                            <table class="table table-hover table-striped text-nowrap m-0 table-with-100-percent">
+                                <thead>
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>Fournisseur</th>
+                                        <th>type</th>
+                                        <th>Pourcentage de réception</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of listing?.receptions; let i = index">
+                                        <td>{{ item?.code }}</td>
+                                        <td>{{ item?.commande?.tiers?.nom }}</td>
+                                        <td>{{ item?.type }}</td>
+                                        <td>{{ item?.prc }} %</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </ng-container>
+                </perfect-scrollbar>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="section-subtitle text-white">LISTE DES (10) DIX DERNIERS CERTIFICATS DE SERVICES FAITS</div>
+        <br>
+        <div class="card card-box rounded border-0 mb-3">
+            <div class="card-body p-3">
+                <perfect-scrollbar [autoPropagation]="true" class="scroll-area" style="height: 330px;">
+                    <ng-container *ngIf="listing?.certificats && listing?.certificats?.length > 0; else noData">
+                        <div class="table-responsive m-0">
+                            <table class="table table-hover table-striped text-nowrap m-0 table-with-100-percent">
+                                <thead>
+                                    <tr>
+                                        <th>N°</th>
+                                        <th>Libelle</th>
+                                        <th>Fournisseur</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of listing?.certificats; let i = index">
+                                        <td>{{ item?.code }}</td>
+                                        <td>{{ item?.libelle }}</td>
+                                        <td>{{ item?.reception?.commande?.tiers?.nom }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </ng-container>
+                </perfect-scrollbar>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #noData>
+    <div class="d-flex justify-content-center align-items-center p-2">
+        Aucune donnée trouvée
+    </div>
+</ng-template>

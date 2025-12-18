@@ -1,0 +1,168 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div class="" style="font-size: 12px;font-weight: bold;margin-bottom: 16px;color: #008000;border: 2px solid green;border-radius: 5px;text-align: center;font-family: Heebo, sans-serif;text-transform : uppercase;">Informations générales</div>
+    <div class="row">
+      <div class="col-md-6 mb-2">
+        <div class="position-relative form-group">
+          <label for="facture">Facture <span class="asterix mr-2">*</span></label>
+          <select
+            class="form-control"
+            id="facture"
+            (change)="selectFacture($event.target?.['value'])"
+            formControlName="facture"
+            [ngClass]="{ 'is-invalid': submit && f['facture']?.errors, 'is-valid': submit && f['facture']?.valid }"
+            [attr.disabled]="readonly ? true : null"
+          >
+            <option *ngFor="let item of factures" [value]="item?.uuid">{{ item?.libelle }}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="submit && f['facture']?.errors">
+            <div *ngIf="f['facture']?.errors?.['pattern']">{{ validation['novide'] }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 mb-2">
+        <div class="position-relative form-group">
+          <label for="libelle">Libellé <span class="asterix mr-2">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            id="libelle"
+            formControlName="libelle"
+            placeholder="Libellé facture"
+            [ngClass]="{ 'is-invalid': submit && f['libelle']?.errors, 'is-valid': submit && f['libelle']?.valid }"
+            [attr.readonly]="readonly ? true : null"
+          />
+          <div class="invalid-feedback" *ngIf="submit && f['libelle']?.errors">
+            <div *ngIf="f['libelle']?.errors?.['pattern']">{{ validation['novide']}}</div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="readonly" class="col-md-4 mb-2">
+        <div class="position-relative form-group">
+          <label for="mode">Mode de règlement <span class="asterix mr-2">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            id="mode"
+            formControlName="mode"
+            [ngClass]="{ 'is-invalid': submit && f['mode']?.errors, 'is-valid': submit && f['mode']?.valid }"
+            [attr.readonly]="readonly ? true : null"
+          />
+          <div class="invalid-feedback" *ngIf="submit && f['mode']?.errors">
+            <div *ngIf="f['mode']?.errors?.['pattern']">{{ validation['novide'] }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!readonly" class="col-md-4 mb-2">
+        <div class="position-relative form-group">
+          <label for="mode">Mode de règlement <span class="asterix mr-2">*</span></label>
+          <ng-select
+            placeholder="Mode de paiement"
+            formControlName="mode"
+            [ngClass]="{ 'is-invalid': submit && f['mode']?.errors, 'is-valid': submit && f['mode']?.valid }"
+            [attr.disabled]="readonly ? true : null"
+          >
+            <ng-option *ngFor="let item of Modes" [value]="item.value">{{ item?.label }}</ng-option>
+          </ng-select>
+          <div class="invalid-feedback" *ngIf="submit && f['mode']?.errors">
+            <div *ngIf="f['mode']?.errors?.['pattern']">{{ validation['novide'] }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-2">
+        <div class="position-relative form-group">
+          <label for="datePaiement">Date de paiement</label>
+          <div class="input-group input-group">
+            <div class="input-group-prepend">
+                <span class="input-group-text">
+                    <i class="ri-calendar-fill"></i>
+                </span>
+            </div>
+            <input
+              type="date"
+              id="datePaiement"
+              formControlName="datePaiement"
+              class="form-control"
+              placeholder="Date de paiement"
+              [ngClass]="{ 'is-invalid': submit && f['datePaiement']?.errors, 'is-valid': submit && f['datePaiement']?.valid }"
+              [attr.disabled]="readonly ? true : null"
+            />
+            <div class="invalid-feedback" *ngIf="submit && f['datePaiement']?.errors">
+              <div *ngIf="f['datePaiement']?.errors?.['required']">{{ validation['novide'] }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-2">
+        <div class="position-relative form-group">
+          <label for="montant">Montant <span class="asterix mr-2">*</span></label>
+          <input
+            type="number"
+            class="form-control"
+            id="montant"
+            formControlName="montant"
+            min="0"
+            [ngClass]="{ 'is-invalid': submit && f['montant']?.errors, 'is-valid': submit && f['montant']?.valid }"
+            [attr.readonly]="readonly ? true : null"
+          />
+          <div class="invalid-feedback" *ngIf="submit && f['montant']?.errors">
+            <div *ngIf="f['montant']?.errors?.['pattern']">{{ validation['novide'] }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12 mb-2">
+        <div class="position-relative form-group">
+          <label for="description">Description: </label>
+          <textarea
+            class="form-control"
+            [attr.disabled]="readonly ? true : null"
+            autosize
+            rows="1"
+            formControlName="description"
+            placeholder="Description"
+          ></textarea>
+          <div class="invalid-feedback" *ngIf="submit && f['description']?.errors">
+            <div *ngIf="f['description']?.errors?.['required']">{{ validation['novide'] }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="" style="font-size: 12px;font-weight: bold;margin-bottom: 16px;color: #008000;border: 2px solid green;border-radius: 5px;text-align: center;font-family: Heebo, sans-serif;text-transform : uppercase;">Documents</div>
+    <accordion class="accordion" id="accordionFlushExample">
+        <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+            <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                <button class="accordion-button" type="button">Documents joints</button>
+            </h2>
+            <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                <div class="accordion-body p-2">
+                    @if(!isLoading) {
+                        <div class="col-12">
+                            <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                        </div>
+                    }
+                </div>
+            </div>
+        </accordion-group>
+      </accordion>
+    <div class="modal-footer">
+      <button (click)="onClose()" type="button" class="btn btn-secondary text-left" data-dismiss="modal">
+        Fermer <i class="feather icon-x-circle"></i>
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning">
+        Vider <i class="fas fa-broom"></i>
+      </button>
+      <button [disabled]="readonly" type="submit" class="btn btn-primary">
+        Enregistrer <i class="feather icon-save"></i>
+      </button>
+    </div>
+  </div>
+</form>

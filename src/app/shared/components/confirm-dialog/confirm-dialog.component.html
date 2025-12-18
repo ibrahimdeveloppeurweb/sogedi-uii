@@ -1,0 +1,36 @@
+<div class="modal-body text-center p-5">
+    <div class="text-{{ iconColor }}">
+        <i class="{{ icon }} display-5"></i>
+    </div>
+    <div class="mt-3">
+        <h4 class="mb-3">{{ title }}</h4>
+        <h6>{{ question }}</h6>
+        @if(displayWarning) {
+            <p class="text-muted mb-3">Cette action est irreversible !</p>
+        }
+
+        @if(displayInput) {
+            <div>
+                @if(inputType === 'field') {
+                    <input title="Input" type="text" class="form-control" [(ngModel)]="inputValue" [placeholder]="inputPlaceholder">
+                } @else {
+                    <textarea title="Textarea" rows="3" class="form-control" [(ngModel)]="inputValue" [placeholder]="inputPlaceholder"></textarea>
+                }
+            </div>
+        }
+
+        <div class="hstack gap-2 justify-content-center mt-4">
+            <button type="button" class="btn btn-light" (click)="cancel()">
+                <i class="bi bi-x"></i> Fermer
+            </button>
+            @if(otherAction) {
+                <button type="button" class="btn btn-{{ otherActionColor }}" (click)="other()">
+                    <i class="{{ otherActionIcon }}"></i> {{ otherActionTitle }}
+                </button>
+            }
+            <button type="button" class="btn btn-{{ iconColor }}" (click)="confirm()">
+                <i class="{{ icon }}"></i> {{ confirmBtnText }}
+            </button>
+        </div>
+    </div>
+</div>

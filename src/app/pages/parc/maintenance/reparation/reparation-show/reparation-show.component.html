@@ -1,0 +1,108 @@
+<div class="modal-header bg-gradient-primary text-white">
+    <h5 class="modal-title">{{ title }}</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="onClose()"></button>
+</div>
+<div class="modal-body">
+    <!-- Informations principales -->
+    <div class="card border-0 shadow-sm mb-4">
+      <h6 class="badge badge-sm bg-primary text-white mb-2">INFORMATIONS SUR LA DEMANDE D'INTERVENTION</h6>
+      <div class="card card-height-100">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <p class="border-bottom ">Code :<span class="ms-2 fw-bold">{{ reparation?.code }}</span></p>
+              <p class="border-bottom ">Véhicule :<span class="ms-2 fw-bold">{{reparation?.vehicule?.immatriculation}} {{reparation?.vehicule?.detail}}</span></p>
+              <p class="border-bottom ">Demandeur :<span class="ms-2 fw-bold">{{ reparation?.demandeur?.nom }}</span></p>
+              <p class="border-bottom ">Date de la demande :<span class="ms-2 fw-bold">{{ reparation?.date| date: "d MMMM y 'à' H:mm " : '': 'fr-FR'}} XOF</span></p>
+              <p class="border-bottom ">Type : <span class="ms-2 fw-bold">{{reparation?.demande}}</span></p>
+            </div>
+            <div class="col-md-6">
+              
+              <p class="border-bottom ">Catégorie  : <span class="ms-2 fw-bold">{{reparation?.categorie?.libelle}}</span></p>
+              <p class="border-bottom ">Gravité : <span class="badge" [ngClass]="{
+                'badge bg-info' : reparation?.gravite === 'MOINS_GRAVE',
+                'badge bg-warning' : reparation?.gravite === 'GRAVE',
+                'badge bg-danger' : reparation?.gravite === 'TRES_GRAVE'
+                }">{{reparation?.gravite}}
+              </span></p>
+              <p class="border-bottom ">Priorité : <span class="badge" [ngClass]="{
+                'badge bg-info' : reparation?.priorite === 'MOINS_URGENT',
+                'badge bg-warning' : reparation?.priorite === 'URGENT',
+                'badge bg-danger' : reparation?.priorite === 'TRES_URGENT'
+                }">{{reparation?.priorite}}
+              </span></p>
+              <p class="border-bottom ">Etat : <span
+                [ngClass]="{'badge bg-success ': reparation.etat=='TERMINE', 'badge bg-danger ': reparation.etat=='REJETE', 'badge-info' : reparation?.etat === 'DIAGNOSTIQUE EN ATTENTE','badge-warning' : reparation?.etat === 'ENCOURS DE TRAITEMENT' || reparation?.etat === 'VALIDATION EN ATTENTE'}"
+                class="badge"><span class="ms-2 fw-bold">{{reparation?.etat}}</span></span>
+              </p> 
+            </div>
+            <div class="row" *ngIf="reparation?.description?.length >0 ">
+                <div class="col-md-12">
+                  <div class="mb-2">
+                    <span class="bold">Description :</span>
+                    <span>
+                      <textarea rows="2" [readOnly]="true" class="form-control" id="" :value="{{reparation?.description}}"></textarea>
+                    </span>
+                  </div>
+                </div>
+            </div>
+            <div class="row">
+              <div class="col-md-3">
+                <div class="mb-2">
+                  <span class="bold">Crée le: </span><br><span class="ms-2 fw-bold">{{reparation?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' :
+                    'fr-FR'}}</span>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="mb-2">
+                  <span class="bold">Par: </span><br><span class="ms-2 fw-bold">{{reparation?.create}}</span>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="mb-2">
+                  <span class="bold">Modifié le : </span><br><span class="ms-2 fw-bold">{{reparation?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : '' :
+                    'fr-FR'}}</span>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="mb-2">
+                  <span class="bold">Par : </span><br><span class="ms-2 fw-bold">{{reparation?.update}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div> 
+      </div>
+      <h6 class="badge badge-sm bg-primary text-white mb-2">PIÈCES JUSTIFICATIVES</h6>
+      
+      <div class="border border-dark rounded p-2">       
+          <div class="row">                
+              @for (item of reparation?.folder?.files; track $index) {
+                  <div class="col-sm-6 col-xl-2">
+                      <app-doc-tile [file]="item" [viewType]="'card'" [imageDisplayMode]="'modal'"></app-doc-tile>
+                  </div>
+              }
+          </div>      
+      </div>   
+    </div>
+  </div>
+  <!-- Footer -->
+  <div class="modal-footer border-top mt-3">
+    <button (click)="onClose()" class="btn btn-secondary">
+      <i class="ri-close-circle-line"></i> Fermer
+    </button>    
+    @if(reparation?.diagnostique) {
+      <button (click)="showDevis(reparation)" class="btn btn-info">
+      <i class="ri-eye"></i> Voir le diagnostique
+    </button>
+    } 
+    <!-- <button (click)="showDiagnostique(reparation)" class="btn btn-secondary">
+      <i class="ri-eye"></i> Voir le diagnostique
+    </button> -->
+    <button (click)="editReparation(reparation)" class="btn btn-primary">
+      <i class="ri-edit-box-line"></i> Modifier
+    </button>
+    <button (click)="printerReparation(reparation)" class="btn btn-warning">
+      <i class="ri-printer-line"></i> Imprimer
+    </button>
+</div>

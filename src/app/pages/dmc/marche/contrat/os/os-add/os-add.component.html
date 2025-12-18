@@ -1,0 +1,140 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<div class="modal-body p-3">
+
+    <div class="row">
+        <div class="col-12">
+            <form [formGroup]="form">
+                <div class="card border-0 bg-white">
+                    <div class="card-body p-0">
+                        <div class="text-center my-4">
+                            <div class="form-divider position-relative">
+                                <h5 class="fs-sm title rounded text-uppercase">Détails concernant l'ordre de service</h5>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-2">
+                                <label for="typeOs" class="form-label mb-1">Type d'ordre de service <span class="text-danger">*</span></label>
+                                <app-entity-finder
+                                        id="typeOs"
+                                        [class]="'TypeOs'"
+                                        [namespace]="'Dmc'"
+                                        [groups]="['typeOs']"
+                                        [required]="true"
+                                        (uuid)="setTypeUuid($event)"
+                                        [selected]="selectedType"
+                                        [disabled]="edit && selectedType ? true : false">
+                                </app-entity-finder>
+                            </div>
+
+                            <div class="col-md-4 mb-2">
+                                <div class="position-relative form-group">
+                                    <label for="dateOs" class="form-label mb-1">Date d'émission de l'OS <span class="text-danger">*</span></label>
+                                    <input
+                                            class="form-control flatpickr-input"
+                                            type="date"
+                                            placeholder="Date d'émission de l'OS"
+                                            formControlName="dateOs"
+                                            id="dateOs"
+                                            [ngClass]="{ 'is-invalid': submitted && f['dateOs'].errors }"
+                                    />
+                                    @if(submitted && f['dateOs'].errors){
+                                        <div class="invalid-feedback" align="left">
+                                            @if(f['dateOs'].errors['required']){
+                                                <div>{{validation.required}}</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 mb-2">
+                                <label for="isTheStartingOs" class="form-label mb-1">Spécifier comme étant l'OS de démarrage ? <span class="text-danger">*</span></label>
+                                <select class="form-control bg-transparent" id="isTheStartingOs" formControlName="isTheStartingOs"
+                                        [ngClass]="{ 'is-invalid': submitted && f['isTheStartingOs'].errors }">
+                                    @for (item of boolResponse; track $index) {
+                                        <option [value]="item?.value">{{item?.label}}</option>
+                                    }
+                                </select>
+                                @if(submitted && f['isTheStartingOs'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['isTheStartingOs'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+
+                            @if(f['isTheStartingOs'].value === 'OUI') {
+                                <div class="col-md-4 mb-2">
+                                    <div class="position-relative form-group">
+                                        <label for="dateDemarrage" class="form-label mb-1">Date de démarrage <span class="text-danger">*</span></label>
+                                        <input
+                                                class="form-control flatpickr-input"
+                                                type="date"
+                                                placeholder="Date de démarrage"
+                                                formControlName="dateDemarrage"
+                                                id="dateDemarrage"
+                                                [ngClass]="{ 'is-invalid': submitted && f['dateDemarrage'].errors }"
+                                        />
+                                        @if(submitted && f['dateDemarrage'].errors){
+                                            <div class="invalid-feedback" align="left">
+                                                @if(f['dateDemarrage'].errors['required']){
+                                                    <div>{{validation.required}}</div>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div>
+                            <div class="text-center my-4">
+                                <div class="form-divider position-relative">
+                                    <h5 class="fs-sm title rounded text-uppercase">Documents joints</h5>
+                                </div>
+                            </div>
+                            <accordion class="accordion" id="accordionFlushExample">
+                                <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                                    <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                                        <button class="accordion-button" type="button">Documents joints</button>
+                                    </h2>
+                                    <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                                        <div class="accordion-body p-2">
+                                            @if(!isLoading) {
+                                                <div class="col-12">
+                                                    <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </accordion-group>
+                            </accordion>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center modal-footer">
+                        <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+                        <div>
+                            <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+                                <i class="ri-close-circle-line"></i> Fermer
+                            </button>
+                            <button type="button" class="btn btn-warning m-1">
+                                <i class="ri-brush-line"></i> Vider
+                            </button>
+                            <button (click)="onConfirm()" type="submit" class="btn btn-primary m-1">
+                                <i class="ri-save-line"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>

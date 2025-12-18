@@ -1,0 +1,207 @@
+@if(!isChild) {
+    <!-- Start Breadcrumbs -->
+    <app-breadcrumbs title="Plaignants" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+    <!-- End Breadcrumbs -->
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body p-2">
+                <div class="row align-items-center">
+                    <div class="col-lg-3">
+                        @if (selectedRowKeys.length > 0) {
+                            <span class="fw-bold text-danger">{{selectedRowKeys.length}}</span>
+                            <span> élément(s) sélectionné(s)</span>
+                        }
+                    </div>
+                    <div class="col-lg-auto ms-xl-auto">
+                        @if(selectedRowKeys.length > 1) {
+                            <button type="button" title="Delete multiple" class="btn btn-icon btn-subtle-danger me-1" (click)="deleteMultiple()">
+                                <i class=" ri-delete-bin-6-line"></i>
+                            </button>
+                        }
+                        <li *ngxPermissionsOnly="'PLAIGNANT:PRINTER:LIST'" type="button" title="Imprimer" tooltip="Imprimer" class="btn btn-icon btn-subtle-success me-1" (click)="onPrinter()">
+                            <i class="ri-printer-line"></i>
+                          </li>
+                        <button type="button" title="Export" tooltip="Exporter" class="btn btn-icon btn-subtle-success me-1" (click)="onExport()">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                        <button type="button" title="Import model" tooltip="Générer un model d'importation" class="btn btn-icon btn-light me-1" (click)="onGenerateImportModel()">
+                            <i class="ri-file-text-line"></i>
+                        </button>
+                        <button type="button" title="Change view" class="btn btn-icon btn-light me-1" (click)="isTableView = !isTableView">
+                            <i class="ri-{{!isTableView ? 'table-line' : 'grid-fill'}}"></i>
+                        </button>
+                        <button type="button" title="Import" tooltip="Importer" class="btn btn-icon btn-light me-1" (click)="onImport()">
+                            <i class="ri-upload-2-line"></i>
+                        </button>
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                        <button type="button" class="btn btn-primary" (click)="add()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2 pt-2">
+                            <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <label for="type" class="form-label mb-1">Type </label><select
+                                        id="type"
+                                        class="form-select"
+                                        formControlName="type">
+                                        <option value="PLAIGNANT">PLAIGNANT</option>
+                                      </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="libelle" class="form-label mb-1">N° Référence </label>
+                                        <input type="text" id="reference" formControlName="reference" class="form-control" placeholder="N° Référence">
+                                    </div>
+                                    <!---->
+                                    <div class="col-md-3">
+                                        <label for="adjoint" class="form-label mb-1">Nom et prénoms </label>
+                                        <input type="text" id="nom" formControlName="nom" class="form-control" placeholder="Nom et prénoms">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="chef" class="form-label mb-1">Domicile</label>
+                                        <input type="text" id="domicile" formControlName="domicile" class="form-control" placeholder="Domicile">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="groupe" class="form-label mb-1">Date de début</label>
+                                        <input type="date" id="dateD" formControlName="dateD" class="form-control" placeholder="Date de début">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="groupe" class="form-label mb-1">Date de fin</label>
+                                        <input type="date" id="dateF" formControlName="dateF" class="form-control" placeholder="Date de fin">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="ordre" class="form-label mb-1">Ordre</label>
+                                        <select
+                                          id="ordre"
+                                          class="form-select"
+                                          formControlName="ordre"
+                                        >
+                                        <option value="ASC">Croissant</option>
+                                        <option value="DESC">Décroissant</option>
+                                        </select>
+                                      </div>
+                                    <div class="col-md-3">
+                                        <label for="count" class="form-label mb-1">Nombre de donneé </label>
+                                        <select id="count" formControlName="count" class="form-control">
+                                            @for (item of counts; track $index) {
+                                                <option [value]="item.value">{{item?.label}}</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-end gap-2 mt-2">
+                                    <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                                        <i class="ri-brush-line align-bottom"></i> Vider les champs
+                                    </button>
+                                    <button type="submit" class="btn btn-subtle-primary">
+                                        <i class="ri-filter-line align-bottom"></i> Filtrer
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @if (plaignants && plaignants.length > 0) {
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div tooltip="Nombre total de plaignant">
+                                <!--<ngx-gauge backgroundcolor="rgba(17, 197, 219, 0.15)" cap="round" append="%" class="mt-1 img-fluid"
+                                foregroundcolor="#F6ED76" max="100" min="0" size="80" thick="5" type="full" [value]="plaignants?.length || 0">
+                                </ngx-gauge>-->
+                                <!--<apx-chart [series]="basicRadialbarChart.series" [chart]="basicRadialbarChart.chart"
+                                [plotOptions]="basicRadialbarChart.plotOptions" [labels]="basicRadialbarChart.labels"
+                                [colors]="basicRadialbarChart.colors" dir="ltr"></apx-chart>-->
+
+                                <apx-chart [series]="gradientCircleChart.series" [chart]="gradientCircleChart.chart"
+                                [plotOptions]="gradientCircleChart.plotOptions" [labels]="gradientCircleChart.labels"
+                                [stroke]="gradientCircleChart.stroke" [fill]="gradientCircleChart.fill" dir="ltr"></apx-chart>
+                            </div>
+                            <div class="text-right">
+                                <h3 [countup]="plaignants?.length || 0" class="font-weight-bold mb-0 text-black">{{plaignants?.length || 0}}</h3>
+                                <div class="text-black-50 my-2">Total Plaignant</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if(isTableView) {
+                <div class="card bg-white">
+                    <div class="card-body p-2">
+                        <app-datagrid
+                            [columns]="columns"
+                            [dataSource]="plaignants"
+                            [actions]="{show: true, edit: true}"
+                            (editAction)="edit($event)"
+                            (detailAction)="showPlaignant($event)"
+                            (deleteAction)="onDelete($event)"
+                            (selectionChanged)="handleSelectionChange($event)"
+                        ></app-datagrid>
+                    </div>
+                </div>
+            } @else {
+                <div class="row">
+                    @for (plaignant of plaignants; track $index) {
+                        <div class=" col-xxl-3 col-sm-6">
+                            <div class="card card-height-100">
+                                <div class="card-body p-4">
+                                    <div class="mb-4">
+                                        <div class="avatar-lg mx-auto img-thumbnail rounded-circle mb-4">
+                                            @if (plaignant?.photoSrc) {
+                                                <img alt="..." [src]="publicUrl+'/'+ plaignant?.file.fullPath" onerror="this.onerror=null; this.src ='assets/images/avatars/avatar.png'" class="member-img img-fluid d-block rounded-circle" />
+                                            }@else{
+                                                <div class="avatar-title rounded-circle bg-primary-subtle text-primary fs-4xl">
+                                                    {{plaignant?.nom.charAt(0)+''+plaignant?.nom.charAt(1)}}
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="text-center">
+                                            <a class="member-name" routerLink="/pages/profile">
+                                                <h5 class="fs-lg mb-0">{{plaignant.nom}}</h5>
+                                            </a>
+                                            <div class="badge bg-{{plaignant?.profession ? 'warning': 'warning'}}"></div>
+                                            <p class="text-muted fs-md member-designation mb-0">{{plaignant?.email}}</p>
+                                            <p class="text-muted fs-md member-designation mb-0">{{plaignant?.contact}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-center">
+                                        <ul class="list-inline mb-0">
+                                            <li class="list-inline-item avatar-xs">
+                                                <a href="javascript:void(0);" title="Détails" tooltip="Détails" (click)="showPlaignant(plaignant)" class="avatar-title bg-info-subtle text-info fs-15 rounded">
+                                                    <i class="ri-eye-line"></i>
+                                                </a>
+                                            </li>
+                                            <li class="list-inline-item avatar-xs">
+                                                <a href="javascript:void(0);" title="Modifier" tooltip="Modifier" (click)="edit(plaignant)" class="avatar-title bg-primary-subtle text-primary fs-15 rounded">
+                                                    <i class="ri-edit-box-line"></i>
+                                                </a>
+                                            </li>
+                                            <li class="list-inline-item avatar-xs">
+                                                <a href="javascript:void(0);" title="Supprimer" tooltip="Supprimer" (click)="onDelete(plaignant)" class="avatar-title bg-danger-subtle text-danger fs-15 rounded">
+                                                    <i class="ri-delete-bin-6-line"></i>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        } @else {
+            <app-no-data></app-no-data>
+        }
+    </div>
+</div>

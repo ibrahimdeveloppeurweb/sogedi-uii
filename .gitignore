@@ -1,0 +1,19 @@
+src/app/.DS_Store
+.DS_Store
+node_modules
+dist/
+node_modules.zip
+src/environments/environment.ts
+/src/environments/
+src.zip
+package-lock.json
+README.md
+.idea
+.angular
+.angular/
+.codegpt
+.src.zip
+
+Archive.zip
+src/app/core/services 2.zip
+src/app/core/services.zip

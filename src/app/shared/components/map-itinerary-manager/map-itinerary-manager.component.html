@@ -1,0 +1,29 @@
+
+<!-- Carte Google Maps -->
+<div class="row">
+  <div class="col-12">
+    <div class="map-container">
+      <google-map #map
+        [center]="mapCenter"
+        [zoom]="mapZoom"
+        [options]="mapOptions"
+        (mapInitialized)="onMapInitialized($event)"
+      >
+        <!-- Marqueurs pour chaque point -->
+        <map-marker 
+          *ngFor="let marker of markers; let i = index"
+          [position]="marker.position"
+          [title]="marker.title"
+          [options]="marker.options">
+        </map-marker>
+
+        <!-- Directions pour chaque segment -->
+        <map-directions-renderer
+          *ngFor="let direction of directions"
+          [directions]="direction.result"
+          [options]="direction.options">
+        </map-directions-renderer>
+      </google-map>
+    </div>
+  </div>
+</div>

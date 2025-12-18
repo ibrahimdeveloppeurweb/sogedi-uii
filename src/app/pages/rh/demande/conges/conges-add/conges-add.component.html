@@ -1,0 +1,302 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onConfirm()" autocomplete="off" novalidate>
+    <div class="modal-body">
+          
+        <div class="row">
+            <div class="col-md-12">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+                    Informations sur l'agent
+                </h6>
+            </div>
+           <div *ngIf="congesStock" class="col-md-12">
+                <div class="alert alert-info text-center" role="alert">
+                    <i class="ri-information-line"></i>
+                    Il vous reste <strong>{{congesStock?.soldeDisponible}}</strong> jours de congés disponibles.
+                    <br><small class="text-muted">* Calcul basé sur les jours calendaires (weekends et jours fériés inclus)</small>
+                </div>
+            </div>
+           
+            <div class="col-md-{{f['type'].value === 'PLANIFIE' ? 2 : 4}}">
+                <label for="type" class="form-label mb-1">Type <span class="text-danger">*</span></label>
+                <input *ngIf="edit == true" type="text" formControlName="type" class="form-control" placeholder="Type" readonly>
+                <select *ngIf="edit == false" [disabled]="edit" class="form-control" id="type" formControlName="type"
+                  [ngClass]="{ 'is-invalid': submitted && f['type'].errors, 'is-valid': submitted && f['type'].valid }">
+                  <option *ngFor="let item of typeRow" [ngValue]="item.value">{{item.label}}</option>
+                </select>
+                @if(submitted && f['type'].errors){
+                    <div class="invalid-feedback text-start">
+                        @if(f['type'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-2" *ngIf="f['type'].value === 'PLANIFIE'">
+                <label for="structure" class="form-label mb-1">Structure <span class="text-danger">*</span></label>
+                <input *ngIf="edit == true" type="text" formControlName="structure" class="form-control" placeholder="structure" readonly>
+                <select *ngIf="edit == false" [disabled]="edit" class="form-control" id="structure" formControlName="structure"
+                  [ngClass]="{ 'is-invalid': submitted && f['structure'].errors, 'is-valid': submitted && f['structure'].valid }">
+                  <option *ngFor="let item of structureRow" [ngValue]="item.value">{{item.label}}</option>
+                </select>
+                @if(submitted && f['structure'].errors){
+                    <div class="invalid-feedback text-start">
+                        @if(f['structure'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div *ngIf="f['type'].value === 'PLANIFIE'" class="col-md-5">
+                <label for="customer" class="form-label mb-1">Planning <span class="text-danger">*</span></label>
+                <app-entity-finder [class]="'OptionPlanification'" [namespace]="'Rh'" [groups]="['opt-pla']" [required]="true"
+                  [params]="[{ type: [{type : f['structure'].value}], typeP: [{typeP : 'CONGES'}], periode: [{ periode: 'EN COURS' }] }]"
+                  (uuid)="setProgrammeUuid($event)" [selected]="programmeSelected" [disabled]="edit">
+                </app-entity-finder>
+            </div>
+            <div class="col-md-{{f['type'].value === 'PLANIFIE' ? 3 : 4}}">
+                <label for="demandeur" class="form-label mb-1">Demandeur <span class="asterix mr-2">*</span></label>
+                <input *ngIf="edit == true" type="text" formControlName="demandeur" class="form-control" placeholder="demandeur" readonly>
+                <select *ngIf="edit == false" (change)="onDemandeur()" [disabled]="edit" class="form-control" id="demandeur"
+                  formControlName="demandeur"
+                  [ngClass]="{ 'is-invalid': submitted && f['demandeur'].errors, 'is-valid': submitted && f['demandeur'].valid }">
+                  <option *ngFor="let item of demandeurRow" [ngValue]="item.value">{{item.label}}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="submitted && f['demandeur'].errors">
+                  <div *ngIf="f['demandeur'].errors['required']">{{validation.required}}</div>
+                </div>
+            </div>
+            <div class="col-md-4" *ngIf="f['demandeur'].value === 'AUTRE'">
+                <label for="customer" class="form-label mb-1">Agent <span class="asterix">*</span></label>
+                <ng-select (change)="onSetAgentUuid($event)" class="bg-transparent" id="name" formControlName="agent">
+                  @for (item of agents; track $index) {
+                      <ng-option [value]="item?.uuid">{{ item?.nom }}</ng-option>
+                  }
+                </ng-select>
+               
+            </div>
+        </div>
+
+     
+
+        <br>
+        <div class="col-md-12">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+             Planification des congés
+            </h6>
+        </div>
+        
+        <!-- Information sur le calcul des jours -->
+        <div class="col-md-12">
+            <div class="alert alert-light border-start border-info border-3" role="alert">
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-info">
+                            <i class="ri-information-line"></i>
+                            <strong>Mode de calcul :</strong> Saisissez le nombre de jours calendaires et la date de début, la date de fin sera calculée automatiquement.
+                        </small>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="ri-calendar-line"></i>
+                            Les weekends (samedi/dimanche) et jours fériés sont <strong>inclus</strong> dans le calcul.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div formArrayName="conges" *ngIf="conges.length > 0">
+            <div class="form-group">
+              <div class="row">
+                <div class="col-md-1 text-center">
+                  <label for="numero" class="form-label mb-1">N°</label>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label mb-1">Jours calendaires <span class="text-danger">*</span></label>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label mb-1">Date début <span class="text-danger">*</span></label>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label mb-1">Date fin (calculée) <span class="text-danger">*</span></label>
+                </div>
+                <div class="col-md-2 text-center" *ngIf="edit === false">
+                  <label class="form-label mb-1">Action</label>
+                </div>
+              </div>
+            </div>
+            <div class="form-group mb-3" *ngFor="let item of conges.controls; let i = index" [formGroupName]="i">
+              <div class="row align-items-center">
+                <div class="col-md-1">
+                    <div class="position-relative form-group">
+                        <input type="text" class="form-control p-2 text-center fw-bold" value="{{i + 1}}" disabled>
+                    </div>
+                </div>
+                <!-- Champ nombre de jours -->
+                <div class="col-md-2">
+                    <input type="number" 
+                           min="1"
+                           max="365"
+                           (input)="onChangeNombreJours(i)" 
+                           (change)="onChangeNombreJours(i)"
+                           class="form-control text-center p-2 fw-bold" 
+                           formControlName="jour" 
+                           placeholder="Nb jours"
+                           [ngClass]="{ 'is-invalid': submitted && item.get('jour')?.errors, 'is-valid': submitted && item.get('jour')?.valid }"
+                           [disabled]="edit">
+                    <div class="invalid-feedback" *ngIf="submitted && item.get('jour')?.errors">
+                        <div *ngIf="item.get('jour')?.errors?.['required']">Nombre de jours requis</div>
+                        <div *ngIf="item.get('jour')?.errors?.['min']">Minimum 1 jour</div>
+                    </div>
+                </div>
+                <!-- Date de début -->
+                <div class="col-md-3">
+                    <input type="date" 
+                           (change)="onChangeDateDebut(i)" 
+                           placement="top"
+                           class="form-control p-2" 
+                           formControlName="debut" 
+                           placeholder="Date départ"
+                           [ngClass]="{ 'is-invalid': submitted && item.get('debut')?.errors, 'is-valid': submitted && item.get('debut')?.valid }"
+                           [disabled]="edit">
+                    <div class="invalid-feedback" *ngIf="submitted && item.get('debut')?.errors">
+                        <div *ngIf="item.get('debut')?.errors?.['required']">Date de début requise</div>
+                    </div>
+                </div>
+                <!-- Date de fin -->
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <input type="date"  
+                               class="form-control p-2 bg-light" 
+                               formControlName="fin" 
+                               placeholder="Date calculée"
+                               readonly
+                               style="background-color: #f8f9fa !important;"
+                               [ngClass]="{ 'is-invalid': submitted && item.get('fin')?.errors, 'is-valid': submitted && item.get('fin')?.valid }">
+                        <span class="input-group-text bg-info text-white" title="Date calculée automatiquement">
+                            <i class="ri-calculator-line"></i>
+                        </span>
+                    </div>
+                    <div class="invalid-feedback" *ngIf="submitted && item.get('fin')?.errors">
+                        <div *ngIf="item.get('fin')?.errors?.['required']">Date calculée automatiquement</div>
+                    </div>
+                  
+                </div>
+                <div *ngIf="edit === false" class="col-md-2 text-center">
+                    <button (click)="onDeleteplan(i)" 
+                            placement="auto" 
+                            type="button" 
+                            aria-label="Supprimer cette période" 
+                            class="btn btn-danger btn-sm waves-effect rounded-circle"
+                            title="Supprimer cette période"
+                            style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;">
+                        <i class="ri-delete-bin-line"></i>
+                    </button>
+                </div>
+              </div>
+              
+              <!-- Affichage détaillé de la période -->
+              <div class="row mt-2" *ngIf="item.get('debut')?.value && item.get('fin')?.value && item.get('jour')?.value">
+                <div class="col-md-12">
+                    <div class="alert alert-light py-2 mb-2">
+                        <small class="text-muted d-flex align-items-center">
+                            <i class="ri-calendar-check-line text-success me-2"></i>
+                            <span>
+                                <strong>Période {{ i + 1 }} :</strong> 
+                                {{item.get('debut')?.value | date:'dd/MM/yyyy'}} 
+                                au {{item.get('fin')?.value | date:'dd/MM/yyyy'}} 
+                                - <strong class="text-primary">{{item.get('jour')?.value}} jour(s) calendaire(s)</strong>
+                            </span>
+                            <!-- Indicateur de validation -->
+                            <span class="ms-auto">
+                                <i class="ri-checkbox-circle-line text-success" *ngIf="item.get('jour')?.value > 0"></i>
+                            </span>
+                        </small>
+                    </div>
+                </div>
+              </div>
+              
+              <!-- Option pour saisie manuelle des dates (mode avancé) -->
+              <div class="row mt-2" *ngIf="!edit">
+                <div class="col-md-12">
+                    <!-- Mode saisie manuelle -->
+                    <div *ngIf="item.value.showManualMode" class="mt-2 p-2 bg-light rounded">
+                        <small class="text-info d-block mb-2">
+                            <i class="ri-information-line"></i>
+                            Mode manuel : Saisissez directement les dates de début et fin pour calculer le nombre de jours calendaires.
+                        </small>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <input type="date" 
+                                       class="form-control form-control-sm" 
+                                       [value]="item.get('debut')?.value"
+                                       (change)="item.get('debut')?.setValue($any($event.target).value); onChangeDate(i)"
+                                       placeholder="Date début">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="date" 
+                                       class="form-control form-control-sm" 
+                                       [value]="item.get('fin')?.value"
+                                       (change)="item.get('fin')?.setValue($any($event.target).value); onChangeDate(i)"
+                                       placeholder="Date fin">
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-primary"
+                                        (click)="onChangeDate(i)">
+                                    <i class="ri-calculator-line"></i> Calculer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+              </div>
+            </div>
+        </div>
+        
+        <br>
+        <div class="d-flex justify-content-end mt-2">
+            <button *ngIf="edit === false" 
+                    class="btn btn-outline-primary" 
+                    (click)="addPlans()" 
+                    type="button">
+                <i class="ri-add-fill align-bottom"></i> Ajouter une période
+            </button>
+        </div>
+    </div>
+    <hr class="my-3" />
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div>
+            <p class="text-danger mt-2 mb-0">
+                <small>
+                    <i class="ri-asterisk"></i> 
+                    L'étoile (*) signifie que ce champ est obligatoire.
+                </small>
+            </p>
+          
+        </div>
+        <div>
+            <button (click)="close()" 
+                    type="button" 
+                    class="btn btn-secondary text-left m-1" 
+                    data-dismiss="modal">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            <button type="button" 
+                    class="btn btn-warning m-1"
+                    (click)="resetForm()">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+            <button type="submit" 
+                    class="btn btn-primary m-1" 
+                    [disabled]="form.invalid">
+                @if (!loading) {<i class="ri-save-3-line"></i>}
+                @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                <span>{{ loading ? 'Enregistrement...' : 'Enregistrer' }}</span>
+            </button>        
+        </div>
+    </div>
+</form>

@@ -1,0 +1,95 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs title="Permissions" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des permissions</h5>
+                    <div class="d-flex align-items-center gap-1">
+                        @if(selectedRowKeys.length > 1) {
+                            <button type="button" title="Delete multiple" class="btn btn-icon btn-subtle-danger me-1" (click)="deleteMultiple()">
+                                <i class=" ri-delete-bin-6-line"></i>
+                            </button>
+                        }
+                        <button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'PERMISSION:NEW'" type="button" class="btn btn-primary" (click)="add()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top p-3">
+                            <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                                <div class="row">
+                                    <div class="col-xl">
+                                        <label for="agent" class="form-label mb-1">Agent </label>
+                                        <ng-select id="agent" formControlName="agent" placeholder="Sélectionner">
+                                            @for (item of agents; track $index) {
+                                                <ng-option [value]="item.key">{{item?.value}}</ng-option>
+                                            }
+                                        </ng-select>
+                                    </div>
+                                    <div class="col-xl">
+                                        <label for="dateD" class="form-label mb-1">Date de début </label>
+                                        <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+                                    </div>
+                                    <div class="col-xl">
+                                        <label for="dateF" class="form-label mb-1">Date de fin </label>
+                                        <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+                                    </div>
+                                    <div class="col-xl">
+                                        <label for="create" class="form-label mb-1">Crée par </label>
+                                        <input type="text" id="create" formControlName="create" class="form-control bg-transparent" placeholder="Crée par">
+                                    </div>
+                                    <div class="col-xl">
+                                        <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                                        <select id="count" formControlName="count" class="form-control bg-transparent">
+                                            @for (item of counts; track $index) {
+                                                <option [value]="item.value">{{item?.label}}</option>
+                                            }
+                                        </select>
+                                    </div>
+
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2 mt-3">
+                                    <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                                        <i class="ri-brush-line align-bottom"></i> Vider les champs
+                                    </button>
+                                    <button type="submit" class="btn btn-subtle-primary">
+                                        <i class="ri-filter-line align-bottom"></i> Filtrer
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (permissions && permissions.length > 0) {
+            <div class="card bg-white">
+                <div class="card-body p-2">
+                    <app-datagrid
+                        [columns]="columns"
+                        [dataSource]="permissions"
+                        [actions]="{show: true, edit: true}"
+                        (editAction)="edit($event)"
+                        (detailAction)="show($event)"
+                        (deleteAction)="delete($event)"
+                        (selectionChanged)="handleSelectionChange($event)"
+                    ></app-datagrid>
+                </div>
+            </div>
+        } @else {
+            <app-no-data></app-no-data>
+        }
+    </div>
+</div>

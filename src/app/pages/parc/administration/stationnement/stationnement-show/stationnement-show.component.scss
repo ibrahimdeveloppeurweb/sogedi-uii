@@ -1,0 +1,8 @@
+::ng-deep .bg-list-vehicules {
+    background-color: #D9EDE5 !important;
+    color: #222;
+}
+
+button[ngbDropdownToggle]::after {
+    display: none !important;
+}

@@ -1,0 +1,180 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+        id="close-modal" (click)="onClose()">
+    </button>
+</div>
+<form autocomplete="off" [formGroup]="form">
+    <div class="modal-body">
+        <div *ngIf="etatContrat === false" role="alert" class="alert alert-warning text-center">
+            Cet agent a aucun contract actif
+        </div>
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+            INFORMATIONS SUR L'AGENT
+        </h6>
+        <div class="row g-3 my-1 mb-4">
+            <div class="col-md-4">
+                <label for="customer">Agent <span class="text-danger">*</span></label>
+                <app-entity-finder [class]="'Agent'" [namespace]="'Rh'" [groups]="['agent']" [required]="true"
+                    (uuid)="setAgentUuid($event)" [selected]="agentSelected" [disabled]="edit">
+                </app-entity-finder>
+            </div>
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                    <label for="matricule">Matricule</label>
+                    <input type="text" class="form-control" [value]="matricule" placeholder="Matricule de l'agent"
+                        disabled>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                    <label for="contact">Contact</label>
+                    <input type="text" class="form-control" [value]="contact" placeholder="Contact de l'agent" disabled>
+                </div>
+            </div>
+        </div>
+        <div class="row g-3 my-1 mb-4" *ngIf="edit">
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                    <label for="disponibilite">Disponibilité</label>
+                    <select class="form-control" id="disponibilite" formControlName="disponibilite">
+                        <option *ngFor="let item of disponibiliteRow" [ngValue]="item.value">{{item.label}}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-8" *ngIf="f['disponibilite'].value === 'INDISPONIBLE'">
+                <div class="position-relative form-group">
+                    <label for="motif">Motif<span class="text-danger">*</span></label>
+                    <textarea autosize formControlName="motif" id="motif" class="form-control" placeholder="Motif..."
+                        rows="2"></textarea>
+                </div>
+            </div>
+        </div>
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+            INFORMATIONS SUR LE PERMIS DE CONDUIRE
+        </h6>
+        <div class="row g-3 my-1 mb-4">
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                    <label for="permis">Numéro du permis <span class="text-danger">*</span></label>
+                    <input type="text" id="permis" class="form-control" formControlName="permis"
+                        placeholder="Numéro du permis" [ngClass]="{
+                    'is-invalid': submit && f['permis']?.errors,
+                    'is-valid': submit && f['permis']?.valid
+                    }" />
+                    <div *ngIf="submitted && f['permis'].errors" class="invalid-feedback" align="left">
+                        <div *ngIf="f['permis'].errors['required']">{{ validation.required }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                    <label for="typePermis">Type de permis <span class="text-danger">*</span></label>
+                    <ng-select [multiple]="true" [clearable]="false" placeholder="Type de permis"
+                        formControlName="typePermis" [items]="typePermisRow" bindLabel="label" bindValue="value"
+                        [ngClass]="{
+                        'is-invalid': submit && f['typePermis']?.errors,
+                        'is-valid': submit && f['typePermis']?.valid
+                        }">
+                    </ng-select>
+                     <div *ngIf="submitted && f['typePermis'].errors" class="invalid-feedback" align="left">
+                        <div *ngIf="f['typePermis'].errors['required']">{{ validation.required }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                    <label for="validitePermis">Date de validité du permis <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <input class="form-control flatpickr-input" formControlName="validitePermis"  type="date" placeholder="Date de validite du permis"
+                         [ngClass]="{
+                        'is-invalid': submit && f['validitePermis']?.errors,
+                        'is-valid': submit && f['validitePermis']?.valid
+                        }"/>
+                        <div class="invalid-feedback" *ngIf="submit && f['validitePermis']?.errors">
+                            <div *ngIf="f['validitePermis']?.errors['required']">{{ validation.required}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                ATTRIBUTION DE VÉHICULE
+            </h6>
+            <div class="form-row">
+                <div class="col-md-12">
+                    <div class="position-relative form-group">
+                        <label for="vehicule">Vehicule</label>
+                        <app-entity-finder [class]="'Vehicule'" [namespace]="'Parc'" [groups]="['vehicule']"
+                            [required]="true" (uuid)="setImmatriculationUuid($event)" [selected]="vehiculeSelected">
+                        </app-entity-finder>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-3 my-1 mb-4">
+                <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+                    <accordion-group class="card card-box shadow-none">
+                        <button accordion-heading
+                            class="btn btn-link d-flex justify-content-between align-items-center w-100 text-start"
+                            type="button">
+                            <span class="d-flex align-items-center">
+                                <i class="ri-upload-line text-primary font-size-lg me-2"></i>
+                                Cliquer pour voir la liste des pièces à fournir
+                            </span>
+                            <i class="ri-arrow-up-s-line ms-auto"></i>
+                        </button>
+                        <div class="row alert-warning">
+                            <div class="col-md-12 mt-2">
+                                <ul>
+                                    <li *ngFor="let item of piecesJustificatives">
+                                        <h5>{{item?.label}}</h5>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </accordion-group>
+                </accordion>
+            </div>
+            <br>
+            <div class="row g-3 my-1 mb-4">
+                <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+                    <accordion-group class="card card-box shadow-none">
+                        <button accordion-heading
+                            class="btn btn-link d-flex justify-content-between align-items-center w-100 text-start"
+                            type="button">
+                            <span class="d-flex align-items-center">
+                                <i class="ri-upload-line text-primary font-size-lg me-2"></i>
+                                Cliquer pour joindre les pièces justificatives </span>
+                            <i class="ri-arrow-up-s-line ms-auto"></i>
+                        </button>
+                        <div class="row alert-warning">
+                            <div class="col-md-12 mt-2">
+                                <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                            </div>
+                        </div>
+                    </accordion-group>
+                </accordion>
+            </div>
+
+        </div>
+    </div>
+    <hr class="m-0">
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div>
+            <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+        </div>
+        <div>
+            <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+            <button (click)="onSubmit()" type="submit" class="btn btn-primary m-1">
+                <i class="ri-save-line"></i> Enregistrer
+            </button>
+        </div>
+    </div>
+
+</form>

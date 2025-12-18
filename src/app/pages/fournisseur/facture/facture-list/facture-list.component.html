@@ -1,0 +1,100 @@
+<div class="section-subtitle text-white">Liste des factures</div>
+<br>
+<div>
+    <ng-container>
+        @if (factures && factures.length > 0) {
+            <div class="card bg-white shadow">
+                <div class="card-body p-0">
+                    <div [ngStyle]="{ padding: '10px' }">
+                        <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="factures"
+                            [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                            <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                            <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                            <dxo-filter-row [visible]="true"></dxo-filter-row>
+                            <dxo-search-panel [visible]="true"></dxo-search-panel>
+                            <dxo-group-panel [visible]="true"></dxo-group-panel>
+                            <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                            <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                            <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                            <dxo-paging [pageSize]="25"> </dxo-paging>
+                            <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                            </dxo-pager>
+        
+                            <dxi-column dataField="code" caption="Reférence" cellTemplate="code_template"></dxi-column>
+                            <dxi-column dataField="libelle" caption="libelle" cellTemplate="libelle_template"></dxi-column>
+                            <dxi-column dataField="montant" caption="Montant" cellTemplate="montant_template"></dxi-column>
+                            <dxi-column dataField="datefacture" caption="Date" cellTemplate="datefacture_template"></dxi-column>
+                            <dxi-column dataField="etat" caption="Etat" cellTemplate="etat_template"></dxi-column>
+                            <dxi-column dataField="date" caption="Crée le" cellTemplate="date_template"></dxi-column>
+                            <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+        
+                            <div *dxTemplate="let cell of 'code_template'">
+                                {{ cell.data?.code }}
+                            </div>
+                            <div *dxTemplate="let cell of 'libelle_template'">
+                                {{ cell.data?.libelle }}
+                            </div>
+                            <div *dxTemplate="let cell of 'montant_template'">
+                                {{ cell.data?.total|number }} XOF
+                            </div>
+                            <div *dxTemplate="let cell of 'datefacture_template'">
+                                {{cell.data?.date| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                            </div>
+                            <div *dxTemplate="let cell of 'etat_template'">
+                                <span class="text-black">
+                                    <span *ngIf="cell.data?.etat === 'PAYER'" class="badge badge-success">{{cell.data?.etat}}</span>
+                                    <span *ngIf="cell.data?.etat !== 'PAYER'" class="badge badge-danger">{{cell.data?.etat}}</span>
+                                </span>
+                            </div>
+                            <div *dxTemplate="let cell of 'date_template'">
+                              {{cell.data?.createdAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                            </div>
+                            <div *dxTemplate="let cell of 'actions_template'">
+                              <div class="d-flex align-items-center gap-1">
+                                <!-- infos -->
+                                <button (click)="show(cell.data)" placement="auto"
+                                    tooltip="Plus d'infos"  class="btn btn-icon btn-subtle-primary waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                                <!-- infos -->
+                                <!-- edit -->
+                                <button
+                                    *ngIf="cell.data?.etat !== 'PAYER'"
+                                    (click)="edit(cell.data)" placement="auto"
+                                    tooltip="Modifier"  class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button">
+                                    <i class="ri-edit-line"></i>
+                                </button>
+                                <!-- edit -->
+                                <!-- delete -->
+                                <button *ngIf="cell.data?.etat !== 'PAYER'" (click)="delete(cell.data)" placement="auto"
+                                    tooltip="Supprimer"  class="btn btn-icon btn-subtle-danger waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button">
+                                    <i class="ri-delete-bin-6-line"></i>
+                                </button>
+                                <!-- delete -->
+                                <!-- paiement -->
+                                <button
+                                    *ngIf="cell.data?.etat !== 'PAYER'"
+                                    (click)="addPaiement(cell.data)" type="button"
+                                    class="btn btn-icon btn-subtle-success waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;"
+                                    tooltip="Effectuer le paiement d'une facture">
+                                    <i class="ri-coin-line"></i>
+                                </button>
+                                <!-- paiement -->
+                                <!-- impression -->
+                                <button placement="auto" tooltip="Imprimer la facture"
+                                    class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button" (click)="print(cell.data)">
+                                    <i class="ri-printer-line"></i>
+                                </button>
+                                <!-- impression -->
+                              </div>
+                          </div>
+                        </dx-data-grid>
+                    </div>
+                </div>
+            </div>
+        }@else {
+            <app-no-data *ngIf="factures && factures.length === 0" [title]="'Aucune facture trouvé'"></app-no-data>
+        }
+    </ng-container>
+</div>

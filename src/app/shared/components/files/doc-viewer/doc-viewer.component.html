@@ -1,0 +1,106 @@
+<div class="offcanvas-header p-3">
+  <h5 class="{{ openInModal ? 'modal' : 'offcanvas'}}-title">{{ title }}</h5>
+  <button title="Close" type="button" class="btn btn-icon btn-sm btn-{{theming.buttons.closeModal}} rounded" (click)="onClose()">
+    <i class="ri-close-line align-bottom"></i>
+  </button>
+</div>
+
+<div class="{{ openInModal ? 'modal' : 'offcanvas'}}-body p-3">
+    @if(openInModal) {
+        <div>
+            <div *ngIf="isLoading" class="text-center p-2">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Chargement...</span>
+                </div>
+            </div>
+
+            <div *ngIf="isImage && !isLoading">
+                <div class="border border-dashed rounded w-100 p-2">
+                    <img 
+                        [src]="fileUrl" 
+                        class="img-fluid w-100" 
+                        style="object-fit: contain;"
+                        alt="Aperçu image" 
+                        (load)="isLoading = false"
+                        (error)="hasError = true; isLoading = false"
+                    />
+                </div>
+            </div>
+
+            <div *ngIf="!isImage && !isLoading">
+                <div *ngIf="hasError" class="alert alert-danger">
+                    <h6>Erreur lors du chargement du fichier</h6>
+                    <p>Le fichier ne peut pas être affiché. Vérifiez l'URL :</p>
+                    <small class="text-muted">{{ fileUrl }}</small>
+                    <br>
+                    <a [href]="fileUrl" target="_blank" class="btn btn-sm btn-primary mt-2">
+                        Ouvrir dans un nouvel onglet
+                    </a>
+                </div>
+                <ngx-doc-viewer
+                    *ngIf="!hasError"
+                    [url]="fileUrl"
+                    viewer="url"
+                    style="width: 100%; height: 93vh;"
+                    (loaded)="onDocLoaded($event)"
+                    (error)="onDocError($event)">
+                </ngx-doc-viewer>
+            </div>
+        </div>
+    } @else {
+        <ngx-simplebar id="scrollbar" style="max-height: 83vh;" data-simplebar-track="light">
+            <div *ngIf="isLoading" class="text-center p-2">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Chargement...</span>
+                </div>
+            </div>
+
+            <div *ngIf="isImage && !isLoading">
+                <div class="border border-dashed rounded w-100 p-2">
+                    <img 
+                        [src]="fileUrl" 
+                        class="img-fluid w-100" 
+                        style="object-fit: contain;"
+                        alt="Aperçu image" 
+                        (load)="isLoading = false"
+                        (error)="hasError = true; isLoading = false"
+                    />
+                </div>
+            </div>
+
+            <div *ngIf="!isImage && !isLoading">
+                <div *ngIf="hasError" class="alert alert-danger">
+                    <h6>Erreur lors du chargement du fichier</h6>
+                    <p>Le fichier ne peut pas être affiché. Vérifiez l'URL :</p>
+                    <small class="text-muted">{{ fileUrl }}</small>
+                    <br>
+                    <a [href]="fileUrl" target="_blank" class="btn btn-sm btn-primary mt-2">
+                        Ouvrir dans un nouvel onglet
+                    </a>
+                </div>
+                <ngx-doc-viewer
+                    *ngIf="!hasError"
+                    [url]="fileUrl"
+                    viewer="url"
+                    style="width: 100%; height: 70vh;"
+                    (loaded)="onDocLoaded($event)"
+                    (error)="onDocError($event)">
+                </ngx-doc-viewer>
+            </div>
+        </ngx-simplebar>
+        
+        <div class="text-end mt-3">
+            <button type="button" (click)="onClose()" class="btn btn-{{theming.buttons.closeModal}}">
+                <i class="ri-close-line align-bottom"></i> Fermer
+            </button>
+        </div>
+    }
+</div>
+
+@if(openInModal) {
+    <div class="modal-footer">
+        <button type="button" (click)="onClose()" class="btn btn-{{theming.buttons.closeModal}}">
+            <i class="ri-close-line align-bottom"></i> Fermer
+        </button>
+    </div>
+}

@@ -1,0 +1,102 @@
+<div class="container-fluid">
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-white shadow">
+                <div class="card-body p-2">
+                    <div class="d-flex justify-content-between align-items-center p-3">
+                        <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Planning marchés</h5>
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" title="Afficher/Masquer" tooltip="Afficher/Masquer"
+                                    class="btn btn-icon btn-secondary me-1" (click)="collapsed = !collapsed">
+                                <i class="ri-equalizer-line"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Formulaire de filtre -->
+                    <div [collapse]="!collapsed">
+                        <div class="collapse collapse-horizontal show p-0">
+                            <div class="border-top mt-2">
+                                <ng-container [ngTemplateOutlet]="template"></ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ng-template #template>
+        <form [formGroup]="form" (ngSubmit)="onSave()">
+            <div class="row g-3 p-3">
+                <div class="col-md-{{ allowAdding && allowUpdating && allowDeleting ? 6 : 12 }}">
+                    <label for="plannings" class="form-label mb-1">Voir le(s) planning(s)</label>
+                    <ng-select id="plannings"
+                               placeholder="Sélectionner le(s) planning(s)"
+                               [multiple]="true"
+                               [searchable]="true"
+                               [clearable]="true"
+                               (change)="onSelectingPlannings($event)">
+                        <ng-option *ngFor="let item of plannings" [value]="item.uuid">
+                            {{item?.libelle}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+                <div class="col-md-6" *ngIf="allowAdding && allowUpdating && allowDeleting">
+                    <label for="planning" class="form-label mb-1">Enregistrer les modifications </label>
+                    <ng-select id="planning"
+                               placeholder="Sélectionner le planning concerné"
+                               [multiple]="false"
+                               [searchable]="true"
+                               [clearable]="true"
+                               (change)="onSelectingPlanning($event)">
+                        <ng-option *ngFor="let item of plannings" [value]="item.uuid">
+                            {{item?.libelle}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-2 px-3 pb-3" *ngIf="allowAdding && allowUpdating && allowDeleting">
+                <button type="submit" class="btn btn-subtle-primary">
+                    <i class="ri-save-2-fill align-bottom"></i> Enregistrer le planning
+                </button>
+            </div>
+        </form>
+    </ng-template>
+
+    <div class="row py-5 mx-auto">
+        <!-- Start -- Dx SCHEDULER -->
+        <div class="col-md-12" id="scheduler">
+            <dx-scheduler
+                    [dataSource]="tasks"
+                    [currentView]="currentView"
+                    [timeZone]="timeZone"
+                    [adaptivityEnabled]="adaptivityEnabled"
+                    [views]="['day', 'timelineDay', 'week', 'timelineWeek', 'month', 'timelineMonth', 'agenda']"
+                    [showCurrentTimeIndicator]="true"
+                    [shadeUntilCurrentTime]="true"
+            >
+                <dxo-editing
+                        [allowAdding]="allowAdding"
+                        [allowUpdating]="allowUpdating"
+                        [allowDeleting]="allowDeleting"
+                >
+                </dxo-editing>
+            </dx-scheduler>
+        </div>
+        <!-- End -- Dx SCHEDULER -->
+    </div>
+
+    <!-- Chargement -->
+    <div class="row" *ngIf="isLoading">
+        <div class="col-12">
+            <div class="d-flex justify-content-center align-items-center" style="height: 400px;">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Chargement...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

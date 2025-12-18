@@ -1,0 +1,68 @@
+<section 
+    class="auth-page-wrapper py-5 position-relative bg-light d-flex align-items-center justify-content-center min-vh-100"
+    [ngStyle]="{
+        'background-image': 'url(assets/images/sogedi/image-de-fond.svg)',
+        'background-size': 'cover',
+        'background-position': 'center',
+        'background-repeat': 'no-repeat'
+    }">
+    <div class="blur-overlay position-absolute top-0 start-0 w-100 h-100"></div>
+
+    <div class="container position-relative z-1">
+        <div class="row justify-content-center">
+            <div class="col-lg-11">
+                <div class="card mb-0 border-0 rounded-3">
+                    <div class="card-body">
+                        <div class="row g-0 align-items-center">
+                            <div class="col-xxl-6 mx-auto border-end">
+                                <div class="card mb-0 border-0 shadow-none mb-0">
+                                    <div class="card-body p-sm-5 m-lg-4">
+                                        <div class="text-center">
+                                            <img src="assets/images/auth/log-out.png" alt="" class="img-fluid">
+                                        </div>
+                                        <div class="mt-4 pt-2 text-center">
+                                            <h5 class="fs-3xl">Vous êtes déconnecté</h5>
+                                            <p class="text-muted">Merci de vous connecter pour continuer</p>
+                                            <div class="mt-4">
+                                                <a (click)="backToLogin()" class="btn btn-primary w-100">Me connecter</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--end col-->
+                           <div class="col-xxl-6">
+                                <div class="border-0 shadow-none d-none d-sm-block mb-0">
+                                    <div class="card-body py-5 d-flex justify-content-between flex-column">
+                                        <div class="text-center">
+                                            <h5 class="text-white"></h5>
+                                            <p class="text-white opacity-75"></p>
+                                        </div>
+                                        <div class="auth-effect-main my-5 position-relative rounded-circle d-flex align-items-center justify-content-center mx-auto">
+                                            <!-- <div class="auth-user-list list-unstyled"> -->
+                                                <!-- <img src="assets/images/sogedi/prodestic.png" alt="" class="img-fluid"> -->
+                                                <img src="assets/images/sogedi/logo.png" alt="" class="img-fluid">
+                                            <!-- </div> -->
+                                        </div>
+                                        <div class="text-center">
+                                            <p class="text-white opacity-75 mb-0 mt-3">
+                                                &copy;
+                                                {{year}} SOGEDI  
+                                                <!-- Develop with <i class="ti ti-heart-filled text-danger"></i> by Prodestic -->
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--end col-->
+                        </div>
+                        <!--end row-->
+                    </div>
+                </div>
+            </div>
+            <!--end col-->
+        </div>
+        <!--end row-->
+    </div>
+    <!--end container-->
+</section>

@@ -1,0 +1,46 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <div class="form-row">
+            <div class="col-md-12">
+                <div class="position-relative form-group">
+                    <label for="libelle">Libellé: <span class="asterix mr-2">*</span></label>
+                    <input type="text" formControlName="libelle" class="form-control" [ngClass]="{ 'is-invalid': submit && f['libelle'].errors, 'is-valid': submit && f['libelle'].valid }"
+                    placeholder="Libellé" id="contactConjoint">
+                    <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+                        <div *ngIf="f['libelle'].errors['required']">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="position-relative form-group">
+                    <label for="jour">Nombre de jour(s): <span class="asterix mr-2">*</span></label>
+                    <input type="number" min="0" formControlName="jour" class="form-control" [ngClass]="{ 'is-invalid': submit && f['jour'].errors, 'is-valid': submit && f['jour'].valid }"
+                    placeholder="Nombre de jour(s)" id="jour">
+                    <div class="invalid-feedback" *ngIf="submit && f['jour'].errors">
+                        <div *ngIf="f['jour'].errors['required']">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <hr class="m-0">
+    <div class=" text-center p-3">
+        <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+        <div>
+            <button (click)="onClose()" type="button" class="btn btn-secondary mr-2" data-dismiss="modal">
+                <i class="ion-md-close-circle"></i> Fermer
+            </button>
+            <button (click)="form.reset()" type="button" class="btn btn-warning mr-2">
+                <i class="ion-md-brush"></i> Vider
+            </button>
+            <button type="submit" class="btn btn-primary">
+                <i class="ion-md-save"></i> Enregistrer
+            </button>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,259 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs [title]="'Demandes'" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des absences</h5>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Récharger" [tooltip]="'Recharger'" class=" me-1 btn btn-icon btn-{{theming.buttons.refreshData}}" (click)="getAbsences()">
+                            <i class="ri-refresh-line"></i>
+                        </button>
+                        <button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                        </button>
+                        <div ngbDropdown>
+                            <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                                <i class="ri-tools-line align-bottom"></i> Outils <i class="bi bi-chevron-down align-bottom"></i>
+                            </button>
+                            <div ngbDropdownMenu aria-labelledby="btnAction">
+                                <button ngbDropdownItem type="button" *ngxPermissionsOnly="'ABSENCE:PRINTER:LIST'" (click)="onPrinterList()">
+                                    <i class="bi bi-file-earmark-text"></i> Imprimer
+                                </button>
+                                <button ngbDropdownItem type="button" *ngxPermissionsOnly="'ABSENCE:EXPORT:LIST'" (click)="onExportList()">
+                                    <i class="bi bi-file-earmark-text"></i> Exporter
+                                </button>
+                            </div>
+                        </div>
+                        <button *ngxPermissionsOnly="'ABSENCE:NEW'" type="button" class="btn btn-primary" id="btnAction" (click)="add()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top p-3">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liste des absences -->
+<ng-template [ngxPermissionsOnly]="['ABSENCE:LIST']">
+    @if (absences && absences.length > 0) {
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div [ngStyle]="{'padding':'10px'}">
+                    <dx-data-grid
+                        keyExpr="uuid"
+                        [width]="'100%'"
+                        id="gridContainer"
+                        [showBorders]="true"
+                        [dataSource]="absences"
+                        [allowColumnReordering]="true"
+                        [columnAutoWidth]="true"
+                        [rowAlternationEnabled]="true">
+        
+                        <!-- Autres configurations de DataGrid -->
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager
+                            [visible]="true"
+                            [displayMode]="'full'"
+                            [showPageSizeSelector]="true"
+                            [showInfo]="true"
+                            [showNavigationButtons]="true"
+                            [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+                        
+                        <!-- Equivalence Thead -->
+                        <dxi-column dataField="agent" caption="Agent" cellTemplate="agent_template"></dxi-column>
+                        <dxi-column dataField="motif" caption="Motif" cellTemplate="motif_template"></dxi-column>
+                        <dxi-column dataField="jours" caption="Jour(s)" cellTemplate="jours_template"></dxi-column>
+                        <dxi-column dataField="priode" caption="Période" cellTemplate="priode_template"></dxi-column>
+                        <dxi-column dataField="vehicule" caption="Sortie de véhicule" cellTemplate="vehicule_template"></dxi-column>
+                        <dxi-column dataField="reprise" caption="Date de reprise effective" cellTemplate="reprise_template"></dxi-column>
+                        <dxi-column dataField="status" caption="Statut" cellTemplate="status_template"></dxi-column>
+                        <dxi-column dataField="createdAt" caption="Creé le" cellTemplate="createdAt_template"></dxi-column>
+                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+        
+                        <!-- Equivalence Tbody -->
+                        <div *dxTemplate="let cell of 'agent_template'">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-smd img-thumbnail rounded-circle flex-shrink-0">
+                                    @if (cell.data.list?.fullPath) {
+                                        <img alt="..." [src]="getAvatarImage(cell.data.list)" onerror="this.onerror=null; this.src ='assets/images/avatars/avatar.png'" class="rounded-circle" />
+                                    }@else{
+                                        <div class="avatar-title rounded-circle bg-primary-subtle text-primary fs-4xl">
+                                            {{cell.data.list?.nom.charAt(0)+''+cell.data.list?.nom.charAt(1)}}
+                                        </div>
+                                    }
+                                </div>
+                                <div>
+                                    <h6>{{ cell.data.list?.nom }}</h6>
+                                    <div>{{ cell.data.list?.profession }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div *dxTemplate="let cell of 'motif_template'">{{ cell.data?.list?.libelle }}</div>
+                        <div *dxTemplate="let cell of 'jours_template'">
+                            <div>
+                                <div>Réglementaire : <span class="badge bg-success">{{ cell.data?.list?.nbJour }}</span></div>
+                                <div>Demandé : <span class="badge bg-warning">{{ cell.data?.list?.jourC }}</span></div>
+                            </div>
+                        </div>
+                        <div *dxTemplate="let cell of 'priode_template'">
+                            <div>
+                                <div>Départ: <span class="fw-bold text-muted">{{ cell.data.list?.dateD|date: "dd MMMM y" : '' : 'fr-FR' }}</span></div>
+                                <div>Retour: <span class="fw-bold text-muted">{{ cell.data.list?.dateR|date: "dd MMMM y" : '' : 'fr-FR' }}</span></div>
+                            </div>
+                        </div>
+                        <div *dxTemplate="let cell of 'vehicule_template'">
+                            @if (cell.data.list?.autorisation === 'OUI') {
+                                <div>
+                                    <div>Nb véhicule: <span class="fw-bold text-muted">{{ cell.data.list?.nbV }}</span></div>
+                                    <div>Type véhicule: <span class="fw-bold text-muted">{{ cell.data.list?.type }}</span></div>
+                                    <div>Montant: <span class="fw-bold text-muted">{{ cell.data.list?.montant| number }}</span></div>
+                                </div>
+                            } @else {
+                                <span class="badge bg-warning">AUCUN</span>
+                            }
+                        </div>
+                        <div *dxTemplate="let cell of 'reprise_template'">{{cell.data.list?.dateRE|date: "dd MMMM y" : '' : 'fr-FR'}}</div>
+                        <div *dxTemplate="let cell of 'status_template'">
+                            <div>
+                                Niveau: <span class="badge bg-{{ getNiveauBadgeColor(cell.data.list?.etat) }}">{{ cell.data.list?.libelleEtatCourant || '—' }}</span>
+                            </div>
+                            <div>
+                                Etat: <span class="badge bg-{{ getNiveauBadgeColor(cell.data.list?.etat) }}">{{ cell.data.list?.etat || '—' }}</span>
+                            </div>
+                        </div>
+                        <div *dxTemplate="let cell of 'createdAt_template'">{{cell.data.list?.createdAt|date: "dd MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+                        <div *dxTemplate="let cell of 'actions_template'" style="min-width: 300px">
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" *ngxPermissionsOnly="'ABSENCE:SHOW'" title="Détails" ngbTooltip="Détails" (click)="show(cell.data)" class="btn btn-icon btn-subtle-info">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                                @if (cell.data.list?.etat == 'ATTENTE') {
+                                    <button type="button" *ngxPermissionsOnly="'ABSENCE:EDIT'" title="Modifier" ngbTooltip="Modifier" (click)="edit(cell.data)" class="btn btn-icon btn-subtle-primary">
+                                        <i class="ri-edit-line"></i>
+                                    </button>
+                                }
+                                @if (cell.data.list?.etat === 'VALIDE') {
+                                    <button type="button" *ngxPermissionsOnly="'ABSENCE:PRINTER:SHOW'" title="Imprimer" ngbTooltip="Imprimer" (click)="printer(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                        <i class="ri-printer-line"></i>
+                                    </button>
+                                }
+                                @if (cell.data.isDelete === true) {
+                                    <button type="button" *ngxPermissionsOnly="'ABSENCE:DELETE'" title="Supprimer" ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                        <i class="ri-delete-bin-6-line"></i>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </dx-data-grid>
+                </div>
+            </div>
+        </div>
+    } @else {
+        <app-no-data></app-no-data>
+    }
+</ng-template>
+<ng-template [ngxPermissionsExcept]="['ABSENCE:LIST']">
+    <ng-container [ngTemplateOutlet]="permissionsExcept"></ng-container>
+</ng-template>
+
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm">
+        <div class="row g-2">
+            <div class="col-md-3">
+                <label for="code" class="form-label mb-1">Référence </label>
+                <input type="text" id="code" formControlName="code" class="form-control bg-transparent" placeholder="Référence">
+            </div>
+            <div class="col-md-3">
+                <label for="name" class="form-label mb-1">Agent </label>
+                <ng-select class="bg-transparent" id="name" formControlName="name">
+                    @for (item of agents; track $index) {
+                        <ng-option [value]="item?.nom">{{ item?.nom }}</ng-option>
+                    }
+                </ng-select>
+            </div>
+            <div class="col-md-3">
+                <label for="label" class="form-label mb-1">Direction </label>
+                <ng-select class="bg-transparent" id="label" formControlName="label">
+                    @for (item of directions; track $index) {
+                        <ng-option [value]="item?.uuid">{{ item?.title }}</ng-option>
+                    }
+                </ng-select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="autre" class="form-label mb-1">Service </label>
+                <ng-select class="bg-transparent" id="autre" formControlName="autre">
+                    @for (item of services; track $index) {
+                        <ng-option [value]="item?.uuid">{{ item?.libelle }}</ng-option>
+                    }
+                </ng-select>
+            </div>
+            <div class="col-md-3">
+                <label for="etat" class="form-label mb-1">Etat </label>
+                <select id="etat" formControlName="etat" class="form-control bg-transparent">
+                    @for (item of etatRow; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="dateD" class="form-label mb-1">Date de début </label>
+                <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+            </div>
+            <div class="col-md-3">
+                <label for="dateF" class="form-label mb-1">Date de fin </label>
+                <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+            </div>
+
+            <div class="col-md">
+                <label for="user" class="form-label mb-1">Crée par </label>
+                <input type="text" id="user" formControlName="user" class="form-control bg-transparent" placeholder="Ex: exemple@mail.net">
+            </div>
+            <div class="col-md">
+                <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+    
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="button" (click)="onFilter()" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>
+
+<!-- Pas de permission -->
+<ng-template #permissionsExcept>
+    <app-no-permission [title]="'Liste des absences'"></app-no-permission>
+</ng-template>

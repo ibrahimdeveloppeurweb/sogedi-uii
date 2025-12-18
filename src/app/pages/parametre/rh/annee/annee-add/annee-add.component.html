@@ -1,0 +1,45 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div class="form-row">
+      <div class="col-md-12">
+        <div class="position-relative form-group">
+          <label for="date">Année <span class="asterix mr-2">*</span></label>
+          <div class="input-group input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text">
+                <i class="ri-calendar-line mx-auto"></i>
+              </span>
+            </div>
+            <input (onShown)="onOpenCalendar($event)" type="text" bsDatepicker
+              [bsConfig]="{ containerClass: 'theme-primary', isAnimated: true, dateInputFormat: 'YYYY' }"
+              [daysDisabled]="[6,0]" id="date" formControlName="date" class="form-control"
+              placeholder="Année d'exercice"
+              [ngClass]="{ 'is-invalid': submit && f['date'].errors, 'is-valid': submit && f['date'].valid }">
+            
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <hr class="m-0">
+  <div class=" text-center p-3">
+    <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning mx-2">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+        <i class="ion-md-save"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</form>

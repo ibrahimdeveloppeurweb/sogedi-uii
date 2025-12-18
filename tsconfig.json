@@ -1,0 +1,53 @@
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "baseUrl": "./",
+    "outDir": "./dist/out-tsc",
+    "forceConsistentCasingInFileNames": true,
+    // "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "sourceMap": true,
+    "declaration": false,
+    "downlevelIteration": true,
+    "experimentalDecorators": true,
+    "moduleResolution": "node",
+    "importHelpers": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "@core/*": ["./src/app/core/*"],
+      "@store/*": ["./src/app/store/*"],
+      "@pages/*": ["./src/app/pages/*"],
+      "@security/*": ["./src/app/pages/security/*"],
+      "@parc/*": ["./src/app/pages/parc/*"],
+
+      "@env/*": ["./src/environments/*"],
+      "@shared/*": ["./src/app/shared/*"],
+      "@models/*": ["./src/app/core/models/*"],
+      "@layouts/*": ["./src/app/layouts/*"],
+      "@account/*": ["./src/app/account/*"],
+      "@services/*": ["./src/app/core/services/*"],
+      "@extraspages/*": ["./src/app/extraspages/*"],
+      "@theme/*": ["./src/app/core/theme/*"],
+    },
+    "target": "ES2022",
+    "module": "ES2022",
+    "useDefineForClassFields": false,
+    "lib": [
+      "ES2022",
+      "dom"
+    ],
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+  },
+  "angularCompilerOptions": {
+    "enableIvy": false,
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  }
+}

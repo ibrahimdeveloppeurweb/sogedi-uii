@@ -1,0 +1,294 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">Informations sur le rapport</h6>
+        <div *ngIf="lastIndex?.chauffeur === null"role="alert" class="alert alert-danger text-center">
+            Cet véhicule ne possède pas de chauffeur
+         </div>
+         <div class="row">
+            <div class="col-md-4">
+                <label for="customer">Type de rapport <span class="asterix">*</span></label>
+                <select [disabled]="edit" class="form-control" id="type" formControlName="type">
+                    <option *ngFor="let item of rapportRow" [ngValue]="item.value">{{item.label}}</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                    <label for="dateD">Date début <span class="asterix text-danger">*</span></label>
+                    <input
+                    id="dateD"
+                    type="date"
+                    class="form-control"
+                    formControlName="dateD"
+                    placeholder="Date début"
+                    [readOnly]="edit"
+                    [ngClass]="{
+                        'is-invalid': submit && f['dateD'].errors,
+                        'is-valid': submit && f['dateD'].valid
+                    }"
+                    />
+                    <div class="invalid-feedback" *ngIf="submit && f['dateD'].errors">
+                        <div *ngIf="f['dateD'].errors['required']">
+                            {{ validation.required }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                        <label for="dateF">Date fin <span class="asterix text-danger">*</span></label>
+                        <input
+                        id="dateF"
+                        type="date"
+                        class="form-control"
+                        formControlName="dateF"
+                        placeholder="Date fin"
+                        [readOnly]="edit || !f['dateD'].value"
+                        [min]="f['dateD'].value | date: 'DD-MM-YYYY'"
+                        [ngClass]="{
+                            'is-invalid': submit && f['dateF'].errors,
+                            'is-valid': submit && f['dateF'].valid
+                        }"
+                        />
+                        <div class="invalid-feedback" *ngIf="submit && f['dateF'].errors">
+                        <div *ngIf="f['dateF'].errors['required']">
+                            {{ validation.required }}
+                        </div>
+                        </div>
+                    </div>
+                </div>
+
+        </div>
+        <!-- RAPPORT APRES MISSION -->
+        <div *ngIf="f['type'].value ==='APRES MISSION'">
+            <div class="row g-3 my-1 mb-4" >
+                <div class="col-md-3">
+                    <label for="customer">Réf/Ordre de mission <span class="asterix">*</span></label>
+                    <app-entity-finder
+                    [class]="'Mission'"
+                    [namespace]="'Rh'"
+                    [groups]="['mission']"
+                    [required]="true"
+                    [disabled]="edit"
+                    [selected]="missionSelected"
+                    (uuid)="setMissionUuid($event)">
+                    </app-entity-finder>
+                </div>
+                <div class="col-md-3" *ngIf="lastMission.length > 0">
+                    <label for="customer">Chef de mission </label>
+                    <input type="text" class="form-control" [value]="lastIndex?.chauffeur?.nom" placeholder="Contact de l'agent" disabled>
+                </div>
+                <div class="col-md-6">
+                    <label for="customer">Immatriculation Véhicule <span class="asterix">*</span></label>
+                    <app-entity-finder [class]="'Vehicule'" [namespace]="'Parc'" [groups]="['Vehicule']" [required]="true"
+                        (uuid)="setImmatriculationUuid($event)" [selected]="immatriculationSelected" [disabled]="edit">
+                    </app-entity-finder>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-géroup">
+                        <label for="index">Index au départ<span class="asterix">*</span></label>
+                        <input type="number" min="{{lastIndex?.index}}"  :value="lastIndex?.index" class="form-control" id="index" formControlName="index"
+                            placeholder="Index au départ"
+                            [ngClass]="{ 'is-invalid': submit && f['index'].errors, 'is-valid': submit && f['index'].valid }">
+                    </div>
+                </div>
+            </div>
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">Rapport après la mission</h6>
+            <div class="row g-3 my-1 mb-4">
+                <div class="col-md-3">
+                    <div class="position-relative form-géroup">
+                        <label for="indexR">Index retour<span class="asterix">*</span></label>
+                        <input type="number" min="0" class="form-control" id="indexR" formControlName="indexR"
+                            placeholder="Index retour">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="customer">Niveau de carburant <span class="asterix">*</span></label>
+                    <select class="form-control" id="nivCarburant" formControlName="nivCarburant">
+                        <option *ngFor="let item of niveaux" [ngValue]="item.value">{{item.label}}</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="customer">Distance à parcourir (km) <span class="asterix">*</span></label>
+                    <input type="number" min="0" class="form-control" id="distance" formControlName="distance"
+                        placeholder="Distance à parcourir"
+                        [ngClass]="{ 'is-invalid': submit && f['distance'].errors, 'is-valid': submit && f['distance'].valid }">
+                </div>
+                <div class="col-md-3">
+                    <label for="customer">Lavage du véhicule <span class="asterix">*</span></label>
+                    <select class="form-control" id="lavage" formControlName="lavage">
+                        <option *ngFor="let item of lavages" value="{{item.value}}">{{item.label}}</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+            <!-- RAPPORT AVANT MISSION -->
+            <div *ngIf="f['type'].value !=='APRES MISSION'">
+                <div class="row g-2 my-1 mb-4">
+                    <div class="col-md-3">
+                        <label for="customer">Immatriculation Véhicule <span class="asterix">*</span></label>
+                        <app-entity-finder [class]="'Vehicule'" [namespace]="'Parc'" [groups]="['Vehicule']" [required]="true"
+                            (uuid)="setImmatriculationUuid($event)" [selected]="immatriculationSelected" [disabled]="edit">
+                        </app-entity-finder>
+                    </div>
+                    <div class="col-md-3" *ngIf="lastIndex?.chauffeur !== null && lastIndex.length > 0">
+                        <label for="customer">Chauffeur du véhicule </label>
+                        <input type="text" class="form-control" [value]="lastIndex?.chauffeur?.nom" placeholder="Contact de l'agent" disabled>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="position-relative form-géroup">
+                            <label for="indexD">Index au départ<span class="asterix">*</span></label>
+                            <input type="number" min="{{lastIndex?.index}}"  [value]="lastIndex?.index" class="form-control" id="indexD" formControlName="indexD"
+                                placeholder="Index au départ"
+                                [ngClass]="{ 'is-invalid': submit && f['indexD'].errors, 'is-valid': submit && f['indexD'].valid }">
+                                <div class="invalid-feedback">
+                                L’index au départ ne peut pas être inférieur à l’index précédent ({{ lastIndex?.index }}).
+                                </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="customer">Distance à parcourir (km) <span class="asterix">*</span></label>
+                        <input type="number" min="0" class="form-control" id="distance" formControlName="distance"
+                            placeholder="Distance à parcourir"
+                            [ngClass]="{ 'is-invalid': submit && f['distance'].errors, 'is-valid': submit && f['distance'].valid }">
+                    </div>
+                </div>
+                <div class="row g-2 my-1 mb-4">
+                    <div class="col-md-4" *ngIf="lastIndex?.chauffeur == null && lastIndex.length === 0">
+                        <div class="position-relative form-group">
+                            <label for="contexte">Agent <span class="asterix">*</span></label>
+                            <app-entity-finder [class]="'Agent'" [namespace]="'Rh'" [groups]="['agent']" [required]="true"
+                                (uuid)="setAgentUuid($event)" [selected]="agentSelected" [disabled]="edit">
+                            </app-entity-finder>
+                        </div>
+                    </div> 
+                    <div class="col-md-8">
+                        <div class="position-relative form-group">
+                            <label for="contexte">Objet <span class="asterix">*</span></label>
+                            <textarea autosize formControlName="objet" id="objet" class="form-control" placeholder="Objet..."
+                                rows="1"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <!-- ✅ SECTION CONTRÔLES OBLIGATOIRES CORRIGÉE -->
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">Contrôle Obligatoire <span class="asterix">*</span></h6>
+        <div class="row g-2 my-1 mb-0">
+            <div class="col-md-5">
+                <label for="numero">Désignation <span class="asterix">*</span></label>
+            </div>
+            <div class="col-md-3">
+                <label for="numero">Etat <span class="asterix">*</span></label>
+            </div>
+            <div class="col-md-4">
+                <label for="numero">Observation </label>
+            </div>
+        </div>
+        <div formArrayName="options">
+            <div class="row g-3 my-1 mb-4" *ngFor="let item of options.controls; let i = index" [formGroupName]="i">
+                <div class="col-md-5">
+                    <div class="position-relative form-group">
+                        <input type="text" id="designation{{i}}" formControlName="designation" class="form-control" readonly>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <!-- ✅ CORRECTION: Permettre l'édition en mode edit -->
+                    <select class="form-control" id="etat{{i}}" formControlName="etat" 
+                            [ngClass]="{ 'is-invalid': submit && item.get('etat')?.errors }">
+                        <option value="">Sélectionnez un état</option>
+                        <option *ngFor="let etat of etats" [value]="etat.value">{{etat.label}}</option>
+                    </select>
+                    <!-- Message d'erreur -->
+                    <div class="invalid-feedback" *ngIf="submit && item.get('etat')?.errors">
+                        <div *ngIf="item.get('etat')?.errors?.['required']">Ce champ est obligatoire</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                        <textarea autosize formControlName="observation" id="observation{{i}}" class="form-control"
+                            placeholder="Observation..." rows="1"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ✅ SECTION PNEUMATIQUES CORRIGÉE -->
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">Pneumatiques et éclairages</h6>
+        <div class="row g-3 my-1 mb-4">
+            <div class="col-md-5">
+                <label for="numero">Désignation <span class="asterix">*</span></label>
+            </div>
+            <div class="col-md-3">
+                <label for="numero">Etat <span class="asterix">*</span></label>
+            </div>
+            <div class="col-md-4">
+                <label for="numero">Observation</label>
+            </div>
+        </div>
+        <div formArrayName="pneus">
+            <div class="row g-3 my-1 mb-4" *ngFor="let item of pneus.controls; let i = index" [formGroupName]="i">
+                <div class="col-md-5">
+                    <div class="position-relative form-group">
+                        <input type="text" id="designation_pneu{{i}}" formControlName="designation" class="form-control" readonly>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <!-- ✅ CORRECTION: Permettre l'édition en mode edit -->
+                    <select class="form-control" id="etat_pneu{{i}}" formControlName="etat"
+                            [ngClass]="{ 'is-invalid': submit && item.get('etat')?.errors }">
+                        <option value="">Sélectionnez un état</option>
+                        <option *ngFor="let etat of etats" [value]="etat.value">{{etat.label}}</option>
+                    </select>
+                    <!-- Message d'erreur -->
+                    <div class="invalid-feedback" *ngIf="submit && item.get('etat')?.errors">
+                        <div *ngIf="item.get('etat')?.errors?.['required']">Ce champ est obligatoire</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                        <textarea autosize formControlName="observation" id="observation_pneu{{i}}" class="form-control"
+                            placeholder="Observation..." rows="1"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ✅ SECTION NIVEAU DE CARBURANT CORRIGÉE -->
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">Niveau de carburant avant le départ</h6>
+        <div class="col-md-4">
+            <label for="customer">Niveau <span class="asterix">*</span></label>
+            <!-- ✅ CORRECTION: Permettre l'édition même en mode edit -->
+            <select class="form-control" id="nivCarburant" formControlName="nivCarburant"
+                    [ngClass]="{ 'is-invalid': submit && f['nivCarburant'].errors }">
+                <option value="">Sélectionnez un niveau</option>
+                <option *ngFor="let item of niveaux" [value]="item.value">{{item.label}}</option>
+            </select>
+            <!-- Message d'erreur -->
+            <div class="invalid-feedback" *ngIf="submit && f['nivCarburant'].errors">
+                <div *ngIf="f['nivCarburant'].errors?.['required']">Ce champ est obligatoire</div>
+            </div>
+        </div>
+
+
+        </div>
+    </div>
+    <hr class="m-0">
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+        <div>
+        <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+            <i class="ri-close-circle-line"></i> Fermer
+        </button>
+        <button (click)="onReset()" type="button" class="btn btn-warning m-1">
+            <i class="ri-brush-line"></i> Vider
+        </button>
+        <button type="submit" class="btn btn-primary m-1">
+            <i class="ri-save-line"></i> Enregistrer
+        </button>
+        </div>
+    </div>
+</form>

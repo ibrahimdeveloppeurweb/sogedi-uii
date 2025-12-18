@@ -1,0 +1,355 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs [title]="'Liste des mes budgets prévisionnels'"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des mes budgets prévisionnels</h5>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Afficher/Masquer le filter"
+                            [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'"
+                            class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                        </button>
+                        <!-- <div ngbDropdown>
+                            <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                                <i class="ri-tools-line align-bottom"></i> Outils <i
+                                    class="bi bi-chevron-down align-bottom"></i>
+                            </button>
+                            <div ngbDropdownMenu aria-labelledby="btnAction">
+                                <button ngbDropdownItem type="button" *ngxPermissionsOnly="'ABSENCE:PRINTER:LIST'"
+                                    (click)="onPrinter()">
+                                    <i class="bi bi-file-earmark-text"></i> Imprimer
+                                </button>
+                            </div>
+                        </div> -->
+                        <button type="button" class="btn btn-primary" id="btnAction"
+                            (click)="add()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top p-3">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liste des absences -->
+    @if (besoins && besoins.length > 0) {
+        <div class="card bg-white shadow" *ngIf="besoins && besoins?.length > 0">
+            <div class="card-body p-0">
+                <div [ngStyle]="{'padding':'10px'}">
+                    <dx-data-grid 
+                        keyExpr="uuid" 
+                        [width]="'100%'" 
+                        id="planningGridContainer" 
+                        [showBorders]="true"
+                        [dataSource]="besoins" 
+                        [allowColumnReordering]="true" 
+                        [columnAutoWidth]="true"
+                        [rowAlternationEnabled]="true" 
+                        [wordWrapEnabled]="true" 
+                        [columnHidingEnabled]="false"
+                        [showColumnLines]="true" 
+                        [showRowLines]="false" 
+                        [hoverStateEnabled]="true">
+
+                        <!-- Configuration DataGrid -->
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-paging [pageSize]="25"></dxo-paging>
+                        <dxo-pager 
+                            [visible]="true" 
+                            [displayMode]="'full'" 
+                            [showPageSizeSelector]="true" 
+                            [showInfo]="true"
+                            [showNavigationButtons]="true" 
+                            [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+
+                        <!-- Colonnes du DataGrid -->
+                        
+                        <!-- Colonne Structure -->
+                        <dxi-column 
+                            dataField="structure" 
+                            caption="Direction/Département/Service" 
+                            cellTemplate="structure_template"
+                           >
+                        </dxi-column>
+
+                        <!-- Colonne Année d'exercice -->
+                        <dxi-column 
+                            dataField="anneEx" 
+                            caption="Année d'exercice" 
+                            cellTemplate="annee_template"
+                            >
+                        </dxi-column>
+
+                        <!-- Colonne Type -->
+                        <dxi-column 
+                            dataField="type" 
+                            caption="Categorie" 
+                            cellTemplate="type_template"
+                            >
+                        </dxi-column>
+
+                        <!-- Colonne Libellé -->
+                        <dxi-column 
+                            dataField="agent" 
+                            caption="Agent" 
+                            cellTemplate="agent_template">
+                        </dxi-column>
+
+                        <!-- Colonne Date limite -->
+                        <!-- <dxi-column 
+                            dataField="periode" 
+                            caption="Date limite de planification" 
+                            cellTemplate="date_limite_template"
+                           >
+                        </dxi-column> -->
+
+                        <!-- Colonne Temps restant -->
+                        <dxi-column 
+                            dataField="tempsRestant" 
+                            caption="Temps restant" 
+                            cellTemplate="temps_restant_template"
+                            
+                            [allowHeaderFiltering]="false">
+                        </dxi-column>
+
+                        <!-- Colonne Montant prévisionnel -->
+                        <dxi-column 
+                            dataField="montantP" 
+                            caption="Montant prévisionnel" 
+                            cellTemplate="montant_prev_template"
+                            
+                            dataType="number"
+                            format="currency">
+                        </dxi-column>
+
+                        <!-- Colonne Montant validé -->
+                        <dxi-column 
+                            dataField="montantV" 
+                            caption="Montant validé" 
+                            cellTemplate="montant_valide_template"
+                            
+                            dataType="number"
+                            format="currency">
+                        </dxi-column>
+
+                        <!-- Colonne Date création -->
+                        <dxi-column 
+                            dataField="createdAt" 
+                            caption="Créé le" 
+                            cellTemplate="created_at_template"
+                            
+                            dataType="datetime">
+                        </dxi-column>
+
+                        <!-- Colonne Actions -->
+                        <dxi-column 
+                            dataField="actions" 
+                            caption="Actions" 
+                            cellTemplate="actions_template"                         
+                            [allowSorting]="false"
+                            [allowFiltering]="false"
+                            [allowHeaderFiltering]="false"
+                            [fixed]="true"
+                            fixedPosition="right">
+                        </dxi-column>
+
+                        <!-- Templates des cellules -->
+
+                        <!-- Template Structure -->
+                        <div *dxTemplate="let cell of 'structure_template'">
+                            <span class="fw-bold text-dark">{{ cell.data?.list?.structure }}</span>
+                        </div>
+
+                        <!-- Template Année -->
+                         <div *dxTemplate="let cell of 'annee_template'">
+                            <span class="badge bg-secondary text-white">{{ cell.data?.list?.anneEx	 }}</span>
+                        </div>
+                        
+                        <!-- Template Type -->
+                        <div *dxTemplate="let cell of 'type_template'">
+                            <span class="text-uppercase badge bg-warning text-dark">
+                                {{ cell.data?.list?.categorie }}
+                            </span>
+                        </div>
+
+                        
+
+                        <!-- Template Libellé -->
+                        <div *dxTemplate="let cell of 'agent_template'">
+                            <span class="text-uppercase fw-bold text-primary">{{ cell.data?.list?.agent }}</span>
+                        </div>
+
+                        <!-- Template Date limite -->
+                        <!-- <div *dxTemplate="let cell of 'date_limite_template'">
+                            <div class="planning-dates">
+                                <div class="mb-2">
+                                    <span class="badge period-badge" 
+                                        [ngClass]="{
+                                            'bg-danger': cell.data?.list?.periode === 'TERMINER',
+                                            'bg-warning': cell.data?.list?.periode === 'ATTENTE',
+                                            'bg-success': cell.data?.list?.periode === 'EN COURS'
+                                        }">
+                                        {{ cell.data?.list?.periode }}
+                                    </span>
+                                </div>
+                                <div class="date-info">
+                                    <small class="d-block text-muted">
+                                        <i class="ri-calendar-line me-1"></i>
+                                        <strong>Début:</strong> {{ cell.data?.list?.dateD | date: "dd MMM y" : '' : 'fr-FR' }}
+                                    </small>
+                                    <small class="d-block text-muted">
+                                        <i class="ri-calendar-check-line me-1"></i>
+                                        <strong>Fin:</strong> {{ cell.data?.list?.dateF | date: "dd MMM y" : '' : 'fr-FR' }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div> -->
+
+                        <!-- Template Temps restant -->
+                        <div *dxTemplate="let cell of 'temps_restant_template'">
+                            <div class="text-center">
+                                <span class="badge bg-info fs-6 p-2">
+                                    {{ cell.data?.list?.periode !== 'TERMINER' ? getTimeDifferenceTwoDate(cell.data?.list?.dateF) : '0 jour' }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Template Montant prévisionnel -->
+                        <div *dxTemplate="let cell of 'montant_prev_template'">
+                            <div class="text-end">
+                                <span class="fw-bold text-primary amount">
+                                    {{ cell.data?.list?.montantP | number }}
+                                </span>
+                                <small class="text-muted d-block">XOF</small>
+                            </div>
+                        </div>
+
+                        <!-- Template Montant validé -->
+                        <div *dxTemplate="let cell of 'montant_valide_template'">
+                            <div class="text-end">
+                                <span class="fw-bold text-success amount">
+                                    {{ cell.data?.list?.montantV | number }}
+                                </span>
+                                <small class="text-muted d-block">XOF</small>
+                            </div>
+                        </div>
+
+                        <!-- Template Date création -->
+                        <div *dxTemplate="let cell of 'created_at_template'">
+                            <small class="text-muted">
+                                {{ cell.data?.createdAt | date: "dd MMM y 'à' HH:mm" : '' : 'fr-FR' }}
+                            </small>
+                        </div>
+                 
+
+                        <!-- Template Actions -->
+                        <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="actions-group d-flex justify-content-center gap-1">
+                                
+                                <!-- Bouton Renseigner le budget -->
+                                <button 
+                                    *ngIf="cell.data?.list?.etat !== 'ACTIF' && cell.data?.list?.etat !== 'TERMINER'" 
+                                    type="button"
+                                    class="btn btn-icon btn-subtle-info btn-sm" 
+                                    (click)="showBudget(cell.data, 'elaboration')"
+                                    [title]="'Renseigner le budget'"
+                                    [ngbTooltip]="'Renseigner le budget'">
+                                    <i class="ri-pencil-line"></i>                   
+                                </button>                                                                                          
+                            </div>
+                        </div>
+
+                    </dx-data-grid>
+                </div>
+            </div>
+        </div>
+    } @else {
+        <app-no-data [title]="'Aucune donnée trouvée'"></app-no-data>
+    }
+
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm">
+        <div class="row g-2">
+            <div class="col-md-3">
+                <label for="code" class="form-label mb-1">Référence </label>
+                <input type="text" id="code" formControlName="code" class="form-control bg-transparent"
+                    placeholder="Référence">
+            </div>
+            <!-- <div class="col-md-3">
+                <label for="label" class="form-label mb-1">Direction </label>
+                <ng-select class="bg-transparent" id="label" formControlName="label">
+                    @for (item of directions; track $index) {
+                        <ng-option [value]="item?.uuid">{{ item?.title }}</ng-option>
+                    }
+                </ng-select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="autre" class="form-label mb-1">Service </label>
+                <ng-select class="bg-transparent" id="autre" formControlName="autre">
+                    @for (item of services; track $index) {
+                        <ng-option [value]="item?.uuid">{{ item?.libelle }}</ng-option>
+                    }
+                </ng-select>
+            </div>
+            <div class="col-md-3">
+                <label for="etat" class="form-label mb-1">Etat </label>
+                <select id="etat" formControlName="etat" class="form-control bg-transparent">
+                    @for (item of etatRow; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div> -->
+            <div class="col-md-3">
+                <label for="dateD" class="form-label mb-1">Date de début </label>
+                <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent"
+                    placeholder="Date de début">
+            </div>
+            <div class="col-md-3">
+                <label for="dateF" class="form-label mb-1">Date de fin </label>
+                <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent"
+                    placeholder="Date de fin">
+            </div>
+
+            <div class="col-md">
+                <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                    <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="button" (click)="onFilter()" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>

@@ -1,0 +1,325 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+       
+        <div class="" style="font-size: 12px;font-weight: bold;margin-bottom: 16px;color: #008000;border: 2px solid green;border-radius: 5px;text-align: center;font-family: Heebo, sans-serif;text-transform : uppercase;">INFORMATION GÉNÉRALE SUR LA COMMANDE</div>
+        <div class="row">
+            <div class="col-md-3">
+            <div class="position-relative form-group">
+                <label for="type">Type de commande <span class="asterix mr-2">*</span></label>
+                <select class="form-control" id="type" formControlName="type"
+                [class.is-invalid]="submit && f['type'].invalid"
+                [class.is-valid]="submit && f['type'].valid">
+                <option value="" disabled selected>Sélectionner un type</option>
+                <option *ngFor="let item of typeRow" [ngValue]="item.value">{{item.label}}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="submit && f['type'].errors">
+                <div *ngIf="f['type'].errors && f['type'].errors['required']">{{validation['required']}}</div>
+                <div *ngIf="f['type'].errors && f['type'].errors['pattern']">{{validation['novide']}}</div>
+                </div>
+            </div>
+            </div>
+            <div class="col-md-3">
+            <div class="position-relative form-group">
+                <label for="libelle">Libellé de la commande <span class="asterix mr-2">*</span></label>
+                <input type="text" class="form-control" id="libelle" formControlName="libelle" placeholder="Commande"
+                [class.is-invalid]="submit && f['libelle'].invalid"
+                [class.is-valid]="submit && f['libelle'].valid">
+                <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+                <div *ngIf="f['libelle'].errors && f['libelle'].errors['required']">{{validation['required']}}</div>
+                <div *ngIf="f['libelle'].errors && f['libelle'].errors['pattern']">{{validation['novide']}}</div>
+                </div>
+            </div>
+            </div>
+            <div class="col-md-3">
+            <div class="position-relative form-group">
+                <label for="date">Date <span class="asterix mr-2">*</span></label>
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text">
+                            <i class="ri-calendar-fill"></i>
+                        </span>
+                    </div>
+                <input type="date" id="date" formControlName="date" class="form-control" placeholder="Date"
+                    [class.is-invalid]="submit && f['date'].invalid"
+                    [class.is-valid]="submit && f['date'].valid">
+                <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+                    <div *ngIf="f['date'].errors && f['date'].errors['required']">{{validation['required']}}</div>
+                    <div *ngIf="f['date'].errors && f['date'].errors['pattern']">{{validation['novide']}}</div>
+                </div>
+                </div>
+            </div>
+            </div>
+            <div class="col-md-3">
+            <div class="position-relative form-group">
+                <label for="dateLivraison">Date de livraison <span class="asterix mr-2">*</span></label>
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text">
+                            <i class="ri-calendar-fill"></i>
+                        </span>
+                    </div>
+                <input type="date" id="dateLivraison" formControlName="dateLivraison" class="form-control" placeholder="Date"
+                    [class.is-invalid]="submit && f['dateLivraison'].invalid"
+                    [class.is-valid]="submit && f['dateLivraison'].valid">
+                <div class="invalid-feedback" *ngIf="submit && f['dateLivraison'].errors">
+                    <div *ngIf="f['dateLivraison'].errors && f['dateLivraison'].errors['required']">{{validation['required']}}</div>
+                    <div *ngIf="f['dateLivraison'].errors && f['dateLivraison'].errors['pattern']">{{validation['novide']}}</div>
+                </div>
+                </div>
+            </div>
+            </div>
+            <div class="col-md-6">
+            <div class="position-relative form-group">
+                <label for="devis">Devis</label>
+                <select class="form-control" (change)="onDevis($event)" id="devis" formControlName="devis"
+                    [class.is-invalid]="submit && f['devis'].invalid"
+                    [class.is-valid]="submit && f['devis'].valid">
+                    <option value="" disabled selected>Sélectionner un devis</option>
+                    <option *ngFor="let item of devis" [value]="item?.uuid">{{item?.libelle}}</option>
+                </select>
+                <!-- <ng-select id="devis" (change)="onChangeDevis($event)" formControlName="devis"
+                      [ngClass]="{'is-invalid': submit && f['devis'].errors,'is-valid': submit && f['devis'].valid}">
+                      <ng-option *ngFor="let item of devis" [value]="item.uuid">{{item?.libelle}}</ng-option>
+                </ng-select>-->
+               
+                <div class="invalid-feedback" *ngIf="submit && f['devis'].errors">
+                    <div *ngIf="f['devis'].errors['pattern']">{{validation['novide']}}</div>
+                    <div *ngIf="f['devis'].errors?.['required']">{{validation['required']}}</div>
+                </div>
+            </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+            <div class="position-relative form-group">
+                <label for="description">Description: </label>
+                <textarea class="form-control" cdkTextareaAutosize rows="1" formControlName="description" placeholder="Description"
+                [class.is-invalid]="submit && f['description'].invalid"
+                [class.is-valid]="submit && f['description'].valid"></textarea>
+                <div class="invalid-feedback" *ngIf="submit && f['description'].errors">
+                    <div *ngIf="f['ressource'].errors && f['ressource'].errors['pattern']">{{validation['novide']}}</div>
+                <div *ngIf="f['description'].errors && f['description'].errors['required']">{{validation['required']}}</div>
+                </div>
+            </div>
+            </div>
+        </div>
+
+        <div class="card card-box mb-4 mt-3 p-4">
+            <div class="" style="font-size: 12px;font-weight: bold;margin-bottom: 16px;color: #008000;border: 2px solid green;border-radius: 5px;text-align: center;font-family: Heebo, sans-serif;text-transform : uppercase;">AJOUTER LES OPTIONS DU DEVIS</div>
+            <div class="text-right pr-4 mb-1">
+            </div>
+            <div formArrayName="ressources">
+            <form [formGroup]="ressourcesForm" novalidate>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="position-relative form-group">
+                        <label for="ressource">Ressource <span class="asterix mr-2">*</span></label>
+                        <ng-select id="ressource" (change)="onRessource($event)" placeholder="ressource" formControlName="ressource"
+                        [ngClass]="{'is-invalid': submit && f['ressource'].errors,'is-valid': submit && f['ressource'].valid}">
+                            <ng-option *ngFor="let item of ressourcesList" [value]="item.uuid">{{item?.libelle}}</ng-option>
+                        </ng-select>
+                            <div class="invalid-feedback" *ngIf="submit && f['ressource'].errors">
+                                <div *ngIf="f['ressource'].errors?.['required']">{{validation['required']}}</div>
+                                <div *ngIf="f['ressource'].errors && f['ressource'].errors['pattern']">{{validation['novide']}}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="position-relative form-group">
+                        <label for="prixUnitaire">Prix unitaire <span class="asterix mr-2">*</span></label>
+                        <input type="text" [mask]="'separator'" (change)="onCalcul()" class="form-control" id="prixUnitaire" formControlName="prixUnitaire" min="0" placeholder="Prix unitaire"
+                            [class.is-invalid]="submit && f['prixUnitaire'].invalid"
+                            [class.is-valid]="submit && f['prixUnitaire'].valid">
+                        <div class="invalid-feedback" *ngIf="submit && f['prixUnitaire'].errors">
+                            <div *ngIf="f['prixUnitaire'].errors?.['required']">{{validation['required']}}</div>
+                            <div *ngIf="f['prixUnitaire'].errors?.['pattern']">{{validation['novide']}}</div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="position-relative form-group">
+                        <label for="quantite">Quantité <span class="asterix mr-2">*</span></label>
+                        <input type="number" (change)="onCalcul()" class="form-control" id="quantite" formControlName="quantite" min="0" placeholder="Quantité"
+                            [class.is-invalid]="submit && f['quantite'].invalid"
+                            [class.is-valid]="submit && f['quantite'].valid">
+                        <div class="invalid-feedback" *ngIf="submit && f['quantite'].errors">
+                            <div *ngIf="f['quantite'].errors?.['required']">{{validation['required']}}</div>
+                            <div *ngIf="f['quantite'].errors?.['pattern']">{{validation['novide']}}</div>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="position-relative form-group">
+                        <label for="unite">Unité</label>
+                        <input type="text" class="form-control" id="unite" formControlName="unite" placeholder="Unité"
+                            [class.is-invalid]="submit && f['unite'].invalid"
+                            [class.is-valid]="submit && f['unite'].valid" readonly>
+                        <div class="invalid-feedback" *ngIf="submit && f['unite'].errors">
+                            <div *ngIf="f['unite'].errors?.['required']">{{validation['required']}}</div>
+                            <div *ngIf="f['unite'].errors?.['pattern']">{{validation['novide']}}</div>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="position-relative form-group">
+                        <label for="tva">TVA (%)</label>
+                        <input type="text" (change)="onCalcul()" class="form-control" id="tva" formControlName="tva" min="0" placeholder="TVA"
+                            [class.is-invalid]="submit && f['tva'].invalid"
+                            [class.is-valid]="submit && f['tva'].valid">
+                        <div class="invalid-feedback" *ngIf="submit && f['tva'].errors">
+                            <div *ngIf="f['tva'].errors?.['required']">{{validation['required']}}</div>
+                            <div *ngIf="f['tva'].errors?.['pattern']">{{validation['novide']}}</div>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="position-relative form-group">
+                        <label for="remise">Remise (%)</label>
+                        <input type="number" (change)="onCalcul()" class="form-control" id="remise" formControlName="remise" min="0" placeholder="Remise"
+                            [class.is-invalid]="submit && f['remise'].invalid"
+                            [class.is-valid]="submit && f['remise'].valid">
+                        <div class="invalid-feedback" *ngIf="submit && f['remise'].errors">
+                            <div *ngIf="f['remise'].errors?.['required']">{{validation['required']}}</div>
+                            <div *ngIf="f['remise'].errors?.['pattern']">{{validation['novide']}}</div>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="position-relative form-group">
+                        <label for="total">Total</label>
+                        <input type="number" class="form-control" id="total" formControlName="total" min="0" placeholder="Total"
+                            [class.is-invalid]="submit && f['total'].invalid"
+                            [class.is-valid]="submit && f['total'].valid" [disabled]="true">
+                        <div class="invalid-feedback" *ngIf="submit && f['total'].errors">
+                            <div *ngIf="f['total'].errors?.['required']">{{validation['required']}}</div>
+                            <div *ngIf="f['total'].errors?.['pattern']">{{validation['novide']}}</div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="d-flex justify-content-end">
+                    <button [disabled]="ressourcesForm.invalid" (click)="add()" class="btn btn-msg-send btn-primary" type="button">
+                        <i class="fa fa-plus"></i> Ajouter  <i class="ri-add-fill align-bottom"></i>
+                    </button>
+                </div>
+            </form>
+            </div>
+
+            <div class="mb-4 mt-3">
+            <div class="" style="font-size: 12px;font-weight: bold;margin-bottom: 16px;color: #008000;border: 2px solid green;border-radius: 5px;text-align: center;font-family: Heebo, sans-serif;text-transform : uppercase;">DEVIS CONSTITUÉ</div>
+            <div class="py-3">
+                <div class="table-responsive m-0">
+                <table class="table table-hover m-0">
+                    <thead style="background-color: #D9EDE5">
+                    <tr>
+                        <th>Ressource</th>
+                        <th>Prix unitaire</th>
+                        <th>Quantité</th>
+                        <th>Unité</th>
+                        <th>TVA (%)</th>
+                        <th>Remise (%)</th>
+                        <th>Total TTC (FCFA)</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr *ngFor="let item of ressources.value; let i = index">
+                        <td>{{item?.ressourceName}}</td>
+                        <td>{{item?.prixUnitaire | number}}</td>
+                        <td>{{item?.quantite}}</td>
+                        <td>{{item?.unite}}</td>
+                        <td>{{item?.tva}}</td>
+                        <td>{{item?.remise}}</td>
+                        <td>{{item?.total | number}}</td>
+                        <td class="text-center">
+                        
+                        <!--<button placement="auto" ngbTooltip="Supprimer" class="btn d-40 p-0 btn-pill btn-danger" type="button"
+                            (click)="onDeletedevisItem(item, i)">
+                            <span class="btn-wrapper--icon"><i class="ion-md-trash"></i></span>
+                        </button>-->
+                        <button type="button" class="btn btn-icon btn-subtle-danger waves-effect rounded-circle fs-35" tooltip="Supprimer" (click)="onDeletedevisItem(item, i)">
+                            <i class="ri-delete-bin-6-line"></i>
+                        </button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+            </div>
+
+            <div class="row">
+            <div class="col-sm-12">
+                <table class="table table-responsive invoice-table invoice-total">
+                <tbody>
+                    <tr>
+                    <th>TOTAL HT :</th>
+                    <td>{{totalHt | number}}</td>
+                    </tr>
+                    <tr>
+                    <th>TOTAL REMISE :</th>
+                    <td>{{totalRemise | number}}</td>
+                    </tr>
+                    <tr>
+                    <th>TOTAL TVA :</th>
+                    <td>{{totalTva | number}}</td>
+                    </tr>
+                    <tr class="text-info">
+                    <td>
+                        <hr />
+                        <h2 class="text-primary m-r-10">TOTAL TTC :</h2>
+                    </td>
+                    <td>
+                        <hr />
+                        <h2 class="text-success">{{totalTtc | number}}</h2>
+                    </td>
+                    </tr>
+                </tbody>
+                </table>
+            </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-12">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                DOCUMENT
+            </h6>
+        </div>
+        <accordion class="accordion" id="accordionFlushExample">
+            <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                    <button class="accordion-button" type="button">Documents joints</button>
+                </h2>
+                <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-2">
+                        @if(!isLoading) {
+                            <div class="col-12">
+                                <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </accordion-group>
+          </accordion>
+        <div class="modal-footer">
+            <button (click)="onClose()" type="button" class="btn btn-secondary text-left" data-dismiss="modal">
+            Fermer <i class="feather icon-x-circle"></i>
+            </button>
+            <button (click)="form.reset()" type="button" class="btn btn-warning">
+            Vider <i class="fas fa-broom"></i>
+            </button>
+            <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+            Enregistrer <i class="feather icon-save"></i>
+            </button>
+        </div>
+    </div>
+</form>

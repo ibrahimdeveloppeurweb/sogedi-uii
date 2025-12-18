@@ -1,0 +1,460 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+  <h5 class="modal-title" id="exampleModalLabel">{{ title }}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" autocomplete="off">
+  <div class="modal-body">
+    <div class="card mb-4 border-0 shadow-sm">
+        <h6 class="text-white rounded p-1 fw-bold bg-primary">
+          <i class="ri-information-line me-2"></i>
+          Information sur le projet
+        </h6>
+      <div class="card-body">
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Libellé</label>
+            <input 
+              type="text" 
+              class="form-control text-center"
+              [value]="projet?.libelle || 'Aucun projet sélectionné'"
+              [class.text-muted]="!projet?.libelle"
+              readonly>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">Type</label>
+            <input 
+              type="text" 
+              class="form-control text-center"
+              [value]="projet?.type || 'Non défini'"
+              [class.text-muted]="!projet?.type"
+              readonly>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">Date Début</label>
+            <input 
+              type="text" 
+              class="form-control text-center"
+              [value]="projet?.dateD ? (projet.dateD | date: 'dd/MM/yyyy') : '--/--/----'"
+              [class.text-muted]="!projet?.dateD"
+              readonly>
+          </div>
+        </div>
+
+        <!-- Deuxième ligne -->
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Date Fin</label>
+            <input 
+              type="text" 
+              class="form-control text-center"
+              [value]="projet?.dateF ? (projet.dateF | date: 'dd/MM/yyyy') : '--/--/----'"
+              [class.text-muted]="!projet?.dateF"
+              readonly>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Linéaire couche de roulements prévu (Km)</label>
+            <input type="text" class="form-control text-center"[value]="projet?.kilometrageVoirie || '0'"[class.text-muted]="!projet?.kilometrageVoirie"readonly>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">
+              Période de planification 
+              <span class="text-danger fw-bold">*</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text bg-primary text-white">
+                <i class="ri-calendar-line"></i>
+              </span>
+              <input 
+                type="text" class="form-control" formControlName="dateP"placeholder="Sélectionner la période"[class.is-invalid]="form.get('dateP')?.invalid && (form.get('dateP')?.dirty || submit)"
+                bsDaterangepicker
+                [bsConfig]="{
+                  containerClass: 'theme-primary',
+                  isAnimated: true,
+                  dateInputFormat: 'DD-MM-YYYY',
+                  rangeInputFormat: 'DD-MM-YYYY'
+                }"
+                (bsValueChange)="onDateChange($event)">
+            </div>
+            <div class="invalid-feedback" *ngIf="form.get('dateP')?.invalid && (form.get('dateP')?.dirty || submit)">
+              La période de planification est obligatoire
+            </div>
+          </div>
+        </div>
+
+        
+      </div>
+    </div>
+
+    <!-- Section Linéaire (visible seulement pour les routes) -->
+    <div class="card mb-3 border-0 shadow-sm" *ngIf="projet?.type === 'ROUTE'">
+        <div class="card-header rounded bg-primary text-white d-flex justify-content-between align-items-center py-2">
+          <h6 class="text-white"><i class="ri-road-map-line me-2"></i>Linéaire couche de roulements attend</h6>
+          <button type="button" class="btn btn-light btn-sm" (click)="addProjet()">
+            <i class="ri-add-line me-1"></i>
+            Ajouter
+          </button>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive" *ngIf="optionsLineaire.length > 0">
+            <table class="table table-hover">
+                <thead class="table-light">
+                <tr>
+                    <th width="8%" class="text-center">N°</th>
+                    <th width="30%">Date prévisionnelle <span class="text-danger">*</span></th>
+                    <th width="35%">Itinéraire <span class="text-danger">*</span></th>
+                    <th width="20%">Linéaire attendu (Km) <span class="text-danger">*</span></th>
+                    <th width="7%" class="text-center">Actions</th>
+                </tr>
+                </thead>
+                <tbody formArrayName="optionsLineaire">
+                <tr *ngFor="let item of optionsLineaire.controls; let i = index" [formGroupName]="i">
+                    <td class="text-center fw-bold text-primary">{{ i + 1 }}</td>
+                    
+                    <!-- Date -->
+                    <td>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                        <i class="ri-calendar-line"></i>
+                        </span>
+                        <input 
+                        type="text" 
+                        class="form-control"
+                        formControlName="date"
+                        placeholder="Sélectionner période"
+                        [class.is-invalid]="item.get('date')?.invalid && (item.get('date')?.dirty || submit)"
+                        bsDaterangepicker
+                        [bsConfig]="{
+                            containerClass: 'theme-primary',
+                            isAnimated: true,
+                            dateInputFormat: 'DD-MM-YYYY',
+                            rangeInputFormat: 'DD-MM-YYYY',
+                            minDate: minDateValue,
+                            maxDate: maxDateValue
+                        }">
+                    </div>
+                    </td>
+                    
+                    <!-- Itinéraire -->
+                    <td>
+                    <select 
+                        class="form-select"
+                        formControlName="itineraire"
+                        [class.is-invalid]="item.get('itineraire')?.invalid && (item.get('itineraire')?.dirty || submit)">
+                        <option value="">Sélectionner un itinéraire</option>
+                        <option *ngFor="let itin of projet?.itineraires" [value]="itin.uuid">
+                        {{ itin?.libelle }} / {{ itin?.depart }} - {{ itin?.arrive }}
+                        </option>
+                    </select>
+                    </td>
+                    
+                    <!-- Distance -->
+                    <td>
+                    <input 
+                        type="number" 
+                        class="form-control"
+                        formControlName="distance"
+                        min="0"
+                        step="0.1"
+                        placeholder="0.0"
+                        [class.is-invalid]="item.get('distance')?.invalid && (item.get('distance')?.dirty || submit)">
+                    </td>
+                    
+                    <!-- Actions -->
+                    <td class="text-center">
+                    <button type="button" class="btn btn-{{theming.buttons.delete}}" (click)="onDeleteProjet(item, i)"title="Supprimer">
+                        <i class="ri-delete-bin-line"></i>
+                    </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+            <div class="text-center py-4 text-muted" *ngIf="optionsLineaire.length === 0">
+            <i class="ri-inbox-line display-1 opacity-25"></i>
+            <p class="mb-0">Aucun élément ajouté. Cliquez sur "Ajouter" pour commencer.</p>
+            </div>
+      </div>
+    </div>
+
+    <!-- Section TEP -->
+    <div class="card mb-3 border-0 shadow-sm">
+        <div class="card-header rounded bg-primary text-white d-flex justify-content-between align-items-center py-2">
+          <h6 class="text-white"><i class="ri-line-chart-line me-2"></i> Taux d'évolution physique (TEP) attendus</h6>
+          <button type="button" class="btn btn-light btn-sm" (click)="addOptionTep()">
+            <i class="ri-add-line me-1"></i>
+            Ajouter
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive" *ngIf="optionsTep.length > 0">
+            <table class="table table-hover">
+                <thead class="table-light">
+                <tr>
+                    <th width="8%" class="text-center">N°</th>
+                    <th width="30%">Date prévisionnelle <span class="text-danger">*</span></th>
+                    <th width="35%">Itinéraire <span class="text-danger">*</span></th>
+                    <th width="20%">TEP attendu (%) <span class="text-danger">*</span></th>
+                    <th width="7%" class="text-center">Actions</th>
+                </tr>
+                </thead>
+                <tbody formArrayName="optionsTep">
+                <tr *ngFor="let item of optionsTep.controls; let i = index" [formGroupName]="i">
+                    <td class="text-center fw-bold text-warning">{{ i + 1 }}</td>
+                    
+                    <!-- Date -->
+                    <td>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                        <i class="ri-calendar-line"></i>
+                        </span>
+                        <input 
+                        type="text" 
+                        class="form-control"
+                        formControlName="date"
+                        placeholder="Sélectionner période"
+                        [class.is-invalid]="item.get('date')?.invalid && (item.get('date')?.dirty || submit)"
+                        bsDaterangepicker
+                        [bsConfig]="{
+                            containerClass: 'theme-primary',
+                            isAnimated: true,
+                            dateInputFormat: 'DD-MM-YYYY',
+                            rangeInputFormat: 'DD-MM-YYYY',
+                            minDate: minDateValue,
+                            maxDate: maxDateValue
+                        }">
+                    </div>
+                    </td>
+                    
+                    <!-- Itinéraire -->
+                    <td>
+                    <select 
+                        class="form-select"
+                        formControlName="itineraire"
+                        [class.is-invalid]="item.get('itineraire')?.invalid && (item.get('itineraire')?.dirty || submit)">
+                        <option value="">Sélectionner un itinéraire</option>
+                        <option *ngFor="let itin of projet?.itineraires" [value]="itin.uuid">
+                        {{ itin?.libelle }} / {{ itin?.depart }} - {{ itin?.arrive }}
+                        </option>
+                    </select>
+                    </td>
+                    
+                    <!-- Taux -->
+                    <td>
+                    <div class="input-group">
+                        <input 
+                        type="number" 
+                        class="form-control"
+                        formControlName="taux"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        placeholder="0.0"
+                        [class.is-invalid]="item.get('taux')?.invalid && (item.get('taux')?.dirty || submit)">
+                        <span class="input-group-text">%</span>
+                    </div>
+                    </td>
+                    
+                    <!-- Actions -->
+                    <td class="text-center">
+                    <button type="button" class="btn btn-{{theming.buttons.delete}}" (click)="onDeleteOptionTep(item, i)"title="Supprimer">
+                        <i class="ri-delete-bin-line"></i>
+                    </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+          </div>
+
+        <!-- État vide -->
+        <div class="text-center py-4 text-muted" *ngIf="optionsTep.length === 0">
+          <i class="ri-inbox-line display-1 opacity-25"></i>
+          <p class="mb-0">Aucun TEP défini.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section TCB -->
+    <div class="card mb-4 border-0 shadow-sm">
+      <div class="card-header rounded bg-primary text-white d-flex justify-content-between align-items-center py-2">
+          <h6 class="text-white"><i class="ri-funds-line me-2"></i> Taux de consommation budgétaire (TCB)</h6>
+          <button type="button" class="btn btn-light btn-sm" (click)="addOptionTcb()">
+            <i class="ri-add-line me-1"></i>
+            Ajouter
+          </button>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive" *ngIf="optionsTcb.length > 0">
+          <table class="table table-hover">
+            <thead class="table-light">
+              <tr>
+                <th width="8%" class="text-center">N°</th>
+                <th width="30%">Date prévisionnelle <span class="text-danger">*</span></th>
+                <th width="35%">Itinéraire <span class="text-danger">*</span></th>
+                <th width="20%">Taux attendu (%) <span class="text-danger">*</span></th>
+                <th width="7%" class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody formArrayName="optionsTcb">
+              <tr *ngFor="let item of optionsTcb.controls; let i = index" [formGroupName]="i">
+                <td class="text-center fw-bold text-info">{{ i + 1 }}</td>
+                
+                <!-- Date -->
+                <td>
+                  <div class="input-group">
+                    <span class="input-group-text">
+                      <i class="ri-calendar-line"></i>
+                    </span>
+                    <input type="text" class="form-control" formControlName="date" placeholder="Sélectionner période"
+                      [class.is-invalid]="item.get('date')?.invalid && (item.get('date')?.dirty || submit)"
+                      bsDaterangepicker
+                      [bsConfig]="{
+                        containerClass: 'theme-primary',
+                        isAnimated: true,
+                        dateInputFormat: 'DD-MM-YYYY',
+                        rangeInputFormat: 'DD-MM-YYYY',
+                        minDate: minDateValue,
+                        maxDate: maxDateValue
+                      }">
+                  </div>
+                </td>
+                
+                <!-- Itinéraire -->
+                <td>
+                  <select 
+                    class="form-select"
+                    formControlName="itineraire"
+                    [class.is-invalid]="item.get('itineraire')?.invalid && (item.get('itineraire')?.dirty || submit)">
+                    <option value="">Sélectionner un itinéraire</option>
+                    <option *ngFor="let itin of projet?.itineraires" [value]="itin.uuid">
+                      {{ itin?.libelle }} / {{ itin?.depart }} - {{ itin?.arrive }}
+                    </option>
+                  </select>
+                </td>
+                
+                <!-- Taux -->
+                <td>
+                  <div class="input-group">
+                    <input 
+                      type="number" 
+                      class="form-control"
+                      formControlName="taux"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      placeholder="0.0"
+                      [class.is-invalid]="item.get('taux')?.invalid && (item.get('taux')?.dirty || submit)">
+                    <span class="input-group-text">%</span>
+                  </div>
+                </td>
+                
+                <!-- Actions -->
+                <td class="text-center">
+                  <button type="button" class="btn btn-{{theming.buttons.delete}}" (click)="onDeleteOptionTcb(item, i)"title="Supprimer">
+                    <i class="ri-delete-bin-line"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- État vide -->
+        <div class="text-center py-4 text-muted" *ngIf="optionsTcb.length === 0">
+          <i class="ri-inbox-line display-1 opacity-25"></i>
+          <p class="mb-0">Aucun TCB défini.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Décompte -->
+    <div class="card mb-4 border-0 shadow-sm">
+      <div class="card-header rounded bg-primary text-white d-flex justify-content-between align-items-center py-2">
+          <h6 class="text-white"><i class="ri-calculator-line me-2"></i> Décompte attendu</h6>
+          <button type="button" class="btn btn-light btn-sm" (click)="addOptionDecompte()">
+            <i class="ri-add-line me-1"></i>
+            Ajouter
+          </button>
+      </div>
+      <div class="card-body">
+        
+        <!-- Table des décomptes -->
+        <div class="table-responsive" *ngIf="optionsDecmpte.length > 0">
+          <table class="table table-hover">
+            <thead class="table-light">
+              <tr>
+                <th width="6%" class="text-center">N°</th>
+                <th width="35%">Devis quantitatif estimatif <span class="text-danger">*</span></th>
+                <th width="12%" class="text-center">N° décompte</th>
+                <th width="25%">Date prévisionnelle <span class="text-danger">*</span></th>
+                <th width="15%">Montant TTC <span class="text-danger">*</span></th>
+                <th width="7%" class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody formArrayName="optionsDecmpte">
+              <tr *ngFor="let item of optionsDecmpte.controls; let i = index" [formGroupName]="i">
+                <td class="text-center fw-bold text-secondary">{{ i + 1 }}</td>
+                
+                <!-- DQE -->
+                <td>
+                  <select class="form-control" id="dqe" formControlName="dqe" (change)="setDqeUuid(item.get('dqe')?.value, i)">
+                    <option [value]="null" disabled>Selectionner</option>
+                    <option *ngFor="let item of dqeList" [value]="item.uuid">{{item?.libelle + ' - ' + item?.montantT + '
+                      XOF'}}</option>
+                  </select>
+                </td>
+                <td>
+                  <input  type="number"  class="form-control text-center" formControlName="numero" min="1" placeholder="Auto" readonly>
+                </td>
+                <td>
+                  <div class="input-group"><span class="input-group-text"><i class="ri-calendar-line"></i></span>
+                    <input  type="text"  class="form-control" formControlName="dateP" placeholder="Sélectionner date" [class.is-invalid]="item.get('dateP')?.invalid && (item.get('dateP')?.dirty || submit)" bsDatepicker
+                      [bsConfig]="{
+                        containerClass: 'theme-primary',
+                        isAnimated: true,
+                        dateInputFormat: 'DD-MM-YYYY',
+                        minDate: minDateValue,
+                        maxDate: maxDateValue
+                      }">
+                  </div>
+                </td>
+                <td>
+                  <div class="input-group">
+                    <input  type="number"  class="form-control" formControlName="montantP" min="0" step="1000" placeholder="0"
+                      [class.is-invalid]="item.get('montantP')?.invalid && (item.get('montantP')?.dirty || submit)">
+                    <span class="input-group-text">XOF</span>
+                  </div>
+                </td>
+                <td class="text-center">
+                  <button  type="button"  class="btn btn-{{theming.buttons.delete}}" (click)="onDeleteOptionDecompte(item, i)" title="Supprimer">
+                    <i class="ri-delete-bin-line"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- État vide -->
+        <div class="text-center py-4 text-muted" *ngIf="optionsDecmpte.length === 0">
+          <i class="ri-inbox-line display-1 opacity-25"></i>
+          <p class="mb-0">Aucun décompte défini.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer avec boutons -->
+  <div class="modal-footer bg-light border-top">
+    <button type="button" class="btn btn-{{theming.buttons.printer}}"(click)="onConfirme('BROUILLON')"[disabled]="submit">
+        <span class="spinner-border spinner-border-sm me-2" *ngIf="submit"></span><i class="ri-draft-line me-1" *ngIf="!submit"></i>Brouillon
+    </button>
+    <button type="button" class="btn btn-{{theming.buttons.goBack}}"(click)="onClose()"><i class="ri-close-line me-1"></i>Ferme</button>
+
+    <button type="button" class="btn btn-{{theming.buttons.save}}"(click)="onSubmit('VALIDE')"[disabled]="form.invalid || submit">
+      <span class="spinner-border spinner-border-sm me-2" *ngIf="submit"></span>
+      <i class="ri-save-line me-1" *ngIf="!submit"></i>
+      Enregistrer
+    </button>
+  </div>
+</form>

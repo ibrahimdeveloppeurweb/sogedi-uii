@@ -1,0 +1,248 @@
+.section-subtitle {
+    color: #018552;
+    border-color: #018552;
+    background-color:#018552;
+    border-radius: 5px;
+    text-align: center;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+// .profile-card {
+//     background: white;
+//     border-radius: 20px;
+//     padding: 25px;
+//     max-width: 900px;
+//     margin: 0 auto;
+//     box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+//     border-top: 6px solid #018552;
+//     border-left: 1px solid #e2e8f0;
+//     border-right: 1px solid #e2e8f0;
+//     border-bottom: 1px solid #e2e8f0;
+//     position: relative;
+// }
+
+// card::after {
+//     content: '';
+//     position: absolute;
+//     bottom: 0;
+//     left: 0;
+//     right: 0;
+//     height: 6px;
+//     background: #ff4757;
+//     border-radius: 0 0 16px 16px;
+// }
+
+.card-bottom {
+    background: white;
+    border-radius: 20px;
+    padding: 10px;
+    max-width: 900px;
+    margin: 0 auto;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    border-bottom: 6px solid  #ff4757;
+    border-left: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    border-top: 1px solid #e2e8f0;
+    position: relative;
+}
+
+
+.custom-card-border {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px !important;
+    border: none !important;
+    background: white;
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+}
+
+.custom-card-border::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: #ff4757;
+    border-radius: 0 0 16px 16px;
+}
+
+.bold {
+    font-weight: 600;
+}
+
+.font-size-sm {
+    font-size: 16px;
+}
+
+.display-4 {
+    font-size: 48px;
+    font-weight: 700 !important;
+}
+
+.text-black {
+    color: #1a1a1a !important;
+}
+
+.text-black-50 {
+    color: #8e8e93 !important;
+}
+
+.opacity-6 {
+    opacity: 0.6;
+}
+
+/* Simulation du gauge circulaire */
+.gauge-simulation {
+    position: relative;
+    width: 60px;
+    height: 60px;
+}
+
+.progress-ring {
+    transform: rotate(-90deg);
+}
+
+.progress-ring__circle {
+    stroke: rgba(248, 50, 69, 0.15);
+    stroke-width: 4;
+    fill: transparent;
+    r: 26;
+    cx: 30;
+    cy: 30;
+}
+
+.progress-ring__progress {
+    stroke: #f83245;
+    stroke-width: 4;
+    stroke-linecap: round;
+    fill: transparent;
+    r: 26;
+    cx: 30;
+    cy: 30;
+    stroke-dasharray: 163.36;
+    stroke-dashoffset: 163.36;
+}
+
+.progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+
+//test
+.container {
+    display: flex;
+    align-items: center;
+    gap: 0px;
+}
+
+.red-bar {
+    width: 8px;
+    height: 80px;
+    background: linear-gradient(135deg, #ff4757, #ff3742);
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(255, 71, 87, 0.3);
+    margin-right: -3px;
+    z-index: 2;
+}
+
+.delivery-widget {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    width: 400px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e5e5e7;
+    position: relative;
+    z-index: 1;
+}
+
+.title {
+    color: #4a5568;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 20px 0;
+    padding-left: 4px;
+}
+
+.status-container {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.status-badge {
+    background: linear-gradient(135deg, #ff4757, #ff3742);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 12px rgba(255, 71, 87, 0.3);
+}
+
+.count {
+    color: #2d3748;
+    font-size: 36px;
+    font-weight: 700;
+    margin: 0;
+} 
+
+.card-box {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e5e5e7;
+    // position: relative;
+    // z-index: 1;
+    // width: 270px;
+}
+
+.card-indicator {
+    position: absolute;
+    left: -3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 60px;
+    background: linear-gradient(135deg, #ff4757, #ff3742) !important;
+    border-radius: 3px;
+    box-shadow: 0 2px 8px rgba(255, 71, 87, 0.3);
+    z-index: 2;
+}
+
+.card-indicator-info {
+    position: absolute;
+    left: -3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 60px;
+    background: linear-gradient(135deg, #11C5DB, #11C5DB) !important;
+    border-radius: 3px;
+    box-shadow: 0 2px 8px rgba(15, 167, 227, 0.3);
+    z-index: 2;
+}
+
+.card-indicator-success {
+    position: absolute;
+    left: -3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 60px;
+    background: linear-gradient(135deg, #2DCB73, #2DCB73) !important;
+    border-radius: 3px;
+    box-shadow: 0 2px 8px rgba(17, 234, 60, 0.3);
+    z-index: 2;
+}
+//test

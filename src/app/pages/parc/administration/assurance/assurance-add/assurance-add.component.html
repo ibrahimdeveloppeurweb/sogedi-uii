@@ -1,0 +1,228 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+            INFORMATION SUR L'ASSURANCE               
+        </h6>
+        <div class="row g-3 my-1 mb-4">
+                <div class="col-md-3">
+                    <label for="compagnie" class="form-label">Compagnie <span class="text-danger">*</span></label>
+                    <ng-select
+                        id="compagnie"
+                        placeholder="Compagnie"
+                        formControlName="compagnie"
+                        [items]="compagnies"
+                        bindLabel="nom"
+                        bindValue="uuid"
+                        [ngClass]="{ 'is-invalid': submit && f['compagnie']?.errors }"
+                    >
+                        <ng-template ng-option-tmp let-item="item">
+                        {{ item.type }} : {{ item.nom }}
+                        </ng-template>
+                    </ng-select>
+                    <div class="invalid-feedback" *ngIf="submit && f['compagnie']?.errors">
+                        <div *ngIf="f['compagnie']?.errors['required']">{{ validation.required }}</div>
+                    </div>
+                    </div>
+                <div class="col-md-3">
+                    <label for="police" class="form-label">N° Police <span class="text-danger">*</span></label>
+                    <input type="text" id="police" class="form-control" formControlName="police" placeholder="N° police" [class.is-invalid]="submit && f['police'].errors" [class.is-valid]="submit && f['police'].valid" />
+                    <div *ngIf="submitted && f['police'].errors" class="invalid-feedback" align="left">
+                    <div *ngIf="f['police'].errors['required']">{{ validation.required }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Facture de l'assurance</label>
+                    <app-entity-finder [params]="[{ type: [{ type: 'ASSURANCE' }] }]" [class]="'FactureParc'" 
+                        [namespace]="'Sapmod'" [groups]="['facture']" [required]="true" (uuid)="setFactureUuid($event)" 
+                        [selected]="factureSelected" >
+                    </app-entity-finder>
+                </div>
+                <div class="col-md-3">
+                    <label for="date" class="form-label">Date d'achat <span class="text-danger">*</span></label>
+                    <input
+                    type="date"
+                    id="date"
+                    class="form-control"
+                    formControlName="date"
+                    placeholder="Date Achat"
+                    [readonly]="f['etat'].value === 'ACTIF'"                        
+                    [ngClass]="{ 'is-invalid': submitted && f['date'].errors }"
+
+                    />
+                    <div *ngIf="submitted && f['date'].errors" class="invalid-feedback" align="left">
+                     <div *ngIf="f['date'].errors['required']">{{ validation.required }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="dateD" class="form-label">Date de début <span class="text-danger">*</span></label>
+                    <input
+                        type="text"
+                        placeholder="Date début"
+                        formControlName="dateD"
+                        id="dateD"
+                        [ngClass]="{ 'is-invalid': submitted && f['dateD'].errors }"
+                    />
+                    <div *ngIf="submitted && f['dateD'].errors" class="invalid-feedback" align="left">
+                        <div *ngIf="f['dateD'].errors['required']">{{ validation.required }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="dateF" class="form-label">Date de fin <span class="text-danger">*</span></label>
+                    <input
+                        type="text"
+                        placeholder="Date fin"
+                        formControlName="dateF"
+                        id="dateF"
+                        [ngClass]="{ 'is-invalid': submitted && f['dateF'].errors }"
+                    />
+                    <div *ngIf="submitted && f['dateF'].errors" class="invalid-feedback" align="left">
+                        <div *ngIf="f['dateF'].errors['required']">{{ validation.required }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="dateRen" class="form-label">Date de renouvellement</label>
+                    <input
+                        type="text"
+                        placeholder="Date de renouvellement"
+                        formControlName="dateRen"
+                        id="dateRen"
+                        [ngClass]="{ 'is-invalid': submitted && f['dateRen'].errors }"
+                    />
+                    <div *ngIf="submitted && f['dateRen'].errors" class="invalid-feedback" align="left">
+                        <div *ngIf="f['dateRen'].errors['required']">{{ validation.required }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="etat" class="form-label">Activer l'assurance <span class="text-danger">*</span></label>
+                    <select
+                    id="etat"
+                    class="form-select"
+                    formControlName="etat"
+                    [class.is-invalid]="submit && f['etat'].errors"
+                    [class.is-valid]="submit && f['etat']?.valid"
+                    >
+                    <option value="ACTIF">Activé</option>
+                    <option value="INACTIF">Désactivé</option>
+                    </select>
+                    <div *ngIf="submitted && f['etat'].errors" class="invalid-feedback" align="left">
+                    <div *ngIf="f['etat'].errors['required']">{{ validation.required }}</div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea
+                    id="description"
+                    rows="2"
+                    class="form-control"
+                    formControlName="description"
+                    ></textarea>
+                </div>
+             </div>
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+            INFORMATION SUR LE VEHICULE           
+            </h6>
+            <div formArrayName="vehicules">
+                <form [formGroup]="vehiculeForm">
+                    <div class="row g-3 my-1 mb-4">
+                        <div class="col-md-6">
+                            <label for="carte">Véhicule <span class="text-danger"></span></label>
+                            <app-entity-finder [class]="'Vehicule'" [namespace]="'Parc'" [groups]="['vehicule']" [required]="true"
+                            (uuid)="setImmatriculationUuid($event)" [selected]="vehiculeSelected">
+                            </app-entity-finder>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="position-relative form-group">
+                                <label for="attestation">N° Attestation: </label>
+                                <input type="text" class="form-control" id="attestation" formControlName="attestation"
+                                    placeholder="N° Attestation"
+                                    [ngClass]="{ 'is-invalid': submit && v['attestation'].errors, 'is-valid': submit && v['attestation'].valid }">
+                                <div class="invalid-feedback" *ngIf="submit && v['attestation'].errors">
+                                    <div *ngIf="v['attestation'].errors['required']">{{validation.required}}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end mb-1">
+                        <button (click)="addVehicule()" class="btn btn-primary">
+                            Ajouter
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+            LISTE DES VEHICULES           
+            </h6>
+            <div class="py-3">
+            <div class="table-responsive m-0">
+                <table class="table table-hover m-0">
+                    <thead>
+                        <tr>
+                        <th>Véhicule</th>
+                        <th>Attestation</th>
+                        <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of vehicules.value; let i = index">
+                        <td>{{item.description}}</td>
+                        <td>{{item.attestation}}</td>
+                        <td class="text-center">
+                            <button 
+                            type="button"
+                            class="btn btn-danger"
+                            tooltip="Supprimer"
+                            placement="auto"
+                            (click)="onDeleteVehicule(item, i)">
+                                <i class="ri-delete-bin-6-line"></i>
+                            </button>
+                        </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+                <accordion-group class="card card-box shadow-none">
+                    <button accordion-heading class="btn btn-link d-flex align-items-center justify-content-between w-100 text-start" type="button">
+                        <span>
+                            <i class="ri-upload-line text-primary font-size-lg me-2"></i>
+                             Cliquer pour joindre les pièces justificatives
+                        </span>
+                     <i class="ri-arrow-up-s-line ms-auto"></i>
+                    </button>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                        </div>
+                    </div>
+                </accordion-group>
+            </accordion>
+        </div>
+    </div>
+    <hr class="m-0">
+    <div class="d-flex justify-content-between align-items-center p-3">
+  <div>
+    <p class="text-danger mt-2 mb-0">
+      L'étoile (<span class="text-danger">*</span>) signifie que ce champ est obligatoire.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <button (click)="onClose()" type="button" class="btn btn-secondary">
+      <i class="ri-close-circle-line"></i> Fermer
+    </button>
+
+    <button (click)="form.reset()" type="button" class="btn btn-warning">
+      <i class="ri-brush-line"></i> Vider
+    </button>
+
+    <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+      <i class="ri-save-line"></i> Enregistrer
+    </button>
+  </div>
+</div>
+
+</form>

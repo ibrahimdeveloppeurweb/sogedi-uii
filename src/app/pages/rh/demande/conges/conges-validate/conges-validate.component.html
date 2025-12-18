@@ -1,0 +1,357 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onConfirm()" autocomplete="off" novalidate>
+    <div class="modal-body">
+          
+        <div class="row">
+            <div class="col-md-12">
+                <div class="alert alert-warning text-center" role="alert">
+                    <i class="ri-information-line"></i>
+                    Vous pouvez modifier la <strong>date de début</strong> et la <strong>date de fin</strong> du congé.<br>
+                    <strong>Attention :</strong> en cas de modification, vous devez obligatoirement saisir un <strong>motif de modification</strong>.
+                </div>
+            </div>
+
+            <!-- ✅ NOUVEAU: Affichage des valeurs originales pour le validateur -->
+            <div class="col-md-12" *ngIf="edit && originalNombreJours">
+                <div class="alert alert-light border-start border-4 border-primary" role="alert">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="ri-information-line text-primary" style="font-size: 1.5rem;"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="alert-heading mb-2 text-primary">
+                                <i class="ri-file-info-line"></i> Informations initiales de la demande
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block mb-1">Nombre de jours initial :</small>
+                                    <strong class="text-dark">{{originalNombreJours}} jour(s) calendaire(s)</strong>
+                                </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block mb-1">Date de début initiale :</small>
+                                    <strong class="text-dark">{{originalDateDebut | date:'dd/MM/yyyy'}}</strong>
+                                </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block mb-1">Date de fin initiale :</small>
+                                    <strong class="text-dark">{{originalDateFin | date:'dd/MM/yyyy'}}</strong>
+                                </div>
+                            </div>
+                            
+                            <!-- Indicateur de modification -->
+                            <div *ngIf="hasModifications()" class="mt-2 pt-2 border-top border-warning">
+                                <small class="text-warning">
+                                    <i class="ri-alert-line"></i>
+                                    <strong>Attention :</strong> Des modifications ont été apportées par rapport aux valeurs initiales.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+                    Informations sur l'agent
+                </h6>
+            </div>
+         
+            <!-- Affichage du solde disponible -->
+            <div *ngIf="congesStock" class="col-md-12">
+                <div class="alert alert-info text-center" role="alert">
+                    <i class="ri-information-line"></i>
+                    Il reste <strong>{{congesStock?.soldeDisponible}}</strong> jour(s) de congés disponibles à cet agent.
+                    <br><small class="text-muted">* Calcul basé sur les jours calendaires (weekends et jours fériés inclus)</small>
+                </div>
+            </div>
+           
+            <div class="col-md-6" >
+                <label for="customer" class="form-label mb-1">Agent <span class="asterix">*</span></label>
+                <app-entity-finder [class]="'Agent'" [namespace]="'Rh'" [groups]="['agent']" [required]="true"
+                  (uuid)="onSetAgentUuid($event)" [selected]="agentSelected" [disabled]="edit">
+                </app-entity-finder>
+            </div>
+
+        </div>
+        
+        <br>
+        <div class="col-md-12">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+                Planification des congés
+            </h6>
+        </div>
+
+        <!-- Information sur le calcul des jours -->
+        <div class="col-md-12">
+            <div class="alert alert-light border-start border-info border-3" role="alert">
+                <div class="row">
+                    <div class="col-md-8">
+                        <small class="text-info">
+                            <i class="ri-information-line"></i>
+                            <strong>Mode de calcul :</strong> Saisissez le nombre de jours calendaires et la date de début, la date de fin sera calculée automatiquement.
+                        </small>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">
+                            <i class="ri-calendar-line"></i>
+                            Weekends et jours fériés inclus dans le calcul.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div formArrayName="conges" *ngIf="conges.length > 0">
+            <div class="form-group">
+              <div class="row">
+                <div class="col-md-1 text-center">
+                  <label for="numero" class="form-label mb-1">N°</label>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label mb-1">Jours calendaires <span class="text-danger">*</span></label>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label mb-1">Date début <span class="text-danger">*</span></label>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label mb-1">Date fin (calculée) <span class="text-danger">*</span></label>
+                </div>
+                <div class="col-md-2 text-center" *ngIf="edit === false">
+                  <label class="form-label mb-1">Action</label>
+                </div>
+              </div>
+            </div>
+            
+            <div class="form-group mb-3" *ngFor="let item of conges.controls; let i = index" [formGroupName]="i">
+              <div class="row align-items-center">
+                <div class="col-md-1">
+                    <div class="position-relative form-group">
+                        <input type="text" class="form-control p-2 text-center fw-bold" value="{{i + 1}}" disabled>
+                    </div>
+                </div>
+                
+                <!-- Champ nombre de jours - Modifiable pour recalculer automatiquement -->
+                <div class="col-md-2">
+                    <input type="number" 
+                           min="1"
+                           max="365"
+                           (input)="onChangeNombreJours(i)" 
+                           (change)="onChangeNombreJours(i)"
+                           class="form-control text-center p-2 fw-bold" 
+                           formControlName="jour" 
+                           placeholder="Nb jours"
+                           [ngClass]="{ 'is-invalid': submitted && item.get('jour')?.errors, 'is-valid': submitted && item.get('jour')?.valid }"
+                           [disabled]="false">
+                    <div class="invalid-feedback" *ngIf="submitted && item.get('jour')?.errors">
+                        <div *ngIf="item.get('jour')?.errors?.['required']">Nombre de jours requis</div>
+                        <div *ngIf="item.get('jour')?.errors?.['min']">Minimum 1 jour</div>
+                    </div>
+                </div>
+                
+                <!-- Date de début -->
+                <div class="col-md-3">
+                    <input type="date" 
+                           (change)="onChangeDateDebut(i)" 
+                           placement="top"
+                           class="form-control p-2" 
+                           formControlName="debut" 
+                           placeholder="Date début"
+                           [ngClass]="{ 'is-invalid': submitted && item.get('debut')?.errors, 'is-valid': submitted && item.get('debut')?.valid }"
+                           [disabled]="false">
+                    <div class="invalid-feedback" *ngIf="submitted && item.get('debut')?.errors">
+                        <div *ngIf="item.get('debut')?.errors?.['required']">Date de début requise</div>
+                    </div>
+                </div>
+                
+                <!-- Date de fin - Calculée automatiquement et en lecture seule -->
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <input type="date"  
+                               class="form-control p-2 bg-light" 
+                               formControlName="fin" 
+                               placeholder="Date calculée"
+                               readonly
+                               style="background-color: #f8f9fa !important;"
+                               [ngClass]="{ 'is-invalid': submitted && item.get('fin')?.errors, 'is-valid': submitted && item.get('fin')?.valid }">
+                        <span class="input-group-text bg-info text-white" title="Date calculée automatiquement">
+                            <i class="ri-calculator-line"></i>
+                        </span>
+                    </div>
+                    <div class="invalid-feedback" *ngIf="submitted && item.get('fin')?.errors">
+                        <div *ngIf="item.get('fin')?.errors?.['required']">Date calculée automatiquement</div>
+                    </div>
+                </div>
+
+                
+                
+                <!-- Bouton de suppression -->
+                <div *ngIf="edit === false" class="col-md-2 text-center">
+                    <button (click)="onDeleteplan(i)" 
+                            placement="auto" 
+                            type="button" 
+                            aria-label="Supprimer cette période" 
+                            class="btn btn-danger btn-sm waves-effect rounded-circle"
+                            title="Supprimer cette période"
+                            style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;">
+                        <i class="ri-delete-bin-line"></i>
+                    </button>
+                </div>
+              </div>
+              
+              <!-- Affichage détaillé de la période -->
+              <div class="row mt-2" *ngIf="item.get('debut')?.value && item.get('fin')?.value && item.get('jour')?.value">
+                <div class="col-md-12">
+                    <div class="alert alert-light py-2 mb-2">
+                        <small class="text-muted d-flex align-items-center">
+                            <i class="ri-calendar-check-line text-success me-2"></i>
+                            <span>
+                                <strong>Période {{ i + 1 }} :</strong> 
+                                {{item.get('debut')?.value | date:'dd/MM/yyyy'}} 
+                                au {{item.get('fin')?.value | date:'dd/MM/yyyy'}} 
+                                - <strong class="text-primary">{{item.get('jour')?.value}} jour(s) calendaire(s)</strong>
+                            </span>
+                            <!-- Indicateur de validation -->
+                            <span class="ms-auto">
+                                <i class="ri-checkbox-circle-line text-success" *ngIf="item.get('jour')?.value > 0"></i>
+                            </span>
+                        </small>
+                    </div>
+                </div>
+              </div>
+              
+              <!-- Option pour saisie manuelle des dates (mode avancé) -->
+              <div class="row mt-2" *ngIf="!edit">
+                <div class="col-md-12">
+                    <!-- Toggle pour mode manuel -->
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" 
+                                   type="checkbox" 
+                                   id="manualMode{{i}}" 
+                                   [checked]="item.value.showManualMode"
+                                   (change)="item.patchValue({showManualMode: $any($event.target).checked})">
+                            <label class="form-check-label" for="manualMode{{i}}">
+                                <small class="text-muted">Mode manuel (saisir dates directement)</small>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Mode saisie manuelle -->
+                    <div *ngIf="item.value.showManualMode" class="mt-2 p-2 bg-light rounded">
+                        <small class="text-info d-block mb-2">
+                            <i class="ri-information-line"></i>
+                            Mode manuel : Saisissez directement les dates de début et fin pour calculer le nombre de jours calendaires.
+                        </small>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <input type="date" 
+                                       class="form-control form-control-sm" 
+                                       [value]="item.get('debut')?.value"
+                                       (change)="item.get('debut')?.setValue($any($event.target).value); onChangeDate(i)"
+                                       placeholder="Date début">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="date" 
+                                       class="form-control form-control-sm" 
+                                       [value]="item.get('fin')?.value"
+                                       (change)="item.get('fin')?.setValue($any($event.target).value); onChangeDate(i)"
+                                       placeholder="Date fin">
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-primary"
+                                        (click)="onChangeDate(i)">
+                                    <i class="ri-calculator-line"></i> Calculer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Résumé total -->
+            <div class="row" *ngIf="nbrJourTotal > 0">
+                <div class="col-md-12">
+                    <div class="alert alert-primary text-center" role="alert">
+                        <strong><i class="ri-calendar-check-line"></i> Total des jours calendaires demandés : {{nbrJourTotal}} jour(s)</strong>
+                        <div *ngIf="congesStock" class="mt-1">
+                            <small class="text-white">
+                                Solde restant après validation : <strong>{{congesStock?.soldeDisponible - nbrJourTotal}}</strong> jour(s)
+                                <span *ngIf="(congesStock?.soldeDisponible - nbrJourTotal) < 0" class="text-danger">
+                                    ⚠️ Dépassement de {{(congesStock?.soldeDisponible - nbrJourTotal) * -1}} jour(s)
+                                </span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Motif de modification SORTI du formArrayName="conges" -->
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <label for="description" class="form-label mb-1">
+                    Motif de modification
+                    <span class="text-danger" *ngIf="hasModifications()">*</span>
+                </label>
+                <textarea class="form-control" 
+                          id="description" 
+                          formControlName="description" 
+                          rows="3" 
+                          placeholder="Obligatoire en cas de modification des dates de début et/ou de fin"
+                          [ngClass]="{ 'is-invalid': submitted && hasModifications() && !form.get('description')?.value?.trim() }"></textarea>
+                <div class="invalid-feedback" *ngIf="submitted && hasModifications() && !form.get('description')?.value?.trim()">
+                    Le motif de modification est obligatoire lorsque vous modifiez les dates.
+                </div>
+                <small class="text-muted" *ngIf="hasModifications()">
+                    <i class="ri-information-line text-warning"></i>
+                    Des modifications ont été détectées sur les dates. Veuillez saisir un motif.
+                </small>
+            </div>
+        </div>
+        
+        <br>
+        <div class="d-flex justify-content-end mt-2">
+            <button *ngIf="edit === false" 
+                    class="btn btn-outline-primary" 
+                    (click)="addPlans()" 
+                    type="button">
+                <i class="ri-add-fill align-bottom"></i> Ajouter une période
+            </button>
+        </div>
+       
+    </div>
+    <hr class="my-3" />
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div>
+            <small class="text-muted">
+                <i class="ri-information-line"></i>
+                Les jours calendaires incluent weekends et jours fériés
+            </small>
+        </div>
+        <div>
+            <button (click)="close()" 
+                    type="button" 
+                    class="btn btn-secondary text-left m-1" 
+                    data-dismiss="modal">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            <button type="button" 
+                    class="btn btn-warning m-1"
+                    (click)="resetForm()"
+                    *ngIf="!edit">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+            <button type="submit" 
+                    class="btn btn-primary m-1"  
+                    [disabled]="loading || form.invalid || nbrJourTotal === 0 || (congesStock && nbrJourTotal > congesStock?.soldeDisponible)">
+                @if (!loading) {<i class="ri-save-3-line"></i>}
+                @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                <span>{{ loading ? 'Validation...' : 'Valider' }}</span>
+            </button>        
+        </div>
+    </div>
+</form>

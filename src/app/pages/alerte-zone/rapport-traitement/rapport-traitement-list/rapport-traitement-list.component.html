@@ -1,0 +1,103 @@
+<app-breadcrumbs title="Rapports de Traitement" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+
+<div class="card bg-white shadow">
+    <div class="card-body p-0">
+        <div class="d-flex justify-content-between align-items-center p-3">
+            <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des rapports</h5>
+            <div class="d-flex align-items-center gap-1">
+                <button type="button" title="Afficher/Masquer le filtre" [tooltip]="!filterCollapsed ? 'Masquer le filtre' : 'Afficher le filtre'" class="btn btn-icon btn-light" (click)="filterCollapsed = !filterCollapsed">
+                    <i class="ri-{{ !filterCollapsed ? 'close' : 'equalizer'}}-line"></i>
+                </button>
+                <div ngbDropdown>
+                    <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                        <i class="ri-tools-line align-bottom"></i> Outils <i class="bi bi-chevron-down align-bottom"></i>
+                    </button>
+                    <div ngbDropdownMenu aria-labelledby="btnAction">
+                        <button ngbDropdownItem type="button" (click)="onPrinter()">
+                            <i class="bi bi-file-earmark-text"></i> Imprimer
+                        </button>
+                        <button ngbDropdownItem type="button" (click)="onExport()">
+                            <i class="bi bi-file-earmark-text"></i> Exporter
+                        </button>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" (click)="add()">
+                    <i class="ri-add-fill align-bottom"></i> Nouveau rapport
+                </button>
+            </div>
+        </div>
+        <div [collapse]="filterCollapsed">
+            <div class="collapse collapse-horizontal show p-0">
+                <div class="border-top p-3">
+                    <form [formGroup]="filterForm">
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label for="agentUuid" class="form-label mb-1">Agent</label>
+                                <select id="agentUuid" class="form-select" formControlName="agentUuid">
+                                    <option [ngValue]="null">Tous les agents</option>
+                                    <option *ngFor="let agent of agents" [value]="agent.uuid">{{agent.nom}}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="dateDebut" class="form-label mb-1">Date de début</label>
+                                <input type="date" id="dateDebut" formControlName="dateDebut" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="dateFin" class="form-label mb-1">Date de fin</label>
+                                <input type="date" id="dateFin" formControlName="dateFin" class="form-control">
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+                                <i class="ri-brush-line align-bottom"></i> Vider
+                            </button>
+                            <button type="button" (click)="onFilter()" class="btn btn-primary">
+                                <i class="ri-filter-line align-bottom"></i> Filtrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card bg-white shadow">
+    <div class="card-body p-0">
+        <div [ngStyle]="{'padding':'10px'}">
+            <dx-data-grid
+                keyExpr="uuid"
+                [dataSource]="rapports"
+                [showBorders]="true"
+                [allowColumnReordering]="true"
+                [columnAutoWidth]="true"
+                [rowAlternationEnabled]="true">
+                
+                <dxo-filter-row [visible]="true"></dxo-filter-row>
+                <dxo-search-panel [visible]="true"></dxo-search-panel>
+                <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                <dxo-paging [pageSize]="10"></dxo-paging>
+
+                <dxi-column dataField="alerteZone.libelle" caption="Alerte"></dxi-column>
+                <dxi-column dataField="agent.nom" caption="Agent"></dxi-column>
+                <dxi-column dataField="description" caption="Description"></dxi-column>
+                <dxi-column dataField="createdAt" caption="Créé le" dataType="date" format="dd/MM/yyyy HH:mm"></dxi-column>
+                
+                <dxi-column caption="Actions" cellTemplate="actionsTemplate"></dxi-column>
+                <div *dxTemplate="let data of 'actionsTemplate'">
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Détails" class="btn btn-icon btn-sm btn-subtle-info" (click)="show(data.data)">
+                            <i class="ri-eye-line"></i>
+                        </button>
+                        <button type="button" title="Modifier" class="btn btn-icon btn-sm btn-subtle-primary" (click)="edit(data.data)">
+                            <i class="ri-edit-line"></i>
+                        </button>
+                        <button type="button" title="Supprimer" class="btn btn-icon btn-sm btn-subtle-danger" (click)="onDelete(data.data)">
+                            <i class="ri-delete-bin-line"></i>
+                        </button>
+                    </div>
+                </div>
+            </dx-data-grid>
+        </div>
+    </div>
+</div>

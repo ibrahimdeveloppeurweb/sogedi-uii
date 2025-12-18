@@ -1,0 +1,212 @@
+<!-- filtre-->
+@if(!isChild) {
+  <!-- Start Breadcrumbs -->
+  <app-breadcrumbs title="ADMINISTRATION" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+  <!-- End Breadcrumbs -->
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des vidanges</h5>
+                    <div class="col-lg-auto ms-xl-auto d-flex">
+                        <button type="button" title="Afficher/Masquer le filter"
+                            [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-secondary me-1"
+                            (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                        </button>
+                        <button type="button" title="Récharger" [tooltip]="'Recharger'" class="btn btn-icon btn-{{theming.buttons.refreshData}} me-1" (click)="getVindange()">
+                                <i class="ri-refresh-line"></i>
+                        </button>
+                        <button type="button" title="Export" tooltip="Exporter" class="btn btn-icon btn-subtle-success me-1" (click)="onExport()">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                        <button type="button" title="Import model" tooltip="Générer un model d'importation" class="btn btn-icon btn-light me-1" (click)="onGenerateImportModel()">
+                            <i class="ri-file-text-line"></i>
+                        </button>
+                        <button type="button" title="Import" tooltip="Importer" class="btn btn-icon btn-light me-1" (click)="onImport()">
+                            <i class="ri-upload-2-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'VIDANGE:PRINTER:LIST'" type="button" title="Print" tooltip="Imprimer" class="btn btn-icon btn-light me-1" (click)="onPrinter()">
+                            <i class="ri-printer-line"></i>
+                        </button>
+                         <!-- <button type="button" title="Change view" class="btn btn-icon btn-light me-1" (click)="isTableView = !isTableView">
+                            <i class="ri-{{!isTableView ? 'table-line' : 'grid-fill'}}"></i>
+                        </button> -->
+                        <button type="button" class="btn btn-primary" (click)="add()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top p-3">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @if (vidanges && vidanges.length > 0) {
+            <div class="card bg-white shadow">
+                <div class="card-body p-0">
+                    <div [ngStyle]="{'padding':'10px'}">
+                        <dx-data-grid
+                            keyExpr="uuid"
+                            [width]="'100%'"
+                            id="gridContainer"
+                            [showBorders]="true"
+                            [dataSource]="vidanges"
+                            [allowColumnReordering]="true"
+                            [columnAutoWidth]="true"
+                            [rowAlternationEnabled]="true">
+                            <!-- Autres configurations de DataGrid -->
+                            <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                            <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                            <dxo-filter-row [visible]="true"></dxo-filter-row>
+                            <dxo-search-panel [visible]="true"></dxo-search-panel>
+                            <dxo-group-panel [visible]="true"></dxo-group-panel>
+                            <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                            <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                            <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                            <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                            <dxo-paging [pageSize]="25"> </dxo-paging>
+                            <dxo-pager
+                                [visible]="true"
+                                [displayMode]="'full'"
+                                [showPageSizeSelector]="true"
+                                [showInfo]="true"
+                                [showNavigationButtons]="true"
+                                [allowedPageSizes]="[10, 25, 50, 100]">
+                            </dxo-pager>
+                            <!-- Equivalence Thead -->
+                            <dxi-column dataField="numero" caption="N° de la vidange" cellTemplate="numero_template"></dxi-column>
+                            <dxi-column dataField="vehicule" caption="Vehicule" cellTemplate="vehicule_template"></dxi-column>
+                            <dxi-column dataField="dateRen" caption="date de Rénouvellement" cellTemplate="dateRen_template"></dxi-column>
+                            <dxi-column dataField="montant" caption="montant" cellTemplate="montant_template"></dxi-column>
+                            <dxi-column dataField="etat" caption="Statut" cellTemplate="etat_template"></dxi-column>
+                            <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                            <!-- Equivalence Tbody -->
+                            <div *dxTemplate="let cell of 'numero_template'">
+                              <div class="d-flex align-items-center gap-3 py-3 px-3">{{ cell.data?.numero }}</div>
+                            </div>
+                            <div *dxTemplate="let cell of 'vehicule_template'">
+                              <div class="d-flex align-items-center gap-3 py-3 px-3">{{ cell.data?.vehicule?.immatriculation }} {{cell.data?.vehicule?.detail}}</div>
+                            </div>
+                            <div *dxTemplate="let cell of 'dateRen_template'">
+                              <div class="d-flex align-items-center gap-3 py-3 px-3">{{ cell.data?.dateRen|date: "d MMMM y" : '' : 'fr-FR' }}</div>
+                            </div>
+                            <div *dxTemplate="let cell of 'montant_template'">
+                              <div class="d-flex align-items-center gap-3 py-3 px-3">
+                                <span class="badge bg-warning text-dark">
+                                  {{cell.data?.facture ? cell.data?.facture?.montant : 0 | number}} XOF
+                                </span>
+                              </div>
+                            </div>
+                            <div *dxTemplate="let cell of 'etat_template'">
+                              <div class="d-flex align-items-center gap-3 py-3 px-3">
+                                Etat : <span class="badge" [ngClass]="{
+                                  'badge-danger' : cell.data?.etat === 'EXPIRE',
+                                  'badge bg-success' : cell.data?.etat === 'ACTIF',
+                                  'badge-warning' : cell.data?.etat === 'INACTIF'
+                                }">{{cell.data?.etat}}</span>
+                              </div>
+                            </div>
+                            <div *dxTemplate="let cell of 'actions_template'">
+                                <div class="d-flex align-items-center gap-2 py-3 px-3" style="min-width: 200px; min-height: 48px;">
+                                    <!--class="d-flex align-items-center gap-1"-->
+                                    <button type="button" *ngxPermissionsOnly="'VIDANGE:SHOW'" title="Détails" ngbTooltip="Détails" (click)="showVidange(cell.data)"  class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35">
+                                        <i class="ri-eye-line"></i>
+                                    </button>
+                                    @if (cell.data?.etat == 'ACTIF') {
+                                        <button type="button" *ngxPermissionsOnly="'VIDANGE:EDIT'" title="Modifier" ngbTooltip="Modifier" (click)="editVidange(cell.data)" class="btn btn-icon btn-subtle-primary waves-effect rounded-circle fs-35">
+                                            <i class="ri-edit-line"></i>
+                                        </button>
+                                    }
+                                    @if (cell.data?.etat === 'ACTIF') {
+                                        <button type="button" *ngxPermissionsOnly="'VIDANGE:PRINTER:SHOW'" title="Imprimer" ngbTooltip="Imprimer" (click)="printerVidange(cell.data)" class="btn btn-icon btn-subtle-warning waves-effect rounded-circle fs-35">
+                                            <i class="ri-printer-line"></i>
+                                        </button>
+                                    }
+                                    @if (cell.data.isDelete === true) {
+                                        <button type="button" *ngxPermissionsOnly="'VIDANGE:DELETE'" title="Supprimer" ngbTooltip="Supprimer" (click)="onDelete(cell.data)" class="btn btn-icon btn-subtle-danger waves-effect rounded-circle fs-35">
+                                            <i class="ri-delete-bin-6-line"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </dx-data-grid>
+                    </div>
+                </div>
+            </div>
+          } @else {
+            <app-no-data></app-no-data>
+          }
+    </div>
+</div>
+<!-- filtre-->
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm">
+        <div class="row g-2">
+            <div class="col-md-4">
+                <label for="type" class="form-label mb-1">Type </label>
+                <select
+                    id="type"
+                    class="form-select"
+                    formControlName="type">
+                    <option value="VIDANGE">VIDANGE</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="numvidange" class="form-label mb-1">N° de vidange</label>
+                <input type="text" id="numvidange" formControlName="numvidange" class="form-control bg-transparent" placeholder="N° de vidange">
+            </div>
+            <div class="col-md-4">
+                <label for="numvignette" class="form-label mb-1">N° de vignette</label>
+                <input type="text" id="numvignette" formControlName="numvidange" class="form-control bg-transparent" placeholder="N° de vignette">
+            </div>
+            <div class="col-md-3">
+                <label for="ordre" class="form-label mb-1">Ordre</label>
+                <select
+                  id="ordre"
+                  class="form-select"
+                  formControlName="ordre"
+                >
+                <option value="ASC">Croissant</option>
+                <option value="DESC">Décroissant</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="dateD" class="form-label mb-1">Date de début </label>
+                <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+            </div>
+            <div class="col-md-2">
+                <label for="dateF" class="form-label mb-1">Date de fin </label>
+                <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+            </div>
+            <div class="col-md-2">
+                <label for="create" class="form-label mb-1">Crée par </label>
+                <input type="text" id="create" formControlName="create" class="form-control bg-transparent" placeholder="Ex: exemple@mail.net">
+            </div>
+            <div class="col-md-3">
+                <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="button" (click)="onFilter(filterForm.value)" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>
+<!-- Liste des vidanges -->

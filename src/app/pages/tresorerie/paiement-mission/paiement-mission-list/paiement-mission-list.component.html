@@ -1,0 +1,120 @@
+<span class="bold badge badge-primary my-2 f-14 width">{{type ==='HISTORIQUE' ? 'Liste des historiques de paiements per diem' : 'Liste des paiements per diem en attente de confirmation'}} </span>
+<div class="card bg-white">
+  <div class="card-body p-2">
+    <dx-data-grid
+        keyExpr="uuid"
+        [width]="'100%'"
+        id="missionsGridContainer"
+        [showBorders]="true"
+        [dataSource]="paiements"
+        [allowColumnReordering]="true"
+        [columnAutoWidth]="true"
+        [rowAlternationEnabled]="true">
+
+        <!-- Configuration DataGrid -->
+        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+        <dxo-filter-row [visible]="true"></dxo-filter-row>
+        <dxo-search-panel [visible]="true"></dxo-search-panel>
+        <dxo-group-panel [visible]="true"></dxo-group-panel>
+        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+        <dxo-paging [pageSize]="25"></dxo-paging>
+        <dxo-pager
+            [visible]="true"
+            [displayMode]="'full'"
+            [showPageSizeSelector]="true"
+            [showInfo]="true"
+            [showNavigationButtons]="true"
+            [allowedPageSizes]="[10, 25, 50, 100]">
+        </dxo-pager>
+        
+        <!-- Définition des colonnes -->
+        <dxi-column dataField="numero" caption="N°" cellTemplate="numero_template" width="150"></dxi-column>        
+        <dxi-column dataField="agent" caption="Agent" cellTemplate="agent_template"></dxi-column>
+        <dxi-column dataField="mission" caption="Mission" cellTemplate="mission_template"></dxi-column>
+        <dxi-column dataField="libelle" caption="Libelle" cellTemplate="libelle_template"></dxi-column>
+        <dxi-column dataField="date" caption="Date" cellTemplate="date_template" width="120"></dxi-column>
+        <dxi-column dataField="montant" caption="Montant" cellTemplate="montant_template" width="200"></dxi-column>
+        <dxi-column dataField="statut" caption="Statut" cellTemplate="statut_template" width="200"></dxi-column>
+        <dxi-column dataField="cree" caption="Crée le" cellTemplate="cree_template" width="180"></dxi-column>
+        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template" width="150" [allowSorting]="false"></dxi-column>
+
+        <!-- Templates pour chaque colonne -->
+        
+        <!-- Template N° -->
+        <div *dxTemplate="let cell of 'numero_template'">
+          <span class="text-center">{{cell?.data?.code}}</span>
+        </div>
+                                 
+        <!-- Template agent -->
+        <div *dxTemplate="let cell of 'agent_template'">
+          <span class="text-black-50 d-block">
+            <b>{{cell?.data?.agent}}</b>
+          </span>
+        </div>
+        
+        <!-- Template mission -->
+        <div *dxTemplate="let cell of 'mission_template'">
+          <span class="text-black-50 d-block">
+            {{cell?.data?.mission?.code}} <br>
+            {{cell?.data?.mission?.type}}
+          </span>
+        </div>
+        
+        <!-- Template libelle -->
+        <div *dxTemplate="let cell of 'libelle_template'">
+          <b>{{ cell?.data?.libelle}}</b>
+        </div>
+
+        <!-- Template date -->
+        <div *dxTemplate="let cell of 'date_template'">
+          <div class="d-flex align-items-center">
+            <div> 
+              <b>{{cell?.data?.date|date: "d MMMM y" : '' : 'fr-FR'}}</b>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Template montant -->
+        <div *dxTemplate="let cell of 'montant_template'">
+          <span class="badge bg-primary text-center">{{ cell?.data?.montant | number }} XOF</span>
+        </div>
+        
+        
+        <!-- Template status -->
+        <div *dxTemplate="let cell of 'statut_template'">
+          <span class="badge" [ngClass]="{
+              'bg-danger' : cell?.data?.etat === 'REJETE',
+              'bg-success' : cell?.data?.etat === 'VALIDE',
+              'bg-warning' : cell?.data?.etat === 'ATTENTE',
+            }">{{cell?.data?.etat}}
+          </span>
+        </div>
+        
+        <!-- Template Crée le -->
+        <div *dxTemplate="let cell of 'cree_template'">
+          <span class="text-black-50">
+            <i class="ri-calendar-event-line me-1"></i>
+            {{cell?.data?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}
+          </span>
+        </div>
+        
+        <!-- Template Actions -->
+        <div *dxTemplate="let cell of 'actions_template'" class="text-center">
+          <button placement="auto" (click)="show(cell?.data)" tooltip="Plus d'infos"
+            class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35" type="button" style="width: 60px; height: 60px; border-radius: 50% !important;">
+            <span class="btn-wrapper--icon"><i class="ri-eye-line"></i></span>
+          </button>
+          <button *ngIf="cell?.data?.etat !== 'VALIDE'" (click)="valider(cell?.data)" placement="auto" tooltip="Valider le paiement"
+            class="btn btn-icon btn-subtle-success waves-effect rounded-circle fs-35" type="button" style="width: 60px; height: 60px; border-radius: 50% !important;">
+            <span class="btn-wrapper--icon"><i class="ri-check-line"></i></span>
+          </button>
+          <button  *ngIf="cell?.data?.etat === 'VALIDE'" (click)="print(cell?.data)" placement="auto" tooltip="Imprimer"
+            class="btn btn-icon btn-subtle-warning waves-effect rounded-circle fs-35" type="button" style="width: 60px; height: 60px; border-radius: 50% !important;">
+            <span class="btn-wrapper--icon"><i class="ri-printer-line"></i></span>
+          </button>
+        </div>
+    </dx-data-grid>
+  </div>
+</div>

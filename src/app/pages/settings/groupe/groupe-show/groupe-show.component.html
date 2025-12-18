@@ -1,0 +1,67 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">Groupe: {{groupe?.libelle}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<div class="modal-body">
+    <ul class="list-group list-group-flush">
+        
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Type:</div>
+                <div class="col-md-8 fw-semibold">{{groupe?.type}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Libellé:</div>
+                <div class="col-md-8 fw-semibold">{{groupe?.libelle}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Chef:</div>
+                <div class="col-md-8 fw-semibold">{{groupe?.chef?.title}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Adjoint:</div>
+                <div class="col-md-8 fw-semibold">{{groupe?.adjoint?.title}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Date de création:</div>
+                <div class="col-md-8 fw-semibold">{{groupe?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Créer par:</div>
+                <div class="col-md-8 fw-semibold">{{groupe?.create}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Date de modification:</div>
+                <div class="col-md-8 fw-semibold">{{groupe?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Modifier par:</div>
+                <div class="col-md-8 fw-semibold">{{groupe?.update}}</div>
+            </div>
+        </li>
+    </ul>
+</div>
+<div class="modal-footer">
+    <div class="hstack gap-2 justify-content-end">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal" (click)="close()">
+            <i class="ri-close-line align-bottom"></i> Fermer
+        </button>
+        <button type="button" class="btn btn-subtle-primary" (click)="edit(groupe)">
+            <i class="ri-edit-line align-bottom"></i> Modifier
+        </button>
+    </div>
+</div>

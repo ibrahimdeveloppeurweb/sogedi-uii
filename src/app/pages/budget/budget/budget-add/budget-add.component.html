@@ -1,0 +1,390 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal"
+        (click)="onClose()"></button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md">
+                <div class="position-relative form-group">
+                    <label for="type">Type de budget : <span class="asterix text-danger">*</span></label>
+                    <select (change)="onChangeType()" formControlName="type" class="form-select" id="type"
+                        [class.is-invalid]="f['type'].invalid && f['type'].touched"
+                        [class.is-valid]="f['type'].valid && f['type'].touched">
+                        <option value="">Sélectionnez un type</option>
+                        <option *ngFor="let item of budgetTypes" [value]="item.value">
+                            {{ item.label }}
+                        </option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="f['type'].invalid && f['type'].touched">
+                        <small *ngIf="f['type'].errors?.['required']">Ce champ est obligatoire</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md">
+                <div class="position-relative form-group">
+                    <label for="categorie">Catégorie de budget : <span class="asterix text-danger">*</span></label>
+                    <select formControlName="categorie" class="form-select" id="categorie"
+                        [class.is-invalid]="f['categorie'].invalid && f['categorie'].touched"
+                        [class.is-valid]="f['categorie'].valid && f['categorie'].touched">
+                        <option value="">Sélectionnez une catégorie</option>
+                        <option *ngFor="let item of budgetCategorie" [value]="item.value">
+                            {{ item.label }}
+                        </option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="f['categorie'].invalid && f['categorie'].touched">
+                        <small *ngIf="f['categorie'].errors?.['required']">Ce champ est obligatoire</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md">
+                <div class="position-relative form-group">
+                    <label for="annee">Année d'exercice : <span class="asterix text-danger">*</span></label>
+                     <ng-select (change)="setAnneeUuid($event)" class="bg-transparent" id="annee" formControlName="annee">
+                            @for (item of annees; track $index) {
+                                <ng-option [value]="item?.uuid">{{ item?.libelle }}</ng-option>
+                                }
+                    </ng-select>
+                   
+                    <div class="invalid-feedback" *ngIf="f['annee'].invalid && f['annee'].touched">
+                        <small *ngIf="f['annee'].errors?.['required']">Ce champ est obligatoire</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md" *ngIf="f['type']?.value !== 'FINAL'">
+                <div class="position-relative form-group">
+                    <label for="structure">Structures à notifier : <span class="asterix text-danger">*</span></label>
+                    <ng-select 
+                        [multiple]="true" 
+                        placeholder="Sélectionnez les structures" 
+                        formControlName="structure"
+                         [(ngModel)]="typeListStructure" 
+                        [class.is-invalid]="f['structure'].invalid && f['structure'].touched"
+                        [class.is-valid]="f['structure'].valid && f['structure'].touched" 
+                        [clearable]="true">
+                        <ng-option *ngFor="let item of structures" [value]="item.value">
+                            {{ item.label }}
+                        </ng-option>
+                    </ng-select>
+                    <div class="invalid-feedback" *ngIf="f['structure'].invalid && f['structure'].touched">
+                        <small *ngIf="f['structure'].errors?.['required']">Veuillez sélectionner au moins une structure</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3" *ngIf="f['structure']?.value?.length > 0">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                HIÉRARCHIE ORGANISATIONNELLE
+            </h6>
+            
+            <!-- Directions -->
+            <div class="col-md-6" *ngIf="f['structure']?.value?.length === 1">
+                <label for="direction" class="form-label">
+                    <i class="fas fa-users me-1"></i>
+                    Directions
+                </label>
+                <ng-select 
+                    [multiple]="true" 
+                    placeholder="Sélectionnez les directions" 
+                    formControlName="direction"
+                    [(ngModel)]="typeListDirection" 
+                    [class.is-invalid]="f['direction'].invalid && f['direction'].touched"
+                    [class.is-valid]="f['direction'].valid && f['direction'].touched" 
+                    [clearable]="true">
+                    <ng-option *ngFor="let item of directions" [value]="item.uuid">
+                        {{ item.title }}
+                    </ng-option>
+                </ng-select>
+            </div>
+
+            <!-- Départements -->
+            <div class="col-md-6" *ngIf="f['direction']?.value?.length === 1">
+                <label for="departement" class="form-label">
+                    <i class="fas fa-layer-group me-1"></i>
+                    Départements
+                </label>
+                <ng-select 
+                    [multiple]="true" 
+                    placeholder="Sélectionnez les départements" 
+                    formControlName="departement"
+                    [(ngModel)]="typeListDepartement" 
+                    [class.is-invalid]="f['departement'].invalid && f['departement'].touched"
+                    [class.is-valid]="f['departement'].valid && f['departement'].touched" 
+                    [clearable]="true">
+                    <ng-option *ngFor="let item of departements" [value]="item.uuid">
+                        {{ item?.title }}
+                    </ng-option>
+                </ng-select>
+            </div>
+
+            <!-- Services -->
+            <div class="col-md-6" *ngIf="f['departement']?.value?.length === 1">
+                <label for="service" class="form-label">
+                    <i class="fas fa-cogs me-1"></i>
+                    Services
+                </label>
+                <ng-select 
+                    [multiple]="true" 
+                    placeholder="Sélectionnez les services" 
+                    formControlName="service"
+                    [(ngModel)]="typeListService"
+                    [class.is-invalid]="f['service'].invalid && f['service'].touched"
+                    [class.is-valid]="f['service'].valid && f['service'].touched" 
+                    [clearable]="true">
+                    <ng-option *ngFor="let item of services" [value]="item.uuid">
+                        {{ item.title }}
+                    </ng-option>
+                </ng-select>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                DATE DE L'EXERCICE
+            </h6>
+            
+            <div class="col-md-6">
+                <label for="debutEx" class="form-label">                 
+                    Date début de l'exercice
+                    <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                    <input 
+                        type="date" 
+                        (change)="onChangeDateEx()" 
+                        class="form-control" 
+                        id="debutEx" 
+                        formControlName="debutEx"
+                        [class.is-invalid]="f['debutEx'].invalid && f['debutEx'].touched"
+                        [class.is-valid]="f['debutEx'].valid && f['debutEx'].touched">      
+                </div>
+                <div class="invalid-feedback" *ngIf="f['debutEx'].invalid && f['debutEx'].touched">
+                    <small *ngIf="f['debutEx'].errors?.['required']">Ce champ est obligatoire</small>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="finEx" class="form-label">                  
+                    Date fin de l'exercice
+                    <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                    <input 
+                        type="date" 
+                        class="form-control" 
+                        (change)="onChangeDateEx()" 
+                        id="finEx" 
+                        formControlName="finEx"
+                        [class.is-invalid]="f['finEx'].invalid && f['finEx'].touched"
+                        [class.is-valid]="f['finEx'].valid && f['finEx'].touched">                          
+                </div>
+                <div class="invalid-feedback" *ngIf="f['finEx'].invalid && f['finEx'].touched">
+                    <small *ngIf="f['finEx'].errors?.['required']">Ce champ est obligatoire</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3" *ngIf="f['type']?.value !== 'FINAL'">
+            <div class="card-header">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary section-title">
+                    PLANIFICATION DES STRUCTURES SÉLECTIONNÉES
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="debutP" class="form-label">                            
+                            Date début de la planification
+                            <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input 
+                                type="date" 
+                                (change)="onChangeDate()" 
+                                class="form-control" 
+                                id="debutP" 
+                                formControlName="debutP"
+                                [class.is-invalid]="f['debutP'].invalid && f['debutP'].touched"
+                                [class.is-valid]="f['debutP'].valid && f['debutP'].touched">                                                      
+                        </div>
+                        <div class="invalid-feedback" *ngIf="f['debutP'].invalid && f['debutP'].touched">
+                            <small *ngIf="f['debutP'].errors?.['required']">Ce champ est obligatoire</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="finP" class="form-label">                           
+                            Date fin de la planification
+                            <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input 
+                                type="date" 
+                                (change)="onChangeDate()" 
+                                class="form-control" 
+                                id="finP" 
+                                formControlName="finP"
+                                [class.is-invalid]="f['finP'].invalid && f['finP'].touched"
+                                [class.is-valid]="f['finP'].valid && f['finP'].touched">                                                                                 
+                        </div>
+                        <div class="invalid-feedback" *ngIf="f['finP'].invalid && f['finP'].touched">
+                            <small *ngIf="f['finP'].errors?.['required']">Ce champ est obligatoire</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Modèles de budget -->
+        <div class="row mt-3">
+            <div class="card-header">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                    MODÈLES DE BUDGET
+                </h6>
+            </div>
+            <div class="card-body">
+                <!-- Ajout de modèle -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-8">
+                        <label for="typeUuid" class="form-label">                           
+                            Modèle de budget
+                            <span class="text-danger">*</span>
+                        </label>
+                        
+                        <app-entity-finder 
+                            [class]="'TypeBudget'" 
+                            [namespace]="'Budget'" 
+                            [groups]="['typeBudget']"
+                            [required]="true" 
+                            (uuid)="setTypeUuid($event)"
+                            [selected]="typeSelected">
+                        </app-entity-finder>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button 
+                            type="button" 
+                            class="btn btn-primary" 
+                            (click)="addBudgetType()"
+                            [disabled]="!selectedValues.modele">
+                            <i class="fas fa-plus me-1"></i>
+                            Ajouter
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Liste des modèles -->
+                <div class="table-responsive" *ngIf="classes.length > 0">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>
+                                    <i class="fas fa-list-ol me-1"></i>
+                                    #
+                                </th>
+                                <th>
+                                    <i class="fas fa-tag me-1"></i>
+                                    Type
+                                </th>
+                                <th>
+                                    <i class="fas fa-file-alt me-1"></i>
+                                    Libellé
+                                </th>
+                                <th class="text-center">
+                                    <i class="fas fa-cog me-1"></i>
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of classes.controls; let i = index">
+                                <td>{{ i + 1 }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        {{ item.get('libelleType')?.value }}
+                                    </span>
+                                </td>
+                                <td>{{ item.get('libelle')?.value }}</td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <button 
+                                            type="button" 
+                                            class="btn btn-outline-info"
+                                            (click)="showBudgetTypeDetails(item.value)" 
+                                            title="Détails">
+                                            <i class="ri-eye-line"></i>
+                                        </button>
+                                        <button 
+                                            type="button" 
+                                            class="btn btn-outline-danger"
+                                            (click)="deleteBudgetType(i)" 
+                                            title="Supprimer">
+                                            <i class="ri-delete-bin-line"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Message si aucun modèle -->
+                <div class="text-center text-muted py-4" *ngIf="classes.length === 0">
+                    <i class="fas fa-inbox fa-3x mb-3"></i>
+                    <p>Aucun modèle de budget ajouté</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Pièces jointes -->
+        <accordion class="accordion mt-3" id="accordionUpload">
+            <accordion-group class="accordion-item bg-transparent" [isOpen]="false">
+                <h2 accordion-heading class="accordion-header">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-upload-2-fill me-2"></i>Télécharger des fichiers
+                    </button>
+                </h2>
+                <div class="accordion-body p-2">                
+                    <div class="col-12">
+                        <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                    </div>                    
+                </div>
+            </accordion-group>
+        </accordion>    
+    </div>
+
+    <hr class="my-3" />
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div>
+            <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+        </div>
+        <div>
+            <button 
+                (click)="onClose()" 
+                type="button" 
+                class="btn btn-secondary text-left m-1" 
+                data-dismiss="modal">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            <button 
+                (click)="onReset()" 
+                type="button" 
+                class="btn btn-warning m-1"
+                [disabled]="formState.isSubmitting">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+            <button 
+                type="submit" 
+                class="btn btn-primary" 
+                [disabled]="!canSubmit">
+                <span *ngIf="formState.isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+                <i *ngIf="!formState.isSubmitting" class="fas fa-save me-1"></i>
+                {{ formState.isSubmitting ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+        </div>
+    </div>
+</form>

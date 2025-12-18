@@ -1,0 +1,126 @@
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-2">                                            
+                <div class="d-flex justify-content-between align-items-center p-3">               
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des Marques</h5>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter" 
+                                class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                        
+                        <button *ngIf="isdeleteView" type="button" title="Supprimer la sélection" tooltip="Supprimer la sélection" 
+                                class="btn btn-icon btn-light text-danger me-1" (click)="deleteMultiple()">
+                            <i class="ri-delete-bin-6-line"></i>
+                        </button>
+                        
+                        <!-- <button *ngxPermissionsOnly="'MARQUE:EXPORT:LIST'" type="button" title="Export" tooltip="Exporter" 
+                                class="btn btn-icon btn-subtle-success me-1" (click)="onExport()">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                        
+                        <button type="button" title="Imprimer" tooltip="Imprimer" 
+                                class="btn btn-icon btn-light me-1" (click)="printer()">
+                            <i class="ri-printer-line"></i>
+                        </button> -->
+                                            
+                        <button *ngxPermissionsOnly="'MARQUE:NEW'" type="button" title="Ajouter" tooltip="Ajouter une marque" 
+                                class="btn btn-primary" (click)="addMarque()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulaire de filtre -->
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+        <div class="row g-3 p-3">
+            <div class="col-md-6">
+                <label for="libelle" class="form-label mb-1">Libellé</label>
+                <input type="text" id="name" formControlName="name" 
+                       class="form-control bg-transparent" placeholder="Libellé de la marque">
+            </div>
+            <div class="col-md-3">
+                <label for="ordre" class="form-label mb-1">Ordre</label>
+                <select id="ordre" formControlName="ordre" class="form-control bg-transparent">
+                    <option value="ASC">Croissant</option>
+                    <option value="DESC">Décroissant</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="count" class="form-label mb-1">Nombre</label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-2 px-3 pb-3">
+            <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="submit" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>
+
+<!-- Contenu principal -->
+<div class="row">
+    <div class="col-12">
+        @if (marques && marques.length > 0) {
+            <div class="card bg-white">
+                <div class="card-body p-2">
+                    <app-datagrid
+                        [columns]="columns"
+                        [dataSource]="marques"
+                        [actions]="{show: true, edit: true, delete: true, printer: true}"
+                        (editAction)="editMarque($event)"
+                        (detailAction)="showMarque($event)"
+                        (deleteAction)="delete($event)"
+                        (selectionChanged)="handleSelectionChange($event)"
+                    ></app-datagrid>
+                </div>
+            </div>
+        } @else {
+            <div class="card bg-white">
+                <div class="card-body text-center py-5">
+                    @if (isLoading) {
+                        <div class="d-flex justify-content-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Chargement...</span>
+                            </div>
+                        </div>
+                    } @else {
+                        <div class="text-muted">
+                            <i class="ri-car-line fs-1 d-block mb-3"></i>
+                            <h5>Aucune marque trouvée</h5>
+                            <p class="mb-0">Commencez par ajouter votre première marque</p>
+                            <button *ngxPermissionsOnly="'MARQUE:NEW'" 
+                                    class="btn btn-primary mt-3" 
+                                    (click)="addMarque()">
+                                <i class="ri-add-line me-1"></i> Ajouter une marque
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

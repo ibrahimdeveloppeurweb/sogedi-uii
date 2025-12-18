@@ -1,0 +1,558 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs *ngIf="dashboardG" title="Tableau de bord RH" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body p-3">
+                <div class="row align-items-center">
+                     <div class="col-lg-4">                    
+                        <h5 class="d-flex flex-shrink-0 text-uppercase m-0 fw-bold">
+                          TABLEAU DE BORD RH
+                        </h5>
+                    </div>                    
+                    <div class="col-lg-auto ms-xl-auto">                               
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter" 
+                                class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>                       
+                    </div>
+                </div>
+        
+                 <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>       
+    </div>
+</div>
+
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <app-search [type]="true" [inputs]="inputs" [typeRow]="typeRow" (filterEvent)="onFilter($event)"
+        (typeEvent)="onChangeLoad($event)">
+    </app-search>
+</ng-template>
+
+
+
+<!-- Statistiques principales -->
+<div class="row">
+    <div class="col-md-3" *ngIf="type ==='TOUT' || type ==='AGENT'">
+        <div class="card">
+            <div class="card-body">
+                <div class="avatar-sm float-end">
+                    <div class="avatar-title bg-primary-subtle text-primary fs-3xl rounded">
+                        <i class="ti ti-users-group"></i>
+                    </div>
+                </div>
+                <b class="fs-md text-uppercase text-muted mb-0">Nombre total d'agents</b>
+                <h4 class="my-4"><span class="counter-value" [countUp]="widget?.agent?.tout || 0" [options]="option"></span></h4>
+                <b class="text-success fs-sm mb-0">
+                    <i class="bi bi-arrow-up me-1"></i> Agents actifs
+                </b>
+            </div>
+        </div>
+    </div><!--end col-->
+    
+    <div class="col-md-3" *ngIf="type ==='TOUT' || type ==='CONTRAT'">
+        <div class="card">
+            <div class="card-body">
+                <div class="avatar-sm float-end">
+                    <div class="avatar-title bg-warning-subtle text-warning fs-3xl rounded">
+                        <i class="ti ti-file-text"></i>
+                    </div>
+                </div>
+                <b class="fs-md text-uppercase text-muted mb-0">Nombre de contrats</b>
+                <h4 class="my-4"><span class="counter-value" [countUp]="widget?.contrat?.tout || 0" [options]="option"></span></h4>
+                <b class="text-info fs-sm mb-0">
+                    <i class="bi bi-file-earmark me-1"></i> Contrats gérés
+                </b>
+            </div>
+        </div>
+    </div><!--end col-->
+    
+    <div class="col-md-3" *ngIf="type ==='TOUT' || type ==='CONGES'">
+        <div class="card">
+            <div class="card-body">
+                <div class="avatar-sm float-end">
+                    <div class="avatar-title bg-success-subtle text-success fs-3xl rounded">
+                        <i class="ti ti-calendar-event"></i>
+                    </div>
+                </div>
+                <b class="fs-md text-uppercase text-muted mb-0">Nombre de congés</b>
+                <h4 class="my-4"><span class="counter-value" [countUp]="widget?.conges?.tout || 0" [options]="option"></span></h4>
+                <b class="text-success fs-sm mb-0">
+                    <i class="bi bi-calendar-check me-1"></i> Demandes traitées
+                </b>
+            </div>
+        </div>
+    </div><!--end col-->
+    
+    <div class="col-md-3" *ngIf="type ==='TOUT' || type ==='MISSIONS'">
+        <div class="card">
+            <div class="card-body">
+                <div class="avatar-sm float-end">
+                    <div class="avatar-title bg-secondary-subtle text-secondary fs-3xl rounded">
+                        <i class="ti ti-map-pin"></i>
+                    </div>
+                </div>
+                <b class="fs-md text-uppercase text-muted mb-0">Nombre de missions</b>
+                <h4 class="my-4"><span class="counter-value" [countUp]="widget?.mission?.tout || 0" [options]="option"></span></h4>
+                <b class="text-warning fs-sm mb-0">
+                    <i class="bi bi-geo-alt me-1"></i> Missions planifiées
+                </b>
+            </div>
+        </div>
+    </div><!--end col-->
+</div>
+
+<!-- Graphiques et détails -->
+<div class="row">
+    <!-- Statistiques agents par genre -->
+    <div class="col-xxl-3 col-lg-6" *ngIf="type ==='TOUT' || type ==='AGENT'">
+        <div class="card card-height-100">
+            <div class="card-header align-items-center d-flex">
+                <h4 class="card-title mb-0 flex-grow-1">Répartition par genre</h4>
+            </div>
+            <div class="card-body">
+                <div id="gender_chart" class="apex-charts" dir="ltr">
+                    <apx-chart 
+                        [chart]="{type: 'donut', height: '280'}" 
+                        [colors]="['#3b82f6', '#ec4899']"
+                        [labels]="['Homme', 'Femme']" 
+                        [series]="[homme, femme]" 
+                        [legend]="{
+                            show: true,
+                            position: 'bottom',
+                            horizontalAlign: 'center'
+                        }"
+                        [dataLabels]="{enabled: true}"
+                        [plotOptions]="{
+                            pie: {
+                                donut: {
+                                    size: '65%'
+                                }
+                            }
+                        }">
+                    </apx-chart>
+                </div>
+            </div>
+        </div>
+    </div><!--end col-->
+
+    <!-- Statistiques contrats -->
+    <div class="col-xxl-3 col-lg-6" *ngIf="type ==='TOUT' || type ==='CONTRAT'">
+        <div class="card card-height-100">
+            <div class="card-header align-items-center d-flex">
+                <h4 class="card-title mb-0 flex-grow-1">Types de contrats</h4>
+            </div>
+            <div class="card-body">
+                <div id="contract_chart" class="apex-charts" dir="ltr">
+                    <apx-chart 
+                        [chart]="{type: 'pie', height: '280'}" 
+                        [colors]="['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#84cc16']"
+                        [labels]="['CDI', 'CDD', 'Stage Emploi', 'Stage Pro', 'Consultant', 'Pré-emploi', 'Appui']" 
+                        [series]="[cdi, cdd, stageE, stageP, consultant, preE, appui]" 
+                        [legend]="{
+                            show: true,
+                            position: 'bottom',
+                            horizontalAlign: 'center'
+                        }"
+                        [dataLabels]="{enabled: true, style: {fontSize: '12px'}}">
+                    </apx-chart>
+                </div>
+            </div>
+        </div>
+    </div><!--end col-->
+
+    <!-- Missions -->
+    <div class="col-xxl-6" *ngIf="type ==='TOUT' || type ==='MISSIONS'">
+        <div class="row">
+            
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <b class="text-muted mb-2">Coût total des missions</b>
+                                <h4 class="mb-0 text-primary">
+                                    {{widget?.mission?.mtn | currency:'XOF':'symbol':'1.0-0'}}
+                                </h4>
+                            </div>
+                            <div class="avatar-sm">
+                                <div class="avatar-title bg-primary-subtle text-primary rounded">
+                                    <i class="ti ti-currency-dollar"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!--end col-->
+</div>
+
+<!-- Statistiques détaillées -->
+<div class="row">
+    <div class="col-xxl-6" *ngIf="type ==='TOUT' || type ==='CONTRAT'">
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm me-3">
+                                <div class="avatar-title bg-success-subtle text-success rounded">
+                                    <i class="ti ti-check-circle"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <b class="text-muted mb-1">Contrats actifs</b>
+                                <h5 class="mb-0">{{ widget?.contrat?.actif || 0 }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-sm-6">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm me-3">
+                                <div class="avatar-title bg-danger-subtle text-danger rounded">
+                                    <i class="ti ti-x-circle"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <b class="text-muted mb-1">Contrats expirés</b>
+                                <h5 class="mb-0">{{ widget?.contrat?.expirer || 0 }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!--end col-->
+
+    <div class="col-xxl-6">
+        <div class="row">
+            <div class="col-sm-6" *ngIf="type ==='TOUT' || type ==='ABSENCE'">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm me-3">
+                                <div class="avatar-title bg-warning-subtle text-warning rounded">
+                                    <i class="ti ti-user-off"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <b class="text-muted mb-1">Agents absents ce mois</b>
+                                <h5 class="mb-0">{{ widget?.agent?.absence || 0 }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-sm-6" *ngIf="type ==='TOUT' || type ==='CONGES'">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm me-3">
+                                <div class="avatar-title bg-info-subtle text-info rounded">
+                                    <i class="ti ti-beach"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <b class="text-muted mb-1">Agents en congés</b>
+                                <h5 class="mb-0">{{ widget?.agent?.conges || 0 }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!--end col-->
+</div>
+
+<!-- Charges salariales -->
+<div class="row" *ngIf="type ==='TOUT' || type ==='SALAIRE'">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="avatar-sm me-3">
+                        <div class="avatar-title bg-primary-subtle text-primary rounded">
+                            <i class="ti ti-coins"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <b class="text-muted mb-1">Charge salariale totale</b>
+                        <h5 class="mb-0">{{widget?.salaire?.tout | currency:'XOF':'symbol':'1.0-0'}}</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="avatar-sm me-3">
+                        <div class="avatar-title bg-blue-subtle text-blue rounded">
+                            <i class="ti ti-user"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <b class="text-muted mb-1">Charge salariale hommes</b>
+                        <h5 class="mb-0">{{widget?.salaire?.mas | currency:'XOF':'symbol':'1.0-0'}}</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="avatar-sm me-3">
+                        <div class="avatar-title bg-pink-subtle text-pink rounded">
+                            <i class="ti ti-user"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <b class="text-muted mb-1">Charge salariale femmes</b>
+                        <h5 class="mb-0">{{widget?.salaire?.fem | currency:'XOF':'symbol':'1.0-0'}}</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statuts des missions -->
+<div class="row">
+    <div class="col-xxl-6" *ngIf="type ==='TOUT' || type ==='MISSIONS'">
+        <div class="card card-height-100">
+            <div class="card-header align-items-center d-flex">
+                <h4 class="card-title mb-0 flex-grow-1">Statut des missions</h4>
+            </div>
+            <div class="card-body">
+                <ngx-simplebar style="max-height: 400px;">
+                    <div class="d-flex justify-content-between align-items-center b-3 bg-body-secondary rounded mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-xs me-3">
+                                <div class="avatar-title bg-danger-subtle text-danger rounded-circle">
+                                    <i class="ti ti-x"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Missions rejetées</h6>
+                                <b class="text-muted fs-sm mb-0">{{widget?.rejeter?.prc || 0}}% du total</b>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <h5 class="mb-0">{{widget?.rejeter?.nb || 0}}</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center b-3 bg-body-secondary rounded mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-xs me-3">
+                                <div class="avatar-title bg-success-subtle text-success rounded-circle">
+                                    <i class="ti ti-check"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Missions validées</h6>
+                                <b class="text-muted fs-sm mb-0">{{widget?.valide?.prc || 0}}% du total</b>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <h5 class="mb-0">{{widget?.valide?.nb || 0}}</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center b-3 bg-body-secondary rounded mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-xs me-3">
+                                <div class="avatar-title bg-warning-subtle text-warning rounded-circle">
+                                    <i class="ti ti-clock"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">En attente de validation</h6>
+                                <b class="text-muted fs-sm mb-0">{{widget?.attente?.prc || 0}}% du total</b>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <h5 class="mb-0">{{widget?.attente?.nb || 0}}</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center b-3 bg-body-secondary rounded mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-xs me-3">
+                                <div class="avatar-title bg-info-subtle text-info rounded-circle">
+                                    <i class="ti ti-check-circle"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Missions clôturées</h6>
+                                <b class="text-muted fs-sm mb-0">{{widget?.cloturer?.prc || 0}}% du total</b>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <h5 class="mb-0">{{widget?.cloturer?.nb || 0}}</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center b-3 bg-body-secondary rounded">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-xs me-3">
+                                <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                                    <i class="ti ti-refresh"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Missions en cours</h6>
+                                <b class="text-muted fs-sm mb-0">{{widget?.encours?.prc || 0}}% du total</b>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <h5 class="mb-0">{{widget?.encours?.nb || 0}}</h5>
+                        </div>
+                    </div>
+                </ngx-simplebar>
+            </div>
+        </div>
+    </div><!--end col-->
+    
+    <!-- Demandes d'explications -->
+    <div class="col-xxl-6" *ngIf="type ==='TOUT' || type ==='EXPLICATION'">
+        <div class="card card-height-100">
+            <div class="card-header align-items-center d-flex">
+                <h4 class="card-title mb-0 flex-grow-1">Demandes d'explications</h4>
+                <div class="flex-shrink-0">
+                    <span class="badge bg-warning-subtle text-warning">{{widget?.explication || 0}} demandes</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-borderless table-centered align-middle table-nowrap mb-0">
+                        <thead class="text-muted table-light">
+                            <tr>
+                                <th scope="col">Nom</th>
+                                <th scope="col">Matricule</th>
+                                <th scope="col">Contact</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of agentE" class="cursor-pointer">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-xs me-2">
+                                            <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                                                {{item.nom?.charAt(0)}}
+                                            </div>
+                                        </div>
+                                        <div>{{ item.nom }}</div>
+                                    </div>
+                                </td>
+                                <td>{{ item.matricule }}</td>
+                                <td>{{ item.contact }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div *ngIf="agentE?.length === 0" class="text-center py-4">
+                        <div class="avatar-sm mx-auto mb-3">
+                            <div class="avatar-title bg-light text-muted rounded-circle">
+                                <i class="ti ti-file-x"></i>
+                            </div>
+                        </div>
+                        <b class="text-muted">Aucune demande d'explication</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!--end col-->
+</div>
+
+<!-- Agents absents -->
+<div class="row">
+    <div class="col-lg-12" *ngIf="type ==='TOUT' || type ==='ABSENCE'">
+        <div class="card">
+            <div class="card-header align-items-center d-flex">
+                <h4 class="card-title mb-0 flex-grow-1">Agents absents ce mois</h4>
+                <div class="flex-shrink-0">
+                    <span class="badge bg-warning-subtle text-warning">{{ widget?.agent?.absence || 0 }} agents</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive table-card">
+                    <table class="table table-borderless table-centered align-middle table-nowrap mb-0">
+                        <thead class="text-muted table-light">
+                            <tr>
+                                <th scope="col">Agent</th>
+                                <th scope="col">Matricule</th>
+                                <th scope="col">Direction</th>
+                                <th scope="col">Contact</th>
+                                <th scope="col">Période d'absence</th>
+                                <th scope="col">Durée</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of agentA">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-xs me-2">
+                                            <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
+                                                {{item?.list?.nom?.charAt(0)}}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0">{{ item?.list?.civilite }}. {{ item?.list?.nom }}</h6>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ item?.list?.matricule }}</td>
+                                <td>
+                                    <span class="badge bg-light text-dark">{{ item?.list?.direction?.title }}</span>
+                                </td>
+                                <td>{{ item?.list?.email }}</td>
+                                <td>
+                                    <div class="text-muted fs-sm">
+                                        <div>{{ item?.list?.dateD | date: "dd/MM/yyyy" }}</div>
+                                        <div>au {{ item?.list?.dateR | date: "dd/MM/yyyy" }}</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-warning-subtle text-warning">{{ item?.list?.nbJour }} jours</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div *ngIf="agentA?.length === 0" class="text-center py-5">
+                        <div class="avatar-lg mx-auto mb-3">
+                            <div class="avatar-title bg-light text-muted rounded-circle">
+                                <i class="ti ti-user-check fs-2xl"></i>
+                            </div>
+                        </div>
+                        <h5>Aucun agent absent</h5>
+                        <b class="text-muted">Tous les agents sont présents ce mois</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!--end col-->
+</div>

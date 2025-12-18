@@ -1,0 +1,112 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button type="button" [disabled]="loading" class="btn-close" (click)="onClose()"></button>
+</div>
+
+<div class="modal-body p-3">
+  <!-- Item Information -->
+  <div class="mb-4">
+    <h6 class="text-white rounded p-2 fw-bold text-center bg-primary">
+      ÉLÉMENT PARTAGÉ
+    </h6>
+    <div class="border rounded p-2 bg-light">
+      <div class="d-flex align-items-center">
+        <i class="ri-{{ selectedItem?.isDirectory ? 'folder' : 'file' }}-line me-2 text-{{ selectedItem?.isDirectory ? 'warning' : 'primary' }}"></i>
+        <span class="fw-medium">{{ selectedItem?.name }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-4">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-2 text-muted">Chargement des partages...</p>
+  </div>
+
+  <!-- No Shares -->
+  <div *ngIf="!loading && shares.length === 0" class="text-center py-4">
+    <i class="ri-share-line fs-2 text-muted"></i>
+    <p class="mt-2 text-muted">Aucun partage actif</p>
+  </div>
+
+  <!-- Shares List -->
+  <div *ngIf="!loading && shares.length > 0">
+    <h6 class="text-white rounded p-2 fw-bold text-center bg-success">
+      PARTAGES ACTIFS ({{ shares.length }})
+    </h6>
+    
+    <div class="border rounded">
+      <div *ngFor="let share of shares; let i = index" 
+           class="d-flex align-items-center p-3"
+           [class.border-bottom]="i < shares.length - 1"
+           [class.bg-light]="isExpired(share.expiresAt)">
+        
+        <!-- User Avatar -->
+        <div class="avatar-sm me-3">
+          <div class="avatar-title rounded-circle bg-primary-subtle text-primary">
+            {{ share.user.name?.charAt(0) }}
+          </div>
+        </div>
+
+        <!-- User Information -->
+        <div class="flex-grow-1">
+          <h6 class="mb-1">{{ share.user.name }}</h6>
+          <p class="text-muted mb-1 small">
+            <i class="ri-mail-line me-1"></i>{{ share.user.email }}
+          </p>
+          <div class="d-flex align-items-center flex-wrap gap-2">
+            <!-- Permission Badge -->
+            <span class="badge bg-{{ getPermissionInfo(share.permission).color }}-subtle text-{{ getPermissionInfo(share.permission).color }}-emphasis">
+              <i class="{{ getPermissionInfo(share.permission).icon }} me-1"></i>
+              {{ getPermissionInfo(share.permission).label }}
+            </span>
+            
+            <!-- Reshare Badge -->
+            <span *ngIf="share.canReshare" class="badge bg-info-subtle text-info-emphasis">
+              <i class="ri-share-forward-line me-1"></i>Peut repartager
+            </span>
+            
+            <!-- Expiration -->
+            <span *ngIf="share.expiresAt" 
+                  class="badge"
+                  [class.bg-danger-subtle]="isExpired(share.expiresAt)"
+                  [class.text-danger-emphasis]="isExpired(share.expiresAt)"
+                  [class.bg-warning-subtle]="!isExpired(share.expiresAt)"
+                  [class.text-warning-emphasis]="!isExpired(share.expiresAt)">
+              <i class="ri-calendar-line me-1"></i>
+              {{ isExpired(share.expiresAt) ? 'Expiré' : 'Expire' }} le {{ share.expiresAt | date:'shortDate' }}
+            </span>
+          </div>
+          
+          <!-- Share Details -->
+          <div class="mt-1">
+            <small class="text-muted">
+              Partagé par {{ share.sharedBy.name }} le {{ share.sharedAt | date:'shortDate' }}
+            </small>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="ms-3">
+          <button class="btn btn-sm btn-outline-danger" 
+                  (click)="revokeShare(share)"
+                  [disabled]="loading">
+            <i class="ri-delete-bin-line me-1"></i>
+            Révoquer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-footer">
+  <button type="button" 
+          class="btn btn-secondary" 
+          (click)="onClose()"
+          [disabled]="loading">
+    <i class="ri-close-line me-1"></i>Fermer
+  </button>
+</div>

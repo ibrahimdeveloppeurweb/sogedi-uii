@@ -1,0 +1,406 @@
+<!-- Modal Header -->
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+  <h5 class="modal-title" id="exampleModalLabel">{{ title }}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+
+<!-- Modal Form -->
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <!-- Section principale des champs -->
+        <div class="row g-3 mb-4">
+            <!-- Dévis quantitatif estimatif -->
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="dqe" class="form-label fw-semibold">
+                        <i class="ri-file-list-3-line me-1"></i>
+                        Dévis quantitatif estimatif <span class="text-danger">*</span>
+                    </label>
+                    <ng-select 
+                        placeholder="Sélectionner un devis quantitatif" 
+                        (change)="setDqeUuid($event)" 
+                        [searchable]="true"
+                        [clearable]="true" 
+                        formControlName="dqe"
+                        class="custom-select"
+                    >
+                        <ng-option *ngFor="let item of dqeList" [value]="item.uuid">
+                            <span class="d-flex justify-content-between">
+                                <span>
+                                    <strong>{{ item.lot ? item.lot.numero + ' - ' : ''}}</strong>
+                                    {{onReturnLibelle(item?.type)}}
+                                </span>
+                                <span class="text-success fw-bold">{{item?.montantT | currency:'EUR':'symbol':'1.0-0'}}</span>
+                            </span>
+                        </ng-option>
+                    </ng-select>
+                </div>
+            </div>
+
+            <!-- Itinéraire -->
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="itineraire" class="form-label fw-semibold">
+                        <i class="ri-route-line me-1"></i>
+                        Itinéraire <span class="text-danger">*</span>
+                    </label>
+                    <select 
+                        *ngIf="!sousProjet" 
+                        class="form-select" 
+                        (change)="onSelectItinerairaire()" 
+                        id="itineraire" 
+                        formControlName="itineraire"
+                        [class.is-invalid]="submit && f['itineraire']?.errors"
+                        [class.is-valid]="submit && f['itineraire']?.valid"
+                    >
+                        <option value="" disabled>Sélectionner un itinéraire</option>
+                        <option *ngFor="let item of projet?.itineraires" [value]="item?.uuid">
+                            <i class="ri-map-pin-line"></i> {{item.libelle}}
+                        </option>
+                    </select>
+                    <select 
+                        *ngIf="sousProjet" 
+                        class="form-select" 
+                        (change)="onSelectItinerairaire()" 
+                        id="itineraire" 
+                        formControlName="itineraire"
+                        [class.is-invalid]="submit && f['itineraire']?.errors"
+                        [class.is-valid]="submit && f['itineraire']?.valid"
+                    >
+                        <option value="" disabled>Sélectionner un itinéraire</option>
+                        <option *ngFor="let item of itinerairesSousProjet" [value]="item?.uuid">
+                            <i class="ri-map-pin-line"></i> {{item.libelle}}
+                        </option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="submit && f['itineraire']?.errors">
+                        <i class="ri-error-warning-line me-1"></i>
+                        <span *ngIf="f['itineraire']?.errors?.['required']">{{validation.required}}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Périodicité -->
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="periodicite" class="form-label fw-semibold">
+                        <i class="ri-calendar-check-line me-1"></i>
+                        Périodicité <span class="text-danger">*</span>
+                    </label>
+                    <select 
+                        class="form-select" 
+                        id="periodicite" 
+                        formControlName="periodicite" 
+                        [disabled]="true"
+                        [class.is-invalid]="submit && f['periodicite']?.errors"
+                        [class.is-valid]="submit && f['periodicite']?.valid"
+                    >
+                        <option *ngFor="let item of periodicites" [value]="item?.value">
+                            {{item?.label}}
+                        </option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="submit && f['periodicite']?.errors">
+                        <i class="ri-error-warning-line me-1"></i>
+                        <span *ngIf="f['periodicite']?.errors?.['required']">{{validation.required}}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerte de validation -->
+        <div class="alert alert-warning border-start border-warning border-4" *ngIf="showAlert">
+            <div class="d-flex align-items-start">
+                <i class="ri-alert-line me-2 mt-1 text-warning"></i>
+                <div>
+                    <h6 class="alert-heading mb-2">
+                        <i class="ri-information-line me-1"></i>
+                        Informations manquantes
+                    </h6>
+                    <p class="mb-2">
+                        Certaines informations liées à ce devis quantitatif sont erronées ou manquantes. 
+                        Veuillez mettre à jour les informations ci-dessous :
+                    </p>
+                    <ul class="mb-0 ps-3">
+                        <li *ngFor="let item of cautionsAValide" class="mb-1">
+                            <i class="ri-error-warning-line me-1 text-danger"></i>
+                            {{item}}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section titre -->
+        <div class="border-start border-primary border-4 ps-3 mb-4">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+                <i class="ri-file-text-line me-2"></i>
+                Détail sur l'attachement
+            </h6>
+        </div>
+
+        <!-- Indicateur de colonnes -->
+        <div *ngIf="viewDque" class="card bg-light border-0 mb-3">
+            <div class="card-body py-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <i class="ri-layout-column-line me-2 text-primary"></i>
+                        <span class="fw-semibold">COLONNES:</span>
+                        <span class="badge bg-success ms-2 fs-6">
+                            {{f?.['periodicite']?.value === 'MENSUELLE' ? 1 : 3}}
+                        </span>
+                    </div>
+                    <small class="text-muted">
+                        <i class="ri-information-line me-1"></i>
+                        Nombre de colonnes selon la périodicité
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau détaillé -->
+        <div *ngIf="viewDque" formArrayName="options" class="table-container">
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered table-hover">
+                    <thead class="table-dark">
+                        <!-- En-tête principal -->
+                        <tr>
+                            <th rowspan="2" class="text-center align-middle min-width-80">
+                                <div class="fw-bold">Code</div>
+                            </th>
+                            <th rowspan="2" class="text-center align-middle min-width-200">
+                                <div class="fw-bold">Désignation</div>
+                            </th>
+                            <th rowspan="2" class="text-center align-middle min-width-80">
+                                <div class="fw-bold">Unité</div>
+                            </th>
+                            <th colspan="3" class="text-center bg-primary">
+                                <div class="fw-bold text-white">
+                                    <i class="ri-shopping-bag-line me-1"></i>Marché de base
+                                </div>
+                            </th>
+                            <th colspan="3" class="text-center bg-info">
+                                <div class="fw-bold text-white">
+                                    <i class="ri-bar-chart-box-line me-1"></i>Quantités exécutées
+                                </div>
+                            </th>
+                            <th colspan="3" class="text-center bg-success">
+                                <div class="fw-bold text-white">
+                                    <i class="ri-money-euro-circle-line me-1"></i>Montant HT
+                                </div>
+                            </th>
+                            <th rowspan="2" class="text-center align-middle bg-warning min-width-120">
+                                <div class="fw-bold">
+                                    <i class="ri-percent-line me-1"></i>
+                                    % Cumul Exécuté
+                                </div>
+                            </th>
+                        </tr>
+                        
+                        <!-- Sous-en-têtes -->
+                        <tr>
+                            <!-- Marché de base -->
+                            <th class="text-center bg-primary-subtle">
+                                <small class="fw-semibold">Quantité (A)</small>
+                            </th>
+                            <th class="text-center bg-primary-subtle">
+                                <small class="fw-semibold">Coût unit. (B)</small>
+                            </th>
+                            <th class="text-center bg-primary-subtle">
+                                <small class="fw-semibold">Montant (C)</small>
+                            </th>
+                            
+                            <!-- Quantités exécutées -->
+                            <th class="text-center bg-info-subtle position-relative">
+                                <small class="fw-semibold">Précédent (D)</small>
+                                <i class="ri-question-line position-absolute top-0 end-0 m-1 text-muted cursor-pointer" 
+                                   title="Quantité exécutée du dernier attachement"></i>
+                            </th>
+                            <th class="text-center bg-info-subtle position-relative">
+                                <small class="fw-semibold">Attach. N°{{ numero }} (E)</small>
+                                <i class="ri-question-line position-absolute top-0 end-0 m-1 text-muted cursor-pointer"
+                                   title="Quantité exécutée de l'attachement"></i>
+                            </th>
+                            <th class="text-center bg-info-subtle position-relative">
+                                <small class="fw-semibold">Cumul (F)</small>
+                                <i class="ri-question-line position-absolute top-0 end-0 m-1 text-muted cursor-pointer"
+                                   title="Précédent + Attach. N°{{ numero }}"></i>
+                            </th>
+                            
+                            <!-- Montants HT -->
+                            <th class="text-center bg-success-subtle position-relative">
+                                <small class="fw-semibold">Précédent</small>
+                                <i class="ri-question-line position-absolute top-0 end-0 m-1 text-muted cursor-pointer"
+                                   title="A x B x D"></i>
+                            </th>
+                            <th class="text-center bg-success-subtle position-relative">
+                                <small class="fw-semibold">Attach. N°{{ numero }}</small>
+                                <i class="ri-question-line position-absolute top-0 end-0 m-1 text-muted cursor-pointer"
+                                   title="A x B x E"></i>
+                            </th>
+                            <th class="text-center bg-success-subtle">
+                                <small class="fw-semibold">Cumul</small>
+                            </th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+                        <ng-container *ngFor="let item of options.controls; let i = index" [formGroupName]="i">
+                            <!-- Lignes de sous-total pour sections -->
+                            <ng-container *ngIf="item.get('isParent')?.value === true && item.get('isFils')?.value === false">
+                                <tr *ngIf="currentSection !== null && item.get('isSection')?.value === true" 
+                                    class="table-secondary fw-bold">
+                                    <td></td>
+                                    <td colspan="2" class="text-uppercase">
+                                        <i class="ri-calculator-line me-2"></i>
+                                        SOUS TOTAL {{currentSection}}
+                                    </td>
+                                    <td class="text-end" colspan="3">
+                                        <span class="badge bg-secondary fs-6">{{sectionTotal | currency:'EUR':'symbol':'1.2-2'}}</span>
+                                    </td>
+                                    <td colspan="6"></td>
+                                    <td class="text-center">
+                                        <i class="ri-checkbox-circle-line text-success"></i>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Ligne de données principale -->
+                                <tr [class]="item.get('isSection')?.value === true ? 'table-primary fw-semibold' : 'table-light'">
+                                    <td class="text-center align-middle">
+                                        <span class="badge bg-secondary">{{ item.get('code')?.value }}</span>
+                                    </td>
+                                    <td class="align-middle">
+                                        <div class="d-flex align-items-center">
+                                            <i class="ri-file-text-line me-2 text-muted"></i>
+                                            <span class="cursor-pointer" 
+                                                  [title]="item.get('designation')?.value"
+                                                  data-bs-toggle="tooltip">
+                                                {{ item.get('designation')?.value ? 
+                                                   onSubStringLongName(item.get('designation')?.value) : ''}}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <span class="badge bg-info">
+                                            {{ item.get('unite')?.value ? (item.get('unite')?.value | number) : '-' }}
+                                        </span>
+                                    </td>
+                                    
+                                    <!-- Données du marché de base -->
+                                    <td class="text-end align-middle">
+                                        <strong>{{ item.get('qte')?.value | number:'1.2-2' }}</strong>
+                                    </td>
+                                    <td class="text-end align-middle">
+                                        <span class="text-success">{{ item.get('prix')?.value | currency:'EUR':'symbol':'1.2-2' }}</span>
+                                    </td>
+                                    <td class="text-end align-middle">
+                                        <strong class="text-primary">{{ item.get('total')?.value | currency:'EUR':'symbol':'1.2-2' }}</strong>
+                                    </td>
+                                    
+                                    <!-- Données d'exécution -->
+                                    <ng-container formArrayName="months">
+                                        <ng-container *ngFor="let props of getMonthsControls(item); let j=index" [formGroupName]="j">
+                                            <td class="text-end align-middle">
+                                                <span class="text-muted">{{ item.get('quantitePrecedente')?.value | number:'1.2-2' }}</span>
+                                            </td>
+                                            <td class="text-end align-middle">
+                                                <strong class="text-info">{{ item.get('quantiteActuel')?.value | number:'1.2-2' }}</strong>
+                                            </td>
+                                            <td class="text-end align-middle">
+                                                <strong class="text-warning">{{ item.get('cumulQuantite')?.value | number:'1.2-2' }}</strong>
+                                            </td>
+                                            <td class="text-end align-middle">
+                                                <span class="text-muted">{{ item.get('montantPrecedent')?.value | currency:'EUR':'symbol':'1.2-2' }}</span>
+                                            </td>
+                                            <td class="text-end align-middle">
+                                                <strong class="text-success">{{ item.get('montantActuel')?.value | currency:'EUR':'symbol':'1.2-2' }}</strong>
+                                            </td>
+                                            <td class="text-end align-middle">
+                                                <strong class="text-primary">{{ item.get('cumulMontantHt')?.value | currency:'EUR':'symbol':'1.2-2' }}</strong>
+                                            </td>
+                                            <td class="text-center align-middle">
+                                                <div class="progress" style="height: 20px;">
+                                                    <div class="progress-bar bg-success" 
+                                                         [style.width.%]="item.get('prcCumulExecute')?.value"
+                                                         [attr.aria-valuenow]="item.get('prcCumulExecute')?.value">
+                                                        <small class="fw-bold">{{ item.get('prcCumulExecute')?.value | number:'1.1-1' }}%</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </ng-container>
+                                    </ng-container>
+                                </tr>
+                            </ng-container>
+                            
+                            <!-- Lignes pour les autres types (isParent=true, isFils=true et isParent=false, isFils=true) -->
+                            <ng-container *ngIf="item.get('isParent')?.value === true && item.get('isFils')?.value === true ||
+                                                 item.get('isParent')?.value === false && item.get('isFils')?.value === true">
+                                <tr [class]="item.get('isSection')?.value === true ? 'table-info' : ''">
+                                    <td class="text-center align-middle">
+                                        <span class="badge bg-secondary">{{ item.get('code')?.value }}</span>
+                                    </td>
+                                    <td class="align-middle ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <i class="ri-subdirectory-arrow-right me-2 text-muted"></i>
+                                            <span class="cursor-pointer text-muted" 
+                                                  [title]="item.get('designation')?.value">
+                                                {{ item.get('designation')?.value ? 
+                                                   onSubStringLongName(item.get('designation')?.value) : ''}}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <span class="badge bg-light text-dark">
+                                            {{ item.get('unite')?.value ? item.get('unite')?.value : '-' }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end align-middle">{{ item.get('qte')?.value | number:'1.2-2' }}</td>
+                                    <td class="text-end align-middle">{{ item.get('prix')?.value | currency:'EUR':'symbol':'1.2-2' }}</td>
+                                    <td class="text-end align-middle">{{ item.get('total')?.value | currency:'EUR':'symbol':'1.2-2' }}</td>
+                                    
+                                    <ng-container formArrayName="months">
+                                        <ng-container *ngFor="let props of getMonthsControls(item); let j=index" [formGroupName]="j">
+                                            <td class="text-end align-middle">{{ item.get('quantitePrecedente')?.value | number:'1.2-2' }}</td>
+                                            <td class="text-end align-middle">{{ item.get('quantiteActuel')?.value | number:'1.2-2' }}</td>
+                                            <td class="text-end align-middle">{{ item.get('cumulQuantite')?.value | number:'1.2-2' }}</td>
+                                            <td class="text-end align-middle">{{ item.get('montantPrecedent')?.value | currency:'EUR':'symbol':'1.2-2' }}</td>
+                                            <td class="text-end align-middle">{{ item.get('montantActuel')?.value | currency:'EUR':'symbol':'1.2-2' }}</td>
+                                            <td class="text-end align-middle">{{ item.get('cumulMontantHt')?.value | currency:'EUR':'symbol':'1.2-2' }}</td>
+                                            <td class="text-center align-middle">
+                                                <span class="badge bg-warning">{{ item.get('prcCumulExecute')?.value | number:'1.1-1' }}%</span>
+                                            </td>
+                                        </ng-container>
+                                    </ng-container>
+                                </tr>
+                            </ng-container>
+                        </ng-container>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="modal-footer bg-light">
+        <div class="d-flex justify-content-between align-items-center w-100">
+            <div class="text-start">
+                <small class="text-muted">
+                    <i class="ri-information-line me-1"></i>
+                    L'étoile (<span class="text-danger">*</span>) signifie que ce champ est obligatoire.
+                </small>
+            </div>
+            <div class="d-flex gap-2">
+                <button (click)="onClose()" type="button" class="btn btn-light">
+                    <i class="ri-close-line me-2"></i> Fermer
+                </button>
+
+                <button (click)="form.reset()" type="button" class="btn btn-warning">
+                    <i class="ri-refresh-line me-2"></i> Vider
+                </button>
+
+                <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+                    <i class="ri-save-line me-2"></i> 
+                    {{ edit ? 'Mettre à jour' : 'Enregistrer' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</form>

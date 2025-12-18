@@ -1,0 +1,254 @@
+<!-- Start Breadcrumbs -->
+    <app-breadcrumbs title="Liste des Missions" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body p-2">
+                <div class="row align-items-center">
+                    
+                    <div class="col-lg-3">
+                        @if (selectedRowKeys.length > 0) {
+                            <span class="fw-bold text-danger">{{selectedRowKeys.length}}</span>
+                            <span> élément(s) sélectionné(s)</span>
+                        }
+                    </div>
+
+                    <div class="col-lg-auto ms-xl-auto">
+                        @if(selectedRowKeys.length > 1) {
+                            <button type="button" title="Delete multiple" class="btn btn-icon btn-subtle-danger me-1" (click)="deleteMultiple()">
+                                <i class=" ri-delete-bin-6-line"></i>
+                            </button>
+                        }
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                        <button type="button" title="Export" tooltip="Exporter" class="btn btn-icon btn-subtle-success me-1" (click)="onExport()">
+                            <i class="ri-upload-2-line"></i>
+                        </button>
+                        <button type="button" title="Impression" tooltip="Impression du listing" class="btn btn-icon btn-light me-1" (click)="onPrinter()">
+                            <i class="ri-printer-line"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div [collapse]="!filterCollapsed">
+                    <!---->
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2 pt-2">
+                            <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                                <div class="row">
+                                    <div class="col-xl-6">
+                                        <label for="type" class="form-label mb-1">Type</label>
+                                        <select id="type" formControlName="type" class="form-control">
+                                            <option value="">Sélectionner un type</option>
+                                            @for (type of typeList; track $index) {
+                                                <option [value]="type.value">{{type.label}}</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-xl-6">
+                                        <label for="code" class="form-label mb-1">N° Référence</label>
+                                        <input type="text" 
+                                            id="reference" 
+                                            formControlName="code" 
+                                            class="form-control" 
+                                            placeholder="Entrez le numéro de référence"
+                                        >
+                                    </div>
+                                    <div class="col-xl">
+                                        <label for="dateD" class="form-label mb-1">Date de début </label>
+                                        <input type="date" id="dateD" formControlName="dateD" class="form-control" placeholder="Date de début">
+                                    </div>
+                                    <div class="col-xl">
+                                        <label for="dateF" class="form-label mb-1">Date de fin </label>
+                                        <input type="date" id="dateF" formControlName="dateF" class="form-control" placeholder="Date de fin">
+                                    </div>
+                                    <div class="col-xl">
+                                        <label for="create" class="form-label mb-1">Crée par </label>
+                                        <input type="text" id="create" formControlName="create" class="form-control" placeholder="Crée par">
+                                    </div>
+                                    <div class="col-xl">
+                                        <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                                        <select id="count" formControlName="count" class="form-control">
+                                            @for (item of counts; track $index) {
+                                                <option [value]="item.value">{{item?.label}}</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2 mt-3">
+                                    <button type="button" class="btn btn-light" (click)="onResetFilter()">
+                                        <i class="ri-brush-line align-bottom"></i> Réinitialiser
+                                    </button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="ri-filter-line align-bottom"></i> Filtrer
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @if (users && users.length > 0) {
+            @if(isTableView) {
+                <div class="card bg-white">
+                    <div class="card-body p-2">
+                        <app-datagrid
+                            [columns]="columns"
+                            [dataSource]="users"
+                            [actions]="{show: true, edit: true}"
+                            (editAction)="onEdit($event)"
+                            (detailAction)="onShow($event)"
+                            (deleteAction)="onDelete($event)"
+                            (selectionChanged)="handleSelectionChange($event)"
+                        ></app-datagrid>
+                    </div>
+                </div>
+            } @else {
+                <div class="row">
+                    @for (user of users; track $index) {
+                        <div class=" col-xxl-3 col-sm-6">
+                            <div class="card card-height-100">
+                                <div class="card-body p-4">
+                                    <div class="mb-4">
+                                        <div class="avatar-lg mx-auto img-thumbnail rounded-circle mb-4">
+                                            @if (user?.photoSrc) {
+                                                <img alt="..." [src]="publicUrl+'/'+ user?.file.fullPath" onerror="this.onerror=null; this.src ='assets/images/avatars/avatar.png'" class="member-img img-fluid d-block rounded-circle" />
+                                            }@else{
+                                                <div class="avatar-title rounded-circle bg-primary-subtle text-primary fs-4xl">
+                                                    {{user?.nom.charAt(0)+''+user?.nom.charAt(1)}}
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="text-center">
+                                            <a class="member-name" routerLink="/pages/profile">
+                                                <h5 class="fs-lg mb-0">{{user.nom}}</h5>
+                                            </a>
+                                            <div class="badge bg-{{user?.isOnline ? 'success': 'dark'}}">{{user?.isOnline ? 'EN LIGNE' : 'HORS LIGNE'}}</div>
+                                            <p class="text-muted fs-md member-designation mb-0">{{user?.email}}</p>
+                                            <p class="text-muted fs-md member-designation mb-0">{{user?.telephone}}</p>
+                                        </div>
+                                    </div>
+                
+                                    <div class="text-center">
+                                        <ul class="list-inline mb-0">
+                                            <li *ngxPermissionsOnly="'USER:SOGEDI:SHOW'" class="list-inline-item avatar-xs">
+                                                <a href="javascript:void(0);" title="Détails" tooltip="Détails" (click)="onShow(user)" class="avatar-title bg-info-subtle text-info fs-15 rounded">
+                                                    <i class="ri-eye-line"></i>
+                                                </a>
+                                            </li>
+                                            @if(user?.isLocked) {
+                                                <li class="list-inline-item avatar-xs">
+                                                    <a href="javascript:void(0);" title="Débloquer" tooltip="Débloquer le compte" (click)="unLooked(user)" class="avatar-title bg-secondary-subtle text-secondary fs-15 rounded">
+                                                        <i class="ri-lock-unlock-line"></i>
+                                                    </a>
+                                                </li>
+                                            }
+                                            <li *ngxPermissionsOnly="'USER:SOGEDI:EDIT'" class="list-inline-item avatar-xs">
+                                                <a href="javascript:void(0);" title="Modifier" tooltip="Modifier" (click)="onEdit(user)" class="avatar-title bg-primary-subtle text-primary fs-15 rounded">
+                                                    <i class="ri-edit-box-line"></i>
+                                                </a>
+                                            </li>
+                                            <ng-template [ngxPermissionsOnly]="['USER:SOGEDI:DELETE']" >
+                                                @if(user?.isDelete) {
+                                                    <li class="list-inline-item avatar-xs">
+                                                        <a href="javascript:void(0);" title="Supprimer" tooltip="Supprimer" (click)="onDelete(user)" class="avatar-title bg-danger-subtle text-danger fs-15 rounded">
+                                                            <i class="ri-delete-bin-6-line"></i>
+                                                        </a>
+                                                    </li>
+                                                }
+                                            </ng-template>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        } @else {
+            <app-no-data></app-no-data>
+        }-->
+        
+        @if (demandes && demandes.length > 0) {
+            <div class="card bg-white">
+                <div class="card-body p-2">
+                    <app-datagrid
+                        [columns]="columns"
+                        [dataSource]="demandes"
+                        [actions]="{show: true, edit: true}"
+                        (editAction)="edit($event)"
+                        (detailAction)="show($event)"
+                        (selectionChanged)="handleSelectionChange($event)"
+                    ></app-datagrid>
+                </div>
+            </div>
+        } @else {
+            <app-no-data></app-no-data>
+        }
+
+        <!-- <div class="card">
+            <div class="card-header align-items-center d-flex">
+                <h4>testjdgjgjdge</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive table-card mt-0">
+                    <table class="table table-borderless table-centered align-middle table-nowrap mb-0">
+                        <thead  class="text-muted table-light">
+                            <tr>
+                                <th scope="col" class="sort cursor-pointer">Source</th>
+                                <th scope="col" class="sort cursor-pointer">Impression</th>
+                                <th scope="col" class="sort cursor-pointer">Clicks</th>
+                                <th scope="col" class="sort cursor-pointer">Cost</th>
+                                <th scope="col" class="sort cursor-pointer">Conversion</th>
+                                <th class="sort cursor-pointer">actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="list">
+                            <tr>
+                                <td  class="source"> Youtube Ads </td>
+                                <td  class="impression"> 954,321,875 </td>
+                                <td  class="clicks"> 738,192,465 </td>
+                                <td  class="cost">$987,623,145</td>
+                                <td  class="conversation"> 632,184,952 </td>
+                            </tr>
+                            <tr>
+                                <td  class="source"> Instagram Ads </td>
+                                <td  class="impression"> 324,159,321 </td>
+                                <td  class="clicks"> 257,951,346 </td>
+                                <td  class="cost">$743,654</td>
+                                <td  class="conversation"> 247,254,410 </td>
+                            </tr>
+                            <tr>
+                                <td  class="source"> Facebook Ads </td>
+                                <td  class="impression"> 165,148,541 </td>
+                                <td  class="clicks"> 124,587,415 </td>
+                                <td  class="cost">$498,340</td>
+                                <td  class="conversation"> 415,260 </td>
+                            </tr>
+                            <tr>
+                                <td class="source"> Google Ads </td>
+                                <td class="impression"> 21,154,309,318 </td>
+                                <td class="clicks"> 12,018,992,301 </td>
+                                <td  class="cost">$1,543,243,019</td>
+                                <td  class="conversation"> 4,309,318,287 </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div  class="noresult" style="display: none;">
+                        <div  class="text-center">
+                            <h5  class="mt-2">Sorry! No Result Found</h5>
+                            <p  class="text-muted mb-0">We've searched more than 150+ transactions We did not find any transactions for you search.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>-->
+        
+    </div>
+</div>
+

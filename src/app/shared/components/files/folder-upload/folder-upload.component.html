@@ -1,0 +1,32 @@
+<form [formGroup]="folderForm">
+  @if(isAdd) {
+    <div class="row">
+      <div class="col-md-4">
+        <label for="fileName">{{ label || "Nom du fichier"}} </label>
+        <input type="text" class="form-control" formControlName="fileName" id="fileName" placeholder="{{ placeholder || 'Saisir le nom du fichier' }}" />
+      </div>
+      <div class="col-md-8">
+        <label for="file">Fichier </label>
+        <div class="input-group">
+          <input type="file" class="form-control" id="file" (change)="onFileSelected($event)" formControlName="file">
+          <button class="btn btn-primary" type="button" [disabled]="folderForm.invalid" (click)="addFiles()">Ajouter le fichier</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="mt-3">
+    <input title="Input file" id="input-id" name="file-data" formControlName="file" type="file" (change)="uploadFiles($event)" multiple />
+  </div>
+
+  @if(isAdd) {
+    <button type="button" class="btn btn-primary w-100 mt-1" (click)="sauvegarderFolder()">
+      @if(!fileContent) {
+        <span>Appuyer pour sauvegarder</span>
+      }
+      @if(fileContent != undefined) {
+        <span >Sauvegarder <i class="fas fa-check"></i></span>
+      }
+    </button>
+  }
+</form>

@@ -1,0 +1,380 @@
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+
+        <div class="card">
+            <div class="card-body p-2">
+                @if(isLoading) {
+                    <div class="text-center">
+                        <span class="spinner-border text-primary avatar-xxs m-auto m-0" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </span>
+                    </div>
+                } @else {
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="flex-shrink-0 fw-bold text-uppercase m-0">
+                            <span class="text-primary fw-bold">{{marche?.titre}}</span>
+                        </h5>
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" class="btn btn-primary" (click)="onAddDocument()">
+                                <i class="ri-add-fill align-bottom"></i> Ajout de documents
+                            </button>
+                            <button type="button" title="Modifier" tooltip="Modifier" (click)="onEdit(marche)" class="btn btn-icon btn-subtle-primary">
+                                <i class="ri-edit-line"></i>
+                            </button>
+                            <button type="button" title="Modifier" tooltip="Modifier" (click)="onDelete(marche)" class="btn btn-icon btn-subtle-danger">
+                                <i class="ri-delete-bin-6-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="ri-git-branch-line me-2"></i>
+                    Processus de Validation
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    <!-- Section Validation Hiérarchique -->
+                    <div class="col-md-12">
+                        <div class="validation-timeline">
+                            <div class="row">
+                                <div class="col-lg-2 col-md-3 col-6"
+                                     *ngFor="let item of marche?.validation?.optionValidations; let i = index">
+                                    <div class="validation-step h-100">
+                                        <div class="d-flex flex-column align-items-center text-center h-100">
+                                            <!-- Étape numéro avec logique de couleur -->
+                                            <div class="step-number mb-2"
+                                                 [ngClass]="getValidationStepClass(item, marche?.etatCourant?.niveau)">
+                                                {{i + 1}}
+                                            </div>
+
+                                            <!-- Titre validateur -->
+                                            <h6 class="mb-2 fw-bold text-center small">
+                                                {{item?.libelle}}
+                                            </h6>
+
+                                            <!-- Badge statut avec logique de couleur -->
+                                            <span class="badge rounded-pill mb-3"
+                                                  [ngClass]="getValidationBadgeClass(item, marche?.etatCourant?.niveau)">
+                                        {{getValidationStatus(item, marche?.etatCourant?.niveau)}}
+                                    </span>
+
+                                            <!-- Détails validation -->
+                                            <div class="validation-details small text-muted">
+                                                <!-- Si validé -->
+                                                <div *ngIf="item?.etat === 'VALIDE'">
+                                                    <div class="mb-1">
+                                                        <i class="ri-calendar-check-line me-1"></i>
+                                                        {{item?.validateAt | date: "d MMM y" : '' : 'fr-FR'}}
+                                                    </div>
+                                                    <div class="mb-1">
+                                                        <i class="ri-user-line me-1"></i>
+                                                        {{item?.validate}}
+                                                    </div>
+                                                    <div class="text-success">
+                                                        <i class="ri-time-line me-1"></i>
+                                                        {{ getTimeDifferenceTwoDate(item?.oldValidate, item?.validateAt) }}
+                                                    </div>
+                                                </div>
+
+                                                <!-- Si rejeté -->
+                                                <div *ngIf="item?.etat === 'REJETE'">
+                                                    <div class="mb-1">
+                                                        <i class="ri-calendar-close-line me-1"></i>
+                                                        {{item?.rejectAt | date: "d MMM y" : '' : 'fr-FR'}}
+                                                    </div>
+                                                    <div class="mb-1">
+                                                        <i class="ri-user-line me-1"></i>
+                                                        {{item?.reject}}
+                                                    </div>
+                                                    <div class="text-danger" *ngIf="item?.motif">
+                                                        <i class="ri-alert-line me-1"></i>
+                                                        {{item?.motif}}
+                                                    </div>
+                                                </div>
+
+                                                <!-- Si en attente et niveau courant -->
+                                                <div
+                                                        *ngIf="item?.niveau === marche?.etatCourant?.niveau && item?.etat === 'ATTENTE' && marche?.assignation !== 'ATTENTE'">
+                                                    <div class="text-warning">
+                                                        <i class="ri-time-line me-1"></i>
+                                                        Temps écoulé: <strong>{{ getTimeDifference(item?.oldValidate)
+                                                        }}</strong>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Ligne de connexion entre étapes -->
+                                        <div *ngIf="i < marche?.validation?.optionValidations?.length - 1"
+                                             class="connection-line"
+                                             [ngClass]="getConnectionLineClass(item, marche?.etatCourant?.niveau)">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <tabset class="nav nav-pills nav-primary mb-3" role="tablist" aria-label="Tabs">
+            <tab class="nav-item ">
+                <ng-template tabHeading>
+                    <div class="d-flex gap-1 align-items-center" (click)="onSelectTabs('INFOS')">
+                        <i class="ri-file-list-3-line"></i>
+                        <span>Informations</span>
+                    </div>
+                </ng-template>
+                <div class="tab-pane mt-3 active" id="infos" role="tab">
+                    <ng-container [ngTemplateOutlet]="INFO"></ng-container>
+                </div>
+            </tab>
+            <tab class="nav-item ">
+                <ng-template tabHeading>
+                    <div class="d-flex gap-1 align-items-center" (click)="onSelectTabs('LOTS')">
+                        <i class="ri-shape-2-fill"></i>
+                        <span>Lot(s)</span>
+                        <span class="badge bg-danger rounded-pill">{{marche?.lots?.length}}</span>
+                    </div>
+                </ng-template>
+                <div class="tab-pane mt-3 active" id="lots" role="tab">
+                    <ng-container [ngTemplateOutlet]="LOTS"></ng-container>
+                </div>
+            </tab>
+            <tab class="nav-item ">
+                <ng-template tabHeading>
+                    <div class="d-flex gap-1 align-items-center" (click)="onSelectTabs('CONTRATS')">
+                        <i class="ri-file-copy-2-line"></i>
+                        <span>Contrats</span>
+                        <span class="badge bg-danger rounded-pill">{{marche?.contrats?.length}}</span>
+                    </div>
+                </ng-template>
+                <div class="tab-pane mt-3 active" id="contrats" role="tab">
+                    <ng-container [ngTemplateOutlet]="CONTRATS"></ng-container>
+                </div>
+            </tab>
+            <tab class="nav-item ">
+                <ng-template tabHeading>
+                    <div class="d-flex gap-1 align-items-center" (click)="onSelectTabs('PLANNINGS')">
+                        <i class="ri-file-copy-2-line"></i>
+                        <span>Planning(s) marché</span>
+                        <span class="badge bg-danger rounded-pill">{{marche?.planningMarches?.length}}</span>
+                    </div>
+                </ng-template>
+                <div class="tab-pane mt-3 active" id="plannings" role="tab">
+                    <ng-container [ngTemplateOutlet]="PLANNINGS"></ng-container>
+                </div>
+            </tab>
+            <tab class="nav-item ">
+                <ng-template tabHeading>
+                    <div class="d-flex gap-1 align-items-center" (click)="onSelectTabs('PLANNINGS')">
+                        <i class="ri-alert-line"></i>
+                        <span>Risque(s) lié(s)</span>
+                        <span class="badge bg-danger rounded-pill">
+                            <i class="ri-notification-3-fill"></i>
+                        </span>
+                    </div>
+                </ng-template>
+                <div class="tab-pane mt-3 active" id="risques" role="tab">
+                    <ng-container [ngTemplateOutlet]="RISQUES"></ng-container>
+                </div>
+            </tab>
+        </tabset>
+    </div>
+</div>
+
+<!-- INFORMATIONS SUR LE MARCHE -->
+<ng-template #INFO>
+    <accordion class="accordion custom-accordionwithicon accordion-border-box mb-5" id="default-accordion-example">
+        <!-- INFORMATIONS SUR LE MARCHE -->
+        <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+            <h2 accordion-heading class="accordion-header" id="headingOne">
+                <button class="accordion-button" type="button">
+                    <i class="ri-file-text-line me-3"></i> INFORMATIONS SUR LE MARCHÉ
+                </button>
+            </h2>
+            <div id="collapseOne" class="accordion-collapse collapse show">
+                <div class="accordion-body p-3">
+                    <div class="row">
+                        <div class="col-lg-6 col-12">
+                            <div class="border-bottom py-2">
+                                <span>Numéro système: </span>
+                                <span class="fw-bold">{{marche?.code}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Numéro marché: </span>
+                                <span class="fw-bold">{{marche?.numero}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Autorité contractante: </span>
+                                <span class="fw-bold">{{marche?.autorite?.title}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Mode de passation: </span>
+                                <span class="fw-bold">{{marche?.mode}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Bailleurs: </span>
+                                <span class="fw-bold">
+                                    @for (bailleur of marche?.bailleurs; track bailleur.id) {
+                                        <span class="badge bg-secondary-subtle text-secondary badge-border">{{bailleur?.nom}}</span>
+                                    }
+                                </span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Phase: </span>
+                                <span class="fw-bold">
+                                    <span class="badge bg-{{
+                                        marche?.phase === 'TERMINE' ? 'success-subtle text-success badge-border' :
+                                        marche?.phase === 'EN COURS' ? 'info-subtle text-info badge-border' :
+                                        marche?.phase === 'ATTENTE' ? 'warning-subtle text-warning badge-border' :
+                                        marche?.phase === 'SUSPENDU' ? 'warning-subtle text-warning badge-border' :
+                                        marche?.phase === 'ANNULE' ? 'danger-subtle text-danger badge-border' : 'dark-subtle text-dark badge-border'
+                                     }}">{{marche?.phase}}</span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 col-12">
+                            <div class="border-bottom py-2">
+                                <span>Montant dossier d'appel d'offre TTC: </span>
+                                <span class="fw-bold text-secondary">{{marche?.montant | number}} XOF</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Ligne budgétaire: </span>
+                                <span class="fw-bold">{{displayData(marche?.ligne?.codeLigne)}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Date de création: </span>
+                                <span class="fw-bold">{{marche?.createdAt|date: "d MMMM y H:M" : '' : 'fr-FR'}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Créé par: </span>
+                                <span class="fw-bold">{{marche?.create}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Date de dernière modification: </span>
+                                <span class="fw-bold">{{marche?.updatedAt|date: "d MMMM y H:M" : '' : 'fr-FR'}}</span>
+                            </div>
+                            <div class="border-bottom py-2">
+                                <span>Modifié par: </span>
+                                <span class="fw-bold">{{displayData(marche?.update)}}</span>
+                            </div>
+                        </div>
+                        <div class="col-lg-12 col-12">
+                            <div class="border-bottom py-2">
+                                <span>Objet: </span>
+                                <span class="fw-bold text-justify" [innerHTML]="displayData(marche?.objet)"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center my-4">
+                        <div class="form-divider position-relative">
+                            <h5 class="fs-sm title rounded-3 text-uppercase text-primary border">Personnes à contacter concernant le marché</h5>
+                        </div>
+                    </div>
+
+                    @if(marche?.personnes && marche?.personnes.length > 0) {
+                        <div class="table-responsive">
+                            <table class="table table-hover text-nowrap mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Nom et prénom</th>
+                                    <th>Fonction</th>
+                                    <th>Contact</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                    @for (item of marche?.personnes; track $index) {
+                                        <tr>
+                                            <td>{{item?.nom}}</td>
+                                            <td>{{item?.fonction}}</td>
+                                            <td>{{item?.contact}}</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    } @else {
+                        <app-no-data></app-no-data>
+                    }
+
+                    @if(marche?.folder && marche?.folder?.files.length > 0) {
+                        <div class="text-center my-4">
+                            <div class="form-divider position-relative">
+                                <h5 class="fs-sm title rounded-3 text-uppercase text-primary border">Documents joints</h5>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            @if(marche?.file) {
+                                <div class="col-sm-6 col-xl-2">
+                                    <a href="javascript:void(0)" (click)="onViewFile(marche?.file)" class="card card-height-100 text-center rounded border border-dashed shadow">
+                                        <div class="text-center">
+                                            <img class="card-img-top img-fluid w-50 mt-3" [src]="getFileIcon(marche?.file)" alt="Card image cap">
+                                        </div>
+                                        <div class="card-body p-3">
+                                            <h4 class="card-title mb-2">{{marche?.file?.name}}</h4>
+                                            <p class="card-text m-0">Créer le: {{marche?.file.createdAt|date}}</p>
+                                            <p class="card-text m-0">Modifier le: {{marche?.file.updatedAt|date}}</p>
+                                        </div>
+                                    </a>
+                                </div>
+                            }
+                            @for (item of marche?.folder?.files; track $index) {
+                                <div class="col-sm-6 col-xl-2">
+                                    <a href="javascript:void(0)" (click)="onViewFile(item)" class="card card-height-100 text-center rounded border border-dashed shadow">
+                                        <div class="text-center">
+                                            <img class="card-img-top img-fluid w-50 mt-3" [src]="getFileIcon(item)" alt="Card image cap">
+                                        </div>
+                                        <div class="card-body p-3">
+                                            <h4 class="card-title mb-2">{{item?.name}}</h4>
+                                            <p class="card-text m-0">Créer le: {{item.createdAt|date}}</p>
+                                            <p class="card-text m-0">Modifier le: {{item.updatedAt|date}}</p>
+                                        </div>
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </accordion-group>
+    </accordion>
+</ng-template>
+
+<!-- LISTE DES LOTS -->
+<ng-template #LOTS>
+    <app-lot-list [lots]="lots" [isChild]="true" [parent]="'MARCHE'"></app-lot-list>
+</ng-template>
+
+<!-- LISTE DES CONTRATS -->
+<ng-template #CONTRATS>
+    @if(marche) {
+        <app-contrat-list [contrats]="contrats" [isChild]="true" [parent]="'MARCHE'" [marche]="marche"></app-contrat-list>
+    }
+</ng-template>
+
+<!-- LISTE DES PLANNINGS -->
+<ng-template #PLANNINGS>
+    @if(marche) {
+        <app-marche-planning [plannings]="plannings" [marche]="marche.uuid" [allowAdding]="true" [allowUpdating]="true" [allowDeleting]="true"></app-marche-planning>
+    }
+</ng-template>
+
+<!-- LISTE DES RISQUES -->
+<ng-template #RISQUES>
+    @if(marche) {
+        <app-marche-risque-list [risques]="risques" [marche]="marche"></app-marche-risque-list>
+    }
+</ng-template>

@@ -1,0 +1,101 @@
+<div class="modal-header bg-light">
+  <h5 class="modal-title"><i class="fas fa-info-circle me-2"></i>{{title}}</h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="modal.close('ferme')"></button>
+</div>
+
+<div class="modal-body">
+  <!-- Indicateur de chargement -->
+  <div *ngIf="isLoading" class="d-flex justify-content-center my-3">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+  
+  <!-- Informations principales -->
+  <div class="card mb-3" *ngIf="!isLoading">
+    <div class="card-body">
+      <div class="row">
+        <!-- Colonne gauche -->
+        <div class="col-md-6">
+          <div class="mb-3">
+            <label class="fw-bold text-muted">Fournisseur :</label>
+            <div class="fs-6">{{ approvisionnement?.tiers?.nom || 'Non spécifié' }}</div>
+          </div>
+          <div class="mb-3">
+            <label class="fw-bold text-muted">Montant de l'approvisionnement :</label>
+            <div class="fs-5 badge bg-primary">{{ approvisionnement?.montant | number }} XOF</div>
+          </div>
+          <div class="mb-3">
+            <label class="fw-bold text-muted">Code :</label>
+            <div class="fs-6">{{ approvisionnement?.code || 'Non spécifié' }}</div>
+          </div>
+        </div>
+        
+        <!-- Colonne droite -->
+        <div class="col-md-6">
+          <div class="mb-3">
+            <label class="fw-bold text-muted">Créé le :</label>
+            <div class="fs-6">{{approvisionnement?.createdAt | date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</div>
+            <small class="text-muted">Par : {{ approvisionnement?.create || 'Non spécifié' }}</small>
+          </div>
+          <div class="mb-3">
+            <label class="fw-bold text-muted">Modifié le :</label>
+            <div class="fs-6">{{ approvisionnement?.updatedAt | date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</div>
+            <small class="text-muted">Par : {{ approvisionnement?.update || 'Non spécifié' }}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Liste des cartes approvisionnées -->
+  <div class="card" *ngIf="!isLoading">
+    <div class="card-header bg-light">
+      <h6 class="mb-0"><i class="fas fa-credit-card me-2"></i>Liste des cartes approvisionnées</h6>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Carte</th>
+              <th class="text-end">Montant crédité</th>
+              <th class="text-end">Montant actuel</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="!approvisionnement?.approCartes || approvisionnement.approCartes.length === 0">
+              <td colspan="3" class="text-center py-3">Aucune carte approvisionnée</td>
+            </tr>
+            <tr *ngFor="let item of approvisionnement?.approCartes; let i = index">
+              <td>{{item?.carteCarburant?.detail || 'Non spécifié'}}</td>
+              <td class="text-end fw-bold text-primary">{{item?.montant | number}} XOF</td>
+              <td class="text-end">{{item?.carteCarburant?.solde | number}} XOF</td>
+            </tr>
+          </tbody>
+          <tfoot *ngIf="approvisionnement?.approCartes && approvisionnement.approCartes.length > 0" class="table-light">
+            <tr>
+              <td class="fw-bold">Total</td>
+              <td class="text-end fw-bold">{{ getTotalMontantCredite() | number }} XOF</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-footer">
+  <button (click)="modal.close('ferme')" type="button" class="btn btn-secondary" data-dismiss="modal">
+    <i class="fas fa-times me-1"></i> Fermer
+  </button>
+  <button (click)="editApprovisionnement(approvisionnement)" class="btn btn-primary" [disabled]="isLoading">
+    <i class="fas fa-pen me-1"></i> Modifier
+  </button>
+  <button (click)="printApprovisionnement(approvisionnement)" class="btn btn-warning" [disabled]="isLoading">
+    <i class="fas fa-print me-1"></i>
+    <span *ngIf="!isLoading">Imprimer</span>
+    <span *ngIf="isLoading">Impression...</span>
+  </button>
+</div>

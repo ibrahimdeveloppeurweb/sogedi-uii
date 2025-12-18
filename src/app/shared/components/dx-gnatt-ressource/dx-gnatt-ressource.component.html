@@ -1,0 +1,1118 @@
+<div class="container-fluid">
+
+    <div class="col-12">
+      <!--<button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+        <i class="ri-arrow-left-line align-bottom"></i> Retour
+      </button>-->
+      
+      <!--<div class="card bg-white shadow">
+          
+      </div>-->
+      <div class="card-body p-0">
+        <div class="form-container">
+          <div class="form-row">
+            <div class="form-left">
+                <div class="field-group">
+                    <span class="field-label">État</span>
+                    <span class="field-separator">:</span>
+                    <div class="field-input">
+                      <span
+                        class="badge"
+                        [ngClass]="{
+                          'bg-primary': prix?.etat === 'TRANSMIS',
+                          'bg-info': prix?.etat === 'EN COURS',
+                          'bg-success': prix?.etat === 'VALIDE',
+                          'bg-danger': prix?.etat === 'REJETER',
+                          'bg-warning': prix?.etat === 'REVISION',
+                          'bg-secondary': prix?.etat !== 'TRANSMIS' && prix?.etat !== 'EN COURS' && prix?.etat !== 'VALIDE' && prix?.etat !== 'REJETER' && prix?.etat !== 'REVISION'
+                        }">
+                        {{
+                          prix?.etat === 'TRANSMIS' ? 'Transmis' :
+                          prix?.etat === 'EN COURS' ? 'En cours' :
+                          prix?.etat === 'VALIDE' ? 'Validé' :
+                          prix?.etat === 'REJETER' ? 'Rejeté' :
+                          prix?.etat === 'REVISION' ? 'Révision' :
+                          prix?.etat
+                        }}
+                      </span>
+                    </div>
+                </div>
+                
+                <div class="field-group">
+                    <span class="field-label">Créé le</span>
+                    <span class="field-separator">:</span>
+                    <div class="field-input">{{prix?.createdAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}</div>
+                </div>
+                
+                <div class="field-group">
+                    <span class="field-label">Modifié le</span>
+                    <span class="field-separator">:</span>
+                    <div class="field-input">{{prix?.updatedAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}</div>
+                </div>
+            </div>
+            <div class="form-right">
+                <div class="field-group">
+                    <span class="field-label">Temps restant</span>
+                    <span class="field-separator">:</span>
+                    <div class="field-input">
+                      <span class="badge bg-primary text-white">{{ formattedTime }}</span>
+                    </div>
+                </div>
+                
+                <div class="field-group">
+                    <span class="field-label">Nbre d'entreprises concernées</span>
+                    <span class="field-separator">:</span>
+                    <div class="field-input">{{prix?.nbEntreprises}}</div>
+                </div>
+                
+                <div class="field-group">
+                    <span class="field-label">Créé par</span>
+                    <span class="field-separator">:</span>
+                    <div class="field-input">{{prix?.create}}</div>
+                </div>
+                
+                <div class="field-group">
+                    <span class="field-label">Modifié par</span>
+                    <span class="field-separator">:</span>
+                    <div class="field-input">{{prix?.update}}</div>
+                </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <br>
+      <div class="card-body p-0">
+        <div class="form-container">
+          <div class="form-row">
+            <div class="form-left">
+              <div class="field-group">
+                <span class="field-label">Libellé</span>
+                <span class="field-separator">:</span>
+                <div class="field-input">{{prix?.libelle}}</div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Date d'échéance</span>
+                <span class="field-separator">:</span>
+                <div class="field-input">{{prix?.dateEcheance| date: "d MMMM y" : '' : 'fr-FR'}}</div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Date de transmission</span>
+                <span class="field-separator">:</span>
+                <div class="field-input">{{prix?.dateEmission| date: "d MMMM y 'à' H:mm:ss " : '' :
+                  'fr-FR'}}</div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Assignation</span>
+                <span class="field-separator">:</span>
+                <div class="field-input">
+                  <span *ngIf="prix?.assigne === 'TOUT'" class="badge bg-secondary">TOUS LES TIERS</span>
+                  <span *ngIf="prix?.assigne === 'PLUSIEURS_TIERS' && prix?.tiers.length > 1"
+                    class="badge bg-primary">UN TIERS</span>
+                  <span *ngIf="prix?.assigne === 'PLUSIEURS_TIERS' && prix?.tiers.length === 1"
+                    class="badge bg-primary">PLUSIEURS TIERS</span>
+                  <span *ngIf="prix?.assigne === 'CATEGORIES'" class="badge badge-secondary">PAR CATÉGORIES DE
+                    TIERS</span>
+                </div>
+              </div>
+            </div>
+            <div class="form-right">
+              <div class="field-group">
+                <span class="field-label">Condition de règlement</span>
+                <span class="field-separator">:</span>
+                <div class="field-input">{{prix?.condition?.libelle}}</div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Délai de livraison</span>
+                <span class="field-separator">:</span>
+                <div class="field-input">{{prix?.delaiLivraison}} jours</div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Structure</span>
+                <span class="field-separator">:</span>
+                <div class="field-input">{{prix?.structure}}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6"
+              *ngIf="prix?.structure == 'GROUPE' || prix?.structure == 'DIRECTION' || prix?.structure == 'DEPARTEMENT' || prix?.structure == 'SERVICE'">
+              <div class="bg-white">
+                <div class="col-md-12 p-1 mb-1">
+                  <div class="row">
+                    <div class="col-md-4"><b>Groupe :</b> </div>
+                    <div class="col-md-8">
+                      <span class="badge badge-secondary">{{prix?.groupe.libelle}}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6"
+              *ngIf="prix?.structure == 'DIRECTION' || prix?.structure == 'DEPARTEMENT' || prix?.structure == 'SERVICE'">
+              <div>
+                <div class="col-md-12 p-1 mb-1">
+                  <div class="row">
+                    <div class="col-md-4"><b>Direction :</b> </div>
+                    <div class="col-md-8">
+                      <span class="badge badge-secondary">{{direction(prix?.directions[0].libelle)}}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6" *ngIf="prix?.structure == 'DEPARTEMENT' || prix?.structure == 'SERVICE'">
+              <div class="bg-white">
+                <div class="col-md-12 p-1 mb-1">
+                  <div class="row">
+                    <div class="col-md-4"><b>Departement :</b> </div>
+                    <div class="col-md-8">
+                      <span class="badge badge-secondary">{{prix?.departements[0].libelle}}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6" *ngIf="prix?.structure == 'SERVICE'">
+              <div>
+                <div class="col-md-12 p-1 mb-1">
+                  <div class="row">
+                    <div class="col-md-4"><b>Service :</b> </div>
+                    <div class="col-md-8">
+                      <span class="badge badge-secondary">{{prix?.services[0].libelle}}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <hr />
+          
+          
+            <div class="row">
+              <div class="col-md-4">
+                <div class="bg-white">
+                  <div class="col-md-12 p-1 mb-1">
+                    <div class="row">
+                      <div class="col-md-12"><b>Description :</b> </div>
+                      <div class="col-md-12 bg-light rounded mx-1" style="min-height: 150px;"
+                        innerHTML="{{prix?.description}}"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="bg-white">
+                  <div class="col-md-12 p-1 mb-1">
+                    <div class="row">
+                      <div class="col-md-12"><b>Note publique :</b>
+                        <span class="cursor-pointer ml-2" container="body" triggers="mouseenter:mouseleave"
+                          placement="right"
+                          [popover]="'Cette note sera visible sur le document publique envoyé au fournisseur'">
+                          <i class="pe-7s-help1"></i>
+                        </span>
+                      </div>
+                      <div class="col-md-12 bg-light rounded mx-1" style="min-height: 150px;"
+                        innerHTML="{{prix?.notePublique}}"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="bg-white">
+                  <div class="col-md-12 p-1 mb-1">
+                    <div class="row">
+                      <div class="col-md-12"><b>Note interne :</b> </div>
+                      <div class="col-md-12 bg-light rounded mx-1" style="min-height: 150px;"
+                        innerHTML="{{prix?.noteInterne}}"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          
+        </div>
+      </div>
+      
+    </div>
+    <div *ngIf="demandePrix && type === 'DEMANDE'">
+
+    <div class="mt-3">
+      <div class="col-md-12 p-1 mb-1 bg-secondary">
+        <h4 class="text-center">{{prix?.libelle|uppercase}} &nbsp;&nbsp;<span
+            class="badge badge-primary">{{prix?.nbDevis}} devis reçus</span></h4>
+      </div>
+      <!-- ENTETE -->
+      <div class="d-flex justify-content-between" style="font-size: 16px;">
+        <div class="d-flex align-items-center col-md-3">
+
+          <div *ngIf="prix?.etat !== 'TRANSMIS'">
+            <span class="d-block">
+              <b>Etat :</b>
+              <span class="badge badge-{{etat(prix?.etat).class}}">
+                {{etat(prix?.etat).etat}}
+              </span>
+            </span>
+            <span
+              *ngIf="prix?.etat === 'EN COURS' || prix?.etat === 'VALIDE' || prix?.etat === 'REJETER' || prix?.etat === 'REVISION'"
+              class="d-block">
+              <b>Niveau de validation :</b>
+              {{prix?.etatCourant?.libelle}}
+            </span>
+            <span *ngIf="prix?.etat === 'REJETER' && prix?.etatCourant?.libelle" class="d-block">
+              <b>Motif :</b>
+              <span class="badge badge-danger" container="body" [outsideClick]="true" triggers="mouseenter"
+                placement="right" popoverTitle="Motif de rejet de la demande" [popover]="popContent2">
+                <i class="pe-7s-help1"></i>
+              </span>
+            </span>
+            <ng-template *ngIf="prix?.etat === 'REJETER'" #popContent2>
+              <ul class="ul-style1">
+                <li>{{prix?.etatCourant?.motif}}</li>
+              </ul>
+            </ng-template>
+            <span class="d-block">
+              <b>Crée le :</b>
+              <span>
+                {{prix?.createdAt}}
+              </span>
+            </span>
+            <span class="d-block">
+              <b>Modifié le :</b>
+              <span>
+                {{prix?.updatedAt}}
+              </span>
+            </span>
+          </div>
+          <!-- etat -->
+
+          <!-- etat transmis -->
+          <div *ngIf="prix?.etat === 'TRANSMIS'">
+            <span class="d-block">
+              <b>Etat :</b>
+              <span class="badge badge-info">
+                {{prix?.etat}}
+              </span>
+            </span>
+            <span class="d-block">
+              <b>Crée le :</b>
+              <span>
+                {{prix?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}
+              </span>
+            </span>
+            <span class="d-block">
+              <b>Modifié le :</b>
+              <span>
+                {{prix?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}
+              </span>
+            </span>
+          </div>
+          <!-- etat transmis -->
+
+          <!-- validation -->
+          <div *ngIf="prix && type === 'DEMANDE' && origin === 'VALIDATION'">
+            <span class="d-block">
+              <button (click)="validationCotation(prix)" placement="auto" tooltip="Valider la demande de cotation"
+                class="btn d-40 p-0 btn-pill mr-1 btn-success" type="button">
+                <span class="btn-wrapper--icon"><i class="fas fa-check"></i></span>
+              </button>
+            </span>
+          </div>
+          <!-- validation -->
+        </div>
+
+        <div class="d-flex align-items-center col-md-3">
+          <div>
+            <span class="d-block">
+              <b>Temps restant: </b> {{formattedTime}}
+            </span>
+            <span class="d-block">
+              <b>Nbre d'entreprises concernées: </b> {{prix?.nbEntreprises}}
+            </span>
+            <span *ngIf="prix?.etat === 'TRANSMIS' && prix?.nbEntreprises > 1" class="d-block">
+              <b>Relancer les fournisseurs: </b> &nbsp;&nbsp;
+              <button *ngIf="prix?.etat === 'TRANSMIS'" (click)="emettre(prix)" placement="auto"
+                tooltip="Relancer les tiers" class="btn d-40 p-0 btn-pill mr-1 btn-warning" type="button">
+                <span class="btn-wrapper--icon"><i class="fas fa-retweet"></i></span>
+              </button>
+            </span>
+            <span *ngIf="prix?.etat === 'TRANSMIS' && prix?.nbEntreprises == 1" class="d-block">
+              <b>Relancer les fournisseurs: </b> &nbsp;&nbsp;
+              <button *ngIf="prix?.etat === 'TRANSMIS'" (click)="emettre(prix)" placement="auto"
+                tooltip="Relancer le tiers" class="btn d-40 p-0 btn-pill mr-1 btn-warning" type="button">
+                <span class="btn-wrapper--icon"><i class="fas fa-retweet"></i></span>
+              </button>
+            </span>
+            <span class="d-block">
+              <b>Crée par :</b>
+              <span>
+                {{prix?.create}}
+              </span>
+            </span>
+            <span class="d-block">
+              <b>Modifié par :</b>
+              <span>
+                {{prix?.update}}
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <!-- ENTETE -->
+      <br>
+    </div>
+
+    <app-validation-timeline [optionsV]="prix?.validation.optionValidations"
+      [title]="'Processus de validation de la demande de cotation'"></app-validation-timeline>
+
+    <div class="card card-box border-0 p-0 mt-2" style="font-size: 16px;">
+      <div class="card-body p-3">
+        <!-- INFORMATIONS GÉNÉRALES -->
+        <div class="row">
+          <div class="col-md-6">
+            <div class="bg-white">
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-4"><b>Libellé :</b> </div>
+                  <div class="col-md-8">
+                    <span class="badge badge-secondary">{{prix?.libelle}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div>
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-4"><b>Condition de réglement :</b> </div>
+                  <div class="col-md-8">
+                    <span class="badge badge-secondary">{{prix?.condition?.libelle}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="bg-white">
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-4"><b>Date d'écheance :</b> </div>
+                  <div class="col-md-8">
+                    <span class="badge badge-secondary">{{prix?.dateEcheance| date: "d MMMM y" : '' : 'fr-FR'}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div>
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-4"><b>Délai de livraison :</b> </div>
+                  <div class="col-md-8">
+                    <span class="badge badge-secondary">{{prix?.delaiLivraison}} jours</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="bg-white">
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-4"><b>Date de transmission :</b> </div>
+                  <div class="col-md-8">
+                    <span class="badge badge-secondary">{{prix?.dateEmission| date: "d MMMM y 'à' H:mm:ss " : '' :
+                      'fr-FR'}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div>
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-4"><b>Structure :</b> </div>
+                  <div class="col-md-8">
+                    <span class="badge badge-secondary">{{prix?.structure}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6"
+            *ngIf="prix?.structure == 'GROUPE' || prix?.structure == 'DIRECTION' || prix?.structure == 'DEPARTEMENT' || prix?.structure == 'SERVICE'">
+            <div class="bg-white">
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-4"><b>Groupe :</b> </div>
+                  <div class="col-md-8">
+                    <span class="badge badge-secondary">{{prix?.groupe.libelle}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6"
+            *ngIf="prix?.structure == 'DIRECTION' || prix?.structure == 'DEPARTEMENT' || prix?.structure == 'SERVICE'">
+            <div>
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-4"><b>Direction :</b> </div>
+                  <div class="col-md-8">
+                    <span class="badge badge-secondary">{{direction(prix?.directions[0].libelle)}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6" *ngIf="prix?.structure == 'DEPARTEMENT' || prix?.structure == 'SERVICE'">
+            <div class="bg-white">
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-4"><b>Departement :</b> </div>
+                  <div class="col-md-8">
+                    <span class="badge badge-secondary">{{prix?.departements[0].libelle}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6" *ngIf="prix?.structure == 'SERVICE'">
+            <div>
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-4"><b>Service :</b> </div>
+                  <div class="col-md-8">
+                    <span class="badge badge-secondary">{{prix?.services[0].libelle}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Assignation -->
+        <div class="row">
+          <div class="col-md-6">
+            <div class="bg-white">
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-4"><b>Assignation:</b> </div>
+                  <div class="col-md-8">
+                    <span *ngIf="prix?.assigne === 'TOUT'" class="badge badge-secondary">TOUS LES TIERS</span>
+                    <span *ngIf="prix?.assigne === 'PLUSIEURS_TIERS' && prix?.tiers.length > 1"
+                      class="badge badge-secondary">UN TIERS</span>
+                    <span *ngIf="prix?.assigne === 'PLUSIEURS_TIERS' && prix?.tiers.length === 1"
+                      class="badge badge-secondary">PLUSIEURS TIERS</span>
+                    <span *ngIf="prix?.assigne === 'CATEGORIES'" class="badge badge-secondary">PAR CATÉGORIES DE
+                      TIERS</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="prix?.assigne === 'CATEGORIES'" class="col-md-6">
+            <div>
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-4"><b>Catégories :</b> </div>
+                  <div class="col-md-8">
+                    <span *ngFor="let item of prix?.categorieTiers"
+                      class="badge badge-secondary col-md-4">{{item?.libelle}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Assignation -->
+        <br>
+        <!-- notes et description -->
+        <div class="row">
+          <div class="col-md-4">
+            <div class="bg-white">
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-12"><b>Description :</b> </div>
+                  <div class="col-md-12 bg-light rounded mx-1" style="min-height: 150px;"
+                    innerHTML="{{prix?.description}}"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="bg-white">
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-12"><b>Note publique :</b>
+                    <span class="cursor-pointer ml-2" container="body" triggers="mouseenter:mouseleave"
+                      placement="right"
+                      [popover]="'Cette note sera visible sur le document publique envoyé au fournisseur'">
+                      <i class="pe-7s-help1"></i>
+                    </span>
+                  </div>
+                  <div class="col-md-12 bg-light rounded mx-1" style="min-height: 150px;"
+                    innerHTML="{{prix?.notePublique}}"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="bg-white">
+              <div class="col-md-12 p-1 mb-1">
+                <div class="row">
+                  <div class="col-md-12"><b>Note interne :</b> </div>
+                  <div class="col-md-12 bg-light rounded mx-1" style="min-height: 150px;"
+                    innerHTML="{{prix?.noteInterne}}"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <br>
+  </div>
+
+  <div class="card card-box border-0 p-0 mt-2" style="font-size: 16px;">
+    <div class="card-body p-3">
+      <div *ngIf="prix && type === 'DEMANDE'" class="bg-secondary mt-3">
+        <div class="col-md-12 p-1 mb-1">
+          <h4 *ngIf="prix?.etat === 'ATTENTE' || prix?.etat === 'BROUILLON'" class="text-center">AJOUT DE RESSOURCES À
+            LA DEMANDE DE COTATION</h4>
+          <h4 *ngIf="prix?.etat !== 'ATTENTE' && prix?.etat !== 'BROUILLON'" class="text-center">LISTE DES RESSOURCES DE
+            LA DEMANDE DE COTATION</h4>
+        </div>
+      </div>
+
+      
+        <div class="col-md-12">
+          <!-- Boutons d'action -->
+          
+          <div class="mb-3 d-flex justify-content-end align-items-center">
+            <!--<div>
+              <button class="btn btn-success" (click)="addNewTask()" *ngIf="prix?.etat === 'ATTENTE' || prix?.etat === 'BROUILLON'">
+                <i class="fas fa-plus"></i> Ajouter une nouvelle ressource
+              </button>
+            </div>
+            <div class="ml-2">
+              <button class="btn btn-outline-primary" (click)="toggleGanttView()" *ngIf="type === 'PLANNING'">
+                <i class="fas fa-chart-bar"></i> {{ hasToBeTrue ? 'Vue Liste' : 'Vue Gantt' }}
+              </button>
+            </div>-->
+          </div>
+        </div>
+         <!-- Start -- Dx GANTT -->
+        <div class="col-md-12" id="gantt">
+          <dx-gantt
+                  height="700"
+                  [taskListWidth]="1200"
+                  rootValue="0"
+                  scaleType="months"
+                  [firstDayOfWeek]="1"
+                  (onInitialized)="onGanttInitialized($event)"
+                  (onTaskDblClick)="showTaskPopup($event)"
+                  (onTaskEditDialogShowing)="showTaskPopup($event)"
+                  (onTaskDeleted)="onTaskDeleted($event)"
+                  (onTaskInserting)="onTaskInserting($event)"
+                  (onContentReady)="onContentReady($event)"
+                  (onTaskClick)="onTaskClick($event)"
+          >
+              <dxo-tasks [dataSource]="tasks"></dxo-tasks>
+
+              <dxo-filter-row [visible]="true"></dxo-filter-row>
+
+              <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+
+              <dxo-editing
+                      [enabled]="true"
+                      [allowTaskAdding]="true"
+                      [allowTaskDeleting]="true"
+                      [allowTaskUpdating]="true"
+                      [allowTaskResourceUpdating]="false"
+                      [allowResourceAdding]="false"
+                      [allowResourceDeleting]="false"
+              >
+
+              </dxo-editing>
+
+              <!-- Start -- Dx Toolbar -->
+              <dxo-toolbar>
+                  <dxi-item name="undo"></dxi-item>
+                  <dxi-item name="redo"></dxi-item>
+                  <dxi-item name="separator"></dxi-item>
+                  <dxi-item name="collapseAll"></dxi-item>
+                  <dxi-item name="expandAll"></dxi-item>
+                  <dxi-item name="separator"></dxi-item>
+                  <dxi-item name="addTask"></dxi-item>
+                  <dxi-item name="deleteTask"></dxi-item>
+                  <dxi-item widget="dxButton" [options]="exportButtonOptions"> </dxi-item>
+              </dxo-toolbar>
+              <!-- End -- Dx Toolbar -->
+
+              <!-- Context menu -->
+              <dxo-context-menu>
+                  <dxi-item text="Ajouter" icon="add">
+                      <dxi-item text="Ajouter un élément" name="addTask"></dxi-item>
+                      <dxi-item text="Ajouter un sous élement" name="addSubTask"></dxi-item>
+                      <dxi-item text="Ajouter un élément au dessus" name="addTaskUp" icon="doc"></dxi-item>
+                      <dxi-item text="Ajouter un élément en dessous" name="addTaskDown" icon="doc"></dxi-item>
+                      <dxi-item text="Ajouter un sous élément en dessous" name="addSubTaskDown" icon="doc"></dxi-item>
+                  </dxi-item>
+                  <dxi-item text="Supprimer l'élément" name="deleteTask"></dxi-item>
+              </dxo-context-menu>
+              <!-- Context menu -->
+
+              <dxi-column dataField="code" caption="Code de gestion" width="30%"></dxi-column>
+              <dxi-column dataField="title" caption="Libellé" width="80%"></dxi-column>
+              <dxi-column dataField="quantity" caption="Quantité" width="20%"></dxi-column>
+              <dxi-column dataField="unite" caption="Unité" width="20%"></dxi-column>
+              <dxi-column dataField="price" caption="Prix unitaire" [customizeText]="numberFormat" width="20%"></dxi-column>
+              <dxi-column dataField="total" caption="Coût total" [customizeText]="numberFormat" width="20%"></dxi-column>
+          </dx-gantt>
+        </div>
+        <!-- End -- Dx GANTT -->
+
+        <!-- Start -- Dx Popup -->
+        <dx-popup
+                [visible]="isPopupVisible"
+                [hideOnOutsideClick]="false"
+                [height]="'auto'"
+                [width]="600"
+                [minHeight]="400"
+                [maxHeight]="'90vh'"
+                [resizeEnabled]="true"
+                [dragEnabled]="true"
+                [showTitle]="true"
+                [showCloseButton]="true"
+                [title]="isEditMode ? 'Modifier un élément' : 'Ajouter un élément'"
+                position="center"
+                contentTemplate="content"
+                (onHiding)="onHidingPopup($event)"
+                (onShown)="onPopupShown($event)">
+
+            <div *dxTemplate="let data of 'content'">
+                <div class="popup-content">
+                    <form (ngSubmit)="onSubmitForm($event)" #popupForm="ngForm">
+                        <dx-form
+                                id="form"
+                                [formData]="task"
+                                [colCount]="2"
+                                [labelMode]="'floating'"
+                                [labelLocation]="'top'"
+                                [showValidationSummary]="true"
+                                [scrollingEnabled]="true"
+                                [requiredMark]="'*'"
+                                (onFieldDataChanged)="formatNumber($event)"
+                                (onContentReady)="onFormContentReady($event)">
+
+
+                            <!--ressource-->
+                            <dxi-item dataField="ressourceDQ" editorType="dxSelectBox"
+                                [editorOptions]="ressourcesSelectBoxOptions" [colSpan]="2">
+                                <dxo-label text="Article"></dxo-label>
+                            </dxi-item>
+                            <!--ressource-->
+
+                            <!-- Code -->
+                            <dxi-item dataField="code">
+                                <dxi-validation-rule type="required" message="Le code est requis"></dxi-validation-rule>
+                                <dxo-label text="Code"></dxo-label>
+                            </dxi-item>
+                            <!-- Code -->
+
+                            <!-- Libellé -->
+                            <dxi-item dataField="title">
+                                <dxi-validation-rule type="required" message="Le libellé est requis"></dxi-validation-rule>
+                                <dxo-label text="Libellé"></dxo-label>
+                            </dxi-item>
+                            <!-- Libellé -->
+
+                            <!-- Qunatité unitaire -->
+                            <dxi-item dataField="quantity" editorType="dxNumberBox"
+                                [helpText]="'Qte formatée : ' + formatedQuantity" [editorOptions]="quantityEditorOptions">
+                                <dxo-label text="Quantité"></dxo-label>
+                            </dxi-item>
+                            <!-- Qunatité unitaire -->
+
+                            <!-- Unité -->
+                            <dxi-item dataField="unite" [visible]="true">
+                                <dxo-label text="Unité"></dxo-label>
+                            </dxi-item>
+                            <!-- Unité -->
+
+                            <!-- Prix -->
+                            <dxi-item dataField="price" [helpText]="'PU formaté : ' + formatedPrice" [editorOptions]="priceEditorOptions" [visible]="true">
+                              <dxo-label text="Prix unitaire"></dxo-label>
+                            </dxi-item>
+                            <!-- Prix -->
+
+                            <!-- Description-->
+                            <dxi-item dataField="description" editorType="dxTextArea" [colSpan]="2"
+                                [editorOptions]="{ height: 100 }">
+                                <dxo-label text="Description"></dxo-label>
+                            </dxi-item>
+                            <!-- Description-->
+
+                            <!-- Séparateur -->
+                            <dxi-item itemType="empty" [colSpan]="2" cssClass="form-separator"></dxi-item>
+
+                            <!-- Boutons d'action -->
+                            <dxi-item itemType="group" [colSpan]="2" cssClass="button-group">
+                                <dxi-item
+                                        itemType="button"
+                                        [buttonOptions]="saveButtonOptions">
+                                </dxi-item>
+                            </dxi-item>
+                        </dx-form>
+                    </form>
+                </div>
+            </div>
+        </dx-popup>
+        <!-- End -- Dx Popup -->
+
+        <!-- Start -- Dx Loader -->
+        <dx-load-panel
+            #loadPanel
+            shadingColor="rgba(0,0,0,0.4)"
+            [position]="{ of: '#body' }"
+            [(visible)]="isLoadingVisible"
+            [showIndicator]="true"
+            [showPane]="true"
+            [shading]="true"
+            [hideOnOutsideClick]="false"
+            [message]="'Veuillez patienter...'"
+        >
+        </dx-load-panel>
+        <!-- End -- Dx Loader -->
+      
+
+    </div>
+  </div>
+
+    <div class="row card border-0">
+        <div class="card-body col-md-12 d-flex justify-content-end py-2">
+            <button
+                    (click)="getElements()"
+                    type="button"
+                    class="btn btn-subtle-success col-lg-4">
+                <span>Enregistrer les données</span>
+            </button>
+        </div>
+    </div>
+
+
+  <div class="card card-box border-0 p-0 mt-2">
+    <div class="card-body p-3">
+      <!-- Pièces jointes -->
+      <div>
+        <div class=" mt-3">
+          <div class="bg-secondary col-md-12 p-1 mb-1">
+            <h4 class="text-center">PIÈCES JOINTES</h4>
+          </div>
+
+          <div class="row">
+          <!--<accordion class="accordion shadow-none col-md-6" [closeOthers]="true" [isAnimated]="true">
+              <accordion-group class="card card-box shadow-none">
+                <button accordion-heading class="btn btn-link d-flex align-items-center justify-content-between"
+                  type="button">
+                  <span>
+                    <i class="pe-7s-upload nav-icon-wrapper text-primary font-size-lg mr-2"></i> Ajouter des pièces
+                    jointes
+                  </span>
+                  <fa-icon [icon]="['fas', 'angle-up']"></fa-icon>
+                </button>
+                <div class="row">
+                  <div class="col-md-12">
+                    <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                  </div>
+                </div>
+              </accordion-group>
+            </accordion>-->
+            
+            <accordion class="accordion col-md-6" id="accordionFlushExample">
+                <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                    <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                        <button class="accordion-button" type="button">Ajouter des pièces jointes</button>
+                    </h2>
+                    <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                        <div class="accordion-body p-2">
+                            @if(!isLoading) {
+                                <div class="col-12">
+                                    <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </accordion-group>
+            </accordion>
+
+
+            <accordion class="accordion col-md-6" id="accordionFlushExample">
+                <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                    <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                        <button class="accordion-button" type="button">Afficher les pièces jointes</button>
+                    </h2>
+                    <div class="row">
+                  <app-no-data *ngIf="prix?.folder === null" [title]="'Aucune pièce jointe trouvée'"></app-no-data>
+                  <div *ngIf="prix && prix?.folder">
+                    <div class="row">
+                      <div class="col-md-6 ml-4" *ngFor="let item of prix?.folder?.files">
+                        <div class="card mb-3 cursor-pointer">
+                          <div class="card-body">
+                            <div class="card-img-wrapper">
+                              <div class="btn-group card-tr-actions" dropdown placement="bottom right">
+                                <button class="btn btn-link btn-link-primary p-0 font-size-xl dropdown-toggle no-caret"
+                                  dropdownToggle type="button" tooltip="Action">
+                                  <fa-icon [icon]="['fas', 'ellipsis-v']"></fa-icon>
+                                </button>
+                                <button class="btn btn-link btn-link-primary p-0 font-size-xl dropdown-toggle no-caret"
+                                  dropdownToggle type="button" tooltip="Action">
+                                  <fa-icon [icon]="['fas', 'ellipsis-v']"></fa-icon>
+                                </button>
+                                <div *dropdownMenu
+                                  class="dropdown-menu dropdown-menu-right dropdown-menu rounded border-0 overflow-hidden p-0">
+                                  <ul class="nav nav-pills flex-column p-3">
+                                    <li class="nav-marche">
+                                      <a (click)="showFile(item)" class="nav-link cursor-pointer">
+                                        <span><i class="ion-md-expand mr-1"></i> Voir le fichier</span>
+                                      </a>
+                                    </li>
+                                  </ul>
+                                </div>
+                              </div>
+                              <div (click)="showFile(item)"
+                                class="rounded mb-3 bg-secondary d-flex align-attachements-center align-content-center">
+                                <img *ngIf="!item.isImage" src="assets/images/document.png" alt=""
+                                  style="width: 100%; height: 200px;" class="rounded">
+                                <img *ngIf="item.isImage" [src]="publicUrl + '/' + item.fullPath" alt=""
+                                  style="width: 100%; height: 200px;" class="rounded">
+                              </div>
+                              <span>
+                                Nom: <b>{{item.name}}</b>
+                              </span>
+                              <div>
+                                <small class="d-block text-black-50 pb-1">Taille: {{item.size}} KB</small>
+                                <h6 class="opacity-6 mb-1">Créer le: <span class="text-black-50">{{item.createdAt |
+                                    date}}</span></h6>
+                                <h6 class="opacity-6 mb-0">Modifié le: <span class="text-black-50">{{item.updatedAt |
+                                    date}}</span>
+                                </h6>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- AFFICHER LES DOCUMENT -->
+                    <ng-template #viewFile let-c="close" let-d="dismiss">
+                      <div class="modal-header">
+                        <h5 class="modal-title">{{file?.name}}</h5>
+                        <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close"
+                          (click)="d('Cross click')">
+                          <span aria-hidden="true">&times;</span>
+                        </button>
+                      </div>
+                      <div class="modal-body p-0">
+                        <app-file-preview *ngIf="file" [file]="file"></app-file-preview>
+                      </div>
+                      <div class="modal-footer p-4">
+                      </div>
+                    </ng-template>
+                  </div>
+                </div>
+                </accordion-group>
+            </accordion>
+
+
+
+            
+            <!---->
+
+          </div>
+        </div>
+
+      </div>
+      <!-- Pièces jointes -->
+
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-start my-3">
+    <!-- <div class="col-md-6 py-2"> -->
+    <!-- Start -- Dx Button -->
+    <dx-button *ngIf="type === 'DEMANDE' && (prix?.etat === 'BROUILLON' || prix?.etat === 'ATTENTE')"
+      text="Enregistrer les données" (onClick)="getElements()" [disabled]="false" [stylingMode]="'contained'"
+      type="success" hint="'Enregistrer les données'">
+    </dx-button>
+    <!-- End -- Dx Button -->
+    <!-- </div> -->
+  </div>
+  <div class="card card-box border-0 p-0 mt-2" style="font-size: 16px;">
+    <div class="card-body p-3">
+      <!-- Tiers concernés -->
+      <div >
+
+        <div class="bg-secondary mt-3">
+          <div class="col-md-12 p-1 mb-1">
+            <h4 class="text-center">LISTE DES FOURNISSEURS CONCERNÉS PAR LA DEMANDE</h4>
+          </div>
+        </div>
+
+        <div class="row py-5 mx-auto d-flex justify-content-center">
+          <div class="col-md-8">
+            <div class="table-responsive m-0">
+              <table class="table dataTable table-hover text-nowrap m-0 table-with-100-percent">
+                <thead>
+                  <tr>
+                    <th class="col-md-5">Code</th>
+                    <th class="col-md-7">Nom</th>
+                    <!-- <th class="text-center">Actions</th> -->
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of paginatedItems">
+                    <td class="col-md-5">
+                      <span class="font-weight-bold text-black">{{item?.code}}</span>
+                    </td>
+                    <td class="col-md-7">
+                      {{item?.nom}}
+                    </td>
+                    <!-- <td class="text-center">
+                              <button (click)="showReponseCotation(item)" placement="auto"
+                                      tooltip="Plus d'infos" class="btn d-40 p-0 btn-pill mr-1 btn-info" type="button">
+                                  <span class="btn-wrapper--icon"><i class="ion-md-eye"></i></span>
+                              </button>
+                          </td> -->
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- Tiers concernés -->
+
+      <!-- Tiers ayant répondu -->
+      <!-- && prix?.etat === 'TRANSMIS' -->
+      <div *ngIf="prix && type === 'DEMANDE' && origin !== 'SHOW'">
+
+        <div class="bg-secondary mt-3">
+          <div class="col-md-12 p-1 mb-1">
+            <h4 class="text-center">LISTE DES FOURNISSEURS AYANT RÉPONDU</h4>
+          </div>
+        </div>
+
+        <div class="row py-5 mx-auto d-flex justify-content-center">
+          <div class="col-md-8">
+            <app-no-data *ngIf="devisSoumis && devisSoumis.length === 0"
+              [title]="'Aucune réponse trouvée'"></app-no-data>
+            <div *ngIf="devisSoumis && devisSoumis.length > 0" class="table-responsive m-0">
+              <table class="table table-hover text-nowrap m-0 table-with-100-percent">
+                <thead>
+                  <tr>
+                    <th>Devis</th>
+                    <th>Fournisseur</th>
+                    <th>Montant TTC</th>
+                    <th>Observations</th>
+                    <th>Statut</th>
+                    <th class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of devisSoumis">
+                    <!-- <ng-container *ngIf="prix?.status === 'SOUMIS'"> -->
+                    <td>
+                      <span class="font-weight-bold text-black">{{item?.libelle}}</span>
+                    </td>
+                    <td>
+                      {{item?.tiers?.nom}}
+                    </td>
+                    <td>
+                      {{item?.montantTTC | number: '1.2-2'}} XOF
+                    </td>
+                    <td>
+                      {{item?.commentaire}}
+                    </td>
+                    <td>
+                      <span class="text-black">
+                        <div class="d-flex align-items-center">
+                          <div>
+                            <span class="d-block">
+                              <span
+                                class="badge badge-{{item?.status === 'ATTENTE' ? 'warning' : item?.status === 'SELECTIONNER' ? 'success' : item?.status === 'SOUMIS' ? 'info' : item?.status === 'NON SELECTIONNER' ? 'danger' : 'dark'}}">
+                                {{item?.status}}
+                              </span>
+                            </span>
+                          </div>
+                        </div>
+                      </span>
+                    </td>
+                    <td class="text-center">
+                      <!-- consulter -->
+                      <button (click)="bordereau(item)" placement="auto" tooltip="Voir le bordereau de prix"
+                        class="btn d-40 p-0 btn-pill mr-1 btn-info" type="button">
+                        <span class="btn-wrapper--icon"><i class="ion-md-grid"></i></span>
+                      </button>
+                      <!-- consulter -->
+
+                      <!-- soumettre à la validation interne -->
+                      <button *ngIf="item.status === 'SELECTIONNER' && item.etat === 'ATTENTE'"
+                        (click)="soumettreDevis(item)" placement="auto"
+                        tooltip="Soumettre le devis à la validation interne"
+                        class="btn d-40 p-0 btn-pill mr-1 btn-success" type="button">
+                        <span class="btn-wrapper--icon"><i class="fas fa-paper-plane"></i></span>
+                      </button>
+                      <!-- soumettre à la validation interne -->
+
+                      <!-- approuver && prix.isExpired -->
+                      <button *ngIf="item?.status !== 'SELECTIONNER'" (click)="approuverDevis(item)" placement="auto"
+                        tooltip="Selectionner le devis" class="btn d-40 p-0 btn-pill mr-1 btn-success" type="button">
+                        <span class="btn-wrapper--icon"><i class="fas fa-check"></i></span>
+                      </button>
+                      <!-- approuver -->
+
+                      <!-- commenter -->
+                      <button (click)="comments(item)" placement="auto" tooltip="Faire des observations sur le devis"
+                        class="btn d-40 p-0 btn-pill mr-1 btn-primary" type="button">
+                        <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+                      </button>
+                      <!-- commenter -->
+
+                      <!-- renvoyer -->
+                      <!-- <button *ngIf="item.etat === 'REJETER'" (click)="soumettreDevis(item)"  placement="auto" tooltip="Renvoyer en validation"
+                                class="btn d-40 p-0 btn-pill mr-1 btn-success" type="button">
+                                <span class="btn-wrapper--icon"><i class="fas fa-paper-plane"></i></span>
+                            </button> -->
+                      <!-- renvoyer -->
+                    </td>
+                    <!-- </ng-container> -->
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- Tiers ayant répondu -->
+
+    </div>
+  </div>
+
+
+</div>

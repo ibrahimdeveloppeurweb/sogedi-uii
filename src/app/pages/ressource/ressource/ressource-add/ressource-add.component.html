@@ -1,0 +1,418 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body p-0">
+        <div class="p-3">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">INFORMATIONS GENERALES</h6>
+            <div class="row g-3 my-1 mb-4">
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                        <label for="serviceProduit">Service ou Produit <span class="asterix mr-2">*</span></label>
+                        <ng-select placeholder="Service ou Produit" formControlName="serviceProduit"  [ngClass]="{
+                        'is-invalid': submit && f['serviceProduit'].errors, 'is-valid': submit && f['serviceProduit'].valid }" aria-placeholder="JJJJ">
+                        <ng-option *ngFor="let item of Service" [value]="item.value"> {{item?.label}}</ng-option>
+                        </ng-select>
+                        <div class="invalid-feedback" *ngIf="submit && f['serviceProduit'].errors">
+                        <div *ngIf="f['serviceProduit'].errors['pattern']">{{validation.required}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                        <label for="type">Type de l'artilce <span *ngIf="edit" class="asterix mr-2">*</span></label>
+                        <ng-select (change)="onChange($event)" placeholder="type" formControlName="type"  [ngClass]="{
+                        'is-invalid': submit && f['type'].errors, 'is-valid': submit && f['type'].valid }">
+                        <ng-option *ngFor="let item of Types" [value]="item.value"> {{item?.label}}</ng-option>
+                        </ng-select>
+                        <div class="invalid-feedback" *ngIf="submit && f['type'].errors">
+                        <div *ngIf="f['type'].errors['pattern']">{{validation.required}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                        <label for="codeGestion">Code de Gestion de l'article </label>
+                        <input type="text" class="form-control" id="codeGestion" formControlName="codeGestion" placeholder="Code de gestion de l'article "
+                        [ngClass]="{ 'is-invalid': submit && f['codeGestion'].errors, 'is-valid': submit && f['codeGestion'].valid }">
+                        <div class="invalid-feedback" *ngIf="submit && f['codeGestion'].errors">
+                        <div *ngIf="f['codeGestion'].errors['required']">{{validation.required}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                    <label for="libelle">Désignation de l'article <span class="asterix mr-2">*</span></label>
+                    <input type="text" class="form-control" id="libelle" formControlName="libelle" placeholder="Désignation de l'article"
+                        [ngClass]="{ 'is-invalid': submit && f['libelle'].errors, 'is-valid': submit && f['libelle'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+                        <div *ngIf="f['libelle'].errors['pattern']">{{validation.required}}</div>
+                    </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                        <label for="unite">Unité de l'article  <span class="asterix mr-2">*</span></label>
+                        <input type="text" class="form-control" id="unite" formControlName="unite" placeholder="Unité de l'article"
+                        [ngClass]="{ 'is-invalid': submit && f['unite'].errors, 'is-valid': submit && f['unite'].valid }">
+                        <div class="invalid-feedback" *ngIf="submit && f['unite'].errors">
+                        <div *ngIf="f['unite'].errors['required']">{{validation.required}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                        <label for="etat">Etat Achat / Vente de l'article <span *ngIf="edit" class="asterix mr-2">*</span></label>
+                        <ng-select (change)="setRequired()" id="tva" formControlName="etat" placeholder="Etat Achat"
+                        [ngClass]="{ 'is-invalid': submit && f['etat'].errors, 'is-valid': submit && f['etat'].valid }">
+                        <ng-option *ngFor="let item of etatAchatRow" [value]="item.value">{{item.label}}</ng-option>
+                        </ng-select>
+                        <div class="invalid-feedback" *ngIf="submit && f['etat'].errors">
+                            <div *ngIf="f['etat'].errors['pattern']">{{validation.required}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="f['etat'].value !== 'VENTE'" class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="immobilisation">Type d'Immobilisation <span class="asterix mr-2">*</span></label>
+                        <ng-select id="immobilisation" formControlName="immobilisation"
+                        [ngClass]="{ 'is-invalid': submit && f['immobilisation'].errors, 'is-valid': submit && f['immobilisation'].valid }">
+                        <ng-option *ngFor="let item of immobilisationRow" [value]="item.value">{{item.label}}</ng-option>
+                        </ng-select>
+                        <div class="invalid-feedback" *ngIf="submit && f['immobilisation'].errors">
+                            <div *ngIf="f['immobilisation'].errors['pattern']">{{validation.required}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="f['serviceProduit'].value === 'PRODUIT'" class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="stockAlert">Seuil alerte de l'article </label>
+                        <input type="number" min="0" class="form-control" id="stockAlert" formControlName="stockAlert" placeholder="Seuil alerte de l'article"
+                        [ngClass]="{ 'is-invalid': submit && f['stockAlert'].errors, 'is-valid': submit && f['stockAlert'].valid }">
+                        <div class="invalid-feedback" *ngIf="submit && f['stockAlert'].errors">
+                        <div *ngIf="f['stockAlert'].errors['required']">{{validation.required}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row my-1 mb-4">
+                <div class="col-md-12">
+                    <div class="position-relative form-group">
+                        <label for="unite">Description <span *ngIf="edit" class="asterix mr-2">*</span></label>
+                        <textarea name="description" class="form-control" formControlName="description" id="description" cols="15" rows="10"></textarea>
+                    </div>
+                </div>
+           </div>
+           <div *ngIf="f['type'].value === 'COMPOSITE'">
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">LES  COMPOSANTS DE L'ARTICLE COMPOSITE</h6>
+                <div class="card card-box alert-warning mb-2">
+                    <div class="col-md-12 mt-1 text-center d-flex justify-content-center align-items-center">
+                        <span class="bold">
+                        L'article que vous sélectionnerez comme composants sont des articles de base déjà créées. <br>
+                        Si vous avez besoin d'un composant qui ne figure pas dans la liste, vous devrez l'enregistrer en tant que article de base.
+                        </span>
+                    </div>
+                </div>
+                <div class="border border-dark rounded p-2">
+                    <div formArrayName="compositeItem" *ngIf="compositeItem.length > 0">
+                        <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-1 text-center">
+                                <label for="numero">N°</label>
+                            </div>
+                            <div class="col-md-6">
+                            <label>Désignation </label>
+                            </div>
+                            <div class="col-md-2">
+                            <label>Unité </label>
+                            </div>
+                            <div class="col-md-2">
+                            <label>Etat achat </label>
+                            </div>
+                        </div>
+                        </div>
+                        <div class="form-group" *ngFor="let item of compositeItem.controls; let i = index" [formGroupName]="i">
+                        <div class="row">
+                            <div class="col-md-1">
+                            <div class="position-relative form-group">
+                                <input type="text" class="form-control p-2 text-center" value="{{i + 1}}" disabled>
+                            </div>
+                            </div>
+                            <div class="col-md-6">
+                            <div class="position-relative form-group">
+                                <ng-select (change)="onComposnatChange($event, item)" id="desigComposite{{i}}" formControlName="desigComposite"
+                                [ngClass]="{ 'is-invalid': submit && item.get('desigComposite').errors, 'is-valid': submit && item.get('desigComposite').valid }">
+                                <ng-option *ngFor="let item of Listes" [value]="item.uuid">{{item.libelle}} - {{item.serviceProduit === 'PRODUIT' ? 'Produit' : item.serviceProduit === 'SERVICE' ? 'Service' : 'Non défini'}}</ng-option>
+                                </ng-select>
+                                <div class="invalid-feedback" *ngIf="submit && item.get('desigComposite').errors">
+                                    <div *ngIf="item.get('desigComposite').errors['pattern']">{{validation.required}}</div>
+                                </div>
+                            </div>
+                            </div>
+                            <div class="col-md-2">
+                            <div class="position-relative form-group">
+                                <input type="text" class="form-control" id="uniteComposite{{i}}" formControlName="uniteComposite" placeholder="Unité"
+                                [ngClass]="{ 'is-invalid': submit && item.get('uniteComposite').errors, 'is-valid': submit &&  item.get('uniteComposite').valid }" [disabled]="true">
+                                <div class="invalid-feedback" *ngIf="submit &&  item.get('uniteComposite').errors">
+                                    <div *ngIf=" item.get('uniteComposite').errors['pattern']">{{validation.required}}</div>
+                                </div>
+                            </div>
+                            </div>
+                            <div class="col-md-2">
+                            <div class="position-relative form-group">
+                                <input type="text" class="form-control" id="etatAchatComposite{{i}}" formControlName="etatAchatComposite" placeholder="Etat d'Achat"
+                                [ngClass]="{ 'is-invalid': submit && item.get('etatAchatComposite').errors, 'is-valid': submit &&  item.get('etatAchatComposite').valid }" [disabled]="true">
+                                <div class="invalid-feedback" *ngIf="submit &&  item.get('etatAchatComposite').errors">
+                                    <div *ngIf=" item.get('etatAchatComposite').errors['pattern']">{{validation.required}}</div>
+                                </div>
+                            </div>
+                            </div>
+                            <div class="col-md-1 text-left">
+                                <button 
+                                    (click)="onDeleteItemComposite(i)"
+                                    placement="auto"
+                                    tooltip="Supprimer la taxe"
+                                    class="btn btn-danger rounded-circle d-flex align-items-center justify-content-center"
+                                    type="button"
+                                    style="width: 40px; height: 40px;">
+                                    <i class="ri-delete-bin-6-line"></i>
+                                </button>
+                            
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end mt-2 mb-2">
+                    <button
+                        (click)="addCompositeItem()"
+                        tooltip="Ajouter uniteComposite"
+                        class="btn btn-primary align-items-center justify-content-center"
+                        type="button">
+                        <i class="ri-add-fill"></i>Ajouter
+                    </button>
+                </div>
+           </div>
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">PRIX ET LIVRE D'IMMOBILISATION</h6>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                    <label for="prix">Prix Moyen <span *ngIf="edit" class="asterix mr-2">*</span></label>
+                    <input type="number" min="0" class="form-control" id="prix" formControlName="prix" placeholder="Prix Moyen"
+                        [ngClass]="{ 'is-invalid': submit && f['prix'].errors, 'is-valid': submit && f['prix'].valid }">
+                    <p><b>{{f['prix'].value | number}}</b> XOF</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                    <label for="usure">Coéfficient d'Usure(%) </label>
+                    <input type="number" min="0" class="form-control" id="usure" formControlName="usure" placeholder="Montant"
+                        [ngClass]="{ 'is-invalid': submit && f['usure'].errors, 'is-valid': submit && f['usure'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['usure'].errors">
+                        <div *ngIf="f['usure'].errors['pattern']">{{validation.required}}</div>
+                    </div>
+                    </div>
+                </div>
+                <div *ngIf="f['etat'].value !== 'VENTE'" class="col-md-4">
+                    <div class="position-relative form-group">
+                    <label for="livre">Inscrit dans le Livre d'Immobilisation
+                        <span (click)="AfficheElement('LIVRE')">
+                            <i class="ri-question-line"></i>
+                        </span>
+                    </label>
+                    <ng-select id="livre" formControlName="livre"
+                    [ngClass]="{ 'is-invalid': submit && f['livre'].errors, 'is-valid': submit && f['livre'].valid }">
+                    <ng-option *ngFor="let item of prorataTemporisRow" [value]="item.value">{{item.label}}</ng-option>
+                    </ng-select>
+                    <div class="invalid-feedback" *ngIf="submit && f['livre'].errors">
+                        <div *ngIf="f['livre'].errors['pattern']">{{validation.required}}</div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">AMORTISSEMENT</h6>
+            <div class="row g-3 my-1 mb-4">
+                <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="prorata">Prorata Temporis de l'Actif
+                    <span (click)="AfficheElement('PRORATA')">
+                            <i class="ri-question-line"></i>
+                    </span> <span *ngIf="edit" class="asterix mr-2"> *</span>
+                    </label>
+                    <ng-select (change)="setRequired()" id="prorata" formControlName="prorata"
+                    [ngClass]="{ 'is-invalid': submit && f['prorata'].errors, 'is-valid': submit && f['prorata'].valid }">
+                    <ng-option *ngFor="let item of prorataTemporisRow" [value]="item.value">{{item.label}}</ng-option>
+                    </ng-select>
+                    <div class="invalid-feedback" *ngIf="submit && f['prorata'].errors">
+                        <div *ngIf="f['prorata'].errors['pattern']">{{validation.required}}</div>
+                    </div>
+                </div>
+                </div>
+                <ng-container *ngIf="f['prorata'].value === true">
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                        <label for="methode">Méthode d'Amortissement <span class="asterix mr-2">*</span></label>
+                        <select class="form-control" id="methode" formControlName="methode"
+                        [ngClass]="{ 'is-invalid': submit && f['methode'].errors, 'is-valid': submit && f['methode'].valid }">
+                        <option *ngFor="let item of methodeRow" [ngValue]="item.value">{{item.label}}</option>
+                        </select>
+                        <div class="invalid-feedback" *ngIf="submit && f['methode'].errors">
+                            <div *ngIf="f['methode'].errors['pattern']">{{validation.required}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                    <label for="taux">Taux d'Amortissement (%)<span class="asterix mr-2">*</span></label>
+                    <input type="number"  min="0" class="form-control" id="taux" formControlName="taux" placeholder="Taux d'amortissement"
+                        [ngClass]="{ 'is-invalid': submit && f['taux'].errors, 'is-valid': submit && f['taux'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['taux'].errors">
+                        <div *ngIf="f['taux'].errors['pattern']">{{validation.required}}</div>
+                    </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="position-relative form-group">
+                    <label for="duree">Durée de Vie de l'Actif <span class="asterix mr-2">*</span></label>
+                    <input type="number" min="0" class="form-control" id="duree" formControlName="duree" placeholder="Durée de vie de l'actif"
+                        [ngClass]="{ 'is-invalid': submit && f['duree'].errors, 'is-valid': submit && f['duree'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['duree'].errors">
+                        <div *ngIf="f['duree'].errors['pattern']">{{validation.required}}</div>
+                    </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                    <label for="periode">Périodicité de l'Actif <span class="asterix mr-2">*</span></label>
+                    <ng-select id="periode" formControlName="periode"
+                    [ngClass]="{ 'is-invalid': submit && f['periode'].errors, 'is-valid': submit && f['periode'].valid }">
+                    <ng-option *ngFor="let item of periodeRow" [value]="item.value">{{item.label}}</ng-option>
+                    </ng-select>
+                    <div class="invalid-feedback" *ngIf="submit && f['periode'].errors">
+                        <div *ngIf="f['periode'].errors['pattern']">{{validation.required}}</div>
+                    </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="position-relative form-group">
+                    <label for="residuelle">Valeur Résiduelle de l'Actif
+                        <span (click)="AfficheElement('RESIDUELLE')">
+                            <i class="ri-question-line"></i>
+                        </span> <span class="asterix mr-2"> *</span>
+                    </label>
+                    <input type="number" min="0" class="form-control" id="residuelle" formControlName="residuelle" placeholder="Valeur de résiduelle de l'actif"
+                        [ngClass]="{ 'is-invalid': submit && f['residuelle'].errors, 'is-valid': submit && f['residuelle'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['residuelle'].errors">
+                        <div *ngIf="f['residuelle'].errors['pattern']">{{validation.required}}</div>
+                    </div>
+                    </div>
+                </div>
+                </ng-container>
+            </div>
+            
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">CODE COMPTABLE</h6>
+            <div class="row g-3 my-1 mb-4">
+                <!-- COMPTE -->
+                <div class="col-md-6">
+                <div class="position-relative form-group">
+                    <label for="sousCompte">Sous compte </label>
+                    <ng-select (change)="onSelectingSousCompte($event)" formControlName="sousCompte">
+                        <ng-option *ngFor="let item of sousComptes" [value]="item.uuid">{{item?.numero}} - {{item?.libelle}}</ng-option>
+                        </ng-select>
+                    <div class="invalid-feedback" *ngIf="submit && f['sousCompte'].errors">
+                    <div *ngIf="f['sousCompte'].errors['pattern']">{{validation.required}}</div>
+                    </div>
+                </div>
+                </div>
+                <!-- COMPTE -->
+                <!-- SOUS COMPTE -->
+                <div class="col-md-6">
+                    <div class="position-relative form-group">
+                        <label for="compteAuxiliaire">Compte Auxiliaire </label>
+                        <ng-select formControlName="compteAuxiliaire">
+                        <ng-option *ngFor="let item of comptesAuxiliaires" [value]="item.uuid">{{item?.numero}} - {{item?.libelle}}</ng-option>
+                        </ng-select>
+                        <div class="invalid-feedback" *ngIf="submit && f['compteAuxiliaire'].errors">
+                        <div *ngIf="f['compteAuxiliaire'].errors['pattern']">{{validation.required}}</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- SOUS COMPTE -->
+            </div>
+            <hr>
+      
+            <div class="row g-3 my-1 mb-4">
+                <div class="col-md-6">
+                    <div class="position-relative form-group">
+                        <label for="famille">Code Comptable (Vente) </label>
+                        <app-entity-finder [class]="'SousCompte'" [namespace]="'Comptabilite'" [groups]="['comptableVente']" [required]="true" [selected]="selectedComptableVente">
+                        </app-entity-finder>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="position-relative form-group">
+                        <label for="famille">Code Comptable (Vente a l'Export) </label>
+                        <app-entity-finder [class]="'SousCompte'" [namespace]="'Comptabilite'" [groups]="['comptableExport']" [required]="true" [selected]="selectedComptableExport">
+                        </app-entity-finder>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="position-relative form-group">
+                        <label for="famille">Code Comptable (Achat) </label>
+                        <app-entity-finder [class]="'SousCompte'" [namespace]="'Comptabilite'" [groups]="['comptableAchat']" [required]="true" [selected]="selectedComptableAchat">
+                        </app-entity-finder>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="position-relative form-group">
+                        <label for="famille">Code Comptable (Achat Import) </label>
+                        <app-entity-finder [class]="'SousCompte'" [namespace]="'Comptabilite'" [groups]="['comptableImport']" [required]="true" [selected]="selectedComptableImport">
+                        </app-entity-finder>
+                    </div>
+                </div>
+            </div>
+            <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+                <accordion-group class="card card-box shadow-none">
+                <button accordion-heading class="btn btn-link d-flex justify-content-between align-items-center w-100 text-start" type="button">
+                <span class="d-flex align-items-center">
+                  <i class="ri-upload-line text-primary font-size-lg me-2"></i>Image de l'article
+                </span>
+                <i class="ri-arrow-up-s-line ms-auto"></i>
+              </button>
+                <div class="row">
+                    <div class="col-md-4">
+                    <app-file-upload [file]="file" [inFile]="inFile"></app-file-upload>
+                    </div>
+                    <div class="col-md-8">
+                    <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                    </div>
+                </div>
+                <div class="row">
+                <div class="col-md-12">
+                    <h5 class="text-warning ml-1 text-center">Nb: Veuillez appuyer sur le bouton sauvegarder lorsque vous avez fini d'uploader ou de supprimer des fichiers</h5>
+                </div>
+                </div>
+                </accordion-group>
+            </accordion>
+        
+        </div>
+    </div>
+    <hr class="my-3" />
+        <div class="d-flex justify-content-between align-items-center modal-footer">
+            <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+            <div>
+            <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            <button type="button" class="btn btn-warning m-1">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+            <button type="submit" class="btn btn-primary m-1">
+                <i class="ri-save-line"></i> Enregistrer
+            </button>
+            </div>
+        </div>
+</form>

@@ -1,0 +1,402 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+  <h5 class="modal-title" id="exampleModalLabel">{{ title }}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">Détails sur le décompte</h6>
+    <div class="row gy-3">
+      <div class="col-12">
+        <label for="objet" class="form-label">Objet :</label>
+        <textarea
+          id="objet"
+          class="form-control"
+          rows="1"
+          readonly
+          [attr.placeholder]="'Contexte'"
+        >{{ decompte?.objet }}</textarea>
+      </div>
+
+      <div class="col-md-6">
+        <label for="attachement" class="form-label">N° Attachement :</label>
+        <input
+          id="attachement"
+          type="text"
+          readonly
+          class="form-control"
+          [value]="decompte?.attachementProjet?.numero || ''"
+        />
+      </div>
+
+      <div class="col-md-6">
+        <label for="decompte" class="form-label">N° Décompte :</label>
+        <input
+          id="decompte"
+          type="text"
+          readonly
+          class="form-control"
+          [value]="decompte?.numero || ''"
+        />
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">
+          Montant HT généré lors de l'attachement N° ({{ decompte?.attachementProjet?.numero }}):
+        </label>
+        <input
+          type="text"
+          readonly
+          class="form-control"
+          [value]="decompte?.montantG | number"
+        />
+      </div>
+
+      <div class="col-md-6">
+        <label for="montant" class="form-label">
+          Montant Actualisé lors de l'attachement N° ({{ decompte?.attachementProjet?.numero }}):
+          {{ f['montant'].value | number:'1.0-0' }}
+        </label>
+        <input
+          id="montant"
+          type="number"
+          min="0"
+          class="form-control"
+          formControlName="montant"
+          (change)="onMontant()"
+        />
+      </div>
+
+      <div class="col-12">
+        <label for="resteAvance" class="form-label">Montant Avance restante HT :</label>
+        <input
+          id="resteAvance"
+          type="text"
+          readonly
+          class="form-control text-end text-success fw-bold fs-5"
+          [value]="decompte?.attachementProjet?.devisQuantitatif?.resteAvance | number"
+        />
+      </div>
+
+      <div class="col-md-6">
+        <label for="prcAvanceDemarrage" class="form-label">% Avance de démarrage :</label>
+        <input
+          id="prcAvanceDemarrage"
+          type="number"
+          min="0"
+          class="form-control"
+          formControlName="prcAvanceDemarrage"
+          (change)="onChange()"
+        />
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">
+          Montant Avance de démarrage HT :
+          <i
+            class="ri-question-line ms-2"
+            style="cursor:pointer;"
+            [title]="detailsAv"
+          ></i>
+        </label>
+        <input
+          type="text"
+          readonly
+          class="form-control text-end text-danger"
+          [value]="montantC | number"
+        />
+      </div>
+
+      <div class="col-md-6">
+        <label for="prcRetenuGarantie" class="form-label">% Retenu de garantie :</label>
+        <input
+          id="prcRetenuGarantie"
+          type="number"
+          min="0"
+          class="form-control"
+          formControlName="prcRetenuGarantie"
+          (change)="onChange()"
+        />
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">
+          Montant Retenu de garantie HT :
+          <i
+            class="ri-question-line ms-2"
+            style="cursor:pointer;"
+            [title]="detailsR"
+          ></i>
+        </label>
+        <input
+          type="text"
+          readonly
+          class="form-control text-end text-danger"
+          [value]="montantR | number"
+        />
+      </div>
+
+      <div class="col-md-6">
+        <label for="prcPenalite" class="form-label">% Pénalité :</label>
+        <input
+          id="prcPenalite"
+          type="number"
+          min="0"
+          class="form-control"
+          formControlName="prcPenalite"
+          (change)="onChange()"
+        />
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">
+          Montant Pénalité HT :
+          <i
+            class="ri-question-line ms-2"
+            style="cursor:pointer;"
+            [title]="detailsPe"
+          ></i>
+        </label>
+        <input
+          type="text"
+          readonly
+          class="form-control text-end text-danger"
+          [value]="montantP"
+        />
+      </div>
+    </div>
+
+    <h6 class="text-white rounded p-1 mt-2 text-center bg-primary">Autres</h6>
+    <div class="row gy-3">
+      <div class="col-md-6">
+        <label for="numCompteC" class="form-label">N° de compte contribuable :</label>
+        <input id="numCompteC" type="text" class="form-control" formControlName="numCompteC" />
+      </div>
+      <div class="col-md-6">
+        <label for="domicileBancaire" class="form-label">Domiciliation Bancaire :</label>
+        <input id="domicileBancaire" type="text" class="form-control" formControlName="domicileBancaire" />
+      </div>
+      <div class="col-md-6">
+        <label for="numCompteB" class="form-label">N° de compte Bancaire :</label>
+        <input id="numCompteB" type="text" class="form-control" formControlName="numCompteB" />
+      </div>
+      <div class="col-md-6">
+        <label for="imputBudgetaire" class="form-label">Imputation budgétaire :</label>
+        <input
+          id="imputBudgetaire"
+          type="number"
+          min="0"
+          class="form-control"
+          formControlName="imputBudgetaire"
+        />
+      </div>
+    </div>
+
+    <h6 class="text-white rounded p-1 mt-2 fw-bold text-center bg-primary">Financements</h6>
+    <div class="row gy-3">
+      <div class="col-md-4">
+        <label for="financeTresor" class="form-label">Trésor (CI) :</label>
+        <input id="financeTresor" type="number" class="form-control" formControlName="financeTresor" />
+      </div>
+      <div class="col-md-4">
+        <label for="financeDon" class="form-label">Dons :</label>
+        <input id="financeDon" type="number" class="form-control" formControlName="financeDon" />
+      </div>
+      <div class="col-md-4">
+        <label for="financeEmprunt" class="form-label">Emprunts :</label>
+        <input id="financeEmprunt" type="number" class="form-control" formControlName="financeEmprunt" />
+      </div>
+    </div>
+
+    <h6 class="text-white rounded p-1 mt-2 fw-bold text-center bg-primary">Ordonnancements</h6>
+    <form [formGroup]="ordonnancementForm" class="mb-3">
+      <div class="row gy-2 align-items-center">
+        <div class="col">
+          <label class="form-label">
+            Libellé <span class="text-danger">*</span>
+          </label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="libelle"
+            [class.is-invalid]="submit && ordonnancementF['libelle'].invalid"
+          />
+          <div *ngIf="submit && ordonnancementF['libelle'].invalid" class="invalid-feedback">
+            <div *ngIf="ordonnancementF['libelle'].errors?.['required']">Ce champ est obligatoire.</div>
+          </div>
+        </div>
+
+        <div class="col">
+          <label class="form-label">
+            Année <span class="text-danger">*</span>
+          </label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="annee"
+            [class.is-invalid]="submit && ordonnancementF['annee'].invalid"
+          />
+          <div *ngIf="submit && ordonnancementF['annee'].invalid" class="invalid-feedback">
+            <div *ngIf="ordonnancementF['annee'].errors?.['required']">Ce champ est obligatoire.</div>
+          </div>
+        </div>
+
+        <div class="col">
+          <label class="form-label">
+            Trésor (CI) <span class="text-danger">*</span>
+          </label>
+          <input
+            type="number"
+            class="form-control"
+            formControlName="partTresor"
+            [class.is-invalid]="submit && ordonnancementF['partTresor'].invalid"
+          />
+          <div *ngIf="submit && ordonnancementF['partTresor'].invalid" class="invalid-feedback">
+            <div *ngIf="ordonnancementF['partTresor'].errors?.['required']">Ce champ est obligatoire.</div>
+          </div>
+        </div>
+
+        <div class="col">
+          <label class="form-label">
+            Don <span class="text-danger">*</span>
+          </label>
+          <input
+            type="number"
+            class="form-control"
+            formControlName="partDon"
+            [class.is-invalid]="submit && ordonnancementF['partDon'].invalid"
+          />
+          <div class="invalid-feedback" *ngIf="submit && ordonnancementF['partDon'].errors">
+                            <div *ngIf="ordonnancementF['partDon'].errors['required']">{{required.novide}}</div>
+                        </div>
+        </div>
+
+        <div class="col">
+          <label class="form-label">
+            Emprunts <span class="text-danger">*</span>
+          </label>
+          <input
+            type="number"
+            class="form-control"
+            formControlName="partEmprunt"
+            [class.is-invalid]="submit && ordonnancementF['partEmprunt'].invalid"
+          />
+          <div *ngIf="submit && ordonnancementF['partEmprunt'].invalid" class="invalid-feedback">
+            <div *ngIf="ordonnancementF['partEmprunt'].errors?.['required']">Ce champ est obligatoire.</div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end align-items-center">
+            <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="ordonnancementForm.invalid"
+                (click)="addOrdonnancement()" >
+                <i class="ri-add-line"></i> Ajouter
+            </button>
+        </div>
+      </div>
+    </form>
+    <table *ngIf="ordonnancements && ordonnancements.length > 0" class="table table-hover text-nowrap m-0 table-with-100-percent">
+            <thead class="table-light">
+                <tr>
+                    <th>Libellé</th>
+                    <th>Année</th>
+                    <th>Trésor (CI)</th>
+                    <th>Don</th>
+                    <th>Emprunts</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of ordonnancements.controls; let i=index">
+                    <td><span>{{item.get('libelle')?.value}}</span></td>
+                    <td><span>{{item.get('annee')?.value}}</span></td>
+                    <td><span>{{item.get('partTresor')?.value}}</span></td>
+                    <td><span>{{item.get('partDon')?.value}}</span></td>
+                    <td><span>{{item.get('partEmprunt')?.value}}</span></td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-{{theming.buttons.delete}}" (click)="onDeleteOrdonnancement(item, i)"title="Supprimer">
+                            <i class="ri-delete-bin-line"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="border rounded p-2 mt-3">
+            <div class="d-flex justify-content-between align-items-center rounded-sm p-2 bg-info-subtle">
+                <h3 class="m-0">MONTANT TOTAL HT : 
+                    <span class="btn-wrapper--icon" container="body" triggers="mouseenter:mouseleave" placement="top" [popover]="detailsTo">
+                        <i class="ri ri-question-line"></i>
+                    </span>
+                </h3>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="bold text-success"><h3 class="m-0">{{totalHT|number}}</h3></div>
+                    <div class="text-muted ml-3"><h3 class="m-0">XOF</h3></div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center rounded-sm p-2 bg-info-subtle">
+                <h3 class="m-0">TOTAL TVA : </h3>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="bold text-success"><h3 class="m-0">{{totalTva|number}}</h3></div>
+                    <div class="text-muted ml-3"><h3 class="m-0">XOF</h3></div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center rounded-sm p-2 bg-info-subtle">
+                <h3 class="m-0">MONTANT TOTAL TTC:</h3>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="bold text-success"><h3 class="m-0">{{totalTTC|number}}</h3></div>
+                    <div class="text-muted ml-3"><h3 class="m-0">XOF</h3></div>
+                </div>
+            </div>
+        </div>
+
+    <h6 class="text-white rounded p-1 mt-2 fw-bold text-center bg-primary">Joindre les pièces justificatives</h6>
+    <div class="row">
+            <div class="col-md-12 padding-right-39">
+                <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+            </div>
+    </div>
+    <div class="row mt-2">
+      <div class="col-12">
+        <small class="text-warning">
+          Nb: Veuillez appuyer sur le bouton sauvegarder lorsque vous avez fini
+          d'uploader ou de supprimer des fichiers
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-3" />
+
+  <div class="d-flex justify-content-between align-items-center p-3">
+    <p class="text-danger m-0">L'étoile (*) signifie que ce champ est obligatoire.</p>
+    <div>
+      <button
+        type="button"
+        class="btn btn-secondary me-2"
+        (click)="onClose()"
+        aria-label="Fermer"
+      >
+        <i class="ri-close-circle-line me-1"></i> Fermer
+      </button>
+      <button
+        type="button"
+        class="btn btn-warning me-2"
+        (click)="form.reset()"
+        aria-label="Vider le formulaire"
+      >
+        <i class="ri-brush-line me-1"></i> Vider
+      </button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        aria-label="Enregistrer"
+      >
+        <i class="ri-save-line me-1"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</form>

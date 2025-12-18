@@ -1,0 +1,106 @@
+<div class="card bg-white shadow">
+                    <div class="card-body p-0">
+                        <div [ngStyle]="{'padding':'10px'}">
+                            <dx-data-grid
+                                [width]="'100%'"
+                                id="gridContainer"
+                                [showBorders]="true"
+                                [dataSource]="demandes"
+                                [allowColumnReordering]="true"
+                                [columnAutoWidth]="true"
+                                [rowAlternationEnabled]="true">
+                
+                                <!-- Autres configurations de DataGrid -->
+                                <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                                <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                <dxo-paging [pageSize]="25"> </dxo-paging>
+                                <dxo-pager
+                                    [visible]="true"
+                                    [displayMode]="'full'"
+                                    [showPageSizeSelector]="true"
+                                    [showInfo]="true"
+                                    [showNavigationButtons]="true"
+                                    [allowedPageSizes]="[10, 25, 50, 100]">
+                                </dxo-pager>
+                                
+                                <!-- Equivalence Thead -->
+                                <dxi-column dataField="agent" caption="Agent" cellTemplate="agent_template"></dxi-column>
+                                <dxi-column dataField="priode" caption="Période" cellTemplate="priode_template"></dxi-column>
+                                <dxi-column dataField="etatCourant" caption="Statut" cellTemplate="etatCourant_template"></dxi-column>
+                                <dxi-column dataField="createdAt" caption="Crée le" cellTemplate="createdAt_template"></dxi-column>
+                                <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+                
+                                <!-- Equivalence Tbody -->
+                               
+                                <div *dxTemplate="let cell of 'agent_template'">
+                                    <div>{{ cell.data.list?.agent }}</div>
+                                </div>
+                              
+                                <div *dxTemplate="let cell of 'priode_template'">
+                                    <div>
+                                    <span class="text-black-50 d-block">
+                                        Départ : {{cell.data?.list?.depart|date: "d MMMM y" : '' : 'fr-FR'}}
+                                    </span>
+                                    <span class="text-black-50 d-block">
+                                        Retour : {{cell.data?.list?.retour|date: "d MMMM y" : '' : 'fr-FR'}}
+                                    </span>
+                                    
+                                    <span >
+                                        Nbre jour(s) : <span class="badge badge-success">{{cell.data?.list?.nbJour}}</span>
+                                    </span>
+                                    </div>
+                                </div>
+                                <div *dxTemplate="let cell of 'etatCourant_template'">
+                                    <div>
+                                    <span class="d-block">
+                                        Niveau : <span class="badge" [ngClass]="{
+                                            'badge-danger' : cell.data?.list?.etatCourant === 'REJETE',
+                                            'badge-success' : cell.data?.list?.etatCourant === 'VALIDE',
+                                            'badge-warning' : cell.data?.list?.etatCourant === 'ATTENTE'
+                                        }">{{cell.data?.list?.niveau}}</span>
+                                    </span>
+                                    <span class="d-block">
+                                        Etat : <span class="badge" [ngClass]="{
+                                            'badge-danger' : cell.data?.list?.etatCourant === 'REJETE',
+                                            'badge-success' : cell.data?.list?.etatCourant === 'VALIDE',
+                                            'badge-warning' : cell.data?.list?.etatCourant === 'ATTENTE'
+                                        }">{{cell.data?.list?.etatCourant}}</span>
+                                    </span>
+                                    </div>
+                                </div>
+                                <div *dxTemplate="let cell of 'createdAt_template'">
+                                    <div>{{cell.data?.list?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+                                </div>
+                                <div *dxTemplate="let cell of 'actions_template'">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <button type="button" *ngxPermissionsOnly="'CONGES:SHOW'" title="Détails" ngbTooltip="Détails" (click)="onShowConge(cell.data)" class="btn btn-icon btn-subtle-info">
+                                            <i class="ri-eye-line"></i>
+                                        </button>
+                                        @if (cell.data.list?.etat == 'ATTENTE') {
+                                            <button type="button" *ngxPermissionsOnly="'CONGES:EDIT'" title="Modifier" ngbTooltip="Modifier" (click)="onEditConge(cell.data)" class="btn btn-icon btn-subtle-primary">
+                                                <i class="ri-edit-line"></i>
+                                            </button>
+                                        }
+                                        @if (cell.data.list?.etat === 'VALIDE') {
+                                            <button type="button" *ngxPermissionsOnly="'CONGES:PRINTER:SHOW'" title="Imprimer" ngbTooltip="Imprimer" (click)="printerDemande(cell.data)" class="btn btn-icon btn-subtle-warning">
+                                                <i class="ri-printer-line"></i>
+                                            </button>
+                                        }
+                                        @if (cell.data.isDelete === true) {
+                                            <button type="button" *ngxPermissionsOnly="'CONGES:DELETE'" title="Supprimer" ngbTooltip="Supprimer" (click)="delete(cell.data)" class="btn btn-icon btn-subtle-danger">
+                                                <i class="ri-delete-bin-6-line"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </dx-data-grid>
+                        </div>
+                    </div>
+                </div>

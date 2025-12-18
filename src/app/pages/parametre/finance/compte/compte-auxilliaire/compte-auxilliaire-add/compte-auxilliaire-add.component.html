@@ -1,0 +1,117 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title">{{ title }}</h5>
+    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close" (click)="onClose()">
+    </button>
+  </div>
+  <form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+      <div class="row d-flex flex-column gap-2">
+        <div class="col-md-12 w-100">
+          <div class="position-relative form-group">
+            <label for="classe">Sélectionnez la classe <span class="asterix mr-2">*</span></label>
+            <ng-select (change)="onChange($event, 'CLASSE')" id="classe" formControlName="classe"
+              [ngClass]="{ 'is-invalid': submit && f['classe'].errors, 'is-valid': submit && f['classe'].valid }">
+              <ng-option *ngFor="let item of classes" [value]="item.uuid">{{item.numero}}-{{item.libelle}}</ng-option>
+            </ng-select>
+            <div class="invalid-feedback" *ngIf="submit && f['classe'].errors">
+                <div *ngIf="f['classe'].errors['pattern']">{{validation.required}}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <div class="position-relative form-group">
+          </div>
+        </div>
+        <div class="col-md-10 w-100">
+          <div class="position-relative form-group">
+            <label for="compte">Sélectionnez le compte principal<span class="asterix mr-2">*</span></label>
+            <ng-select id="compte" formControlName="compte" (change)="onChange($event, 'COMPTE')"
+              [ngClass]="{ 'is-invalid': submit && f['compte'].errors, 'is-valid': submit && f['compte'].valid }">
+              <ng-option *ngFor="let item of comptes" [value]="item.uuid">{{item.numero}}-{{item.libelle}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && f['compte'].errors">
+                  <div *ngIf="f['compte'].errors['pattern']">{{validation.required}}</div>
+              </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="position-relative form-group">
+          </div>
+        </div>
+        <div class="col-md-8 w-100">
+          <div class="position-relative form-group">
+            <label for="compte">Sélectionnez le sous compte<span class="asterix mr-2">*</span></label>
+            <ng-select id="souscompte" formControlName="souscompte"
+              [ngClass]="{ 'is-invalid': submit && f['souscompte'].errors, 'is-valid': submit && f['souscompte'].valid }">
+              <ng-option *ngFor="let item of souscomptes" [value]="item.uuid">{{item.numero}}-{{item.libelle}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && f['souscompte'].errors">
+                  <div *ngIf="f['souscompte'].errors['pattern']">{{validation.required}}</div>
+              </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="comptesaux && comptesaux.length > 0" class="mt-3">
+        <div>
+            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">Compte(s) divisionnaire(s)</h6>
+        </div>
+      </div>
+      <div formArrayName="comptesaux" *ngIf="comptesaux && comptesaux.length > 0" class="d-flex flex-column gap-3">
+        <div class="form-group" *ngFor="let item of comptesaux.controls; let i = index" [formGroupName]="i">
+          <div class="row">
+              <div class="col-md-3" id="width-35">
+                  <div class="position-relative form-group">
+                      <label for="numero">Numéro du compte divisionnaire<span class="asterix mr-2">*</span></label>
+                      <input type="number" class="form-control" id="numero{{i}}" formControlName="numero" placeholder="Numéro du sous compte"
+                      [ngClass]="{ 'is-invalid': submit && item.get('numero').errors, 'is-valid': submit && item.get('numero').valid }">
+                      <div class="invalid-feedback" *ngIf="submit && item.get('numero').errors">
+                          <div *ngIf="item.get('numero').errors['required']">{{validation.required}}</div>
+                      </div>
+                  </div>
+              </div>
+              <div class="col-md-7" id="width-55">
+                  <div class="position-relative form-group">
+                      <label for="libelle">Libellé du compte divisionnaire<span class="asterix mr-2">*</span></label>
+                      <input type="text" class="form-control" id="libelle{{i}}" formControlName="libelle" placeholder="Libellé du sous compte"
+                      [ngClass]="{ 'is-invalid': submit && item.get('libelle').errors, 'is-valid': submit && item.get('libelle').valid }">
+                      <div class="invalid-feedback" *ngIf="submit && item.get('libelle').errors">
+                          <div *ngIf="item.get('libelle').errors['required']">{{validation.required}}</div>
+                      </div>
+                  </div>
+              </div>
+              <div class="col-md-1 d-flex align-items-center">
+              <div class="d-flex justify-content-center">
+                  <button type="button"
+                          class="btn btn-sm btn-outline-danger mt-4"
+                          (click)="removeClasse(i)"
+                          title="Supprimer">
+                      <i class="ri-delete-bin-line"></i>
+                  </button>
+              </div>
+              </div>
+          </div>
+        </div>
+      </div>
+        <hr>
+      <div class="d-flex justify-content-end">
+        <button (click)="add()" class="btn btn-primary" type="button">
+          <i class="fa fa-plus m-1"></i> Ajouter
+        </button>
+      </div>
+    </div>
+    <hr class="m-0"/>
+        <div class="d-flex justify-content-between align-items-center modal-footer">
+            <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+            <div>
+            <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            <button type="button" class="btn btn-warning m-1">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+            <button type="submit" class="btn btn-primary m-1">
+                <i class="ri-save-line"></i> Enregistrer
+            </button>
+            </div>
+        </div>
+  </form>

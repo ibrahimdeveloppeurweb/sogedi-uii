@@ -1,0 +1,107 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+  <h5 class="modal-title" id="exampleModalLabel">{{ title }}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="onClose()"></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" autocomplete="off">
+  <div class="modal-body">
+    <div class="row g-3">
+      <div class="col-12">
+        <label for="libelle" class="form-label">
+          Libellé <span class="text-danger">*</span>
+        </label>
+        <input
+          type="text"
+          id="libelle"
+          formControlName="libelle"
+          class="form-control"
+          [ngClass]="{
+            'is-invalid': submit && f['libelle'].errors,
+            'is-valid': submit && f['libelle'].valid
+          }"
+          placeholder="Libellé"
+        />
+        <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+          <div *ngIf="f['libelle'].errors['required']">{{ required.novide }}</div>
+        </div>
+      </div>
+        <div class="col-12">
+        <label for="lien" class="form-label">
+          Valeur<span class="text-danger">*</span>
+        </label>
+        <input
+          type="text"
+          id="value"
+          formControlName="value"
+          class="form-control"
+          [ngClass]="{
+            'is-invalid': submit && f['value'].errors,
+            'is-valid': submit && f['value'].valid
+          }"
+          placeholder="Valeur"
+        />
+        <div class="invalid-feedback" *ngIf="submit && f['value'].errors">
+          <div *ngIf="f['value'].errors['required']">{{ required.novide }}</div>
+        </div>
+      </div>
+          <div class="col-12">
+        <label for="lien" class="form-label">
+          Lien <span class="text-danger">*</span>
+        </label>
+        <input
+          type="text"
+          id="lien"
+          formControlName="lien"
+          class="form-control"
+          [ngClass]="{
+            'is-invalid': submit && f['lien'].errors,
+            'is-valid': submit && f['lien'].valid
+          }"
+          placeholder="Lien"
+        />
+        <div class="invalid-feedback" *ngIf="submit && f['lien'].errors">
+          <div *ngIf="f['lien'].errors['required']">{{ required.novide }}</div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <label for="permission" class="form-label">
+          Permission <span class="text-danger">*</span>
+        </label>
+        <input
+          type="text"
+          id="permission"
+          formControlName="permission"
+          class="form-control"
+          [ngClass]="{
+            'is-invalid': submit && f['permission'].errors,
+            'is-valid': submit && f['permission'].valid
+          }"
+          placeholder="Permission"
+        />
+        <div class="invalid-feedback" *ngIf="submit && f['permission'].errors">
+          <div *ngIf="f['permission'].errors['required']">{{ required.novide }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+
+
+  <hr class="m-0" />
+
+  <div class="modal-footer d-flex flex-column align-items-start p-3">
+    <p class="text-danger mb-3">L'étoile (*) signifie que ce champ est obligatoire.</p>
+    <div class="d-flex justify-content-end w-100 gap-2">
+      <button type="button" class="btn btn-secondary" (click)="onClose()" data-bs-dismiss="modal">
+        <i class="ri-close-circle-line"></i> Fermer
+      </button>
+      <button type="button" class="btn btn-warning" (click)="form.reset()">
+        <i class="ri-refresh-line"></i> Vider
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid">
+        <i class="ri-save-line"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</form>

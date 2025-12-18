@@ -1,0 +1,133 @@
+<div class="border-top my-3"></div>
+<!-- Suivi contrôle technique -->
+@if(!isCompated) {
+    @for (tab of onGetTabMenus(); track $index) {
+        <button type="button" (click)="onSelectTab(tab.id)" class="btn btn-info me-2" [ngClass]="{'btn-light text-info': selectedTabs !== tab.id}">
+            <div class="d-flex gap-1 align-items-center justify-content-center">
+                <i class="{{ tab.icon }} me-1"></i>
+                <span>{{ tab.label }}</span>
+                @if (tab.itemCount > 0) {
+                    <span class="badge bg-secondary-subtle text-secondary ms-3">
+                    {{ tab.itemCount }}
+                    </span>
+                }
+            </div>
+        </button>
+    }
+}
+
+<!-- Content -->
+<div class="tab-content mt-3">
+    <div class="tab-pane active" role="tabpanel">
+        <ng-container [ngSwitch]="selectedTabs">
+            <!-- Constat -->
+            <div *ngSwitchCase="'CONSTAT'">
+                @if(this.projet?.nouveau !== 'NON') {
+                    <app-constat-list [projet]="projet" (reload)="onReloadProjet()"></app-constat-list>
+                } @else {
+                    <app-old-constat-list [projet]="projet" (reload)="onReloadProjet()"></app-old-constat-list>
+                }
+            </div>
+
+            <!-- Reunion -->
+            <div *ngSwitchCase="'REUNION'">
+                <div class="row g-2">
+                    <div class="col-md-2">
+                        <div class="card card-height-100 bg-white shadow">
+                            <div class="card-body p-3">
+                                @for (menu of onGetReunionMenus(); track menu.id) {
+                                    <a href="javascript:void(0)" 
+                                        (click)="onSelectReunionMenu(menu.id)" 
+                                        class="text-decoration-none d-flex align-items-center p-2 rounded mb-2" 
+                                        [ngClass]="{'bg-primary text-white': selectedReunionMenu === menu.id}">
+                                        <i class="{{menu.icon}}"></i>
+                                        <span class="ms-2">{{menu.label}}</span>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="card card-height-100 bg-white shadow">
+                            <div class="card-body p-3">
+                                <ng-container [ngSwitch]="selectedReunionMenu">
+                                    <app-reunion-list *ngSwitchCase="'REUNION'" [projet]="projet" (reload)="onReloadProjet()"></app-reunion-list>
+                                    <app-pv-reunion-list *ngSwitchCase="'PV_REUNION'" [projet]="projet" (reload)="onReloadProjet()"></app-pv-reunion-list>
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visite -->
+            <div *ngSwitchCase="'VISITE'">
+                <div class="row g-2">
+                    <div class="col-md-2">
+                        <div class="card card-height-100 bg-white shadow">
+                            <div class="card-body p-3">
+                                @for (menu of onGetVisiteMenus(); track menu.id) {
+                                    <a href="javascript:void(0)" 
+                                        (click)="onSelectVisiteMenu(menu.id)" 
+                                        class="text-decoration-none d-flex align-items-center p-2 rounded mb-2" 
+                                        [ngClass]="{'bg-primary text-white': selectedVisiteMenu === menu.id}">
+                                        <i class="{{menu.icon}}"></i>
+                                        <span class="ms-2">{{menu.label}}</span>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="card card-height-100 bg-white shadow">
+                            <div class="card-body p-3">
+                                <ng-container [ngSwitch]="selectedVisiteMenu">
+                                    <app-visite-list *ngSwitchCase="'VISITE'" [projet]="projet" (reload)="onReloadProjet()"></app-visite-list>
+                                    <app-pv-visite-list *ngSwitchCase="'PV_VISITE'" [projet]="projet" (reload)="onReloadProjet()"></app-pv-visite-list>
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rapport -->
+            <app-rapport-projet-list *ngSwitchCase="'RAPPORT'" [projet]="projet" (reload)="onReloadProjet()"></app-rapport-projet-list>
+
+            <!-- PV de recption -->
+            <div *ngSwitchCase="'PV'">
+                <div class="row g-2">
+                    <div class="col-md-2">
+                        <div class="card card-height-100 bg-white shadow">
+                            <div class="card-body p-3">
+                                @for (menu of onGetPvMenus(); track menu.id) {
+                                    <a href="javascript:void(0)" 
+                                        (click)="onSelectPvMenu(menu.id)" 
+                                        class="text-decoration-none d-flex align-items-center p-2 rounded mb-2" 
+                                        [ngClass]="{'bg-primary text-white': selectedPvMenu === menu.id}">
+                                        <i class="{{menu.icon}}"></i>
+                                        <span class="ms-2">{{menu.label}}</span>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="card card-height-100 bg-white shadow">
+                            <div class="card-body p-3">
+                                <ng-container [ngSwitch]="selectedPvMenu">
+                                    <app-provisoire-list *ngSwitchCase="'PV_PROVISOIRE'" [projet]="projet" (reload)="onReloadProjet()"></app-provisoire-list>
+                                    <app-partielle-list *ngSwitchCase="'PV_PARTIELLE'" [projet]="projet" (reload)="onReloadProjet()"></app-partielle-list>
+                                    <app-definitive-list *ngSwitchCase="'PV_DEFINITIVE'" [projet]="projet" (reload)="onReloadProjet()"></app-definitive-list>
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Planning projet -->
+            <app-planning-projet-list *ngSwitchCase="'PLANNING'" [projet]="projet" (reload)="onReloadProjet()"></app-planning-projet-list>
+        </ng-container>
+    </div>
+</div>

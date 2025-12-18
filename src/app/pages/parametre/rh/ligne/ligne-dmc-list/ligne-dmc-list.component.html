@@ -1,0 +1,62 @@
+
+<div class="d-flex justify-content-end">
+    <button (click)="add()" class="btn btn-primary">
+      <i class="fas fa-plus-circle mr-2"></i> Ajouter
+    </button>
+</div>
+
+<span class="bold badge badge-primary mb-3 f-14 width">Liste des lignes budgétaires</span>
+
+
+<div *ngIf="lignes && lignes.length > 0" class="card card-box rounded border-0 p-3">
+    <div class="table-responsive m-0">
+        <table datatable [dtOptions]="dtOptions" class="table table-hover text-nowrap m-0 table-with-100-percent">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Ligne</th>
+                    <th>Dotation</th>
+                    <th>Crée le</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of lignes">
+                    <td><span>{{item?.codeLigne}}</span></td>
+                    <td><span>{{onSubStringLongName(item?.libelle)}}</span></td>
+                    <td>
+                        <span class="font-weight-bold text-warning text-right">
+                            {{item?.montant | number}} XOF
+                        </span>
+                    </td>
+                    <td>
+                        <span>
+                            {{item?.createdAt | date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR' }}
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <button placement="auto" tooltip="Modifier"
+                            class="btn d-40 p-0 btn-pill mr-1 btn-primary" type="button"
+                            (click)="editLigne(item)">
+                            <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+                        </button>
+                        <button *ngIf="item?.isDelete === true" placement="auto" tooltip="Supprimer"
+                            class="btn d-40 p-0 btn-pill btn-danger" type="button"
+                            (click)="delete(item)">
+                            <span class="btn-wrapper--icon"><i class="ion-md-trash"></i></span>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+            <!-- <tfoot>
+                <tr>
+                    <td colspan="5"><span>TOTAL: </span></td>
+                    <td colspan="8"><span class="font-weight-bold text-warning">7 000 000 000 000</span> XOF
+                    </td>
+                </tr>
+            </tfoot> -->
+        </table>
+    </div>
+</div>
+
+<app-no-data *ngIf="lignes && lignes.length === 0" [title]="'Aucune ligne budgétaire trouvé'"></app-no-data>

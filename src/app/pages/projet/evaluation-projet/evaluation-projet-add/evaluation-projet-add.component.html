@@ -1,0 +1,456 @@
+<div *ngIf="projet">
+  <!-- HEADER DU MODAL -->
+  <div class="modal-header p-3 bg-info-subtle border-bottom">
+    <h5 class="modal-title">
+      <strong>{{ projet.libelle }}</strong>
+    </h5>
+    <button 
+      type="button" 
+      class="btn-close" 
+      data-bs-dismiss="modal" 
+      aria-label="Close" 
+      id="close-modal" 
+      (click)="onClose()">
+    </button>
+  </div>
+
+  <!-- FORMULAIRE PRINCIPAL -->
+  <form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+
+      <!-- ====================================== -->
+      <!-- SECTION: QUALITÉ, SÉCURITÉ ET ENVIRONNEMENT -->
+      <!-- ====================================== -->
+      <div>
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">
+          Qualité, Sécurité et Environnement
+        </h6>
+
+        <!-- SOUS-SECTION PAT: DÉGRADATION -->
+        <ng-container *ngIf="isPAT">
+          <div class="row">
+            <div class="col-lg-4">
+              <p class="sub-section-title">Dégradation sur une période de 1 an</p>
+            </div>
+            <div class="col-lg-8">
+              <label for="degradation1" class="form-label mb-1">
+                <span>Taux de dégradation sur une période de 1 an<span class="asterix ml-1">*</span></span>
+                <span 
+                  container="body" 
+                  triggers="mouseenter:mouseleave" 
+                  placement="top" 
+                  [popover]="'(Surface totale des plaques présentant au moins un point de dégradation) / (la surface totale traitée pour le même contrat)'">
+                  <i class="ri-information-line text-warning"></i>
+                </span>
+              </label>
+              <input 
+                id="degradation1" 
+                type="number" 
+                class="form-control" 
+                placeholder="Entrez le taux de dégradation" 
+                formControlName="degradation1" 
+                min="0" />
+            </div>
+          </div>
+          <hr />
+        </ng-container>
+
+        <!-- SOUS-SECTION ENTRETIEN -->
+        <ng-container *ngIf="isEntretien">
+          <!-- Ouvrages de drainage -->
+          <div class="row">
+            <div class="col-lg-4">
+              <p class="sub-section-title">
+                Ouvrages de drainage non fonctionnels pendant la période de garantie
+              </p>
+            </div>
+            <div class="col-lg-8">
+              <div class="position-relative form-group">
+                <label for="drainage" class="info">
+                  <span>Taux d'ouvrages de drainage non fonctionnels pendant la de garantie (Tof)<span class="asterix ml-1">*</span></span>
+                  <span 
+                    container="body" 
+                    triggers="mouseenter:mouseleave" 
+                    placement="top" 
+                    [popover]="'Tof = (Nombre d\'ouvrage non fonctionnels * 100 / Nombre total d\'ouvrage réalisé)'">
+                    <i class="ri-information-line text-warning"></i>
+                  </span>
+                </label>
+                <input 
+                  id="drainage" 
+                  type="number" 
+                  class="form-control" 
+                  placeholder="Entrez le taux de drainage" 
+                  formControlName="drainage" 
+                  min="0" />
+              </div>
+            </div>
+          </div>
+          <hr />
+
+          <!-- Dégradations points critiques -->
+          <div class="row">
+            <div class="col-lg-4">
+              <p class="sub-section-title">
+                Dégradations points critique (Ravines transversales de plus de 20 cm, ornières à grand rayon, bourbier après réception partielle)
+              </p>
+            </div>
+            <div class="col-lg-8">
+              <div class="row">
+                <div class="position-relative form-group col-md-4">
+                  <label for="pointCritique" class="info">
+                    <span>Ration de dégradation aux 10 km<span class="asterix ml-1">*</span></span>
+                    <span 
+                      container="body" 
+                      triggers="mouseenter:mouseleave" 
+                      placement="top" 
+                      [popover]="'Nombre de dégradation x 10 / Linéaire en km traité'">
+                      <i class="ri-information-line text-warning"></i>
+                    </span>
+                  </label>
+                  <input 
+                    id="taux-conformite" 
+                    type="number" 
+                    class="form-control" 
+                    placeholder="Entrez la ration de dégradation" 
+                    formControlName="pointCritique" 
+                    min="0" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <hr />
+        </ng-container>
+
+        <!-- SOUS-SECTION NEUF -->
+        <ng-container *ngIf="isNeuf">
+          <!-- IRI -->
+          <div class="row">
+            <div class="col-lg-4">
+              <p class="sub-section-title">L'uni pour les routes revêtues</p>
+            </div>
+            <div class="col-lg-8">
+              <div class="row">
+                <div class="position-relative form-group col-md-4">
+                  <label for="iri" class="info">
+                    <span>IRI<span class="asterix ml-1">*</span></span>
+                    <span 
+                      container="body" 
+                      triggers="mouseenter:mouseleave" 
+                      placement="top" 
+                      [popover]="'Mesure de l\'IRI'">
+                      <i class="ri-information-line text-warning"></i>
+                    </span>
+                  </label>
+                  <input 
+                    id="iri" 
+                    type="number" 
+                    class="form-control" 
+                    placeholder="Entrez l'IRI" 
+                    formControlName="iri" 
+                    min="0" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <hr />
+
+          <!-- Dégradation à 2 ans -->
+          <div class="row">
+            <div class="col-md-4">
+              <p class="sub-section-title">Dégradation à 2 ans Type A et Type B UEMOA</p>
+            </div>
+            <div class="col-md-8">
+              <div class="row">
+                <div class="position-relative form-group col-md-4">
+                  <label for="surface" class="info">
+                    <span>Indice de surface Is<span class="asterix ml-1">*</span></span>
+                    <span 
+                      container="body" 
+                      triggers="mouseenter:mouseleave" 
+                      placement="top" 
+                      [popover]="'IS (Fonction de Indice de déformation Id et indice de fissuration If)'">
+                      <i class="ri-information-line text-warning"></i>
+                    </span>
+                  </label>
+                  <input 
+                    id="surface" 
+                    type="number" 
+                    class="form-control" 
+                    placeholder="Entrez l'indice" 
+                    formControlName="degradation2" 
+                    min="0" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <hr />
+
+          <!-- Déflexions -->
+          <div class="row">
+            <div class="col-md-4">
+              <p class="sub-section-title">Déflexions en fin des travaux</p>
+            </div>
+            <div class="col-md-8">
+              <div class="row">
+                <div class="position-relative form-group col-md-4">
+                  <label for="deflexions" class="info">
+                    <span>Taux de conformité<span class="asterix ml-1">*</span></span>
+                    <span 
+                      container="body" 
+                      triggers="mouseenter:mouseleave" 
+                      placement="top" 
+                      [popover]="'Mesure de déflexion – (D90 = Dm + k * écart type / voir évaluation essai de déflexion)'">
+                      <i class="ri-information-line text-warning"></i>
+                    </span>
+                  </label>
+                  <input 
+                    id="deflexions" 
+                    type="number" 
+                    class="form-control" 
+                    placeholder="Entrez le taux de conformité" 
+                    formControlName="deflexions" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <hr />
+        </ng-container>
+
+        <!-- SOUS-SECTION ART -->
+        <ng-container *ngIf="isArt">
+          <!-- Conformité -->
+          <div class="row">
+            <div class="col-lg-4">
+              <p class="sub-section-title">
+                Conformité des résultats de contrôle des composants ou des éléments constitutifs de l'ouvrage
+              </p>
+            </div>
+            <div class="col-lg-8">
+              <div class="row">
+                <div class="position-relative form-group col-md-4">
+                  <label for="taux-conformite" class="info">
+                    <span>Taux de conformité des résultats de contrôle<span class="asterix ml-1">*</span></span>
+                    <span 
+                      container="body" 
+                      triggers="mouseenter:mouseleave" 
+                      placement="top" 
+                      [popover]="'TC = Nb de résultats de contrôle / Nb d\'essai efectués'">
+                      <i class="ri-information-line text-warning"></i>
+                    </span>
+                  </label>
+                  <input 
+                    id="taux-conformite" 
+                    type="number" 
+                    class="form-control" 
+                    placeholder="Entrez le taux de conformité" 
+                    formControlName="conformite" 
+                    min="0" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <hr />
+
+          <!-- Esthétique -->
+          <div class="row">
+            <div class="col-lg-4">
+              <p class="sub-section-title">Esthétique, finition de l'ouvrage</p>
+            </div>
+            <div class="col-lg-8">
+              <label>Aspect visuel<span class="asterix ml-1">*</span></label>
+              <div class="position-relative form-group input-radio">
+                <input 
+                  id="absence" 
+                  type="radio" 
+                  [value]="5" 
+                  formControlName="esthetique" />
+                <label for="absence">
+                  Absence de nids d'abeille et colmatage et déformation de surface et fissures / Bonne finition des équipements
+                </label>
+              </div>
+              <div class="position-relative form-group input-radio">
+                <input 
+                  id="presence" 
+                  type="radio" 
+                  [value]="0" 
+                  formControlName="esthetique" />
+                <label for="presence">
+                  Présence de nids d'abeille et colmatage et déformation de surface et fissures / Mauvaise finition des équipements
+                </label>
+              </div>
+            </div>
+          </div>
+          <hr />
+        </ng-container>
+
+        <!-- SECTION SÉCURITÉ (COMMUNE) -->
+        <div class="row">
+          <div class="col-lg-4">
+            <p class="sub-section-title">Sécurité</p>
+          </div>
+          <div class="col-lg-8">
+            <div class="row">
+              <!-- Nombre d'accidents mortels -->
+              <div class="position-relative form-group col-md-6">
+                <label for="nb-morts">
+                  Nombre d'accidents mortels pour un chantier donné<span class="asterix ml-1">*</span>
+                </label>
+                <input 
+                  id="nb-morts" 
+                  type="number" 
+                  class="form-control" 
+                  placeholder="Entrez le nombre d'accidents" 
+                  formControlName="accidents" 
+                  min="0" />
+              </div>
+
+              <!-- Taux de gravité -->
+              <div class="position-relative form-group col-md-6">
+                <label for="taux-gravite" class="info">
+                  <span>Taux de gravité (TG)<span class="asterix ml-1">*</span></span>
+                  <span 
+                    container="body" 
+                    triggers="mouseenter:mouseleave" 
+                    placement="top" 
+                    [popover]="'TG = (Nb d\'heures perdues / Nb d\'heures travaillées) * 1000'">
+                    <i class="ri-information-line text-warning"></i>
+                  </span>
+                </label>
+                <input 
+                  id="taux-frequence" 
+                  type="number" 
+                  class="form-control" 
+                  placeholder="Entrez le taux de gravité" 
+                  formControlName="frequence" 
+                  min="0" />
+              </div>
+
+              <!-- Taux de fréquence -->
+              <div class="position-relative form-group col-md-6">
+                <label for="taux-gravite" class="info">
+                  <span>Taux de fréquence d'accident avec arrêt de travaux<span class="asterix ml-1">*</span></span>
+                  <span 
+                    container="body" 
+                    triggers="mouseenter:mouseleave" 
+                    placement="top" 
+                    [popover]="'TF = (Nb A.T avec Arrêt / Nb de Salariés) * 1000'">
+                    <i class="ri-information-line text-warning"></i>
+                  </span>
+                </label>
+                <input 
+                  id="taux-frequence" 
+                  type="number" 
+                  class="form-control" 
+                  placeholder="Entrez le taux de la fréquence" 
+                  formControlName="gravite" 
+                  min="0" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION ENVIRONNEMENT (COMMUNE SAUF ENTRETIEN) -->
+        <ng-container *ngIf="!isEntretien">
+          <hr />
+          <div class="row">
+            <div class="col-lg-4">
+              <p class="sub-section-title">Environnement</p>
+            </div>
+            <div class="col-lg-8">
+              <div class="row">
+                <div class="position-relative form-group col-md-6">
+                  <label for="pges" class="info">
+                    <span>Taux de mise en œuvre du PGES<span class="asterix ml-1">*</span></span>
+                    <span 
+                      container="body" 
+                      triggers="mouseenter:mouseleave" 
+                      placement="top" 
+                      [popover]="'Taux de mise en œuvre du PGES (TPGES) est fonction de AC: Action Conforme AM: Action à Améliorer ANC: Action Non Conforme OPGES: Obligation du PGES'">
+                      <i class="ri-information-line text-warning"></i>
+                    </span>
+                  </label>
+                  <input 
+                    id="pges" 
+                    type="number" 
+                    class="form-control" 
+                    placeholder="Entrez le taux du PGES" 
+                    formControlName="environnement" 
+                    min="0" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- ====================================== -->
+      <!-- SECTION: DÉLAI -->
+      <!-- ====================================== -->
+      <div class="mt-5">
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">
+          Délai
+        </h6>
+
+        <!-- Cadence d'exécution -->
+        <div class="row">
+          <div class="col-lg-4">
+            <p class="sub-section-title">Cadence d'exécution</p>
+          </div>
+          <div class="col-lg-8">
+            <div class="row">
+              <div class="position-relative form-group col-md-6">
+                <label for="cadence" class="info">
+                  <span>Taux de cadence des travaux (TCE)<span class="asterix ml-1">*</span></span>
+                  <span 
+                    container="body" 
+                    triggers="mouseenter:mouseleave" 
+                    placement="top" 
+                    [popover]="'TCE=TEP/TCD'">
+                    <i class="ri-information-line text-warning"></i>
+                  </span>
+                </label>
+                <input 
+                  id="cadence" 
+                  type="number" 
+                  class="form-control" 
+                  placeholder="Entrez le taux de cadence" 
+                  formControlName="cadence" 
+                  min="0" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================== -->
+    <!-- FOOTER DU MODAL -->
+    <!-- ====================================== -->
+    <hr class="m-0" />
+    <div class="d-flex justify-content-between align-items-center p-3">
+      <div>
+        <p class="text-danger mt-2">
+          L'étoile (*) signifie que ce champ est obligatoire.
+        </p>
+      </div>
+      <div>
+        <button type="button" class="btn btn-{{theming.buttons.closeModal}}" data-bs-dismiss="modal" (click)="onClose()">
+            <i class="ri-close-line align-bottom"></i> Fermer
+        </button>
+        <button 
+        (click)="form.reset()" 
+        type="button" 
+        class="btn btn-warning mx-2">
+        <i class="ion-md-brush"></i> Vider
+        </button>
+        <button 
+          [disabled]="form.invalid || form.pristine" 
+          type="submit" 
+          class="btn btn-{{theming.buttons.save}}">
+          <i class="ri-save-3-line"></i> Enregistrer
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,6 @@
+// Taille modifier des modales
+::ng-deep .md-full-screen .modal-dialog { 
+    max-width: 90%  !important;
+    width: 90% !important;  
+    overflow: hidden !important;
+}

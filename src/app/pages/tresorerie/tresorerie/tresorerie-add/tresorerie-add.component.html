@@ -1,0 +1,180 @@
+<div class="modal-header p-3 bg-info-subtle">
+  <h5 class="modal-title" id="exampleModalLabel">{{ title }}</h5>
+  <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onSubmit()" autocomplete="off">
+  <div class="modal-body">
+    <!-- SECTION 1 -->
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+      INFORMATIONS SUR LA TRÉSORERIE
+    </h6>
+    <div class="row gy-3">
+      <!-- Numéro -->
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="numero">Numéro: <span class="asterix mr-2">*</span></label>
+          <input 
+            type="text"
+            class="form-control"
+            id="numero"
+            formControlName="numero"
+            placeholder="Numéro"
+            [class.is-invalid]="submit && form.get('numero')?.invalid"
+            [class.is-valid]="submit && form.get('numero')?.valid"
+          >
+          <div class="invalid-feedback" *ngIf="submit && form.get('numero')?.errors">
+            <div *ngIf="form.get('numero')?.errors?.['required']">{{ validation['novide'] }}</div>
+          </div>
+        </div>
+      </div>
+      <!-- Type -->
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="type">Type: <span class="asterix mr-2">*</span></label>
+          <select
+            class="form-control"
+            id="type"
+            formControlName="type"
+            [class.is-invalid]="submit && form.get('type')?.invalid"
+            [class.is-valid]="submit && form.get('type')?.valid"
+          >
+            <option *ngFor="let item of typeRow" [ngValue]="item.value">{{ item.label }}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="submit && form.get('type')?.errors">
+            <div *ngIf="form.get('type')?.errors?.['required']">{{ validation['novide'] }}</div>
+          </div>
+        </div>
+      </div>
+      <!-- Libellé -->
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="libelle">Libellé: <span class="asterix mr-2">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            id="libelle"
+            formControlName="libelle"
+            placeholder="Libellé"
+            [class.is-invalid]="submit && form.get('libelle')?.invalid"
+            [class.is-valid]="submit && form.get('libelle')?.valid"
+          >
+          <div class="invalid-feedback" *ngIf="submit && form.get('libelle')?.errors">
+            <div *ngIf="form.get('libelle')?.errors?.['required']">{{ validation['novide'] }}</div>
+          </div>
+        </div>
+      </div>
+      <!-- Gérants -->
+      <div class="col-md-12">
+        <div class="position-relative form-group">
+          <label for="gerants">Gérants: </label>
+          <ng-select
+            [multiple]="true"
+            [clearable]="false"
+            placeholder="Gérants"
+            formControlName="gerants"
+            [items]="agents"
+            bindLabel="title"
+            bindValue="uuid"
+            [class.is-invalid]="submit && form.get('gerants')?.invalid"
+            [class.is-valid]="submit && form.get('gerants')?.valid"
+          >
+          </ng-select>
+        </div>
+      </div>
+      <!-- Solde d’ouverture -->
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="ouverture">Solde d’ouverture: <span class="asterix mr-2">*</span></label>
+          <input
+            type="text"
+            [mask]="'separator'"     
+            class="form-control"
+            id="ouverture"
+            formControlName="ouverture"
+            placeholder="Solde d’ouverture"
+            [class.is-invalid]="submit && form.get('ouverture')?.invalid"
+            [class.is-valid]="submit && form.get('ouverture')?.valid"
+          >
+          <div class="invalid-feedback" *ngIf="submit && form.get('ouverture')?.errors">
+            <div *ngIf="form.get('ouverture')?.errors?.['required']">{{ validation['novide'] }}</div>
+          </div>
+        </div>
+      </div>
+      <!-- Solde minimum -->
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="mini">Solde minimum: <span class="asterix mr-2">*</span></label>
+          <input
+            type="text"
+            [mask]="'separator'"            
+            class="form-control"
+            id="mini"
+            formControlName="mini"
+            placeholder="Solde minimum"
+            [class.is-invalid]="submit && form.get('mini')?.invalid"
+            [class.is-valid]="submit && form.get('mini')?.valid"
+          >
+          <div class="invalid-feedback" *ngIf="submit && form.get('mini')?.errors">
+            <div *ngIf="form.get('mini')?.errors?.['required']">{{ validation['novide'] }}</div>
+          </div>
+        </div>
+      </div>
+      <!-- Solde maximum -->
+      <div class="col-md-4">
+        <div class="position-relative form-group">
+          <label for="maxi">Solde maximum: <span class="asterix mr-2">*</span></label>
+          <input
+            type="text"
+            [mask]="'separator'"                 
+            class="form-control"
+            id="maxi"
+            formControlName="maxi"
+            placeholder="Solde maximum"
+            [class.is-invalid]="submit && form.get('maxi')?.invalid"
+            [class.is-valid]="submit && form.get('maxi')?.valid"
+          >
+          <div class="invalid-feedback" *ngIf="submit && form.get('maxi')?.errors">
+            <div *ngIf="form.get('maxi')?.errors?.['required']">{{ validation['novide'] }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Documents joints -->
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary mt-4">
+      DOCUMENTS JOINTS
+    </h6>
+    <accordion class="accordion" id="accordionFlushExample">
+      <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+          <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+              <button class="accordion-button" type="button">Documents joints</button>
+          </h2>
+          <div id="flush-collapseOne" class="accordion-collapse collapse show">
+              <div class="accordion-body p-2">
+                  @if(!isLoading) {
+                      <div class="col-12">
+                          <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                      </div>
+                  }
+              </div>
+          </div>
+      </accordion-group>
+    </accordion>
+  </div>
+  <hr class="m-0">
+  <div class="modal-footer d-flex justify-content-between">
+    <div>
+      <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+    </div>
+    <div>
+      <button (click)="close()" type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">
+        <i class="ri-close-circle-line"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning me-2">
+        <i class="ri-brush-line"></i> Vider
+      </button>
+      <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+        <i class="ri-save-3-line"></i>  Enregistrer
+      </button>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,179 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+        id="close-modal" (click)="close()"></button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="modal-body">
+        <div *ngIf="etatContrat === false" role="alert" class="alert alert-warning text-center">
+            Cet Demandeur a aucun contract actif
+        </div>
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+            INFORMATIONS SUR LA DEMANDE D'INTERVENTION
+        </h6>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="demandeur">Demandeur <span class="asterix">*</span></label>
+                    <input *ngIf="edit === true" type="text" formControlName="demandeur" class="form-control"
+                        placeholder="Demandeur">
+                    <select *ngIf="edit === false" (change)="onDemandeur()" [disabled]="edit" class="form-control"
+                        id="demandeur" formControlName="demandeur"
+                        [ngClass]="{ 'is-invalid': submitted && f['demandeur'].errors, 'is-valid': submitted && f['demandeur'].valid }">
+                        <option *ngFor="let item of demandeurRow" [ngValue]="item.value">{{item.label}}</option>
+                    </select>
+                    @if(submitted && f['demandeur'].errors){
+                    <div class="invalid-feedback text-start">
+                        @if(f['demandeur'].errors['required']){
+                        <div>{{validation.required}}</div>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+            <div class="col-md-3" *ngIf="f['demandeur'].value === 'AUTRE'">
+                <label for="agent">Agent <span class="asterix">*</span></label>
+                <app-entity-finder [class]="'Agent'" [namespace]="'Rh'" [groups]="['agent']" [required]="true"
+                    (uuid)="setDemandeurUuid($event)" [selected]="demandeurSelected" [disabled]="edit">
+                </app-entity-finder>
+                 @if(submitted && f['agent'].errors){
+                    <div class="invalid-feedback text-start">
+                        @if(f['agent'].errors['required']){
+                        <div>{{validation.required}}</div>
+                        }
+                    </div>
+                    }
+            </div>
+            <div class="col-md-3" *ngIf="f['demandeur'].value === 'AUTRE'">
+                <label for="customer">Parc <span class="asterix">*</span></label>
+                <app-entity-finder [class]="'Parc'" [namespace]="'Parc'" [groups]="['parc']" [required]="true"
+                    (uuid)="setParcUuid($event)" [selected]="parcSelected" [disabled]="edit">
+                </app-entity-finder>
+                 @if(submitted && f['parc'].errors){
+                    <div class="invalid-feedback text-start">
+                        @if(f['parc'].errors['required']){
+                        <div>{{validation.required}}</div>
+                        }
+                    </div>
+                    }
+            </div>
+            <div *ngIf="f['demandeur'].value" [ngClass]="f['demandeur'].value === 'AUTRE' ? 'col-md-3' : 'col-md-6'"
+                class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="vehicule">Véhicule concerné: <span class="asterix mr-2">*</span></label>
+                    <input *ngIf="edit === true" [(ngModel)]="vehiculeSelected" type="text" id="vehicule"
+                        formControlName="libelleVehicule" class="form-control" readonly>
+                    <input *ngIf="f['demandeur'].value === 'LUI-MEME'" [(ngModel)]="vehiculeSelected" type="text"
+                        id="vehicule" formControlName="libelleVehicule" class="form-control" readonly>
+                    <ng-select *ngIf="f['demandeur'].value === 'AUTRE'" [items]="vehicules" bindValue="uuid"
+                        formControlName="vehicule" bindLabel="immatriculation">
+                        <ng-template ng-label-tmp let-item="item">
+                            {{item.immatriculation}} {{item.detail}}
+                        </ng-template>
+                        <ng-template ng-option-tmp let-item="item" let-index="index">
+                            {{item.immatriculation}} {{item.detail}}
+                        </ng-template>
+                    </ng-select>
+                    <div class="invalid-feedback" *ngIf="submitted && f['vehicule'].errors">
+                        <div *ngIf="f['vehicule'].errors['required']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label for="customer">Catégorie d'intervention <span class="asterix">*</span></label>
+                <app-entity-finder [class]="'CategorieReparation'" [namespace]="'Parc'" [groups]="['categorieR']"
+                    [required]="true" (uuid)="setCategorieUuid($event)" [selected]="categorieSelected"
+                    [disabled]="edit">
+                </app-entity-finder>
+            </div>
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="demande">Type de demande: <span class="asterix mr-2">*</span></label>
+                    <select class="form-control" id="demande" formControlName="demande"
+                        [ngClass]="{ 'is-invalid': submitted && f['demande'].errors, 'is-valid': submitted && f['demande'].valid }">
+                        <option *ngFor="let item of typesDemande" [ngValue]="item.value">{{item.label}}</option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="submitted && f['demande'].errors">
+                        <div *ngIf="f['demande'].errors['required']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="gravite">Gravité: <span class="asterix mr-2">*</span></label>
+                    <select class="form-control" id="gravite" formControlName="gravite"
+                        [ngClass]="{ 'is-invalid': submitted && f['gravite'].errors, 'is-valid': submitted && f['gravite'].valid }">
+                        <option *ngFor="let item of typesGravite" [ngValue]="item.value">{{item.label}}</option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="submitted && f['gravite'].errors">
+                        <div *ngIf="f['gravite'].errors['required']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+            <br>
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="priorite">Priorité: <span class="asterix mr-2">*</span></label>
+                    <select class="form-control" id="priorite" formControlName="priorite"
+                        [ngClass]="{ 'is-invalid': submitted && f['priorite'].errors, 'is-valid': submitted && f['priorite'].valid }">
+                        <option *ngFor="let item of typesPriorite" [ngValue]="item.value">{{item.label}}</option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="submitted && f['priorite'].errors">
+                        <div *ngIf="f['priorite'].errors['required']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="date">Date de la demande: <span class="asterix mr-2">*</span></label>
+                    <input [readOnly]="edit" type="date" class="form-control" id="date" formControlName="date"
+                        placeholder="Date de la demande"
+                        [ngClass]="{ 'is-invalid': submitted && f['date'].errors, 'is-valid': submitted && f['date'].valid }">
+                    <div class="invalid-feedback" *ngIf="submitted && f['date'].errors">
+                        <div *ngIf="f['date'].errors['required']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+            <!-- <div class="col-md-3">
+                <label for="mission">Mission </label>
+                <app-entity-finder [class]="'Mission'" [namespace]="'Rh'" [groups]="['mission']" [required]="false"
+                    (uuid)="setMissionUuid($event)" [selected]="missionSelected">
+                </app-entity-finder>
+            </div> -->
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="description">Description: <span class="mr-2"></span></label>
+                    <textarea rows="1" class="form-control" id="description" formControlName="description"></textarea>
+                </div>
+            </div>
+        </div>
+        <br>
+        <div class="row">
+            <div class="col">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                    FICHIERS
+                </h6>
+                <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+            </div>
+        </div>
+    </div>
+    <hr class="m-0">
+    <div class="d-flex justify-content-between align-items-center p-3">
+        <div>
+            <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+        </div>
+        <div>
+            <button (click)="close()" type="button" class="btn btn-secondary m-1" data-bs-dismiss="modal">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+            <button type="submit" class="btn btn-subtle-primary m-1" [disabled]="loading">
+                @if (!loading) {<i class="ri-save-3-line"></i>}
+                @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+            </button>
+        </div>
+    </div>
+</form>

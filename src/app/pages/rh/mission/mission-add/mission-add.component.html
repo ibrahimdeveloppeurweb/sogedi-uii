@@ -1,0 +1,845 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs title="Missions" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+  <div class="col-12">
+    <button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+      <i class="ri-arrow-left-line align-bottom"></i> Retour
+    </button>
+    <div class="card bg-white shadow">
+      <div class="card-body p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="flex-shrink-0 fw-bold text-uppercase m-0">
+            <div style="margin-left: 10px;">{{title}}</div>
+          </h5>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="col-xl-12 mx-auto">
+        <div class="card card-height-100">
+          <div class="card-body">
+            <form autocomplete="off" [formGroup]="form" (ngSubmit)="onConfirm()">
+              <div class="modal-body p-0">
+                <div class="d-flex p-3 align-items-center border-bottom">
+                  <ng-container *ngFor="let s of [1, 2, 3]; let last = last">
+                      <div class="d-flex align-items-center">
+                          <div class="rounded-circle border fw-bold me-2 d-flex justify-content-center align-items-center"
+                              [ngClass]="step === s ? 'bg-primary text-white' : 'bg-light text-muted'"
+                              style="width: 35px; height: 35px; cursor: pointer;" (click)="step = s">
+                              {{ s }}
+                          </div>
+                          <span class="me-2" style="cursor: pointer; font-size: 12px; min-width: 60px; display: inline-block;" (click)="step = 1">
+                              <ng-container *ngIf="s === 1">Informations générales</ng-container>
+                              <ng-container *ngIf="s === 2">Itinéraires</ng-container>
+                              <ng-container *ngIf="s === 3">Participants & Fichiers</ng-container> 
+                          </span>
+                          <span *ngIf="!last" class="mx-2 fs-4 text-muted">→</span>
+                      </div>
+                  </ng-container>
+                </div>
+                <div  [hidden]="step !== 1">
+                  <div class="p-3">
+                    <div class="row">
+                      <div class="col-md-12">
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                          INFORMATIONS GÉNÉRALES DE LA MISSION
+                        </h6>
+                      </div>
+  
+                      <!-- Demandeur -->
+                      <div class="col-md-3">
+                        <div class="position-relative form-group">
+                          <label for="demandeur">Demandeur
+                            <span class="text-danger mr-2">*</span></label>
+                          <select (change)="onDemandeur()" [disabled]="edit" class="form-control" id="demandeur"
+                            formControlName="demandeur" [ngClass]="{
+                              'is-invalid':
+                                submitted && f['demandeur'].errors
+                            }">
+                            <option *ngFor="let item of demandeurRow" [ngValue]="item.value">
+                              {{ item?.label }}
+                            </option>
+                          </select>
+                          @if(submitted && f['demandeur'].errors){
+                          <div class="invalid-feedback" align="left">
+                            @if(f['demandeur'].errors['required']){
+                            <div>{{ validation.required }}</div>
+                            }
+                          </div>
+                          }
+                        </div>
+                      </div>
+  
+                      <div class="col-md-3" *ngIf="f['demandeur'].value === 'AUTRE'">
+                        <label for="agent">Agent
+                          <span class="text-danger mr-2">*</span></label>
+                          <ng-select class="bg-transparent" id="name" formControlName="agent">
+                            @for (item of agents; track $index) {
+                                <ng-option [value]="item?.uuid">{{ item?.nom }}</ng-option>
+                            }
+                          </ng-select>
+                      </div>
+  
+                      <!-- Motif -->
+                      <div class="col-md-6">
+                        <div class="position-relative form-group">
+                          <label for="motif">Motif
+                            <span class="text-danger mr-2">*</span></label>
+                          <input type="text" class="form-control" formControlName="motif" id="motif"
+                            placeholder="Saisir le motif de la mission" [ngClass]="{
+                              'is-invalid': submitted && f['motif'].errors
+                            }" />
+                          @if(submitted && f['motif'].errors){
+                          <div class="invalid-feedback" align="left">
+                            @if(f['motif'].errors['required']){
+                            <div>{{ validation.required }}</div>
+                            }
+                          </div>
+                          }
+                        </div>
+                      </div>
+  
+                      <!-- Transport -->
+                      <div class="col-md-3">
+                        <div class="position-relative form-group">
+                          <label for="vehicule">Moyen de transport
+                            <span class="text-danger mr-2">*</span></label>
+                          <select class="form-control" (change)="onChangeVehicule()" id="vehicule"
+                            formControlName="vehicule" [ngClass]="{
+                              'is-invalid':
+                                submitted && f['vehicule'].errors
+                            }">
+                            <option *ngFor="let item of vehiculeRow" [value]="item.value">
+                              {{ item.label }}
+                            </option>
+                          </select>
+                          @if(submitted && f['vehicule'].errors){
+                          <div class="invalid-feedback" align="left">
+                            @if(f['vehicule'].errors['required']){
+                            <div>{{ validation.required }}</div>
+                            }
+                          </div>
+                          }
+                        </div>
+                      </div>
+  
+                      <div *ngIf="
+                          f['vehicule'].value === 'SERVICE' ||
+                          f['vehicule'].value === 'PARC' ||
+                          f['vehicule'].value === 'LOCATION'
+                        " class="col-md-3">
+                        <div class="position-relative form-group">
+                          <label for="nbV">Nombre de véhicule
+                            <span class="text-danger mr-2">*</span></label>
+                          <input type="number" min="0" (change)="onChangeVehicule()" class="form-control"
+                            formControlName="nbV" id="nbV" placeholder="Nombre de véhicule" [ngClass]="{
+                              'is-invalid': submitted && f['nbV'].errors
+                            }" />
+                          @if(submitted && f['nbV'].errors){
+                          <div class="invalid-feedback" align="left">
+                            @if(f['nbV'].errors['required']){
+                            <div>{{ validation.required }}</div>
+                            }
+                          </div>
+                          }
+                        </div>
+                      </div>
+  
+                      <div *ngIf="f['vehicule'].value === 'SERVICE'" class="col-md-3">
+                        <div class="position-relative form-group">
+                          <label for="chauffeur">Voulez-vous un chauffeur
+                            <span class="text-danger mr-2">*</span></label>
+                          <select class="form-control" (change)="onChangeVehicule()" id="chauffeur"
+                            formControlName="chauffeur" [ngClass]="{
+                              'is-invalid':
+                                submitted && f['chauffeur'].errors
+                            }">
+                            <option value="NON">NON</option>
+                            <option value="OUI">OUI</option>
+                          </select>
+                          @if(submitted && f['chauffeur'].errors){
+                          <div class="invalid-feedback" align="left">
+                            @if(f['chauffeur'].errors['required']){
+                            <div>{{ validation.required }}</div>
+                            }
+                          </div>
+                          }
+                        </div>
+                      </div>
+  
+                      <div *ngIf="
+                          f['vehicule'].value === 'AVION' ||
+                          f['vehicule'].value === 'TP_COMMUN'
+                        " class="col-md-3">
+                        <div class="position-relative form-group">
+                          <label for="transport">Prix du ticket aller et retour
+                            <span class="text-danger mr-2">*</span></label>
+                          <input type="number" min="0" formControlName="transport" class="form-control"
+                            id="transport" placeholder="Saisir le prix aller et retour" [ngClass]="{
+                              'is-invalid':
+                                submitted && f['transport'].errors
+                            }" />
+                          @if(submitted && f['transport'].errors){
+                          <div class="invalid-feedback" align="left">
+                            @if(f['transport'].errors['required']){
+                            <div>{{ validation.required }}</div>
+                            }
+                          </div>
+                          }
+                        </div>
+                      </div>
+  
+                      <!-- Dates -->
+                      <div class="col-md-3 mb-3">
+                        <label for="debut" class="form-label mb-1">Date départ
+                          <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="debut" formControlName="debut" [ngClass]="{
+                            'is-invalid': submitted && f['debut'].errors
+                          }" placeholder="Date départ" (ngModelChange)="onChangeDate()" />
+                        @if(submitted && f['debut'].errors){
+                        <div class="invalid-feedback" align="left">
+                          @if(f['debut'].errors['required']){
+                          <div>{{ validation.required }}</div>
+                          }
+                        </div>
+                        }
+                      </div>
+  
+                      <div class="col-md-3 mb-3">
+                        <label for="fin" class="form-label mb-1">Date retour
+                          <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="fin" formControlName="fin" [ngClass]="{
+                            'is-invalid': submitted && f['fin'].errors
+                          }" placeholder="Date retour" (ngModelChange)="onChangeDate()" />
+                        @if(submitted && f['fin'].errors){
+                        <div class="invalid-feedback" align="left">
+                          @if(f['fin'].errors['required']){
+                          <div>{{ validation.required }}</div>
+                          }
+                        </div>
+                        }
+                      </div>
+  
+                      <div class="col-md-3">
+                        <div class="position-relative form-group">
+                          <label for="nbJ">Nombre de jour(s)
+                            <span class="text-danger mr-2">*</span></label>
+                          <input type="number" min="0" formControlName="nbJ" id="nbJ" class="form-control"
+                            placeholder="Nombre de jour(s) de la mission" readonly [ngClass]="{
+                              'is-invalid': submitted && f['nbJ'].errors
+                            }" />
+                          @if(submitted && f['nbJ'].errors){
+                          <div class="invalid-feedback" align="left">
+                            @if(f['nbJ'].errors['required']){
+                            <div>{{ validation.required }}</div>
+                            }
+                          </div>
+                          }
+                        </div>
+                      </div>
+  
+                      <!-- Contexte et Objet -->
+                      <div class="col-md-6">
+                        <div class="position-relative form-group">
+                          <label for="contexte">Contexte
+                            <span class="text-danger mr-2">*</span></label>
+                          <textarea class="form-control" rows="3" placeholder="Contexte" formControlName="contexte"
+                            [ngClass]="{
+                              'is-invalid':
+                                submitted && f['contexte'].errors
+                            }"></textarea>
+                          @if(submitted && f['contexte'].errors){
+                          <div class="invalid-feedback" align="left">
+                            @if(f['contexte'].errors['required']){
+                            <div>{{ validation.required }}</div>
+                            }
+                          </div>
+                          }
+                        </div>
+                      </div>
+  
+                      <div class="col-md-6">
+                        <div class="position-relative form-group">
+                          <label for="objet">Objet</label>
+                          <textarea class="form-control" rows="3" placeholder="Objet" formControlName="objet"
+                            id="objet"></textarea>
+                        </div>
+                      </div>
+  
+                      <!-- Projets liés à la mission -->
+                      <div class="col-md-12 mb-2 mt-3">
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                          PROJETS LIÉS À LA MISSION
+                        </h6>
+                      </div>
+  
+                      <div formArrayName="optionsProjet" *ngIf="optionsProjet.length > 0" class="col-md-12">                        
+                          <table class="table table-bordered">
+                            <thead class="table-light">
+                              <tr>
+                                <th width="5%">N°</th>
+                                <th>
+                                  Libellé du projet
+                                  <span class="text-danger">*</span>
+                                </th>
+                                <th width="10%">Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="
+                                  let item of optionsProjet.controls;
+                                  let i = index
+                                " [formGroupName]="i">
+                                <td class="text-center">{{ i + 1 }}</td>
+                                <td>
+                                  <app-entity-finder [class]="'Projet'" [namespace]="'Projet'" [groups]="['projet']"
+                                    [required]="true" (uuid)="setProjetUuid($event, item)" [selected]="
+                                      item.get('title').value
+                                        ? {
+                                            title: item.get('title').value,
+                                            detail: item.get('detail').value
+                                          }
+                                        : null
+                                    ">
+                                  </app-entity-finder>
+                                </td>
+                                <td class="text-center">
+                                  <button (click)="onDeleteProjet(i)" class="btn btn-danger btn-sm" type="button">
+                                    <i class="ri-delete-bin-line"></i>
+                                  </button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>                        
+                      </div>
+  
+                      <div class="col-md-12 mb-2 mt-3">
+                        <div class="text-end mt-2">
+                          <button class="btn btn-primary" (click)="addProjet()" type="button">
+                            <i class="ri-add-line"></i> Ajouter un projet
+                          </button>
+                        </div>
+                      </div>
+  
+                      <!-- Résultats attendus -->
+                      <div class="col-md-12 mb-2 mt-3">
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                          RÉSULTATS ATTENDUS
+                        </h6>
+                      </div>
+  
+                      <div formArrayName="resultats" *ngIf="resultats.length > 0" class="col-md-12">                       
+                          <table class="table table-bordered">
+                            <thead class="table-light">
+                              <tr>
+                                <th width="5%">N°</th>
+                                <th>
+                                  Résultat
+                                  <span class="text-danger">*</span>
+                                </th>
+                                <th width="10%">Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="
+                                  let item of resultats.controls;
+                                  let i = index
+                                " [formGroupName]="i">
+                                <td class="text-center">{{ i + 1 }}</td>
+                                <td>
+                                  <input type="text" class="form-control" formControlName="attendu"
+                                    placeholder="Résultat attendu" [ngClass]="{
+                                      'is-invalid':
+                                        submitted &&
+                                        item.get('attendu').errors
+                                    }" />
+                                  @if(submitted &&
+                                  item.get('attendu').errors){
+                                  <div class="invalid-feedback" align="left">
+                                    @if(item.get('attendu').errors['required']){
+                                    <div>{{ validation.required }}</div>
+                                    }
+                                  </div>
+                                  }
+                                </td>
+                                <td class="text-center">
+                                  <button (click)="onDeleteResultat(i)" class="btn btn-danger" type="button">
+                                    <i class="ri-delete-bin-line"></i>
+                                  </button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                      </div>
+                      <div class="col-md-12 mb-2 mt-3">
+                        <div class="text-end mt-2">
+                          <button class="btn btn-primary" (click)="addResultat()" type="button">
+                            <i class="ri-add-line"></i> Ajouter un résultat
+                          </button>
+                        </div>
+                      </div>
+  
+                      <!-- Véhicules (si nécessaire) -->
+                      <!-- <div *ngIf="
+                          f['nbV'].value > 0 &&
+                          (f['vehicule'].value === 'SERVICE' ||
+                            f['vehicule'].value === 'PARC' ||
+                            f['vehicule'].value === 'LOCATION')
+                        " class="col-md-12 mb-2 mt-3">
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                          VÉHICULES
+                        </h6>
+                      </div> -->
+  
+                      <!-- <div *ngIf="
+                          f['nbV'].value > 0 &&
+                          (f['vehicule'].value === 'SERVICE' ||
+                            f['vehicule'].value === 'PARC' ||
+                            f['vehicule'].value === 'LOCATION')
+                        " formArrayName="options" class="col-md-12">                        
+                          <table class="table table-bordered">
+                            <thead class="table-light">
+                              <tr>
+                                <th>Véhicule</th>
+                                <th *ngIf="f['vehicule'].value === 'SERVICE'">
+                                  Immatriculation
+                                  <span class="text-danger">*</span>
+                                </th>
+                                <th *ngIf="
+                                    f['vehicule'].value === 'PARC' ||
+                                    f['vehicule'].value === 'LOCATION'
+                                  ">
+                                  Catégorie
+                                  <span class="text-danger">*</span>
+                                </th>
+                                <th>
+                                  Carburant
+                                  <span class="text-danger">*</span>
+                                </th>
+                                <th width="10%">Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="
+                                  let item of listOptionsV;
+                                  index as i
+                                " [formGroupName]="i">
+                                <td>
+                                  <input type="text" id="libelle" formControlName="libelle"
+                                    class="form-control text-center" readonly />
+                                </td>
+                                <td *ngIf="f['vehicule'].value === 'SERVICE'">
+                                  <app-entity-finder [class]="'Vehicule'" [namespace]="'Parc'"
+                                    [groups]="['vehicule']" [required]="true" (uuid)="
+                                      setImmatriculationUuid($event, item)
+                                    " [selected]="
+                                      item.get('immaTitle').value
+                                        ? {
+                                            title:
+                                              item.get('immaTitle').value,
+                                            detail:
+                                              item.get('immaDetail').value
+                                          }
+                                        : null
+                                    ">
+                                  </app-entity-finder>
+                                </td>
+                                <td *ngIf="
+                                    f['vehicule'].value === 'PARC' ||
+                                    f['vehicule'].value === 'LOCATION'
+                                  ">
+                                  <app-entity-finder [class]="'Categorie'" [namespace]="'Parc'"
+                                    [groups]="['categorie']" [required]="true"
+                                    (uuid)="setCategorieUuid($event, item)" [selected]="
+                                      item.get('catTitle').value
+                                        ? {
+                                            title:
+                                              item.get('catTitle').value,
+                                            detail:
+                                              item.get('catDetail').value
+                                          }
+                                        : null
+                                    ">
+                                  </app-entity-finder>
+                                </td>
+                                <td>
+                                  <app-entity-finder [class]="'Carburant'" [namespace]="'Parc'"
+                                    [groups]="['Carburant']" [required]="true"
+                                    (uuid)="setCarburantUuid($event, item)" [selected]="
+                                      item.get('carbTitle').value
+                                        ? {
+                                            title:
+                                              item.get('carbTitle').value,
+                                            detail:
+                                              item.get('carbDetail').value
+                                          }
+                                        : null
+                                    ">
+                                  </app-entity-finder>
+                                </td>
+                                <td class="text-center">
+                                  <button *ngIf="!edit" (click)="onDeleteVehicule(item)"
+                                    class="btn btn-danger btn-sm" type="button">
+                                    <i class="ri-delete-bin-line"></i>
+                                  </button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                      </div> -->
+                    </div>
+                  </div>
+                  <hr class="m-0">
+                  <div class="d-flex justify-content-end px-4 py-2">
+                      <button (click)="goToNextStep()" class="btn btn-subtle-primary" type="button">
+                          Suivant <i class="ri-arrow-right-line ml-1"></i>
+                      </button>
+                  </div>
+                </div>
+                <div  [hidden]="step !== 2">
+                  <div class="p-3">
+                    <div class="row">
+                      <!-- Itinéraire pour effectuer la mission -->
+                      <div class="col-md-12 mb-2 mt-2">
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                          ITINÉRAIRE POUR EFFECTUER LA MISSION
+                        </h6>
+                      </div>
+  
+                      <accordion class="accordion shadow-none mb-2" [closeOthers]="true" [isAnimated]="true">
+                        <accordion-group class="card card-box shadow-none" [isOpen]="true">
+                          <button accordion-heading
+                            class="btn btn-link d-flex justify-content-between align-items-center w-100 text-start"
+                            type="button">
+                            <span class="d-flex align-items-center">
+                              <i class="ri-route-line text-primary fs-5 me-2"></i>
+                              Cliquer pour renseigner vos itinéraires de
+                              mission
+                            </span>
+                            <i class="ri-arrow-up-s-line ms-auto"></i>
+                          </button>
+                          <div class="row m-2 p-2">
+                            <div class="col-md-12 text-center text-black-50 p-2">
+                              <div role="alert" class="alert alert-warning text-center">
+                                NB : VEUILLEZ INDIQUER VOTRE TRAJET
+                                ALLER-RETOUR
+                              </div>
+                            </div>
+  
+                            <!-- COMPOSANT D'ITINÉRAIRES INTÉGRÉ -->
+                            <app-itinerary-manager
+                              [initialData]="existingItineraries"
+                              (itinerariesChange)=" onItinerariesChange($event) "
+                            >
+                            </app-itinerary-manager>
+                          </div>
+                        </accordion-group>
+                      </accordion>
+  
+                      <!-- Calendrier de mission -->
+                      <div class="col-md-12 mb-2 mt-3">
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                          CALENDRIER DE MISSION
+                        </h6>
+                      </div>
+  
+                      <accordion class="accordion shadow-none mb-2" [closeOthers]="true" [isAnimated]="true">
+                        <accordion-group class="card card-box shadow-none">
+                          <button accordion-heading
+                            class="btn btn-link d-flex justify-content-between align-items-center w-100 text-start"
+                            type="button">
+                            <span class="d-flex align-items-center">
+                              <i class="ri-calendar-line text-primary fs-5 me-2"></i>
+                              Cliquer pour renseigner le calendrier de
+                              mission
+                            </span>
+                            <i class="ri-arrow-up-s-line ms-auto"></i>
+                          </button>
+                          <div class="row m-2 p-2">
+                            <!-- COMPOSANT D'ITINÉRAIRES INTÉGRÉ -->
+                            <app-calendrier-itinerary-manager [initialData]="existingCalendrierItineraries"
+                              (itinerariesChange)="
+                                onCalendrierItinerariesChange($event)
+                              ">
+                            </app-calendrier-itinerary-manager>
+                          </div>
+                        </accordion-group>
+                      </accordion>
+                    </div>
+                  </div>
+                  <hr class="m-0">
+                  <div class="d-flex justify-content-between px-4 py-2">
+                      <div class="text-left">
+                          <button type="button" (click)="goToPreviousStep()"
+                                  class="btn btn-primary flex align-items-center" [disabled]="step === 1">
+                              <i class="ri-arrow-left-line me-2"></i> Précédent
+                          </button>
+                      </div>
+                      <div class="text-right">
+                          <button (click)="goToNextStep()" class="btn btn-subtle-primary" type="button">
+                              Suivant <i class="ri-arrow-right-line ml-1"></i>
+                          </button>
+                      </div>
+                  </div>
+                </div>
+                <div  [hidden]="step !== 3">
+                  <div class="p-3">
+                    <div class="row">
+                      <div class="col-md-12 mb-2 mt-2">
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                          PARTICIPANTS À LA MISSION
+                        </h6>
+                      </div>
+  
+                      <!-- Formulaire d'ajout de participant -->
+                      <div class="col-md-12 mb-3">
+                        <div class="card border">
+                          <div class="card-body">
+                            <form [formGroup]="participantForm">
+                              <div class="row">
+                                <div class="col-md">
+                                  <div class="position-relative form-group">
+                                    <label for="type">Type
+                                      <span class="text-danger">*</span></label>
+                                    <select class="form-control" (change)="onChangeTypeParticipant()"
+                                      formControlName="type" id="type" [ngClass]="{
+                                        'is-invalid': p['type'].invalid
+                                      }">
+                                      <option *ngFor="
+                                          let item of typeParticipantRow
+                                        " [ngValue]="item.value">
+                                        {{ item.label }}
+                                      </option>
+                                    </select>
+                                    @if(p['type'].invalid){
+                                    <div class="invalid-feedback" align="left">
+                                      {{ validation.required }}
+                                    </div>
+                                    }
+                                  </div>
+                                </div>
+  
+                                <div *ngIf="p['type'].value === 'EXTERNE'" class="col-md">
+                                  <div class="position-relative form-group">
+                                    <label for="nom">Nom et prénom(s)
+                                      <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="nom" placeholder="Saisir le nom"
+                                      [ngClass]="{
+                                        'is-invalid':
+                                          p['nom'].invalid &&
+                                          (p['nom'].dirty ||
+                                            p['nom'].touched)
+                                      }" formControlName="nom" />
+                                    @if(p['nom'].invalid){
+                                    <div class="invalid-feedback" align="left">
+                                      {{ validation.required }}
+                                    </div>
+                                    }
+                                  </div>
+                                </div>
+  
+                                <div *ngIf="p['type'].value === 'INTERNE'" class="col-md">
+                                  <label for="agent">Agent
+                                    <span class="text-danger">*</span></label>
+                                  <app-entity-finder [class]="'Agent'" [namespace]="'Rh'" [groups]="['agent']"
+                                    [required]="true" (uuid)="setParticipantUuid($event)"
+                                    [selected]="participantSelected">
+                                  </app-entity-finder>
+                                </div>
+  
+                                <div class="col-md">
+                                  <div class="position-relative form-group">
+                                    <label for="matricule">{{
+                                      p["type"].value === "INTERNE"
+                                      ? "Matricule"
+                                      : "Entité"
+                                      }}
+                                      <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="matricule"
+                                      placeholder="Matricule/Entité" formControlName="matricule" [ngClass]="{
+                                        'is-invalid':
+                                          p['matricule'].invalid &&
+                                          (p['matricule'].dirty ||
+                                            p['matricule'].touched)
+                                      }" [readonly]="
+                                        p['type'].value === 'INTERNE'
+                                      " />
+                                    @if(p['matricule'].invalid){
+                                    <div class="invalid-feedback" align="left">
+                                      {{ validation.required }}
+                                    </div>
+                                    }
+                                  </div>
+                                </div>
+  
+                                <div class="col-md-2">
+                                  <div class="position-relative form-group">
+                                    <label for="fonction">Fonction
+                                      <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="fonction"
+                                      placeholder="Saisir la fonction" [ngClass]="{
+                                        'is-invalid':
+                                          p['fonction'].invalid &&
+                                          (p['fonction'].dirty ||
+                                            p['fonction'].touched)
+                                      }" formControlName="fonction" [readonly]="
+                                        p['type'].value === 'INTERNE'
+                                      " />
+                                    @if(p['fonction'].invalid){
+                                    <div class="invalid-feedback" align="left">
+                                      {{ validation.required }}
+                                    </div>
+                                    }
+                                  </div>
+                                </div>
+  
+                                <div class="col-md">
+                                  <div class="position-relative form-group">
+                                    <label for="contact">Contact
+                                      <span class="text-danger">*</span></label>
+                                    <input formControlName="contact" [readonly]="p['type'].value === 'INTERNE'"
+                                      prefix="+225 " mask="00 00 00 00 00" [showMaskTyped]="true"
+                                      [ngClass]="{'is-invalid':p['contact'].invalid &&(p['contact'].dirty ||p['contact'].touched)}"
+                                      placeholder="Contact" type="text" class="form-control" />
+                                    @if(p['contact'].invalid){
+                                    <div class="invalid-feedback" align="left">
+                                      {{ validation.required }}
+                                    </div>
+                                    }
+                                  </div>
+                                </div>
+  
+                                <div class="col-md">
+                                  <div class="position-relative form-group">
+                                    <label for="responsabilite">Responsabilité
+                                      <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="responsabilite"
+                                      placeholder="Saisir la responsabilité" [ngClass]="{
+                                        'is-invalid':
+                                          p['responsabilite'].invalid &&
+                                          (p['responsabilite'].dirty ||
+                                            p['responsabilite'].touched)
+                                      }" formControlName="responsabilite" readonly />
+                                    @if(p['responsabilite'].invalid){
+                                    <div class="invalid-feedback" align="left">
+                                      {{ validation.required }}
+                                    </div>
+                                    }
+                                  </div>
+                                </div>
+  
+                                <div class="col-md-12 text-end mt-2">
+                                  <button [disabled]="participantForm.invalid" (click)="addParticipant()"
+                                    class="btn btn-primary">
+                                    <i class="ri-add-line"></i> Ajouter le
+                                    participant
+                                  </button>
+                                </div>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+  
+                      <!-- Liste des participants -->
+                      <div class="col-md-12 mb-3" *ngIf="participants.controls.length > 0">
+                        <div class="table-responsive">
+                          <table class="table table-striped table-bordered">
+                            <thead class="table-dark">
+                              <tr>
+                                <th>Type</th>
+                                <th>Matricule/Entité</th>
+                                <th>Nom et prénom(s)</th>
+                                <th>Fonction</th>
+                                <th>Contact</th>
+                                <th>Responsabilité</th>
+                                <th class="text-center">Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="
+                                  let item of participants.controls;
+                                  let i = index
+                                ">
+                                <td>{{ item?.get("type").value }}</td>
+                                <td>{{ item?.get("matricule").value }}</td>
+                                <td>{{ item?.get("nom").value }}</td>
+                                <td>{{ item?.get("fonction").value }}</td>
+                                <td>{{ item?.get("contact").value }}</td>
+                                <td>
+                                  {{ item?.get("responsabilite").value }}
+                                </td>
+                                <td class="text-center">
+                                  <button *ngIf="
+                                      item?.get('fonction').value !==
+                                        'CHAUFFEUR' || isRoot
+                                    " class="btn btn-danger btn-sm" type="button"
+                                    (click)="onDeleteParticipant(item, i)">
+                                    <i class="ri-delete-bin-line"></i>
+                                  </button>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+  
+                      <!-- Documents joints -->
+                      <div class="col-md-12 mb-2 mt-2">
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                          DOCUMENTS JOINTS
+                        </h6>
+                      </div>
+  
+                      <accordion class="accordion shadow-none mb-2" [closeOthers]="true" [isAnimated]="true">
+                        <accordion-group class="card card-box shadow-none">
+                          <button accordion-heading
+                            class="btn btn-link d-flex justify-content-between align-items-center w-100 text-start"
+                            type="button">
+                            <span class="d-flex align-items-center">
+                              <i class="ri-upload-2-line text-primary fs-5 me-2"></i>
+                              Pièces justificatives
+                            </span>
+                            <i class="ri-arrow-up-s-line ms-auto"></i>
+                          </button>
+                          <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                            <div class="accordion-body p-2">
+                              <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                            </div>
+                          </div>
+                        </accordion-group>
+                      </accordion>
+                    </div>
+                  </div>
+                  <hr class="m-0">
+                  <button type="button" (click)="goToPreviousStep()"
+                      class="btn btn-primary flex align-items-center" [disabled]="step === 1">
+                      <i class="ri-arrow-left-line me-2"></i> Précédent
+                  </button>
+                </div>
+              </div>
+              <hr class="my-3" />
+              <div class="d-flex justify-content-between align-items-center modal-footer">
+                <div>
+                  <p class="text-danger mt-2">
+                    L'étoile (*) signifie que ce champ est obligatoire.
+                  </p>
+                </div>
+                <div>
+                  <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+                    <i class="ri-brush-line"></i> Vider
+                  </button>
+                  <button [disabled]="form.invalid" type="submit" class="btn btn-primary m-1">
+                    <i class="ri-save-line"></i> Enregistrer
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

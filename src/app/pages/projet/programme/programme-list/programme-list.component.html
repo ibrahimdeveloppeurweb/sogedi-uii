@@ -1,0 +1,159 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs title="Programmes" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12"> 
+            <div class="card bg-white shadow">
+                <div class="card-body p-0">
+                    <div class="d-flex justify-content-between align-items-center p-2">
+                        <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des programmes</h5>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" title="Récharger" [tooltip]="'Recharger'" class="btn btn-icon btn-{{theming.buttons.refreshData}}" (click)="getProgrammes()">
+                                <i class="ri-refresh-line"></i>
+                            </button>
+                            <button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Masquer le filtre' : 'Afficher le filtre'" class="btn btn-icon btn-{{theming.buttons.displayFilter}}" (click)="filterCollapsed = !filterCollapsed">
+                                <i class="ri-{{ !filterCollapsed ? 'close' : 'equalizer'}}-line"></i>
+                            </button>
+                            <button *ngxPermissionsOnly="'PROGRAMME:EXPORT:LIST'" type="button" title="Export" tooltip="Exporter" class="btn btn-icon btn-{{theming.buttons.export}}" (click)="onExport()">
+                                <i class="ri-file-excel-line"></i>
+                            </button>
+                            <button *ngxPermissionsOnly="'PROGRAMME:PROJET:NEW'" type="button" class="btn btn-{{theming.buttons.add}}" (click)="add()">
+                                <i class="ri-add-fill align-bottom"></i> Ajouter
+                            </button>
+                        </div>
+                    </div>
+
+                    <div [collapse]="filterCollapsed">
+                        <div class="collapse collapse-horizontal show p-0">
+                            <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                                <div class="border-top border-bottom p-2">
+                                    <div class="row g-2">
+                                        <div class="col-xl-4">
+                                            <label for="name" class="form-label mb-1">Nom du programme </label>
+                                            <input type="text" id="name" formControlName="name" class="form-control" placeholder="Nom du programme">
+                                        </div>
+                                        <div class="col-xl-4">
+                                            <label for="dateCreation" class="form-label mb-1">Date de création </label>
+                                            <input type="date" id="dateCreation" formControlName="dateCreation" class="form-control" placeholder="Date de création">
+                                        </div>
+                                        <div class="col-xl-4">
+                                            <label for="dateD" class="form-label mb-1">Date de début </label>
+                                            <input type="date" id="dateD" formControlName="dateD" class="form-control" placeholder="Date de début">
+                                        </div>
+                                        <div class="col-xl-4">
+                                            <label for="dateF" class="form-label mb-1">Date de fin </label>
+                                            <input type="date" id="dateF" formControlName="dateF" class="form-control" placeholder="Date de fin">
+                                        </div>
+                                        <div class="col-xl-4">
+                                            <label for="create" class="form-label mb-1">Crée par </label>
+                                            <input type="text" id="create" formControlName="create" class="form-control" placeholder="Crée par">
+                                        </div>
+                                        <div class="col-xl-4">
+                                            <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                                            <select id="count" formControlName="count" class="form-control">
+                                                @for (item of counts; track $index) {
+                                                    <option [value]="item.value">{{item?.label}}</option>
+                                                }
+                                            </select>
+                                        </div>
+    
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-end gap-2 p-2">
+                                    <button type="button" class="btn btn-{{theming.buttons.resetForm}}" (click)="onResetFilterForm()">
+                                        <i class="ri-brush-line align-bottom"></i> Vider les champs
+                                    </button>
+                                    <button type="submit" class="btn btn-{{theming.buttons.filter}}">
+                                        <i class="ri-filter-line align-bottom"></i> Filtrer
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (programmes && programmes.length > 0) {
+                <div class="card bg-white shadow">
+                    <div class="card-body p-2">
+                        <dx-data-grid
+                            keyExpr="uuid"
+                            [width]="'100%'"
+                            id="gridContainer"
+                            [showBorders]="true"
+                            [dataSource]="programmes"
+                            [allowColumnReordering]="true"
+                            [columnAutoWidth]="true"
+                            [rowAlternationEnabled]="true">
+            
+                            <!-- Autres configurations de DataGrid -->
+                            <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                            <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                            <dxo-filter-row [visible]="true"></dxo-filter-row>
+                            <dxo-search-panel [visible]="true"></dxo-search-panel>
+                            <dxo-group-panel [visible]="true"></dxo-group-panel>
+                            <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                            <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                            <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                            <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                            <dxo-paging [pageSize]="25"> </dxo-paging>
+                            <dxo-pager
+                                [visible]="true"
+                                [displayMode]="'full'"
+                                [showPageSizeSelector]="true"
+                                [showInfo]="true"
+                                [showNavigationButtons]="true"
+                                [allowedPageSizes]="[10, 25, 50, 100]">
+                            </dxo-pager>
+                            
+                            <!-- Equivalence Thead -->
+                            <dxi-column dataField="type" caption="Type" cellTemplate="type_template"></dxi-column>
+                            <dxi-column dataField="date_debut" caption="Date de début" cellTemplate="date_debut_template"></dxi-column>
+                            <dxi-column dataField="date_fin" caption="Date de fin" cellTemplate="date_fin_template"></dxi-column>
+                            <dxi-column dataField="etat" caption="État" cellTemplate="etat_template"></dxi-column>
+                            <dxi-column dataField="created_at" caption="Date de création" cellTemplate="created_at_template"></dxi-column>
+                            <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+            
+                            <!-- Equivalence Tbody -->
+                            <div *dxTemplate="let cell of 'type_template'">{{ cell.data?.libelle }}</div>
+                            <div *dxTemplate="let cell of 'date_debut_template'">{{cell.data?.dateD|date: "dd MMMM y" : '' : 'fr-FR'}}</div>
+                            <div *dxTemplate="let cell of 'date_fin_template'">{{cell.data?.dateF|date: "dd MMMM y" : '' : 'fr-FR'}}</div>
+                            <div *dxTemplate="let cell of 'etat_template'">
+                                <span class="badge bg-{{
+                                    cell.data?.etat === 'VALIDE' ? 'success' :
+                                    cell.data?.etat === 'EN COURS' ? 'info' :
+                                    cell.data?.etat === 'ATTENTE' ? 'warning' : 'dark'
+                                }}">
+                                {{ cell.data?.etat === 'EN COURS' ? 'EN COURS DE VALIDATION' : cell.data?.etat === 'ATTENTE' ? 'EN ATTENTE DE VALIDATION' : cell.data?.etat }}
+                                </span>
+                            </div>
+                            <div *dxTemplate="let cell of 'created_at_template'">{{cell.data?.createdAt|date: "dd MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+                            <div *dxTemplate="let cell of 'actions_template'">
+                                <div class="d-flex align-items-center gap-1">
+                                    <button type="button" title="Détails" ngbTooltip="Détails" (click)="show(cell.data)" class="btn btn-icon btn-{{theming.buttons.show}}">
+                                        <i class="ri-eye-line"></i>
+                                    </button>
+                                    @if (cell.data?.etat === 'ATTENTE') {
+                                        <button type="button" title="Modifier" ngbTooltip="Modifier" (click)="edit(cell.data)" class="btn btn-icon btn-{{theming.buttons.edit}}">
+                                            <i class="ri-edit-line"></i>
+                                        </button>
+                                        <button type="button" title="Valider" ngbTooltip="Valider" (click)="onValidate(cell.data)" class="btn btn-icon btn-{{theming.buttons.validate}}">
+                                            <i class="ri-check-double-line"></i>
+                                        </button>
+                                    }
+                                    @if (cell.data.isDelete === true) {
+                                        <button type="button" title="Supprimer" ngbTooltip="Supprimer" (click)="onDelete(cell.data)" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                                            <i class="ri-delete-bin-6-line"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </dx-data-grid>
+                    </div>
+                </div>
+            } @else {
+                <app-no-data></app-no-data>
+            }     
+    </div>
+</div>

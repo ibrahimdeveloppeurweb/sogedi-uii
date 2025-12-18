@@ -1,0 +1,172 @@
+@if (diplayTemplate === 'form') {
+  <!-- Formnulaire -->
+  <form [formGroup]="itineraireForm" class="mb-4">
+    <div class="row g-2">
+      <div class="col-md-3">
+        <label for="type" class="form-label mb-1">Type <span class="text-danger">*</span></label>
+        <select class="form-control" id="type" formControlName="type" (change)="onTypeChange()">
+          <option value="COORDONNEE">COORDONNEE</option>
+          <option value="LIBELLE">LIBELLE</option>
+        </select>
+      </div>
+      
+      @if (itineraireForm.get('type')?.value === 'COORDONNEE') {
+        <div class="col-md-4">
+          <label for="depart" class="form-label mb-1">Lieu de départ (coordonnée) <span class="text-danger">*</span></label>
+          <input 
+            #departInput
+            class="form-control" 
+            formControlName="depart" 
+            (keydown.enter)="$event.preventDefault()"
+            placeholder="Recherche de la localité" 
+            autocorrect="off" 
+            autocapitalize="off"
+            spellcheck="off" 
+            type="text" 
+            (keypress)="__test()"
+          />
+        </div>
+        <div class="col-md-4">
+          <label for="arrive" class="form-label mb-1">Lieu d'arrivée (coordonnée) <span class="text-danger">*</span></label>
+          <input 
+            #arriveInput
+            class="form-control" 
+            formControlName="arrive" 
+            (keydown.enter)="$event.preventDefault()"
+            placeholder="Recherche de la localité" 
+            autocorrect="off" 
+            autocapitalize="off"
+            spellcheck="off" 
+            type="text" 
+              (keypress)="__test()"
+          />
+        </div>
+      }
+        <!-- Champs pour le type LIBELLE -->
+      @if (itineraireForm.get('type')?.value === 'LIBELLE') {
+        <div class="col-md-3">
+          <label for="departL" class="form-label mb-1">Lieu de départ (libellé) <span class="text-danger">*</span></label>
+          <input 
+            class="form-control" 
+            formControlName="departL" 
+            placeholder="Nom du lieu de départ" 
+            type="text"
+          />
+        </div>
+        <div class="col-md-3">
+          <label for="arriveL" class="form-label mb-1">Lieu d'arrivée (libellé) <span class="text-danger">*</span></label>
+          <input 
+            class="form-control" 
+            formControlName="arriveL" 
+            placeholder="Nom du lieu d'arrivée" 
+            type="text"
+          />
+        </div>
+        <div class="col-md-2">
+          <label for="distance" class="form-label mb-1">Distance (Km) <span class="text-danger">*</span></label>
+          <input 
+            class="form-control" 
+            formControlName="distance" 
+            placeholder="Distance en Km" 
+            type="number"
+            min="0"
+            step="0.1"
+          />
+        </div>
+      }
+      
+      <div class="col-md-1 text-end">
+        <button [disabled]="itineraireForm.invalid" title="Add itinéraire" (click)="onAddItineraire()" type="button" class="btn btn-icon btn-primary mt-4">
+          <i class="ri-add-fill"></i>
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Tableau des itinéraires -->
+  <div *ngIf="itineraires.length > 0" class="row mb-4">
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead>
+          <tr class="bg-light">
+            <th>Départ</th>
+            <th>Arrivée</th>
+            <th>Distance</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of itineraires; let i = index">
+            <td>{{ item.depart }}</td>
+            <td>{{ item.arrive }}</td>
+            <td>{{ item.distance }} Km</td>
+            <td class="text-center">
+              <button *ngIf="i === itineraires.length - 1" (click)="onDeleteItineraire(i)" class="btn btn-sm btn-danger"  type="button" title="Supprimer">
+                <i class="ri-delete-bin-6-line"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<!-- Calculs et majoration -->
+<div *ngIf="itineraires.length > 0" class="row mb-4">
+  <div class="col-md-4">
+    <div class="form-group">
+      <label>Distance à faire en Km</label>
+      <input class="form-control" [value]="totalDistance" type="text" placeholder="Distance à faire en Km" readonly>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="form-group">
+      <label for="majoration">Majoration en pourcentage (%)</label>
+      <select title="Majoration en pourcentage (%)" class="form-control" [(ngModel)]="majoration" (change)="onCalcul()">
+        <option *ngFor="let item of majorationOptions" [value]="item.value">
+          {{ item.label }}
+        </option>
+      </select>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="form-group">
+      <label>
+        Total du parcours en Km  <i class="ri-question" title="Distance à faire + Majoration"></i>
+      </label>
+      <input class="form-control" [value]="totalDistanceWithMajoration" placeholder="Total" type="text" readonly>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Carte Google Maps -->
+ @if (itineraireForm.get('type')?.value === 'COORDONNEE') {
+    <div class="row">
+      <div class="col-12">
+        <div class="map-container">
+          <google-map #map
+            [center]="mapCenter"
+            [zoom]="mapZoom"
+            [options]="mapOptions"
+            (mapInitialized)="onMapInitialized($event)"
+          >
+            <!-- Marqueurs pour chaque point -->
+            <map-marker 
+              *ngFor="let marker of markers; let i = index"
+              [position]="marker.position"
+              [title]="marker.title"
+              [options]="marker.options">
+            </map-marker>
+
+            <!-- Directions pour chaque segment -->
+            <map-directions-renderer
+              *ngFor="let direction of directions"
+              [directions]="direction.result"
+              [options]="direction.options">
+            </map-directions-renderer>
+          </google-map>
+        </div>
+      </div>
+    </div>
+ }

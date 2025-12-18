@@ -1,0 +1,178 @@
+
+@if(!isChild) {
+    <!-- Start Breadcrumbs -->
+    <app-breadcrumbs title="Devis Quantitatifs & Estimatifs" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+    <!-- End Breadcrumbs -->
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-body p-2">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des devis quantitatifs</h5>
+
+                    <div class="col-lg-auto ms-xl-auto">
+                        <button type="button" class="btn btn-primary" (click)="onAdd()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (devisQuantitatifs && devisQuantitatifs.length > 0) {
+            <div class="card bg-white">
+                <div class="card-body p-2">
+                    <dx-data-grid
+                            keyExpr="uuid"
+                            [width]="'100%'"
+                            id="gridContainer"
+                            [showBorders]="true"
+                            [dataSource]="devisQuantitatifs"
+                            [allowColumnReordering]="true"
+                            [columnAutoWidth]="true"
+                            [rowAlternationEnabled]="true"
+                            (onSelectionChanged)="handleSelectionChange($event)">
+
+                        <!-- Autres configurations de DataGrid -->
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true" mode="select" [emptyPanelText]="'Faites glisser une colonne ici pour la masquer'" [title]="'Sélecteur de colonnes'"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true" [highlightCaseSensitive]="true" placeholder="Rechercher..."></dxo-search-panel>
+                        <dxo-group-panel [visible]="true" [emptyPanelText]="'Faites glisser un en-tête de colonne ici pour regrouper par cette colonne'"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager
+                                [visible]="true"
+                                [displayMode]="'full'"
+                                [showPageSizeSelector]="true"
+                                [showInfo]="true"
+                                [showNavigationButtons]="true"
+                                [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+
+                        <!-- Equivalence Thead -->
+
+                        <dxi-column dataField="code" caption="Référence système" cellTemplate="code_template"></dxi-column>
+                        <dxi-column dataField="type" caption="Type" [allowGrouping]="true" cellTemplate="type_template"></dxi-column>
+                        <dxi-column dataField="tiers" caption="Ets Travaux / Mission Contrôle" cellTemplate="tiers_template"></dxi-column>
+                        <dxi-column dataField="montantT" caption="Montant total renseigné" dataType="number" [allowGrouping]="true" cellTemplate="montant_template"></dxi-column>
+                        <dxi-column dataField="modeleDQ" caption="Modèle" [allowGrouping]="true" cellTemplate="model_template"></dxi-column>
+                        <dxi-column dataField="validate" caption="Status" alignment="center" [allowGrouping]="true" cellTemplate="etat_template"></dxi-column>
+                        <dxi-column dataField="etatCourant" caption="Validation" cellTemplate="statut_template"></dxi-column>
+                        <dxi-column dataField="createdAt" caption="Crée le" dataType="date" cellTemplate="createdAt_template"></dxi-column>
+                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                        <!-- Equivalence Tbody -->
+                        <div *dxTemplate="let cell of 'code_template'">
+                          <span class="font-weight-bold text-black cursor-pointer">
+                            {{cell?.data?.code}}
+                          </span>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'type_template'">
+                            <span class="badge bg-secondary">{{ onReturnLibelle(cell?.data?.type) }}</span>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'tiers_template'">
+                            @if(cell?.data?.type === 'ENTREPRISE_TRAVAUX') {
+                                @if(cell?.data?.lot && cell?.data?.lot?.contratTravaux) {
+                                    @if(cell?.data?.lot?.contratTravaux?.tiers?.length > 0) {
+                                        @for (t of cell?.data?.lot?.contratTravaux?.tiers; track $index) {
+                                            <span class="badge badge-neutral-dark text-dark mr-2">
+                                                {{ t?.nom }}
+                                            </span>
+                                        }
+                                    }
+                                }
+                                @if(cell?.data?.lot && !cell?.data?.lot?.contratTravaux) {
+                                    <span>N/A</span>
+                                }
+                            }
+                            @if(cell?.data?.type === 'MISSION_CONTROLE') {
+                                @if(cell?.data?.lot && cell?.data?.lot?.contratMission) {
+                                    @if(cell?.data?.lot?.contratMission?.tiers?.length > 0) {
+                                        @for (t of cell?.data?.lot?.contratMission?.tiers; track $index) {
+                                            <span class="badge badge-neutral-dark text-dark mr-2">
+                                                {{ t?.nom }}
+                                            </span>
+                                        }
+                                    }
+                                }
+                                @if(cell?.data?.lot && !cell?.data?.lot?.contratMission) {
+                                    <span>N/A</span>
+                                }
+                            }
+                        </div>
+
+                        <div *dxTemplate="let cell of 'montant_template'">
+                            <span class="text-secondary">{{cell?.data?.montantT | number}}</span>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'model_template'">
+                            @if(cell?.data?.modeleDQ) {
+                                <span class="badge bg-secondary-subtle text-secondary badge-border">{{cell?.data?.modeleDQ?.libelle}}</span>
+                            }
+                            @if(!cell?.data?.modeleDQ) {
+                                <span>N/A</span>
+                            }
+                        </div>
+
+                        <div *dxTemplate="let cell of 'etat_template'">
+                            <span class="badge bg-{{ getEtatBadgeColor(cell.data?.etat) }}">{{ getEtatLibelle(cell.data?.etat )|| '—' }}</span>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'statut_template'">
+                            <div class="mb-2">
+                                Niveau :
+                                <span class="badge bg-{{ getNiveauBadgeColor(cell.data?.etatCourant?.etat) }}">
+                                    {{ cell.data?.etatCourant?.libelle || '—' }}
+                                </span>
+                            </div>
+                            <div class="mb-2">
+                                Etat :
+                                <span class="badge bg-{{ getNiveauBadgeColor(cell.data?.etatCourant?.etat) }}">
+                                  {{ cell.data?.etatCourant?.etat || '—' }}
+                                </span>
+                            </div>
+                            <div class="mb-2">
+                                Status :
+                                <span class="badge bg-{{ getStatusBadgeColor(cell.data?.validate) }}">{{ getStatusLibelle(cell.data?.validate )|| '—' }}</span>
+                            </div>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'createdAt_template'">{{cell?.data?.createdAt | date: 'dd/MM/yyyy'}}</div>
+
+                        <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" title="Détails" placement="auto" tooltip="Détails" (click)="onShow(cell.data)" class="btn btn-sm btn-icon btn-subtle-info">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                                <button type="button" title="DQ" placement="auto" tooltip="DQ" (click)="onShowDQ(cell.data)" class="btn btn-sm btn-icon btn-subtle-secondary">
+                                    <i class="ri-grid-line"></i>
+                                </button>
+                                <button type="button" title="BPU" placement="auto" tooltip="BPU" (click)="onShowBPU(cell.data)" class="btn btn-sm btn-icon btn-subtle-secondary">
+                                    <i class="ri-grid-line"></i>
+                                </button>
+                                <button type="button" title="DQE" placement="auto" tooltip="DQE" (click)="onShowDQE(cell.data)" class="btn btn-sm btn-icon btn-subtle-secondary">
+                                    <i class="ri-grid-line"></i>
+                                </button>
+                                @if(cell?.data?.isDelete) {
+                                    <button type="button" title="Supprimer" placement="auto" tooltip="Supprimer" (click)="onDelete(cell.data)" class="btn btn-sm btn-icon btn-subtle-danger">
+                                        <i class="ri-delete-bin-6-line"></i>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </dx-data-grid>
+                </div>
+            </div>
+        } @else {
+            <app-no-data></app-no-data>
+        }
+    </div>
+</div>

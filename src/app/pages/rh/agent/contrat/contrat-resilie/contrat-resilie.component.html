@@ -1,0 +1,56 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal"
+        (click)="onClose()"></button>
+</div>
+<form autocomplete="off" [formGroup]="form">
+    <div class="modal-body">
+        <div class="form-row">
+            <div class="col-md-12">
+                <div class="mb-2">
+                    <label>Date de résiliation :<span class="asterix mr-2">*</span> </label>
+                    <input type="text" class="form-control"  bsDatepicker [ngClass]="{ 'is-invalid': submit && f['date'].errors, 'is-valid': submit && f['date'].valid }"
+                    [bsConfig]="{ containerClass: 'theme-primary', isAnimated: true, dateInputFormat: 'DD-MM-YYYY' }"
+                    [daysDisabled]="[6,0]" formControlName="date" placeholder="Date de résiliation">
+                    <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+                        <div *ngIf="f['date'].errors['required']">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="position-relative form-group">
+                    <label>Motif: <span class="asterix mr-2">*</span></label>
+                    <textarea class="form-control" autosize placeholder="Motif" formControlName="motif"
+                    [ngClass]="{ 'is-invalid': submit && f['motif'].errors, 'is-valid': submit && f['motif'].valid }" rows="2"></textarea>
+                    <div class="invalid-feedback" *ngIf="submit && f['motif'].errors">
+                        <div *ngIf="f['motif'].errors['required']">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <hr class="my-3" />
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div>
+            <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+        </div>
+        <div>
+            <button 
+                (click)="onClose()" 
+                type="button" 
+                class="btn btn-secondary text-left m-1" 
+                data-dismiss="modal">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>           
+            <button 
+                type="submit" 
+                class="btn btn-primary"
+                (click)="onSubmit(contrat)">
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                <i class="fas fa-save me-1"></i>
+                Enregistrer
+            </button>
+        </div>
+    </div>  
+    </div>    
+</form>

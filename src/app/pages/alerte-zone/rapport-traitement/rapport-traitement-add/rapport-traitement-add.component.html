@@ -1,0 +1,357 @@
+<div class="modal-header p-3 bg-primary-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">
+        <i class="ri-file-text-fill me-2"></i>{{title}}
+    </h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()" ngForm>
+    <div class="modal-body">
+        <!-- Section: Informations générales -->
+        <h6 class="text-white rounded p-2 fw-bold text-center bg-primary text-uppercase mb-3">
+            <i class="ri-information-fill me-2"></i>Informations générales
+        </h6>
+        
+        <div class="col-md-6 mb-3">
+          <label for="date_fin_traitement" class="form-label">Date de fin</label>
+          <input 
+            type="datetime-local" 
+            id="date_fin_traitement" 
+            formControlName="date_fin_traitement" 
+            class="form-control"
+            [class.is-invalid]="hasFieldError('date_fin_traitement')">
+          <div *ngIf="hasFieldError('date_fin_traitement')" class="invalid-feedback">
+            {{ getFieldError('date_fin_traitement') }}
+          </div>
+        </div>
+        
+        <div class="col-md-6 mb-3">
+            <label for="cout_traitement" class="form-label">Coût du traitement (XOF)</label>
+            <input 
+              type="number" 
+              id="cout_traitement" 
+              formControlName="cout_traitement" 
+              class="form-control"
+              min="0"
+              step="0.01"
+              placeholder="0.00"
+              [class.is-invalid]="hasFieldError('cout_traitement')">
+            <div *ngIf="hasFieldError('cout_traitement')" class="invalid-feedback">
+              {{ getFieldError('cout_traitement') }}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="position-relative form-group">
+                    <label for="description">Description du traitement <span class="text-danger">*</span></label>
+                    <textarea 
+                        id="description" 
+                        formControlName="description" 
+                        class="form-control" 
+                        rows="4" 
+                        placeholder="Décrivez le traitement effectué..."
+                        [ngClass]="{ 'is-invalid': submit && f['description']?.errors, 'is-valid': submit && f['description']?.valid }">
+                    </textarea>
+                    <div class="invalid-feedback" *ngIf="submit && f['description']?.errors">
+                        <div *ngIf="f['description']?.errors?.['required']">Ce champ est requis</div>
+                        <div *ngIf="f['description']?.errors?.['minlength']">La description doit contenir au moins 10 caractères</div>
+                    </div>
+                    <small class="text-muted">Décrivez en détail le traitement effectué</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Détails du traitement -->
+        <h6 class="text-white rounded p-2 fw-bold text-center bg-success text-uppercase mb-3 mt-4">
+            <i class="ri-tools-fill me-2"></i>Détails du traitement
+        </h6>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="position-relative form-group">
+                    <label for="date_debut_traitement">Date de début</label>
+                    <input 
+                        type="datetime-local" 
+                        id="date_debut_traitement" 
+                        formControlName="date_debut_traitement" 
+                        class="form-control"
+                        [ngClass]="{ 'is-invalid': submit && f['date_debut_traitement']?.errors }">
+                    <div class="invalid-feedback" *ngIf="submit && f['date_debut_traitement']?.errors">
+                        Date invalide
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="position-relative form-group">
+                    <label for="date_fin_traitement">Date de fin</label>
+                    <input 
+                        type="datetime-local" 
+                        id="date_fin_traitement" 
+                        formControlName="date_fin_traitement" 
+                        class="form-control"
+                        [ngClass]="{ 'is-invalid': submit && f['date_fin_traitement']?.errors }">
+                    <div class="invalid-feedback" *ngIf="submit && f['date_fin_traitement']?.errors">
+                        Date invalide
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="position-relative form-group">
+                    <label for="cout_traitement">Coût du traitement (FCFA)</label>
+                    <input 
+                        type="number" 
+                        id="cout_traitement" 
+                        formControlName="cout_traitement" 
+                        class="form-control"
+                        min="0"
+                        step="0.01"
+                        placeholder="0.00"
+                        [ngClass]="{ 'is-invalid': submit && f['cout_traitement']?.errors }">
+                    <div class="invalid-feedback" *ngIf="submit && f['cout_traitement']?.errors">
+                        <div *ngIf="f['cout_traitement']?.errors?.['min']">Le coût doit être positif</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="position-relative form-group">
+                    <label for="duree_traitement">Durée (si non calculable)</label>
+                    <input 
+                        type="text" 
+                        id="duree_traitement" 
+                        formControlName="duree_traitement" 
+                        class="form-control" 
+                        placeholder="Ex: 2h 30min"
+                        [ngClass]="{ 'is-invalid': submit && f['duree_traitement']?.errors }">
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-12">
+                <div class="position-relative form-group">
+                    <label for="ressources_utilisees">Ressources utilisées</label>
+                    <textarea 
+                        id="ressources_utilisees" 
+                        formControlName="ressources_utilisees" 
+                        class="form-control" 
+                        rows="3"
+                        placeholder="Listez les ressources utilisées..."
+                        [ngClass]="{ 'is-invalid': submit && f['ressources_utilisees']?.errors }">
+                    </textarea>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-12">
+                <div class="position-relative form-group">
+                    <label for="actions_entreprises">Actions entreprises</label>
+                    <textarea 
+                        id="actions_entreprises" 
+                        formControlName="actions_entreprises" 
+                        class="form-control" 
+                        rows="3"
+                        placeholder="Décrivez les actions entreprises..."
+                        [ngClass]="{ 'is-invalid': submit && f['actions_entreprises']?.errors }">
+                    </textarea>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="position-relative form-group">
+                    <label for="observations">Observations</label>
+                    <textarea 
+                        id="observations" 
+                        formControlName="observations" 
+                        class="form-control" 
+                        rows="3"
+                        placeholder="Ajoutez vos observations..."
+                        [ngClass]="{ 'is-invalid': submit && f['observations']?.errors }">
+                    </textarea>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="position-relative form-group">
+                    <label for="recommandations">Recommandations</label>
+                    <textarea 
+                        id="recommandations" 
+                        formControlName="recommandations" 
+                        class="form-control" 
+                        rows="3"
+                        placeholder="Vos recommandations..."
+                        [ngClass]="{ 'is-invalid': submit && f['recommandations']?.errors }">
+                    </textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Suivi et conclusion -->
+        <h6 class="text-white rounded p-2 fw-bold text-center bg-warning text-uppercase mb-3 mt-4">
+            <i class="ri-check-fill me-2"></i>Suivi et conclusion
+        </h6>
+        
+        <div class="row">
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="probleme_resolu" class="d-block mb-2">Problème résolu</label>
+                    <div class="form-check form-switch">
+                        <input 
+                            class="form-check-input" 
+                            type="checkbox" 
+                            id="probleme_resolu" 
+                            formControlName="probleme_resolu">
+                        <label class="form-check-label" for="probleme_resolu">
+                            {{ form.get('probleme_resolu')?.value ? 'Oui' : 'Non' }}
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="suivi_requis" class="d-block mb-2">Suivi requis</label>
+                    <div class="form-check form-switch">
+                        <input 
+                            class="form-check-input" 
+                            type="checkbox" 
+                            id="suivi_requis" 
+                            formControlName="suivi_requis">
+                        <label class="form-check-label" for="suivi_requis">
+                            {{ form.get('suivi_requis')?.value ? 'Oui' : 'Non' }}
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3" *ngIf="form.get('suivi_requis')?.value">
+                <div class="position-relative form-group">
+                    <label for="date_prochaine_verification">
+                        Prochaine vérification <span class="text-danger">*</span>
+                    </label>
+                    <input 
+                        type="date" 
+                        id="date_prochaine_verification" 
+                        formControlName="date_prochaine_verification" 
+                        class="form-control"
+                        [ngClass]="{ 'is-invalid': submit && f['date_prochaine_verification']?.errors }">
+                    <div class="invalid-feedback" *ngIf="submit && f['date_prochaine_verification']?.errors">
+                        <div *ngIf="f['date_prochaine_verification']?.errors?.['required']">Ce champ est requis</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="note_satisfaction">Note de satisfaction (0-5)</label>
+                    <input 
+                        type="number" 
+                        id="note_satisfaction" 
+                        formControlName="note_satisfaction" 
+                        class="form-control" 
+                        min="0" 
+                        max="5"
+                        step="1"
+                        placeholder="0-5"
+                        [ngClass]="{ 'is-invalid': submit && f['note_satisfaction']?.errors }">
+                    <div class="invalid-feedback" *ngIf="submit && f['note_satisfaction']?.errors">
+                        <div *ngIf="f['note_satisfaction']?.errors?.['min'] || f['note_satisfaction']?.errors?.['max']">
+                            Note entre 0 et 5
+                        </div>
+                    </div>
+                    <small class="form-text text-muted">0 = Très insatisfait, 5 = Très satisfait</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Documents -->
+        <h6 class="text-white rounded p-2 fw-bold text-center bg-info text-uppercase mb-3 mt-4">
+            <i class="ri-file-upload-fill me-2"></i>Documents joints
+        </h6>
+        
+        <div class="section-title">Document(s) recommandé(s)</div>
+        <accordion class="accordion" id="accordionFlushExample">
+            <accordion-group class="accordion-item bg-transparent" [isOpen]="false">
+                <h2 accordion-heading class="accordion-header">
+                    <button class="accordion-button collapsed" type="button">
+                        <i class="ri-information-line me-2"></i>Documents recommandés
+                    </button>
+                </h2>
+                <div class="row alert-info">
+                    <div class="col-md-6 mt-2">
+                        <ul class="mb-0">
+                            <li *ngFor="let item of piecesJustificatives.slice(0, 4)">
+                                <span class="fw-medium">{{item?.label}}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6 mt-2">
+                        <ul class="mb-0">
+                            <li *ngFor="let item of piecesJustificatives.slice(4)">
+                                <span class="fw-medium">{{item?.label}}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </accordion-group>
+        </accordion>
+
+        <!-- Upload de fichiers -->
+        <accordion class="accordion mt-3" id="accordionUpload">
+            <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-upload-2-fill me-2"></i>Télécharger des fichiers
+                    </button>
+                </h2>
+                <div class="accordion-body p-2">
+                    @if(!loading) {
+                        <div class="col-12">
+                            <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                        </div>
+                    }
+                    <small class="form-text text-muted mt-2 d-block">
+                        Formats acceptés: PDF, DOC, DOCX, XLS, XLSX, JPG, PNG, etc. Taille max: 10MB par fichier
+                    </small>
+                </div>
+            </accordion-group>
+        </accordion>
+
+        <!-- Alerte pour problème non résolu -->
+        <div class="alert alert-warning d-flex align-items-center mt-3" 
+             *ngIf="!f['probleme_resolu']?.value" role="alert">
+            <i class="ri-alert-line fs-4 me-2"></i>
+            <div>
+                <strong>Attention !</strong> Le problème n'est pas encore résolu. Un suivi sera nécessaire.
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer avec boutons -->
+    <div class="modal-footer d-flex justify-content-between">
+        <p class="text-danger m-0">
+            <i class="ri-asterisk me-1"></i>L'étoile (*) signifie que ce champ est obligatoire.
+        </p>
+        <div>
+            <button type="button" class="btn btn-secondary" (click)="close()" [disabled]="loading">
+                <i class="ri-close-line me-1"></i> Fermer
+            </button>
+            <button type="button" class="btn btn-warning ms-2" (click)="resetForm()" [disabled]="loading">
+                <i class="ri-refresh-line me-1"></i> Réinitialiser
+            </button>
+            <button type="submit" class="btn btn-primary ms-2" [disabled]="form.invalid || loading">
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                <i class="ri-file-text-fill me-1" *ngIf="!loading"></i>
+                {{edit ? 'Modifier' : 'Créer'}} le rapport
+            </button>
+        </div>
+    </div>
+</form>

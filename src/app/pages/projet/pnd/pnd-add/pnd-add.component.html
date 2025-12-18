@@ -1,0 +1,143 @@
+<div class="modal-header p-3 bg-info-subtle border-bottom">
+    <h5 class="modal-title">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onConfirm()" autocomplete="off" novalidate>
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <label for="type" class="form-label mb-1">Type <span class="text-danger">*</span></label>
+                <select id="type" formControlName="type" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['type'].errors }">
+                    @for (item of typeRow; track $index) {
+                        <option [value]="item?.value">{{item?.label}}</option>
+                    }
+                </select>
+                @if(submitted && f['type'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['type'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="numero" class="form-label mb-1">Numéro <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="numero" formControlName="numero" [ngClass]="{ 'is-invalid': submitted && f['numero'].errors }" placeholder="Numéro" />
+                @if(submitted && f['numero'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['numero'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="libelle" class="form-label mb-1">Libellé <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="libelle" formControlName="libelle" [ngClass]="{ 'is-invalid': submitted && f['libelle'].errors }" placeholder="Libellé" />
+                @if(submitted && f['libelle'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['libelle'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="col-md-6 mb-2">
+                <label for="annee" class="form-label mb-1">Année <span class="text-danger">*</span></label>
+                <ng-select id="annee" formControlName="annee" placeholder="Sélectioner l'année" [ngClass]="{ 'is-invalid': submitted && f['annee'].errors }">
+                    @for (annee of annees; track $index) {
+                        <ng-option [value]="annee?.uuid">{{annee?.libelle}}</ng-option>
+                    }
+                </ng-select>
+                @if(submitted && f['annee'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['annee'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="anneeD" class="form-label mb-1">Année début <span class="text-danger">*</span></label>
+                <input 
+                    type="text" 
+                    class="form-control" 
+                    id="anneeD" 
+                    formControlName="anneeD" 
+                    mwlFlatpickr 
+                    [altInput]="true" 
+                    [convertModelValue]="true"
+                    altFormat="Y"
+                    dateFormat="Y"
+                    [locale]="flatpickr.locale"
+                    [ngClass]="{ 'is-invalid': submitted && f['anneeD'].errors }" 
+                    placeholder="Date début"
+                    (ngModelChange)="onSelectDate()"
+                />
+                @if(submitted && f['anneeD'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['anneeD'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="anneeF" class="form-label mb-1">Année de fin <span class="text-danger">*</span></label>
+                <input 
+                    type="text" 
+                    class="form-control" 
+                    id="anneeF" 
+                    formControlName="anneeF" 
+                    mwlFlatpickr 
+                    [altInput]="true" 
+                    [convertModelValue]="true"
+                    altFormat="Y"
+                    dateFormat="Y"
+                    [locale]="flatpickr.locale"
+                    [ngClass]="{ 'is-invalid': submitted && f['anneeF'].errors }" 
+                    placeholder="Date de fin"
+                    (ngModelChange)="onSelectDate()"
+                />
+                @if(submitted && f['anneeF'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['anneeF'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="col-12">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">Documents joints</h6>
+                
+                <accordion class="accordion" id="accordionFlushExample">
+                    <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                        <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                            <button class="accordion-button" type="button">Pièce justificatif</button>
+                        </h2>
+                        <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                            <div class="accordion-body p-2">
+                                <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                            </div>
+                        </div>
+                    </accordion-group>
+                </accordion>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <div class="hstack gap-2 justify-content-end">
+            <button type="button" class="btn btn-{{theming.buttons.closeModal}}" [disabled]="loading" data-bs-dismiss="modal" (click)="close()">
+                <i class="ri-close-line align-bottom"></i> Fermer
+            </button>
+            <button type="submit" class="btn btn-{{theming.buttons.save}}" [disabled]="loading">
+                <div class="d-flex justify-content-center align-items-center gap-1">
+                    @if (!loading) {<i class="ri-save-3-line"></i>}
+                    @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                    <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+                </div>
+            </button>
+        </div>
+    </div>
+</form>

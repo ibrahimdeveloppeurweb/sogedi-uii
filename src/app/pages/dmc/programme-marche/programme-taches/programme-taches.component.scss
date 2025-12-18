@@ -1,0 +1,48 @@
+:host{
+    display: block;
+    height: 100%;
+    position: relative;
+    width: 100%;
+}
+#valider {
+    // width  : 50px;
+    // height : 20px;
+    width: 14px;
+    height: 14px;
+    margin-top: 2%;
+    background : #1bc943;
+    border-radius: 100% !important;
+    margin-left: 5px;
+}
+
+#attente {
+    // width  : 50px;
+    // height : 20px;
+    width: 14px;
+    height: 14px;
+    margin-top: 1%;
+    background : #f4772e;
+    border-radius: 100% !important;
+    margin-left: 5px;
+}
+
+#refuser {
+    // width  : 50px;
+    // height : 20px;
+    width: 14px;
+    height: 14px;
+    margin-top: 2%;
+    background : #ff0000;
+    border-radius: 100% !important;
+    margin-left: 5px;
+}
+#cloturer {
+    // width  : 50px;
+    // height : 20px;
+    width: 14px;
+    height: 14px;
+    margin-top: 2%;
+    background : #06081626;
+    border-radius: 100% !important;
+    margin-left: 5px;
+}

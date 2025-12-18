@@ -1,0 +1,209 @@
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-2">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des zones industrielles</h5>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" title="Afficher/Masquer le filtre"
+                            [tooltip]="!filterCollapsed ? 'Masquer le filtre' : 'Afficher le filtre'"
+                            class="btn btn-icon btn-{{theming.buttons.displayFilter}}"
+                            (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-{{ !filterCollapsed ? 'close' : 'equalizer'}}-line"></i>
+                        </button>
+
+                        <div ngbDropdown>
+                            <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                                <i class="ri-tools-line align-bottom"></i> Outils <i
+                                    class="bi bi-chevron-down align-bottom"></i>
+                            </button>
+                            <div ngbDropdownMenu aria-labelledby="btnAction">
+                                <button ngbDropdownItem type="button" *ngxPermissionsOnly="'ALERTE_ZONE:PRINTER:LIST'"
+                                    (click)="onPrinter()">
+                                    <i class="bi bi-file-earmark-text"></i> Imprimer
+                                </button>
+                                <button ngbDropdownItem type="button" (click)="onGenerateImportModel()">
+                                    <i class="bi bi-file-earmark-text"></i> Générer un modèle d'importation
+                                </button>
+                                <button ngbDropdownItem type="button" (click)="onImport()">
+                                    <i class="bi bi-file-earmark-text"></i> Importer
+                                </button>
+                                <button ngbDropdownItem type="button" *ngxPermissionsOnly="'ALERTE_ZONE:EXPORT:LIST'"
+                                    (click)="onExport()">
+                                    <i class="bi bi-file-earmark-text"></i> Exporter
+                                </button>
+                            </div>
+                        </div>
+                        <!-- <button *ngxPermissionsOnly="'ZONE_INDUSTRIELLE:EXPORT:LIST'" type="button" title="Export" tooltip="Exporter" class="btn btn-icon btn-{{theming.buttons.export}}" (click)="onExport()">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                        <button  type="button" title="Import model" tooltip="Générer un modèle d'importation" class="btn btn-icon btn-{{theming.buttons.generateImport}}" (click)="onGenerateImportModel()">
+                            <i class="ri-file-text-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'ZONE_INDUSTRIELLE:IMPORT'" type="button" title="Import" tooltip="Importer" class="btn btn-icon btn-{{theming.buttons.import}}" (click)="onImport()">
+                            <i class="ri-upload-2-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'ZONE_INDUSTRIELLE:PRINTER:LIST'" type="button" title="Imprimer" tooltip="Imprimer" class="btn btn-icon btn-{{theming.buttons.printer}}" (click)="onPrinter()">
+                            <i class="ri-printer-line"></i>
+                        </button> -->
+                        <button type="button" title="Ajouter" tooltip="Ajouter une zone industrielle"
+                            class="btn btn-{{theming.buttons.add}}" (click)="add()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulaire de filtre -->
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                            <div class="border-top border-bottom p-2">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label for="libelle" class="form-label mb-1">Libellé</label>
+                                        <input type="text" id="libelle" formControlName="libelle" class="form-control"
+                                            placeholder="Libellé de la zone" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="description" class="form-label mb-1">Description</label>
+                                        <input type="text" id="description" formControlName="description"
+                                            class="form-control" placeholder="Description" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="adresse" class="form-label mb-1">Adresse</label>
+                                        <input type="text" id="adresse" formControlName="adresse" class="form-control"
+                                            placeholder="Adresse" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="superficie" class="form-label mb-1">Superficie minimale (m²)</label>
+                                        <input type="number" id="superficie" formControlName="superficie"
+                                            class="form-control" placeholder="Superficie" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="ordre" class="form-label mb-1">Ordre</label>
+                                        <select id="ordre" class="form-select" formControlName="ordre">
+                                            <option value="ASC">Croissant</option>
+                                            <option value="DESC">Décroissant</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="count" class="form-label mb-1">Nombre de données</label>
+                                        <select id="count" formControlName="count" class="form-control">
+                                            @for (item of counts; track $index) {
+                                            <option [value]="item.value">{{ item?.label }}</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2 p-2">
+                                <button type="button" class="btn btn-{{theming.buttons.resetForm}}"
+                                    (click)="onResetFilterForm()">
+                                    <i class="ri-brush-line align-bottom"></i> Vider les champs
+                                </button>
+                                <button type="submit" class="btn btn-{{theming.buttons.filter}}">
+                                    <i class="ri-filter-line align-bottom"></i> Filtrer
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- <ng-template [ngxPermissionsOnly]="['ZONE:INDUSTRIELLE:LIST']"> -->
+    <div class="row">
+        <div class="col-md-12">
+            @if (zonesIndustrielles && zonesIndustrielles.length > 0) {
+            <div class="card bg-white">
+                <div class="card-body p-2">
+                    <dx-data-grid keyExpr="id" [width]="'100%'" id="gridContainer" [showBorders]="true"
+                        [dataSource]="zonesIndustrielles" [columnAutoWidth]="true" [allowColumnReordering]="true"
+                        [rowAlternationEnabled]="true">
+                        <!-- Autres configurations de DataGrid -->
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="false"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <dxo-selection [mode]="'multiple'"></dxo-selection>
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
+                        <dxo-paging [pageSize]="25"></dxo-paging>
+                        <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true"
+                            [showInfo]="true" [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+
+                        <!-- Templates -->
+                        <div *dxTemplate="let cell of 'libelle_template'">
+                            <div class="fw-bold">{{ cell?.data?.libelle }}</div>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'description_template'">
+                            <div class="text-muted">{{ cell?.data?.description || 'N/A' }}</div>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'adresse_template'">
+                            <div>{{ cell?.data?.adresse || 'N/A' }}</div>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'superficie_template'">
+                            <div>{{ formatSuperficie(cell?.data?.superficie) }}</div>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'entreprises_template'">
+                            <span [class]="getBadgeClass(cell?.data?.entreprises_count)">
+                                {{ cell?.data?.entreprises_count || 0 }}
+                            </span>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'alertes_template'">
+                            <span [class]="getAlerteBadgeClass(cell?.data?.alertes_count)">
+                                {{ cell?.data?.alertes_count || 0 }}
+                            </span>
+                        </div>
+
+                        <div *dxTemplate="let cell of 'actions_template'">
+                            <div class="d-flex align-items-center gap-2">
+                                <button *ngxPermissionsOnly="'ZONE:INDUSTRIELLE:SHOW'" type="button" title="Détails"
+                                    tooltip="Détails" (click)="show(cell.data)"
+                                    class="btn btn-icon btn-{{theming.buttons.show}}">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                                <button *ngxPermissionsOnly="'ZONE:INDUSTRIELLE:EDIT'" type="button" title="Modifier"
+                                    tooltip="Modifier" (click)="edit(cell.data)"
+                                    class="btn btn-icon btn-{{theming.buttons.edit}}">
+                                    <i class="ri-edit-line"></i>
+                                </button>
+                                <button *ngxPermissionsOnly="'ZONE:INDUSTRIELLE:PRINTER:SHOW'" type="button"
+                                    title="Imprimer" tooltip="Imprimer" (click)="onPrintShow(cell.data)"
+                                    class="btn btn-icon btn-{{theming.buttons.printer}}">
+                                    <i class="ri-printer-line"></i>
+                                </button>
+                                <button *ngxPermissionsOnly="'ZONE:INDUSTRIELLE:DELETE'" type="button" title="Supprimer"
+                                    tooltip="Supprimer" (click)="onDelete(cell.data)"
+                                    class="btn btn-icon btn-{{theming.buttons.delete}}">
+                                    <i class="ri-delete-bin-6-line"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </dx-data-grid>
+                </div>
+            </div>
+            } @else {
+            <app-no-data></app-no-data>
+            }
+        </div>
+    </div>
+<!-- </ng-template> -->
+<!-- <ng-template [ngxPermissionsExcept]="['ZONE:INDUSTRIELLE:LIST']">
+    <ng-container [ngTemplateOutlet]="permissionsExcept"></ng-container>
+</ng-template>
+
+<ng-template #permissionsExcept>
+    <app-no-permission [title]="'liste des zones industrielles'"></app-no-permission>
+</ng-template> -->

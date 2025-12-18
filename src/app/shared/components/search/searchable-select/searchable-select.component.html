@@ -1,0 +1,7 @@
+<div [formGroup]="form">
+  <ng-select [multiple]="multiple" [items]="datas$ | async" bindLabel="{{bindLabel ? bindLabel:defaultBindLabel}}" bindValue="{{bindValue ? bindValue: defaultBindValue}}" [trackByFn]="trackByFn"
+    [minTermLength]="minLengthTerm" [loading]="dataLoading"
+    typeToSearchText="Please enter {{minLengthTerm}} or more characters" [typeahead]="searchInput$"
+    formControlName="{{controlName}}">
+  </ng-select>
+</div>

@@ -1,0 +1,163 @@
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-2">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des groupes </h5>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-{{theming.buttons.displayFilter}}" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                        </button>
+                        <!-- <button *ngxPermissionsOnly="'GROUPE:EXPORT:LIST'" type="button" title="Export" tooltip="Exporter" class="btn btn-icon btn-{{theming.buttons.export}}" (click)="onExport()">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'GROUPE:GENERATE'" type="button" title="Import model" tooltip="Générer un modèle d'importation" class="btn btn-icon btn-{{theming.buttons.generateImport}}" (click)="onGenerateImportModel()">
+                            <i class="ri-file-text-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'GROUPE:IMPORT'" type="button" title="Import" tooltip="Importer" class="btn btn-icon btn-{{theming.buttons.import}}" (click)="onImport()">
+                            <i class="ri-upload-2-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'GROUPE:PRINTER:LIST'" type="button" title="Imprimer" tooltip="Imprimer" class="btn btn-icon btn-{{theming.buttons.printer}}" (click)="onPrinter()">
+                            <i class="ri-printer-line"></i>
+                        </button> -->
+                        <button *ngxPermissionsOnly="'GROUPE:NEW'" type="button" title="Ajouter" tooltip="Ajouter une unité" class="btn btn-{{theming.buttons.add}}" (click)="add()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulaire de filtre -->
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                            <div class="border-top border-bottom p-2">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <label for="type" class="form-label mb-1">Type </label><select id="type" class="form-select"
+                                            formControlName="type">
+                                            <option value="GROUPE">GROUPE</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="libelle" class="form-label mb-1">Libellé </label>
+                                        <input type="text" id="libelle" formControlName="libelle" class="form-control" placeholder="libellé" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="adjoint" class="form-label mb-1">Adjoint </label>
+                                        <input type="text" id="adjoint" formControlName="adjoint" class="form-control" placeholder="adjoint" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="chef" class="form-label mb-1">Chef</label>
+                                        <input type="text" id="chef" formControlName="chef" class="form-control" placeholder="chef" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="categorie" class="form-label mb-1">Catégorie</label>
+                                        <select id="categorie" class="form-select" formControlName="categorie">
+                                            <option value="">Sélectionnez une catégorie</option>
+                                            <option value="GROUPE">GROUPE</option>
+                                            <option value="UNITE">UNITE DE CONTROLE</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="ordre" class="form-label mb-1">Ordre</label>
+                                        <select id="ordre" class="form-select" formControlName="ordre">
+                                            <option value="ASC">Croissant</option>
+                                            <option value="DESC">Décroissant</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="count" class="form-label mb-1">Nombre de donnée </label>
+                                        <select id="count" formControlName="count" class="form-control">
+                                            @for (item of counts; track $index) {
+                                            <option [value]="item.value">{{ item?.label }}</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-end gap-2 p-2">
+                                <button type="button" class="btn btn-{{theming.buttons.resetForm}}" (click)="onResetFilterForm()">
+                                    <i class="ri-brush-line align-bottom"></i> Vider les champs
+                                </button>
+                                <button type="submit" class="btn btn-{{theming.buttons.filter}}">
+                                    <i class="ri-filter-line align-bottom"></i> Filtrer
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        @if (groupes && groupes.length > 0) {
+        <div class="card bg-white">
+            <div class="card-body p-2">
+                <dx-data-grid
+                    keyExpr="id"
+                    [width]="'100%'"
+                    id="gridContainer"
+                    [showBorders]="true"
+                    [dataSource]="groupes"
+                    [columnAutoWidth]="true"
+                    [allowColumnReordering]="true"
+                    [rowAlternationEnabled]="true">
+
+                    <!-- Autres configurations de DataGrid -->
+                    <!-- <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                    <dxo-column-chooser [enabled]="true"></dxo-column-chooser> -->
+                    <dxo-filter-row [visible]="true"></dxo-filter-row>
+                    <dxo-search-panel [visible]="true"></dxo-search-panel>
+                    <dxo-group-panel [visible]="true"></dxo-group-panel>
+                    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                    <!-- <dxo-selection [mode]="'multiple'"></dxo-selection> -->
+                    <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                    <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                    <dxo-paging [pageSize]="25"> </dxo-paging>
+                    <dxo-pager
+                        [visible]="true"
+                        [displayMode]="'full'"
+                        [showPageSizeSelector]="true"
+                        [showInfo]="true"
+                        [showNavigationButtons]="true"
+                        [allowedPageSizes]="[10, 25, 50, 100]">
+                    </dxo-pager>
+
+                    <!-- Equivalence Thead -->
+                    <dxi-column dataField="libelle" caption="Libellé" cellTemplate="libelle_template"></dxi-column>
+                    <dxi-column dataField="type" caption="Type" cellTemplate="type_template"></dxi-column>
+                    <dxi-column dataField="chef" caption="Chef" cellTemplate="chef_template"></dxi-column>
+                    <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                    <!-- Equivalence Tbody -->
+                    <div *dxTemplate="let cell of 'libelle_template'">{{cell?.data?.libelle}}</div>
+                    <div *dxTemplate="let cell of 'type_template'">{{cell?.data?.type}}</div>
+                    <div *dxTemplate="let cell of 'chef_template'">
+                        {{ cell?.data?.chef }}
+                    </div>
+                    <div *dxTemplate="let cell of 'actions_template'">
+                        <div class="d-flex align-items-center gap-2">
+                            <button *ngxPermissionsOnly="'GROUPE:SHOW'" type="button" title="Détails" tooltip="Détails" (click)="show(cell.data)" class="btn btn-icon btn-{{theming.buttons.show}}">
+                                <i class="ri-eye-line"></i>
+                            </button>
+                            <button type="button" title="Modifier" tooltip="Modifier" (click)="edit(cell.data)" class="btn btn-icon btn-{{theming.buttons.edit}}">
+                                <i class="ri-edit-line"></i>
+                            </button>                        
+                            <button *ngxPermissionsOnly="'GROUPE:DELETE'" type="button" title="Supprimer" tooltip="Supprimer" (click)="onDelete(cell.data)" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                                <i class="ri-delete-bin-6-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                </dx-data-grid>
+            </div>
+        </div>
+        } @else {
+        <app-no-data></app-no-data>
+        }
+    </div>
+</div>

@@ -1,0 +1,133 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()"></button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <div class="" style="font-size: 12px;font-weight: bold;margin-bottom: 16px;color: #008000;border: 2px solid green;border-radius: 5px;text-align: center;font-family: Heebo, sans-serif;text-transform : uppercase;">Formulaire d'ajout d'ordre de service</div>
+        <div class="row mb-2">
+            <div class="col-md-4 mb-2">
+                <div class="position-relative form-group">
+                    <label for="commande">Commande <span class="asterix mr-2">*</span></label>
+                    <ng-select id="commande" formControlName="commande"
+                        [ngClass]="{ 'is-invalid': submit && f['commande'].errors, 'is-valid': submit && f['commande'].valid }">
+                        <ng-option *ngFor="let item of commandes" [value]="item?.uuid">{{item?.libelle}}</ng-option>
+                    </ng-select>
+                    <div class="invalid-feedback" *ngIf="submit && f['commande'].errors">
+                        <div *ngIf="f['commande'].errors?.['pattern']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-2">
+                <label for="typeOs">Type de d'ordre de service <span class="asterix">*</span></label>
+                <app-entity-finder [class]="'TypeOs'" [namespace]="'Dmc'" [groups]="['typeOs']" [required]="true"
+                    (uuid)="setTypeUuid($event)" [selected]="osTypeSelected">
+                </app-entity-finder>
+            </div>
+            <div class="col-md-4 mb-2" *ngIf="this.showField">
+                <div class="position-relative form-group">
+                    <label for="typeContratM">Contrats liés au projet <span class="asterix mr-2">*</span></label>
+                    <ng-select placeholder="Type Contrat Marché" [searchable]="true" [clearable]="true"
+                        formControlName="typeContratM" (change)="setContratM($event)">
+                        <ng-option [value]="null" disabled>Selectionner</ng-option>
+                        <ng-option *ngFor="let item of typesContrats" [value]="item.value"> {{item?.libelle}}
+                        </ng-option>
+                    </ng-select>
+                    <div class="invalid-feedback" *ngIf="submit && f['typeContratM'].errors">
+                        <div *ngIf="f['typeContratM'].errors?.['pattern']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-2">
+                <div class="position-relative form-group">
+                    <label for="dateOs">Date de l'ordre de service <span class="asterix mr-2">*</span></label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text">
+                                <i class="ri-calendar-fill"></i>
+                            </span>
+                        </div>
+                        <input type="date"
+                            id="dateOs" formControlName="dateOs" class="form-control"
+                            placeholder="Date de l'ordre de service"
+                            [ngClass]="{ 'is-invalid': submit && f['dateOs'].errors, 'is-valid': submit && f['dateOs'].valid }">
+                        <div class="invalid-feedback" *ngIf="submit && f['dateOs'].errors">
+                            <div *ngIf="f['dateOs'].errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-2">
+                <div class="position-relative form-group">
+                    <label for="isTheStartingOs">Spécifier comme étant l'OS de démarrage <span
+                            class="asterix mr-2">*</span></label>
+                    <ng-select placeholder="Type OS" [searchable]="true" [clearable]="true"
+                        formControlName="isTheStartingOs" (change)="setIsStartingOs($event)">
+                        <ng-option [value]="false">NON</ng-option>
+                        <ng-option [value]="true">OUI</ng-option>
+                    </ng-select>
+                    <div class="invalid-feedback" *ngIf="submit && f['isTheStartingOs'].errors">
+                        <div *ngIf="f['isTheStartingOs'].errors?.['pattern']">{{validation['novide']}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-2" *ngIf="showDateDemarrageField">
+                <div class="position-relative form-group">
+                    <label for="dateDemarrage">Date de démarrage <span class="asterix mr-2">*</span></label>
+                    <div class="input-group input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text">
+                                <i class="ri-calendar-fill"></i>
+                            </span>
+                        </div>
+                        <input type="date"
+                            id="dateDemarrage" formControlName="dateDemarrage" class="form-control"
+                            placeholder="Date de démarrage"
+                            [ngClass]="{ 'is-invalid': submit && f['dateDemarrage'].errors, 'is-valid': submit && f['dateDemarrage'].valid }">
+                        <div class="invalid-feedback" *ngIf="submit && f['dateDemarrage'].errors">
+                            <div *ngIf="f['dateDemarrage'].errors?.['required']">{{validation['novide']}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- <div class="form-row">
+          <div class="col-md-12">
+              <div class="position-relative form-group">
+                  <label for="file">OS physique <span class="asterix mr-2">*</span></label>
+                  <div class="custom-file">
+                      <input type="file" id="file" (change)="uploadOs($event)" formControlName="file"
+                          class="custom-file-input">
+                      <label class="custom-file-label" for="file">{{ file?.name ? file?.name : 'Selectionner le fichier'}}</label>
+                  </div>
+              </div>
+          </div>
+        </div> -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="p-4">
+                    <div class="" style="font-size: 12px;font-weight: bold;margin-bottom: 16px;color: #008000;border: 2px solid green;border-radius: 5px;text-align: center;font-family: Heebo, sans-serif;text-transform : uppercase;">Fichiers</div>
+                    <hr class="mt-2">
+                    <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                </div>
+                <hr class="m-0">
+                <hr class="m-0">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button (click)="onClose()" type="button" class="btn btn-secondary text-left" data-dismiss="modal">
+                Fermer <i class="feather icon-x-circle"></i>
+            </button>
+            <button (click)="form.reset()" type="button" class="btn btn-warning">
+                Vider <i class="fas fa-broom"></i>
+            </button>
+            <button [disabled]="form.invalid" type="submit" class="btn btn-primary">
+                Enregistrer <i class="feather icon-save"></i>
+            </button>
+        </div>
+    </div>
+</form>
+<!---->

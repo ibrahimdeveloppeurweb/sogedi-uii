@@ -1,0 +1,293 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs *ngIf="dashboardG" [title]="currentTitle" [isLoading]="isLoading"
+    [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+    <div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Tableau de bord missions</h5>
+
+                    <div class="col-lg-auto ms-xl-auto d-flex">
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter"
+                            class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                     
+
+                    </div>
+                </div>
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Breadcrumbs -->
+<div class="row">
+    <div class="col-xl-12"> <div class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mb-3">STATISTIQUES DES NOMBRES DE MISSIONS, DES NOTES DE FRAIS ET DES NOMBRES DE JOURS</div></div>
+     <div class="col-xl-6">
+        <div class="card bg-white">
+            <div class="card-header border-0 align-items-center d-flex bg-white">
+                <h4 class="card-title mb-0 flex-grow-1 ">Représentation graphique des nombres de missions par mois sur une année</h4>
+            </div><!-- end card header -->
+            <div class="card-body p-0 pb-2">
+                <div class="w-100">
+                  <apx-chart dir="ltr" class="apex-charts" 
+                    [chart]="{ type: 'line', height: 370, toolbar: { show: false } }"
+                    [series]="[ {name: 'Mission',type: 'bar', data: missionP}]" 
+                    [legend]="{ show: false }"
+                    [stroke]="{ curve: 'straight', width: [2, 0, 2.2], dashArray: [0, 0, 8] }" 
+                    [colors]="['#008552']" 
+                    [fill]="{ opacity: 1 }"
+                    [dataLabels]="{ enabled: false }" 
+                    [xaxis]="{axisTicks: { show: false }, axisBorder: { show: false } }"
+                    [markers]="{ size: [0, 0, 0], strokeWidth: 2, hover: { size: 4 } }"
+                    [plotOptions]="{ bar: { horizontal: false,  columnWidth: '30%', barHeight: '70%' } }"
+                    [yaxis]="[{ labels: { show: true }, axisTicks: { show: false }, axisBorder: { show: false } }]"
+                    [grid]="{ padding: { left: 0, right: 0, top: 0, bottom: 0 }, xaxis: { lines: { show: false } }, yaxis: { lines: { show: false } } }"
+                    [labels]="monthRow">
+                </apx-chart>
+                </div>
+                <hr>
+                <div>
+                     <apx-chart class="apex-charts" dir="ltr" [series]="[pie?.pla]"
+                            [chart]="status7.chart" [dataLabels]="status7.dataLabels"
+                            [plotOptions]="status7.plotOptions" [colors]="['#008552']" dir="ltr">
+                    </apx-chart>
+                </div>
+            </div><!-- end card body -->
+        </div><!-- end card -->
+    </div><!-- end col -->
+
+     <div class="col-xl-6">
+        <div class="card bg-white">
+            <div class="card-header border-0 align-items-center d-flex bg-white">
+                <h4 class="card-title mb-0 flex-grow-1 ">Répresentation graphique des montants des missions par mois sur une année</h4>
+            </div><!-- end card header -->
+            <div class="card-body p-0 pb-2">
+                <div class="w-100">
+                  <apx-chart dir="ltr" class="apex-charts" 
+                    [chart]="{ type: 'line', height: 370, toolbar: { show: false } }"
+                    [series]="[ {name: 'Jours',type: 'bar', data: noteP}]" 
+                    [legend]="{ show: false }"
+                    [stroke]="{ curve: 'straight', width: [2, 0, 2.2], dashArray: [0, 0, 8] }" 
+                    [colors]="['#008552']" 
+                    [fill]="{ opacity: 1 }"
+                    [dataLabels]="{ enabled: false }" 
+                    [xaxis]="{axisTicks: { show: false }, axisBorder: { show: false } }"
+                    [markers]="{ size: [0, 0, 0], strokeWidth: 2, hover: { size: 4 } }"
+                    [plotOptions]="{ bar: { horizontal: false,  columnWidth: '30%', barHeight: '70%' } }"
+                    [yaxis]="[{ labels: { show: true }, axisTicks: { show: false }, axisBorder: { show: false } }]"
+                    [grid]="{ padding: { left: 0, right: 0, top: 0, bottom: 0 }, xaxis: { lines: { show: false } }, yaxis: { lines: { show: false } } }"
+                    [labels]="monthRow">
+                </apx-chart>
+                </div>
+                  <hr>
+                <div>
+                     <apx-chart class="apex-charts" dir="ltr" [series]="[pie?.noteP]"
+                            [chart]="status7.chart" [dataLabels]="status7.dataLabels"
+                            [plotOptions]="status7.plotOptions" [colors]="['#008552']" dir="ltr">
+                    </apx-chart>
+                </div>
+            </div><!-- end card body -->
+        </div><!-- end card -->
+    </div><!-- end col -->
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Nombre de missions</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.mission?.nbP  || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.mission?.mtnP | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Missions réalisées</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.mission?.nbR  || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.mission?.mtnR | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Total kilométrage des missions (KM)</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.mission?.kilometrage  || 0"
+                                [options]="option"></span></h5>
+                       
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Total des jours de missions (Jours)</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.mission?.jour  || 0"
+                                [options]="option"></span></h5>
+                       
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Total de carburant consommé en (L)</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.mission?.qteCarb  || 0"
+                                [options]="option"></span></h5>
+                       
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Montant de carburant consommé</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.mission?.mtnCarb| number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Missions clôturée</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.mission?.nbC  || 0"
+                                [options]="option"></span></h5>
+                        <h5 class="mb-0">
+                            <span class="text-warning">{{widget?.mission?.mtnC  | number}}</span>
+                            <small class="text-muted ml-2"> XOF</small>
+                        </h5>
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Missions avec rapport</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.mission?.nbRap  || 0"
+                                [options]="option"></span></h5>
+                       
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card p-3 mb-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="bold m-0 p-0">Missions sans rapport</div>
+                    <div class="bold mt-3 p-0">
+                        <h5 class="my-4"><span class="counter-value" [countUp]="widget?.mission?.nbSaRap  || 0"
+                                [options]="option"></span></h5>
+                       
+                    </div>
+                </div>
+                <div class="d-flex rounded justify-content-center align-items-center p-3 bg-primary text-white">
+                    <i class="ri-coin-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+   
+    
+</div>
+
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+        <div class="row g-3 p-3">
+             <div class="col-md-12">
+                <label for="annee" class="form-label mb-1">Année exercice </label>
+                <ng-select id="annee" formControlName="autre"  >
+                    @for (item of anneeList; track $index) {
+                        <ng-option [value]="item?.key">{{ item?.value }}</ng-option>
+                    }
+                </ng-select>
+               
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 m-3">
+            <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="button" (click)="onFilter()" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>

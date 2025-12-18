@@ -1,0 +1,172 @@
+import { Injectable } from '@angular/core';
+import { Planning } from '@core/models/sap-mod/planning';
+import { ApiService } from '../extra/api.service';
+import { NoInternetHelper } from 'src/app/global-component';
+import { environment } from '@env/environment';
+import { Observable, throwError } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class PlanningService {
+  planning: Planning;
+  public edit: boolean = false;
+  private urlBase = environment.publicUrl;
+  public type: string = '';
+  private url = 'secure/rh/planning';
+  private namespace = "planning";
+
+  constructor(private api: ApiService) {
+  }
+
+  setPlanning(planning: Planning) {
+    this.planning = planning;
+  }
+
+  getPlanning(): Planning {
+    return this.planning;
+  }
+
+  add(data: FormData): Observable<any> {
+    const form = JSON.parse(data.get('data').toString())
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return Observable.create(obs => {
+        obs.next();
+        obs.complete();
+      });
+    }
+    if (form.uuid) {
+      return this.update(data);
+    } else {
+      return this.create(data);
+    }
+  }
+
+  create(data: FormData): Observable<any> {
+    return this.api._post(`${this.url}/new`, data).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+
+  update(data: FormData): Observable<any> {
+    const uuid = JSON.parse(data.get('data').toString()).uuid;
+    return this.api._post(`${this.url}/${uuid}/edit`, data).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+
+  index(agentUuid ?: string,  initiateurUuid ?: string): Observable<Planning[]> {
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return Observable.create(obs => {
+        obs.next(),
+        obs.complete()
+      });
+    }
+    let url = this.url;
+
+    if (agentUuid) {
+      url += '/' + agentUuid;
+    } else {
+      url += '/' + "null"
+    }
+
+    return this.api._get(`${url}`).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+
+  show(uuid: string): Observable<Planning> {
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return Observable.create(obs => {
+        obs.next(),
+        obs.complete()
+      });
+    }
+
+    return this.api._get(`${this.url}/${uuid}/show/agent`).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    )
+  }
+
+  delete(id: string): Observable<any> {
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return Observable.create(obs => {
+        obs.next(),
+        obs.complete()
+      });
+    }
+
+    return this.api._delete(`${this.url}/${id}/delete`).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+  validate(data): Observable<any> {
+    return this.api._post(`${this.url}/validate`, data).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+  rejete(data): Observable<any> {
+    return this.api._post(`${this.url}/rejete`, data).pipe(
+      map((response: any) => response),
+      catchError((error: any) => throwError(error))
+    );
+  }
+
+  printer(type: string,  userKey: string, data: any): void {
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return;
+    }
+
+    let url = 'printer/' + this.namespace + '/'  + userKey;
+    if(type === 'LISTE') {
+      if(data && data !== undefined) {
+        for (const k in data) {
+          if (data.hasOwnProperty(k)) {
+            if(k !== 'uuid') {
+              url += '/' + data[k];
+            }
+          }
+        }
+      } else {
+        url += '/PLANNING/null/null/null/null/null/null/null/null/null/null/null/10/null'
+      }
+    }
+    if(type === 'SHOW') {
+      url = (data) ? url +'/' + data : url;
+    }
+    window.open(`${this.urlBase}/${url}`, '_blank');
+  }
+
+  export( userKey: string, data: any): void {
+    if (!navigator.onLine) {
+      NoInternetHelper.internet()
+      return;
+    }
+
+    let url = 'export/rh/planning/' + userKey;
+    if(data && data !== undefined) {
+      for (const k in data) {
+        if (data.hasOwnProperty(k)) {
+          if(k !== 'uuid') {
+            url += '/' + data[k];
+          }
+        }
+      }
+    } else {
+      url += '/PLANNING/null/null/null/null/null/null/null/null/null/null/10/null'
+    }
+    window.open(`${this.urlBase}/${url}`);
+  }
+}

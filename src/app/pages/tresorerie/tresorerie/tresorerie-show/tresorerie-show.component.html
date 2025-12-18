@@ -1,0 +1,1160 @@
+@if(!isChild) {
+  <!-- Start Breadcrumbs -->
+  <app-breadcrumbs title="TRESORERIE" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+  <!-- End Breadcrumbs -->
+}
+
+<div class="col-12">
+  <button type="button" class="btn btn-subtle-secondary mb-3" title="Go back" (click)="goBack()">
+    <i class="ri-arrow-left-line align-bottom"></i> Retour
+  </button> 
+  <div class="card bg-white shadow">
+      <div class="card-body p-0">
+          <div class="d-flex justify-content-between align-items-center p-3">
+              <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">
+                {{ tresorerie?.libelle || 'Libellé non disponible' }}
+              </h5>
+              <div class="d-flex align-items-center gap-1">                
+                  <ng-container *ngIf="tresorerie?.type === 'CAISSE' && !journee">
+                    <button class="btn btn-primary mr-2" type="button" title="Ajouter une journée" (click)="addJournee()">
+                      <i class="ri-calendar-todo-fill"></i> <span>Journée</span>
+                    </button>
+                  </ng-container>
+                  <ng-container *ngIf="journee">
+                    <button class="btn btn-primary mr-2" type="button" title="Ajouter un approvisionnement" (click)="addApprovisionnement()">
+                      <i class="ri-coins-line"></i> <span>Approvisionnement</span>
+                    </button>
+                  </ng-container>
+                  <div ngbDropdown>
+                      <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                          <i class="ri-tools-line align-bottom"></i> Outils <i class="bi bi-chevron-down align-bottom"></i>
+                      </button>
+                      <div ngbDropdownMenu aria-labelledby="btnAction">
+                          <button ngbDropdownItem type="button">
+                              <i class="bi bi-file-earmark-text"></i> Imprimer
+                          </button>
+                          <button ngbDropdownItem type="button">
+                              <i class="bi bi-file-earmark-text"></i> Exporter
+                          </button>
+                      </div>
+                  </div>                
+              </div>
+          </div>
+
+          <div [collapse]="!filterCollapsed">
+              <div class="collapse collapse-horizontal show p-0">
+                  <div class="border-top p-3">
+                      <!--<ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>-->
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+</div>
+
+
+<div class="container-fluid">
+  <div>
+      <!-- Première ligne -->
+      @if (tresorerie.type ==="CAISSE") {
+        <div class="menu-row">
+          <a 
+              class="menu-item" 
+              [ngClass]="{'active': type === 'DASHBOARD'}"
+              (click)="onChangeLoad('DASHBOARD')"
+              style="cursor:pointer;"
+          >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-dashboard-line me-2"></i>
+                Tableau de bord
+              </span>
+          </a>
+        <a 
+            class="menu-item" 
+            [ngClass]="{'active': type === 'ECRITURE_PREVUE'}"
+            (click)="onChangeLoad('ECRITURE_PREVUE')"
+            style="cursor:pointer;"
+        >
+          <span class="d-flex align-items-center fw-bolder">
+            <i class="ri-file-edit-fill"></i>
+            Ecriture Prévue
+          </span>
+              
+          </a>
+          <!-- @if(tresorerie.type !== 'BANQUE') { -->
+              <a 
+                class="menu-item" 
+                [ngClass]="{'active': type === 'JOURNEE'}"
+                (click)="onChangeLoad('JOURNEE')"
+                style="cursor:pointer;"
+            >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-calendar-todo-fill"></i>
+                Journée
+              </span>   
+            </a>
+          <!-- }           -->
+          <a 
+              class="menu-item" 
+              [ngClass]="{'active': type === 'APPRO_TRESO'}"
+              (click)="onChangeLoad('APPRO_TRESO')"
+              style="cursor:pointer;"
+          >
+            <span class="d-flex align-items-center fw-bolder">
+              <i class="ri-coins-line"></i>
+                Approvisionnement
+            </span> 
+          </a>
+          <a 
+              class="menu-item" 
+              [ngClass]="{'active': type === 'MISSION'}"
+              (click)="onChangeLoad('MISSION')"
+              style="cursor:pointer;"
+          >
+            <span class="d-flex align-items-center fw-bolder">
+              <i class="ri-dashboard-line"></i>
+              Mission
+            </span>
+          </a>
+          <a 
+              class="menu-item" 
+              [ngClass]="{'active': type === 'PAIEMENT'}"
+              (click)="onChangeLoad('PAIEMENT')"
+              style="cursor:pointer;"
+          >
+            <span class="d-flex align-items-center fw-bolder">
+              <i class="ri-check-double-line"></i>
+              Confirmation paiements per diem
+            </span>
+              
+          </a>
+          <a  
+              class="menu-item"
+              [ngClass]="{'active': type === 'HISTORIQUE'}"
+              (click)="onChangeLoad('HISTORIQUE')"
+              style="cursor:pointer;"
+            >
+            <span class="d-flex align-items-center fw-bolder">
+              <i class="ri-file-list-3-fill"></i>
+              Historique paiements per diem
+            </span>
+              
+          </a>
+      </div>
+      }@else {
+        <div class="menu-row">
+          <a 
+              class="menu-item" 
+              [ngClass]="{'active': type === 'DASHBOARD'}"
+              (click)="onChangeLoad('DASHBOARD')"
+              style="cursor:pointer;"
+          >
+              <span class="d-flex align-items-center fw-bolder">
+                <i class="ri-dashboard-line me-2"></i>
+                Tableau de bord
+              </span>
+          </a>
+        <a 
+            class="menu-item" 
+            [ngClass]="{'active': type === 'ECRITURE_PREVUE'}"
+            (click)="onChangeLoad('ECRITURE_PREVUE')"
+            style="cursor:pointer;"
+        >
+          <span class="d-flex align-items-center fw-bolder">
+            <i class="ri-file-edit-fill"></i>
+            Ecriture Prévue
+          </span>
+           
+        </a>
+        <a 
+            class="menu-item" 
+            [ngClass]="{'active': type === 'RAPPORT_MENSUEL'}"
+            (click)="onChangeLoad('RAPPORT_MENSUEL')"
+            style="cursor:pointer;"
+        >
+        <span class="d-flex align-items-center fw-bolder">
+            <i class="ri-file-text-fill"></i>
+            Rappot mensuel E/S
+        </span>
+            
+        </a>
+        <a 
+            class="menu-item" 
+            [ngClass]="{'active': type === 'APPRO_TRESO'}"
+            (click)="onChangeLoad('APPRO_TRESO')"
+            style="cursor:pointer;"
+        >
+          <span class="d-flex align-items-center fw-bolder">
+            <i class="ri-coins-line"></i>
+              Approvisionnement
+          </span> 
+        </a>
+        <a 
+            class="menu-item" 
+            [ngClass]="{'active': type === 'MISSION'}"
+            (click)="onChangeLoad('MISSION')"
+            style="cursor:pointer;"
+        >
+          <span class="d-flex align-items-center fw-bolder">
+            <i class="ri-dashboard-line"></i>
+            Mission
+          </span>
+        </a>
+
+        <a  
+              class="menu-item"
+              [ngClass]="{'active': type === 'ETAT_TRANSACTION'}"
+              (click)="onChangeLoad('ETAT_TRANSACTION')"
+              style="cursor:pointer;"
+          >
+            <span class="d-flex align-items-center fw-bolder">
+              <i class="ri-bar-chart-2-fill"></i>
+              Etat Comparatifs des transactions
+            </span>
+              
+          </a>
+      </div>
+      
+      }
+        
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-xl-12 col-lg-12">
+    <div *ngIf="type === 'DASHBOARD'" class="mb-3">
+
+      <div class="section-subtitle text-white">tableau de bord</div>
+      <br>
+
+      <accordion class="accordion custom-accordionwithicon accordion-border-box mb-5" id="default-accordion-example">
+        <div class="card bg-white shadow border-0">
+          <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+            <h2 accordion-heading class="accordion-header" id="headingOne">
+                <button class="accordion-button" type="button">
+                    <i class="ri-file-text-line me-3"></i>  DETAILS DE LA <b> &nbsp;{{tresorerie?.type}} </b>&nbsp; (Cliquer pour dérouler)
+                </button>
+            </h2>
+            <div class="border p-3">
+              <div class="row">
+                <div class="col-md-3">
+                  <div>
+                    <span class="bold">code : </span>
+                    <span style="font-size: 15px;"><b>{{tresorerie?.code}}</b></span>
+                  </div>
+                  <hr class="my-2">
+                  <div>
+                    <span class="bold">Reference : </span>
+                    <span style="font-size: 15px;"><b>{{tresorerie?.numero}}</b></span>
+                  </div>
+                  <hr class="my-2">
+                  <div>
+                    <span class="bold">Libellé : </span>
+                    <span style="font-size: 15px;"><b>{{tresorerie?.libelle}}</b></span>
+                  </div>
+                  <hr class="my-2">
+                  <div>
+                    <span class="bold">Type : </span>
+                    <span class="badge" [ngClass]="{
+                      'badge-danger' : tresorerie?.type === 'BANQUE',
+                      'badge-success' :  tresorerie?.type === 'CAISSE'
+                    }"><b>{{tresorerie?.type}}</b></span>
+                  </div>
+                  <hr class="my-2">
+                </div>
+          
+                <div class="col-md-3">
+                  <div>
+                    <span class="bold">Solde d'ouverture : </span>
+                    <span style="font-size: 15px;"><b>{{tresorerie?.ouverture}}</b></span>
+                  </div>
+                  <hr class="my-2">
+                  <div>
+                    <span class="bold">Solde minimum : </span>
+                    <span style="font-size: 15px;"><b>{{tresorerie?.mini}}</b></span>
+                  </div>
+                  <hr class="my-2">
+                  <div>
+                    <span class="bold">Solde maximum : </span>
+                    <span style="font-size: 15px;"><b>{{tresorerie?.maxi}}</b></span>
+                  </div>
+                  <hr class="my-2">
+                  <div>
+                    <span class="bold">Solde: </span>
+                    <span style="font-size: 15px;"><b>{{tresorerie?.solde}}</b></span>
+                  </div>
+                  <hr class="my-2">
+                </div>
+          
+                <div class="col-md-3">
+                  <div>
+                    <span class="bold">Créer le: </span>
+                    <span style="font-size: 15px;"><b>{{tresorerie?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</b></span>
+                  </div>
+                  <hr class="my-2">
+                  <div>
+                    <span class="bold">Créer par: </span>
+                    <span style="font-size: 15px;"><b>{{tresorerie?.create}}</b></span>
+                  </div>
+                  <hr class="my-2">
+                  <div>
+                    <span class="bold">Modifier le: </span>
+                    <span style="font-size: 15px;"><b>{{tresorerie?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</b></span>
+                  </div>
+                  <hr class="my-2">
+                  <div>
+                    <span class="bold">Modifier par: </span>
+                    <span style="font-size: 15px;"><b>{{tresorerie?.update}}</b></span>
+                  </div>
+                  <hr class="my-2">
+                </div>
+              </div>
+              
+              <span class="bold badge my-2 f-14 width bg-neutral-first">GERANTS</span>
+              <div>
+                <div class="table-responsive">
+                  <table class="table table-hover text-nowrap m-0">
+                    <thead>
+                      <tr>
+                        <td><span class="bold">Id</span></td>
+                        <td><span class="bold">civilite</span></td>
+                        <td><span class="bold">Nom</span></td>
+                        <td><span class="bold">matricule</span></td>
+                        <td><span class="bold">Contacts</span></td>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let gerant of tresorerie?.gerants">
+                        <td><b>{{gerant?.id}}</b></td>
+                        <td><b>{{gerant?.civilite}}</b></td>
+                        <td><b>{{gerant?.nom}}</b></td>
+                        <td><b>{{gerant?.matricule}}</b></td>
+                        <td><b>{{gerant?.contact}}</b></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              
+              <div class="d-flex justify-content-end border-top mt-1 pt-3">
+                <button (click)="edit(tresorerie)" class="btn btn-primary me-2" type="button">
+                  <span class="btn-wrapper--icon"><i class="ri-edit-box-line"></i></span> Modifier
+                </button>
+                <button (click)="printerTresorerie(tresorerie)" class="btn bg-warning text-white me-2" type="button">
+                  <span class="btn-wrapper--icon text-white"><i class="ri-printer-line"></i></span> Imprimer
+                </button>
+                <button (click)="delete(tresorerie)" class="btn btn-danger" type="button">
+                  <span class="btn-wrapper--icon"><i class="ri-delete-bin-6-line"></i></span> Supprimer
+                </button>
+              </div>
+            </div>
+          </accordion-group>
+        </div>
+      </accordion>
+
+      <div class="row">
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3" style="background-color: #FDFDFF;">
+            <div class="d-flex align-items-center">
+              <div 
+              class="d-flex align-items-center justify-content-center rounded-circle shadow-sm me-2"
+              style="
+                width: 56px;
+                height: 56px;
+                background: linear-gradient(135deg, #EAF6FF 0%, #EAF6FF 100%);
+                box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+              ">
+              
+              <i class="ri-arrow-down-line" style="font-size: 2rem; color: #d41717;"></i>
+            </div>
+              <div>
+                <div class="font-weight-bold" style="font-size: 25px;"><span class="text-black-50"><b>Débit</b></span></div>
+                <div class="font-weight-bold display-2 mt-2" style="font-size: 20px; color:#3B3E66">
+                   <b>{{tresorerie?.entree | number}} XOF</b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3" style="background-color: #FDFDFF;">
+              <div class="d-flex align-items-center">
+                <div 
+                class="d-flex align-items-center justify-content-center rounded-circle shadow-sm me-2"
+                style="
+                  width: 56px;
+                  height: 56px;
+                  background: linear-gradient(135deg, #FFFBF2 0%, #FFFBF2 100%);
+                  box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                ">
+                <i class=" ri-arrow-up-line" style="font-size: 2rem; color: #1AB58B;"></i>
+              </div>
+              <div>
+                <div class="font-weight-bold" style="font-size: 25px;"><span class="text-black-50"><b>Crédit</b></span></div>
+                <div class="font-weight-bold display-2 mt-2" style="font-size: 20px;color:#3B3E66">
+                   <b>{{tresorerie?.sortie | number}} XOF</b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3" style="background-color: #FDFDFF;">
+              <div class="d-flex align-items-center">
+                <div 
+                class="d-flex align-items-center justify-content-center rounded-circle shadow-sm me-2"
+                style="
+                  width: 56px;
+                  height: 56px;
+                  background: linear-gradient(135deg, #E5F9EC 0%, #E5F9EC 100%);
+                  box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                ">
+                <i class="ri-wallet-3-fill" style="font-size: 2rem; color: #d3690c;"></i>
+              </div>
+              <div>
+                <div class="font-weight-bold" style="font-size: 25px;"><span class="text-black-50"><b>Soldes</b></span></div>
+                <div class="font-weight-bold display-2 mt-2" style="font-size: 20px; color:#3B3E66">
+                  <b>{{tresorerie?.solde | number}} XOF</b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3 p-0">
+        <div class="p-3">DIAGRAMME EN BANDE DES TRANSACTIONS</div>
+        <hr class="m-0">
+        <div class="p-3">
+          <apx-chart 
+            [chart]="{type: 'bar', height: '350' }" 
+            [colors]="['#1bc943', '#f83245', '#4191ff']" 
+            [plotOptions]="{bar: { horizontal: false, columnWidth: '55%', borderRadius: 8, borderRadiusApplication: 'end'}}" 
+            [stroke]="{ show: true, width: 2, colors: ['transparent'] }" 
+            [dataLabels]="{ enabled: false  }" 
+            [fill]="{opacity: 0.85, colors: ['#1bc943', '#f83245', '#4191ff']}" 
+            [grid]="{ strokeDashArray: 5,  borderColor: 'rgba(125, 138, 156, 0.3)' }" [series]="[
+              { name: 'Débit', data: graph?.compte?.debit },
+              { name: 'Crédit', data: graph?.compte?.credit },
+              { name: 'Solde', data: graph?.compte?.solde }
+            ]" 
+            [xaxis]="{ categories: graph?.compte?.date }"
+            [yaxis]="{ title: { text: '(XOF)' } }">
+          </apx-chart>
+        </div>
+      </div>
+
+      <div class="card mb-3 p-0" style="background-color: #FDFDFF;">
+        <div class="p-3">LISTE DES 50 DERNIÈRES TRANSACTIONS</div>
+        <hr class="m-0">
+        <div class="p-3">
+          @if (transactions && transactions.length > 0) {
+            <table class="table table-hover text-nowrap m-0 table-with-100-percent">
+              <thead>
+                <tr>
+                  <th>Référence</th>
+                  <th>Description</th>
+                  <th>Date opération</th>
+                  <th>Type de règlement</th>
+                  <th>Numéro transaction</th>
+                  <th>Numéro de compte</th>
+                  <th>Tiers/Agent</th>
+                  <th>Débit</th>
+                  <th>Crédit</th>
+                  <th>Solde progressif</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><h4 class="m-0">Solde d'ouverture</h4></td>
+                  <td colspan="8"></td>
+                  <td><h4 class="m-0">{{ tresorerie?.ouverture| number }}</h4></td>
+                </tr>
+                <tr *ngFor="let item of transactions">
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td><span class="badge bg-neutral-success text-warning"></span></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td><b class="text-success"><i class="fas fa-plus"></i> {{ 0|number }}</b></td>
+                  <td><b class="text-danger"><i class="fas fa-minus"></i> {{ 0|number }}</b></td>
+                  <td><b class="text-first">{{ 0|number }}</b></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th colspan="7">TOTAL</th>
+                  <th><b class="text-success">{{ 0|number }}</b></th>
+                  <th><b class="text-danger">{{ 0|number }}</b></th>
+                  <th><b class="text-first">{{ 0|number }}</b></th>
+                </tr>
+              </tfoot>
+            </table>
+          }@else{
+            <app-no-data></app-no-data>
+          }
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3" style="background-color: #FDFDFF;">
+            <div class="d-flex align-items-center">
+              <div 
+                class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                style="
+                  width: 56px;
+                  height: 56px;
+                  background: linear-gradient(135deg, #FFF5F6 0%, #FFF5F6 100%);
+                  box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                ">
+                <h4 class="m-0 text-danger"><i class="ri-file-text-fill" style="color: #F93345;"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="fw-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Factures</span> | 
+                    <span class="text-danger">{{ widget?.facture?.tiers?.montant | number }}</span>
+                    <span class="ms-2" ngbTooltip="Nombre de factures fournisseur"><i class="ri-information-fill" aria-hidden="true"></i></span>
+                  </div>
+                  <div><small>(Factures fournisseur)</small></div>
+                </div>
+                <div class="fw-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.facture?.tiers?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3" style="background-color: #FDFDFF;">
+            <div class="d-flex align-items-center">
+              <div 
+                class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                style="
+                  width: 56px;
+                  height: 56px;
+                  background: linear-gradient(135deg, #FFFBF2 0%, #FFFBF2 100%);
+                  box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                ">
+                <h4 class="m-0 text-warning"><i class="ri-file-text-fill" style="color: #F4772F;"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="fw-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Factures</span> | 
+                    <span style="color: #F4772F;">{{ widget?.facture?.mod?.montant | number }}</span>
+                    <span class="ms-2" ngbTooltip="Nombre de factures MOD"><i class="ri-information-fill" aria-hidden="true"></i></span>
+                  </div>
+                  <div><small>(Factures MOD)</small></div>
+                </div>
+                <div class="fw-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.facture?.mod?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3" style="background-color: #FDFDFF;">
+            <div class="d-flex align-items-center">
+              <div 
+                class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                style="
+                  width: 56px;
+                  height: 56px;
+                  background: linear-gradient(135deg, #ECEEF7 0%, #ECEEF7 100%);
+                  box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                ">
+                <h4 class="m-0 text-primary"><i class="ri-coin-fill" style="font-size: 2rem; color: #3C44B2;"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="fw-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Indemnisations</span> | 
+                    <span style="color: #3C44B2;">{{ widget?.indemnisation?.nombre | number }}</span>
+                    <span class="ms-2" ngbTooltip="Nombre total des indemnisations"><i class="ri-information-fill" aria-hidden="true"></i></span>
+                  </div>
+                  <div><small>(Tout)</small></div>
+                </div>
+                <div class="fw-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.indemnisation?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="row">
+        <div class="col-xl-3">
+          <div class="card mb-3 p-3" style="background-color: #FDFDFF;">
+            <div class="d-flex align-items-center">
+              <div 
+                class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                style="
+                  width: 56px;
+                  height: 56px;
+                  background: linear-gradient(135deg, #ECEEF7 0%, #ECEEF7 100%);
+                  box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                ">
+                <h4 class="m-0"><i class="ri-file-text-fill" style="color: #3C44B2;"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="fw-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Note de frais</span> | 
+                    <span class="text-primary">{{ widget?.noteFrais?.all?.nombre | number }}</span>
+                  </div>
+                  <div><small>(Total)</small></div>
+                </div>
+                <div class="fw-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.noteFrais?.all?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-3">
+          <div class="card mb-3 p-3" style="background-color: #FDFDFF;">
+            <div class="d-flex align-items-center">
+              <div 
+                class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                style="
+                  width: 56px;
+                  height: 56px;
+                  background: linear-gradient(135deg, #EAF6FF 0%, #EAF6FF 100%);
+                  box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                ">
+                <h4 class="m-0"><i class="ri-file-text-fill" style="color: #4191FF;"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="fw-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Note de frais</span> | 
+                    <span style="color: #4191FF;">{{ widget?.noteFrais?.aApprove?.nombre | number }}</span>
+                  </div>
+                  <div><small>(A approuver)</small></div>
+                </div>
+                <div class="fw-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.noteFrais?.aApprove?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-3">
+          <div class="card mb-3 p-3" style="background-color: #FDFDFF;">
+            <div class="d-flex align-items-center">
+              <div 
+                class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                style="
+                  width: 56px;
+                  height: 56px;
+                  background: linear-gradient(135deg, #FFFBF2 0%, #FFFBF2 100%);
+                  box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                ">
+                <h4 class="m-0 text-warning"><i class="ri-file-text-fill" style="color: #F4772F;"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="fw-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Note de frais</span> | 
+                    <span style="color: #F4772F;">{{ widget?.noteFrais?.apayer?.nombre | number }}</span>
+                  </div>
+                  <div><small>(A payer)</small></div>
+                </div>
+                <div class="fw-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.noteFrais?.apayer?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-3">
+          <div class="card mb-3 p-3" style="background-color: #FDFDFF;">
+            <div class="d-flex align-items-center">
+              <div 
+                class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                style="
+                  width: 56px;
+                  height: 56px;
+                  background: linear-gradient(135deg, #E5F9EC 0%, #E5F9EC 100%);
+                  box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                ">
+                <h4 class="m-0"><i class="ri-file-text-fill" style="color: #1BC943;"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="fw-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Note de frais</span> | 
+                    <span class="text-success">{{ widget?.noteFrais?.paye?.nombre | number }}</span>
+                  </div>
+                  <div><small>(Payés)</small></div>
+                </div>
+                <div class="fw-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.noteFrais?.paye?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+    <div *ngIf="type === 'ECRITURE_PREVUE'" class="mb-3">
+      <!-- Titre -->
+      <div class="section-subtitle text-white">Écritures prévues</div>
+      <br>
+
+      <!-- Résumé en cartes -->
+      <div class="row">
+        <!-- Carte exemple : Total factures -->
+        <div class="col-xl-3 col-md-6 mb-3" *ngFor="let card of cards">
+          <div class="card p-3 h-100" style="background-color: #FDFDFF;">
+            <div class="d-flex align-items-center">
+              <div 
+                class="d-flex align-items-center justify-content-center rounded shadow-sm me-2"
+                [style.background]="card.bg"
+                style="width: 56px; height: 56px; box-shadow: 0 4px 16px rgba(26,181,139,0.15);">
+                <h4 class="m-0"><i [class]="card.icon" [style.color]="card.color" style="font-size: 2rem;"></i></h4>
+              </div>
+              <div>
+                <div class="fw-bold mb-1" style="font-size: 18px;">
+                  <span class="text-black-50">{{ card.label }}</span>
+                  <span *ngIf="card.sub" class="text-muted">({{ card.sub }})</span> |
+                  <span [style.color]="card.color">{{ card.value | number }}</span>
+                </div>
+                <div class="fw-bold mt-2" style="font-size: 15px;">
+                  {{ card.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <br>
+
+      <!-- Tableau des écritures -->
+      <div class="card mb-3 p-0" style="background-color: #FDFDFF;">
+        <div class="p-3 fw-bold">LISTE DES FACTURES</div>
+        <hr class="m-0">
+        <div class="p-3">
+          <ng-container *ngIf="ecriture?.listing?.factures?.length > 0; else noData">
+            <table class="table table-hover text-nowrap m-0 table-with-100-percent">
+              <thead>
+                <tr>
+                  <th>Référence</th>
+                  <th>Numéro facture</th>
+                  <th>Date d'échéance</th>
+                  <th>Description</th>
+                  <th>Tiers / Agent</th>
+                  <th>Ligne budgétaire</th>
+                  <th class="text-success">Débit</th>
+                  <th class="text-danger">Crédit</th>
+                  <th class="text-primary">Solde</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Solde d’ouverture -->
+                <tr>
+                  <td><h6 class="m-0">Solde d'ouverture</h6></td>
+                  <td colspan="7"></td>
+                  <td><h6 class="m-0">{{ tresorerie?.ouverture | number }}</h6></td>
+                </tr>
+
+                <!-- Liste des factures -->
+                <tr *ngFor="let item of ecriture?.listing?.factures">
+                  <td>{{ item.reference }}</td>
+                  <td>{{ item.numero }}</td>
+                  <td>{{ item.dateEcheance | date:'dd/MM/yyyy' }}</td>
+                  <td>{{ item.description }}</td>
+                  <td>{{ item.tiers }}</td>
+                  <td>{{ item.ligneBudgetaire }}</td>
+                  <td><b class="text-success">{{ item.debit | number }}</b></td>
+                  <td><b class="text-danger">{{ item.credit | number }}</b></td>
+                  <td><b class="text-primary">{{ item.solde | number }}</b></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th colspan="6">TOTAL</th>
+                  <th><b class="text-success">{{ ecriture?.totaux?.debit | number }}</b></th>
+                  <th><b class="text-danger">{{ ecriture?.totaux?.credit | number }}</b></th>
+                  <th><b class="text-primary">{{ ecriture?.totaux?.solde | number }}</b></th>
+                </tr>
+              </tfoot>
+            </table>
+          </ng-container>
+          <ng-template #noData>
+            <app-no-data></app-no-data>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+
+  
+    <div *ngIf="type === 'RAPPORT_MENSUEL'" class="mb-3">
+      <div class="section-subtitle text-white">Rapport mensuel Entrée/Sortie</div>
+      <br>
+      <div class="row">
+        <div class="col-xl-6">
+          <div class="card mb-3 p-3" style="background-color: #FDFDFF;">
+            <div class="d-flex align-items-center">
+              <div 
+              class="d-flex align-items-center justify-content-center rounded-circle shadow-sm me-2"
+              style="
+                width: 56px;
+                height: 56px;
+                background: linear-gradient(135deg, #EAF6FF 0%, #EAF6FF 100%);
+                box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+              ">
+              
+              <i class="ri-arrow-down-line" style="font-size: 2rem; color: #d41717;"></i>
+            </div>
+              <div>
+                <div class="font-weight-bold" style="font-size: 25px;"><span class="text-black-50"><b>Débit</b></span></div>
+                <div class="font-weight-bold display-2 mt-2" style="font-size: 20px; color:#3B3E66">
+                   <b>{{datas?.rapport?.debit| number}} XOF</b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-6">
+          <div class="card mb-3 p-3" style="background-color: #FDFDFF;">
+              <div class="d-flex align-items-center">
+                <div 
+                class="d-flex align-items-center justify-content-center rounded-circle shadow-sm me-2"
+                style="
+                  width: 56px;
+                  height: 56px;
+                  background: linear-gradient(135deg, #FFFBF2 0%, #FFFBF2 100%);
+                  box-shadow: 0 4px 16px rgba(26,181,139,0.15);
+                ">
+                <i class=" ri-arrow-up-line" style="font-size: 2rem; color: #1AB58B;"></i>
+              </div>
+              <div>
+                <div class="font-weight-bold" style="font-size: 25px;"><span class="text-black-50"><b>Crédit</b></span></div>
+                <div class="font-weight-bold display-2 mt-2" style="font-size: 20px;color:#3B3E66">
+                   <b>{{datas?.rapport?.credit | number}} XOF</b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+          
+      <div class="card mb-3 p-0">
+          <div class="p-3">
+            DIAGRAMME COMPARATIF DE DÉBIT ET DE CREDIT
+          </div>
+        <hr class="m-0">
+        <div class="p-3">
+          <apx-chart
+            [chart]="{type: 'area', height: '350'}"
+            [colors]="['#1bc943', '#f83245']"
+            [dataLabels]="{ enabled: false  }" 
+            [fill]="{opacity: 1, colors: ['#1bc943', '#f83245']}"
+            [grid]="{strokeDashArray: 5, borderColor: 'rgba(125, 138, 156, 0.3)'}"
+            [series]="[
+              { name: 'Débit', data: datas?.rapport?.diagramme?.debit }, 
+              { name: 'Crédit', data: datas?.rapport?.diagramme?.credit }
+            ]"
+            [xaxis]="{ categories: datas?.rapport?.diagramme?.date }"
+            [stroke]="{curve: 'smooth'}"
+          ></apx-chart>
+        </div>
+      </div>
+
+      <div class="card mb-3 p-0" style="background-color: #FDFDFF;">
+        <div class="card-header" style="background-color: #FDFDFF;">
+          <div class="card-header--title font-size-md font-weight-bolder py-2">
+            RAPPORT MENSUEL ENTRÉE/SORTIE
+          </div>
+        </div>
+        <div class="card-body p-3">
+          <div class="table-responsive m-0">
+            <table class="table table-hover table-striped table-bordered text-nowrap m-0">
+              <thead style="vertical-align: middle;">
+                <tr>
+                  <th rowspan="2">Mois</th>
+                  <th colspan="2" class="text-center">{{ annee1 }}</th>
+                  <th colspan="2" class="text-center">{{ annee2 }}</th>
+                  <th colspan="2" class="text-center">{{ annee3 }}</th>
+                </tr>
+                <tr>
+                  <th class="text-center">Débit</th>
+                  <th class="text-center">Crédit</th>
+                  <th class="text-center">Débit</th>
+                  <th class="text-center">Crédit</th>
+                  <th class="text-center">Débit</th>
+                  <th class="text-center">Crédit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of rapportsES">
+                  <td>{{ item?.mois }}</td>
+                  <td class="text-center">{{ item?.annee1.debit|number }}</td>
+                  <td class="text-center">{{ item?.annee1.credit|number }}</td>
+                  <td class="text-center">{{ item?.annee2.debit|number }}</td>
+                  <td class="text-center">{{ item?.annee2.credit|number }}</td>
+                  <td class="text-center">{{ item?.annee3.debit|number }}</td>
+                  <td class="text-center">{{ item?.annee3.credit|number }}</td>
+                </tr>
+              </tbody>
+              <tfoot style="vertical-align: middle;">
+                <tr>
+                  <td rowspan="2">TOTAL</td>
+                  <td class="text-center"><b>{{ totalA1Debit|number }}</b></td>
+                  <td class="text-center"><b>{{ totalA1Credit|number }}</b></td>
+                  <td class="text-center"><b>{{ totalA2Debit|number }}</b></td>
+                  <td class="text-center"><b>{{ totalA2Credit|number }}</b></td>
+                  <td class="text-center"><b>{{ totalA3Debit|number }}</b></td>
+                  <td class="text-center"><b>{{ totalA3Credit|number }}</b></td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="text-center"><b>{{ (totalA1Debit + totalA1Credit)|number }}</b></td>
+                  <td colspan="2" class="text-center"><b>{{ (totalA2Debit + totalA2Credit)|number }}</b></td>
+                  <td colspan="2" class="text-center"><b>{{ (totalA3Debit + totalA3Credit)|number }}</b></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="type === 'JOURNEE'" class="mb-3">
+      <div class="section-subtitle text-white">Liste des journées</div>
+      <app-no-data *ngIf="journees && journees.length === 0" [title]="'Aucune journee trouvé'"></app-no-data>
+      <app-journee-list [journees]="journees"></app-journee-list>
+      <!---->
+    </div>
+    <div *ngIf="type === 'APPRO_TRESO'" class="mb-3">
+      <div class="section-subtitle text-white">Liste des Approvisionnements</div>
+      <app-no-data *ngIf="appros && appros.length === 0" [title]="'Aucun approvisionnement trouvé'"></app-no-data>
+      <div *ngIf="appros && appros.length > 0">
+        <app-appro-list [appros]="appros"></app-appro-list>
+      </div>
+    </div>
+    <div *ngIf="type === 'MISSION'" class="mb-3">
+      <div class="section-subtitle text-white">Liste des missions a régler</div>       
+      <app-no-data *ngIf="missions && missions.length === 0" [title]="'Aucune mission trouvé'"></app-no-data>
+      <div *ngIf="missions && missions.length > 0">    
+        <app-mission-paiement-list [missions]="missions" [tresorerie]="tresorerie" [journee]="journee"></app-mission-paiement-list>
+      </div>
+    </div>
+    <div *ngIf="type === 'PAIEMENT'" class="mb-3">
+      <div class="section-subtitle text-white">Liste des confirmations de paiement per diem</div>
+      <app-no-data *ngIf="paiements && paiements.length === 0" [title]="'Aucun paiement trouvé'"></app-no-data>
+      <div *ngIf="paiements && paiements.length > 0">
+        <app-paiement-mission-list [paiements]="paiements" [type]="'PAIEMENT'"></app-paiement-mission-list>
+      </div>
+    </div>
+    <div *ngIf="type === 'HISTORIQUE'" class="mb-3">
+      <div class="section-subtitle text-white">Liste des historiques de paiements per diem</div>
+      <app-no-data *ngIf="historiques && historiques.length === 0" [title]="'Aucun paiement trouvé'"></app-no-data>
+      <div *ngIf="historiques && historiques.length > 0">
+        <app-paiement-mission-list [paiements]="historiques" [type]="'HISTORIQUE'"></app-paiement-mission-list>
+      </div>
+    </div>
+    <div *ngIf="type === 'ETAT_TRANSACTION'" class="mb-3">
+      <div class="section-subtitle text-white">Etat comparatif des transactions</div>
+        <div class="card mt-3 mb-3" style="background-color: #FDFDFF;">
+          <div class="card-header" style="background-color: #FDFDFF;">
+            <div class="card-header--title font-size-md font-weight-bold py-2">
+              DIAGRAMME EN BANDE DES TRANSACTIONS
+            </div>
+          </div>
+          <hr class="m-0">
+          <div class="card-body">
+            <apx-chart 
+              [chart]="{type: 'bar', height: '350' }" 
+              [colors]="['#1bc943', '#f83245', '#4191ff']" 
+              [plotOptions]="{
+                bar: {
+                horizontal: false,
+                columnWidth: '55%',
+                borderRadius: 8
+              }}" 
+              [stroke]="{ show: true, width: 2, colors: ['transparent'] }" 
+              [dataLabels]="{ enabled: false  }" 
+              [fill]="{opacity: 0.85, colors: ['#1bc943', '#f83245', '#4191ff']}" 
+              [grid]="{ strokeDashArray: 5,  borderColor: 'rgba(125, 138, 156, 0.3)' }" [series]="[
+                {
+                  name: 'Débit',
+                  data: [44, 55, 57, 56, 61, 58, 63, 60, 66, 61, 56, 99]
+                }, {
+                  name: 'Crédit',
+                  data: [76, 85, 101, 98, 87, 105, 91, 114, 94, 61, 44, 63]
+                }, {
+                  name: 'Solde',
+                  data: [35, 41, 36, 26, 45, 48, 52, 53, 41, 61, 21, 101]
+                }
+              ]" 
+              [xaxis]="{ categories: ['Janvier', 'Fevrier', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Aôut', 'Septembre', 'Octobre', 'Novembre', 'Décembre'] }"
+              [yaxis]="{ title: { text: '$ (thousands)' } }">
+            </apx-chart>
+          </div>
+        </div>
+      
+        <div class="card mb-3" style="background-color: #FDFDFF;">
+          <div class="card-header" style="background-color: #FDFDFF;">
+            <div class="card-header--title font-size-md font-weight-bold py-2">
+              ETAT COMPARATIF DES TRANSACTIONS
+            </div>
+          </div>
+          <hr class="m-0">
+          <div class="card-body p-3">
+              <div class="table-responsive m-0">
+              <table class="table table-hover table-striped table-bordered text-nowrap m-0">
+                <thead>
+                  <tr>
+                    <th rowspan="2">Mois</th>
+                    <th colspan="2" class="text-center">2021</th>
+                    <th colspan="2" class="text-center">2022</th>
+                    <th colspan="2" class="text-center">2023</th>
+                  </tr>
+                  <tr>
+                    <th class="text-center">Débit</th>
+                    <th class="text-center">Crédit</th>
+                    <th class="text-center">Débit</th>
+                    <th class="text-center">Crédit</th>
+                    <th class="text-center">Débit</th>
+                    <th class="text-center">Crédit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Janvier</td>
+                    <td class="text-center">{{tresorerie?.depense ? tresorerie?.depense : '--'}}</td>
+                    <td class="text-center">{{tresorerie?.recette ? tresorerie?.recette : '--'}}</td>
+                    <td class="text-center">{{tresorerie?.depense ? tresorerie?.depense : '--'}}</td>
+                    <td class="text-center">{{tresorerie?.recette ? tresorerie?.recette : '--'}}</td>
+                    <td class="text-center">{{tresorerie?.depense ? tresorerie?.depense : '--'}}</td>
+                    <td class="text-center">{{tresorerie?.recette ? tresorerie?.recette : '--'}}</td>
+                  </tr>
+                  <tr>
+                    <td>Fevrier</td>
+                    <td class="text-center">{{tresorerie?.depense ? tresorerie?.depense : '--'}}</td>
+                    <td class="text-center">{{tresorerie?.recette ? tresorerie?.recette : '--'}}</td>
+                    <td class="text-center">{{tresorerie?.depense ? tresorerie?.depense : '--'}}</td>
+                    <td class="text-center">{{tresorerie?.recette ? tresorerie?.recette : '--'}}</td>
+                    <td class="text-center">{{tresorerie?.depense ? tresorerie?.depense : '--'}}</td>
+                    <td class="text-center">{{tresorerie?.recette ? tresorerie?.recette : '--'}}</td>
+                  </tr>
+                  <tr>
+                    <td>Mars</td>
+                    <td class="text-center">{{nbrJeuneIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrJeuneNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{totalEmploisFemininI}}</td>
+                    <td class="text-center">{{totalEmploisFemininNI}}</td>
+                  </tr>
+                  <tr>
+                    <td>Avril</td>
+                    <td class="text-center">{{nbrJeuneIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrJeuneNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{totalEmploisFemininI}}</td>
+                    <td class="text-center">{{totalEmploisFemininNI}}</td>
+                  </tr>
+                  <tr>
+                    <td>Mai</td>
+                    <td class="text-center">{{nbrJeuneIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrJeuneNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{totalEmploisFemininI}}</td>
+                    <td class="text-center">{{totalEmploisFemininNI}}</td>
+                  </tr>
+                  <tr>
+                    <td>Juin</td>
+                    <td class="text-center">{{nbrJeuneIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrJeuneNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{totalEmploisFemininI}}</td>
+                    <td class="text-center">{{totalEmploisFemininNI}}</td>
+                  </tr>
+                  <tr>
+                    <td>Juillet</td>
+                    <td class="text-center">{{nbrJeuneIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrJeuneNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{totalEmploisFemininI}}</td>
+                    <td class="text-center">{{totalEmploisFemininNI}}</td>
+                  </tr>
+                  <tr>
+                    <td>Août</td>
+                    <td class="text-center">{{nbrJeuneIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrJeuneNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{totalEmploisFemininI}}</td>
+                    <td class="text-center">{{totalEmploisFemininNI}}</td>
+                  </tr>
+                  <tr>
+                    <td>Septembre</td>
+                    <td class="text-center">{{nbrJeuneIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrJeuneNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{totalEmploisFemininI}}</td>
+                    <td class="text-center">{{totalEmploisFemininNI}}</td>
+                  </tr>
+                  <tr>
+                    <td>Octobre</td>
+                    <td class="text-center">{{nbrJeuneIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrJeuneNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{totalEmploisFemininI}}</td>
+                    <td class="text-center">{{totalEmploisFemininNI}}</td>
+                  </tr>
+                  <tr>
+                    <td>Novembre</td>
+                    <td class="text-center">{{nbrJeuneIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrJeuneNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{totalEmploisFemininI}}</td>
+                    <td class="text-center">{{totalEmploisFemininNI}}</td>
+                  </tr>
+                  <tr>
+                    <td>Décembre</td>
+                    <td class="text-center">{{nbrJeuneIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrJeuneNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxIvoirienEmployeF}}</td>
+                    <td class="text-center">{{nbrVieuxNonIvoirienEmployeF}}</td>
+                    <td class="text-center">{{totalEmploisFemininI}}</td>
+                    <td class="text-center">{{totalEmploisFemininNI}}</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td rowspan="2">TOTAL</td>
+                    <td class="text-center"><b>{{totalJeuneI}}</b></td>
+                    <td class="text-center"><b>{{totalJeuneNI}}</b></td>
+                    <td class="text-center"><b>{{totalVieuxI}}</b></td>
+                    <td class="text-center"><b>{{totalVieuxNI}}</b></td>
+                    <td class="text-center"><b>{{totalEmploisI}}</b></td>
+                    <td class="text-center"><b>{{totalEmploisNI}}</b></td>
+                  </tr>
+                </tfoot>
+              </table>
+          </div>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>
+

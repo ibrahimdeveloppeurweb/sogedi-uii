@@ -1,0 +1,360 @@
+<!-- Modal pour cas d'erreur de données -->
+<div *ngIf="!hasCompleteData()" class="modal-header p-3 bg-warning-subtle">
+    <h5 class="modal-title text-warning">
+        <i class="ri-alert-line me-2"></i>Données incomplètes
+    </h5>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div *ngIf="!hasCompleteData()" class="modal-body text-center py-5">
+    <i class="ri-error-warning-line fs-1 text-warning mb-3"></i>
+    <h5 class="text-warning mb-3">Impossible d'afficher les détails</h5>
+    <p class="text-muted">{{ getErrorMessage() }}</p>
+    <button class="btn btn-warning" (click)="close()">
+        <i class="ri-arrow-left-line me-1"></i>Retour
+    </button>
+</div>
+
+<!-- Modal normal si les données sont OK -->
+<div *ngIf="hasCompleteData()">
+    <div class="modal-header p-3 bg-info-subtle">
+        <h5 class="modal-title" id="exampleModalLabel">{{ title }}</h5>
+        <button type="button" class="btn-close" (click)="close()"></button>
+    </div>
+
+    <div class="modal-body">
+        <!-- Navigation par étapes -->
+        <div class="d-flex p-3 align-items-center border-bottom">
+            <ng-container *ngFor="let s of [1, 2, 3, 4]; let last = last">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle border fw-bold me-2 d-flex justify-content-center align-items-center"
+                        [ngClass]="step === s ? 'bg-primary text-white' : 'bg-light text-muted'"
+                        [class.disabled]="!hasStepContent(s)"
+                        style="width: 35px; height: 35px; cursor: pointer;" 
+                        (click)="hasStepContent(s) ? step = s : null">
+                        {{ s }}
+                    </div>
+                    <span class="me-3" 
+                        [class.text-muted]="!hasStepContent(s)"
+                        style="cursor: pointer;" 
+                        (click)="hasStepContent(s) ? step = s : null">
+                        <ng-container *ngIf="s === 1">Diagnostique</ng-container>
+                        <ng-container *ngIf="s === 2">Devis</ng-container>
+                        <ng-container *ngIf="s === 3">Documents</ng-container>
+                        <ng-container *ngIf="s === 4">Récapitulatif</ng-container>
+                    </span>
+                    <span *ngIf="!last" class="mx-2 fs-4 text-muted">→</span>
+                </div>
+            </ng-container>
+        </div>
+
+        <!-- ETAPE 1 - DIAGNOSTIQUE -->
+        <div *ngIf="step === 1">
+            <div class="p-4" *ngIf="reparationData?.diagnostique; else noDiagnostic">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                    Informations du diagnostique
+                </h6>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Garage</label>
+                            <div class="form-control-plaintext">
+                                {{ getDisplayValue(reparationData?.devis?.garage?.type) }} : 
+                                {{ getDisplayValue(reparationData?.devis?.garage?.nom) }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Date du diagnostique</label>
+                            <div class="form-control-plaintext">
+                                {{ reparationData?.diagnostique?.date | date:'dd/MM/yyyy' }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Description du diagnostique</label>
+                            <div class="form-control-plaintext bg-light p-3 rounded">
+                                {{ getDisplayValue(reparationData?.diagnostique?.description, 'Aucune description fournie') }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tâches -->
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                    Liste des tâches à effectuer
+                </h6>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead style="background-color: #D9EDE5">
+                            <tr class="text-uppercase">
+                                <th>N°</th>
+                                <th>Description tâche</th>
+                                <th>Image</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of reparationData?.diagnostique?.taches; let i = index">
+                              <td>{{ i + 1 }}</td>
+                              <td>{{ (item.description) }}</td>
+                              <td>
+                                  <span *ngIf="item.file" class="badge bg-success">
+                                      <i class="ri-image-line me-1"></i>{{ item.file.src }}
+                                  </span>
+                                  <span *ngIf="!item.file" class="text-muted">Aucune image</span>
+                              </td>
+                          </tr>
+                            <tr *ngIf="!reparationData?.diagnostique?.taches || reparationData?.diagnostique?.taches?.length === 0">
+                                <td colspan="4" class="text-center text-muted">
+                                    <i class="ri-inbox-line fs-1 opacity-50"></i>
+                                    <p class="mt-2">Aucune tâche définie</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <ng-template #noDiagnostic>
+                <div class="p-5 text-center">
+                    <i class="ri-search-line fs-1 text-muted opacity-50"></i>
+                    <h5 class="text-muted mt-3">Aucun diagnostique disponible</h5>
+                </div>
+            </ng-template>
+
+            <hr class="m-0">
+            <div class="text-end p-3">
+                <button (click)="goToNextStep()" class="btn btn-primary" type="button">
+                    Suivant <i class="ri-arrow-right-line ms-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ETAPE 2 - DEVIS -->
+        <div *ngIf="step === 2">
+            <div class="p-4" *ngIf="reparationData?.devis; else noDevis">
+                <!-- Informations générales -->
+                <div class="card card-box mb-4 mt-3 p-4">
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                        Information générale
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Main d'œuvre (XOF)</label>
+                                <div class="form-control-plaintext fs-4 text-success fw-bold">
+                                    {{ reparationData?.devis?.montant | number:'1.0-0' }} XOF
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Date création devis</label>
+                                <div class="form-control-plaintext">
+                                    {{ reparationData?.devis?.createdAt | date:'dd/MM/yyyy' }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Articles garage -->
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                    Articles fournis par le garage
+                </h6>
+                
+                <div class="p-1">
+                    <div class="table-responsive m-0">
+                        <table class="table table-hover m-0">
+                            <thead style="background-color: #D9EDE5">
+                                <tr class="text-uppercase">
+                                    <th>N°</th>
+                                    <th>Libellé</th>
+                                    <th>Unité</th>
+                                    <th>Prix Unitaire</th>
+                                    <th>Quantité</th>
+                                    <th>TVA</th>
+                                    <th>Total TTC</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of reparationData?.devis?.garage; let i = index">
+                                    <td>{{ i + 1 }}</td>
+                                    <td class="fw-bold">{{ getDisplayValue(item.designation) }}</td>
+                                    <td>{{ getDisplayValue(item.unite, 'N/A') }}</td>
+                                    <td class="text-end">{{ item.pu | number:'1.0-0' }} XOF</td>
+                                    <td class="text-center">{{ item.quantite }}</td>
+                                    <td class="text-center">{{ item.tva }}%</td>
+                                    <td class="text-end fw-bold">
+                                        {{ (item.quantite * item.pu * (1 + item.tva/100)) | number:'1.0-0' }} XOF
+                                    </td>
+                                </tr>
+                                <tr *ngIf="!reparationData?.devis?.ressources || reparationData?.devis?.ressources?.length === 0">
+                                    <td colspan="7" class="text-center text-muted">
+                                        <i class="ri-package-line fs-1 opacity-50"></i>
+                                        <p class="mt-2">Aucun article du garage</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Articles SOGEDI -->
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                    Articles fournis par la SOGEDI
+                </h6>
+                <div class="card card-box mb-4 mt-3 p-4">
+                    <div class="p-1">
+                        <div class="table-responsive m-0">
+                            <table class="table table-hover m-0">
+                                <thead style="background-color: #D9EDE5">
+                                    <tr class="text-uppercase">
+                                        <th>N°</th>
+                                        <th>Libellé</th>
+                                        <th>Quantité</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of reparationData?.ressourcesFournis; let i = index">
+                                        <td>{{ i + 1 }}</td>
+                                        <td class="fw-bold">
+                                            {{ getDisplayValue(item.libelle || item.designation || item.ressource?.libelle) }}
+                                        </td>
+                                        <td class="text-center">{{ item.quantite }}</td>
+                                    </tr>
+                                    <tr *ngIf="!reparationData?.ressourcesFournis || reparationData?.ressourcesFournis?.length === 0">
+                                        <td colspan="3" class="text-center text-muted">
+                                            <i class="ri-truck-line fs-1 opacity-50"></i>
+                                            <p class="mt-2">Aucun article SOGEDI</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <ng-template #noDevis>
+                <div class="p-5 text-center">
+                    <i class="ri-file-text-line fs-1 text-muted opacity-50"></i>
+                    <h5 class="text-muted mt-3">Aucun devis disponible</h5>
+                </div>
+            </ng-template>
+
+            <hr class="m-0">
+            <div class="d-flex justify-content-between px-4 py-2">
+                <button type="button" (click)="goToPreviousStep()" class="btn btn-outline-primary">
+                    <i class="ri-arrow-left-line me-2"></i> Précédent
+                </button>
+                <button (click)="goToNextStep()" class="btn btn-primary" type="button">
+                    Suivant <i class="ri-arrow-right-line ms-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ETAPE 3 - DOCUMENTS -->
+        <div *ngIf="step === 3">
+            <div class="p-4">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                    Pièces jointes du devis
+                </h6>
+                
+                <div class="mt-4" *ngIf="reparationData?.files && reparationData?.files?.length > 0; else noFiles">
+                    <div class="row g-3">
+                        <div class="col-md-4" *ngFor="let file of reparationData?.files; let i = index">
+                            <div class="card border h-100">
+                                <div class="card-body text-center">
+                                    
+                                    <h6 class="card-title small">{{ file.name }}</h6>
+                                    <p class="card-text small text-muted">{{ getFileSize(file.size) }}</p>
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-sm btn-primary" (click)="telechargerFichier(file)">
+                                            <i class="ri-download-line me-1"></i>Télécharger
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <ng-template #noFiles>
+                    <div class="text-center py-5">
+                        <i class="ri-file-line fs-1 text-muted opacity-50"></i>
+                        <h5 class="text-muted mt-3">Aucun document joint</h5>
+                    </div>
+                </ng-template>
+            </div>
+
+            <hr class="m-0">
+            <div class="d-flex justify-content-between px-4 py-2">
+                <button type="button" (click)="goToPreviousStep()" class="btn btn-outline-primary">
+                    <i class="ri-arrow-left-line me-2"></i> Précédent
+                </button>
+                <button (click)="goToNextStep()" class="btn btn-primary" type="button">
+                    Suivant <i class="ri-arrow-right-line ms-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ETAPE 4 - RÉCAPITULATIF -->
+        <div *ngIf="step === 4">
+            <div class="p-4">
+                <!-- Totaux -->
+                <div class="card card-box mb-4 mt-3 p-4">
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase small">
+                        Récapitulatif financier
+                    </h6>
+                    <table class="table table-responsive invoice-table invoice-total">
+                        <tbody>
+                            <tr class="text-info">
+                                <td><h4 class="text-primary">MAIN D'ŒUVRE :</h4></td>
+                                <td><h4 class="text-success">{{ reparationData?.devis?.montant | number:'1.0-0' }} XOF</h4></td>
+                            </tr>
+                            <tr class="text-info">
+                                <td><h4 class="text-primary">TOTAL HT ARTICLES :</h4></td>
+                                <td><h4 class="text-success">{{ getTotalHT() | number:'1.0-0' }} XOF</h4></td>
+                            </tr>
+                            <tr class="text-info">
+                                <td><h4 class="text-primary">TOTAL TVA :</h4></td>
+                                <td><h4 class="text-success">{{ getTotalTVA() | number:'1.0-0' }} XOF</h4></td>
+                            </tr>
+                            <tr class="text-info border-top border-dark">
+                                <td><h2 class="text-primary">TOTAL GÉNÉRAL TTC :</h2></td>
+                                <td><h2 class="text-success fw-bold">{{ getTotalGeneral() | number:'1.0-0' }} XOF</h2></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between px-4 py-2">
+                <button type="button" (click)="goToPreviousStep()" class="btn btn-outline-primary">
+                    <i class="ri-arrow-left-line me-2"></i> Précédent
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <hr class="m-0">
+    <div class="d-flex justify-content-between align-items-center p-3">
+        <div class="d-flex gap-2">
+            <small class="text-muted">
+                Créé le {{ reparationData?.createdAt | date:'dd/MM/yyyy HH:mm' }} 
+                par {{ getDisplayValue(reparationData?.create) }}
+            </small>
+        </div>
+        <div>
+            <button (click)="close()" type="button" class="btn btn-secondary m-1">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            
+        </div>
+    </div>
+</div>

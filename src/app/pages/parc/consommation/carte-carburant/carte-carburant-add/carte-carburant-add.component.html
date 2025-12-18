@@ -1,0 +1,156 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onConfirm()" autocomplete="off" novalidate>
+    <div class="modal-body">
+    <!-- Message d'alerte si erreur de chargement des fournisseurs -->
+    @if (fournisseurs.length === 0 && !loading) {
+        <div class="alert alert-warning" role="alert">
+            <i class="ri-alert-line me-2"></i>
+            Aucun fournisseur d'hydrocarbure disponible. Veuillez en créer un avant d'ajouter une carte carburant.
+        </div>
+    }
+    <div class="row">
+      <div class="col-md-4">
+        <label for="identifiant" class="form-label mb-1">Numéro de la carte<span class="text-danger">*</span></label>
+        <input [readOnly]="edit" type="text" class="form-control" id="identifiant" formControlName="identifiant" placeholder="Numéro de la carte"
+          [ngClass]="{ 'is-invalid': submitted && f['identifiant'].errors }">
+        @if(submitted && f['identifiant'].errors){
+          <div class="invalid-feedback" align="left">
+            @if(f['identifiant'].errors['required']){
+              <div>{{validators.required}}</div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="col-md-4">
+        <label for="libelle" class="form-label mb-1">Libellé<span class="text-danger">*</span></label>
+        <input type="text" class="form-control" id="libelle" formControlName="libelle" placeholder="Libellé de la carte"
+          [ngClass]="{ 'is-invalid': submitted && f['libelle'].errors }">
+        @if(submitted && f['libelle'].errors){
+          <div class="invalid-feedback" align="left">
+            @if(f['libelle'].errors['required']){
+              <div>{{validators.required}}</div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="col-md-4">
+        <label for="montant" class="form-label mb-1">Montant initial<span class="text-danger">*</span></label>
+        <div class="input-group">
+          <input [readOnly]="edit" type="number" class="form-control" id="montant" formControlName="montant" min="0" placeholder="Montant initial"
+            [ngClass]="{ 'is-invalid': submitted && f['montant'].errors }">
+          <span class="input-group-text">XOF</span>
+        </div>
+        @if(submitted && f['montant'].errors){
+          <div class="invalid-feedback" align="left">
+            @if(f['montant'].errors['required']){
+              <div>{{validators.required}}</div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="col-md-4 mt-3">
+        <label for="typeResponsable" class="form-label mb-1">Type de responsable</label>
+        <select class="form-select" id="typeResponsable" formControlName="typeResponsable">
+          <option [ngValue]="null">Sélectionnez un type</option>
+          @for (item of typeResponsable; track $index) {
+            <option [ngValue]="item.value">{{item.label}}</option>
+          }
+        </select>
+      </div>
+
+      @if (f['typeResponsable'].value == 'ZONE') {
+        <div class="col-md-4 mt-3">
+          <label for="zone" class="form-label mb-1">Zone<span class="text-danger">*</span></label>
+          <app-entity-finder [disabled]="edit || loading" [class]="'Zone'" [namespace]="'Parc'" [groups]="['zone']" [required]="true"
+            (uuid)="setResponsableUuid($event)" [selected]="zoneSelected">
+          </app-entity-finder>
+        </div>
+      }
+
+      @if (f['typeResponsable'].value == 'AGENT') {
+        <div class="col-md-4 mt-3">
+          <label for="responsable" class="form-label mb-1">Responsable<span class="text-danger">*</span></label>
+          <app-entity-finder [disabled]="edit || loading" [class]="'Agent'" [namespace]="'Rh'" [groups]="['agent']" [required]="true"
+            (uuid)="setResponsableUuid($event)" [selected]="responsableSelected">
+          </app-entity-finder>
+        </div>
+      }
+
+      @if (f['typeResponsable'].value == 'SERVICE') {
+        <div class="col-md-4 mt-3">
+          <label for="service" class="form-label mb-1">Service<span class="text-danger">*</span></label>
+          <app-entity-finder [disabled]="edit || loading" [class]="'Service'" [namespace]="'Setting'" [groups]="['service']" [required]="true"
+            (uuid)="setResponsableUuid($event)" [selected]="serviceSelected">
+          </app-entity-finder>
+        </div>
+      }
+
+      @if (f['typeResponsable'].value == 'PROJET') {
+        <div class="col-md-4 mt-3">
+          <label for="projet" class="form-label mb-1">Projet<span class="text-danger">*</span></label>
+          <app-entity-finder [disabled]="edit || loading" [class]="'Projet'" [namespace]="'Projet'" [groups]="['projet']" [required]="true"
+            (uuid)="setResponsableUuid($event)" [selected]="projetSelected">
+          </app-entity-finder>
+        </div>
+      }
+
+      <div class="col-md-4 mt-3">
+        <label for="fournisseur" class="form-label mb-1">Fournisseur<span class="text-danger">*</span></label>
+        <ng-select
+          [disabled]="loading"
+          placeholder="Sélectionnez un fournisseur"
+          formControlName="fournisseur"
+          (change)="setFournisseurUuid($event)"
+          [ngClass]="{ 'is-invalid': submitted && f['fournisseur'].errors }"
+        >
+          <ng-option *ngFor="let item of fournisseurs" [value]="item.uuid">
+            {{ item.type }} : {{ item.nom }}
+          </ng-option>
+        </ng-select>
+        @if(submitted && f['fournisseur'].errors){
+          <div class="invalid-feedback d-block" align="left">
+            @if(f['fournisseur'].errors['required']){
+              <div>{{validators.required}}</div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="col-md-{{f['typeResponsable'].value != 'PROJET' ? 12 : 4}} mt-3">
+        <label for="description" class="form-label mb-1">Description</label>
+        <textarea 
+          autosize 
+          rows="2" 
+          class="form-control" 
+          id="description" 
+          formControlName="description"
+          placeholder="Description de la carte carburant"
+          [disabled]="loading"
+        ></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <div class="hstack gap-2 justify-content-end">
+      <button type="button" class="btn btn-light" [disabled]="loading" data-bs-dismiss="modal" (click)="close()">
+        <i class="ri-close-line align-bottom"></i> Fermer
+      </button>
+      <button type="button" class="btn btn-warning" [disabled]="loading" (click)="form.reset()">
+        <i class="ri-refresh-line align-bottom"></i> Vider
+      </button>
+      <button type="submit" class="btn btn-subtle-primary" [disabled]="loading">
+        <div class="d-flex justify-content-center align-items-center gap-1">
+          @if (!loading) {<i class="ri-save-3-line"></i>}
+          @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+          <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+        </div>
+      </button>
+    </div>
+  </div>
+</form>

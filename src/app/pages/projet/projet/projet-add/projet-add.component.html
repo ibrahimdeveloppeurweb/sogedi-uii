@@ -1,0 +1,919 @@
+<div class="row">
+    <div class="col-12">
+        <button type="button" class="btn btn-{{theming.buttons.goBack}} mb-3" title="Go back" (click)="goBack()">
+            <i class="ri-arrow-left-line align-bottom"></i> Retour
+        </button>
+
+        <div class="card bg-white shadow">
+            <div class="card-header d-flex align-items-center border-bottom gap-2 p-3">
+                <h6 class="card-title text-uppercase m-0" [innerHTML]="title"></h6>
+            </div>
+            <div class="card-body p-3">
+                @if(isLoading) {
+                    <div class="text-center">
+                        <span class="spinner-border text-primary avatar-xxs m-auto m-0" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </span>
+                    </div>
+                }
+                <form [formGroup]="form" (ngSubmit)="onConfirm()">
+                    <div class="row">
+                        <div class="col-12">
+                            <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">Détail sur le projet</h6>
+                        </div>
+
+                        <div class="col-xl-4 mb-2">
+                            <label for="groupe" class="form-label mb-1">Groupe projet <span class="text-danger">*</span></label>
+                            <ng-select id="groupe" formControlName="groupe" placeholder="Sélectionner un groupe projet" [ngClass]="{ 'is-invalid': submitted && f['groupe'].errors }">
+                                @for (item of groupeProjets; track $index) {
+                                    <ng-option [value]="item?.uuid">{{item?.libelle}}</ng-option>
+                                }
+                            </ng-select>
+                            @if(submitted && f['groupe'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['groupe'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-xl-2 mb-2">
+                            <label for="numero" class="form-label mb-1">Numéro du marché <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="numero" formControlName="numero" [ngClass]="{ 'is-invalid': submitted && f['numero'].errors }" placeholder="Numéro du marché" />
+                            @if(submitted && f['numero'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['numero'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-xl-6 mb-2">
+                            <label for="libelle" class="form-label mb-1">Libellé <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="libelle" formControlName="libelle" [ngClass]="{ 'is-invalid': submitted && f['libelle'].errors }" placeholder="Libellé" />
+                            @if(submitted && f['libelle'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['libelle'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-xl-3 mb-2">
+                            <label for="type" class="form-label mb-1">Type <span class="text-danger">*</span></label>
+                            <select class="form-control" id="type" formControlName="type" [ngClass]="{ 'is-invalid': submitted && f['type'].errors }" (change)="onChangeTypeValue($event)">
+                                @for (item of typeRow; track $index) {
+                                    <option [value]="item?.value">{{item?.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['type'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['type'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-xl-3 mb-2">
+                            <label for="nouveau" class="form-label mb-1">Nouveau projet <span class="text-danger">*</span></label>
+                            <select class="form-control" id="nouveau" formControlName="nouveau" [ngClass]="{ 'is-invalid': submitted && f['nouveau'].errors }" (change)="onChangeNouveauValue($event)">
+                                @for (item of boolResponse; track $index) {
+                                    <option [value]="item?.value">{{item?.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['nouveau'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['nouveau'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        @if (f['nouveau']?.value === 'NON') {
+                            <div class="col-xl-3 mb-2">
+                                <label for="etat" class="form-label mb-1">Status</label>
+                                <select class="form-control" id="etat" formControlName="etat">
+                                    @for (item of statusRow; track $index) {
+                                        <option [value]="item?.value">{{item?.label}}</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+                        @if (f['type']?.value === 'ROUTE') {
+                            <div class="col-xl-3 mb-2">
+                                <label for="nature" class="form-label mb-1">Nature travaux <span class="text-danger">*</span></label>
+                                <select class="form-control" id="nature" formControlName="nature" [ngClass]="{ 'is-invalid': submitted && f['nature'].errors }" (change)="onChangeNatureValue($event)">
+                                    @for (item of natureRow; track $index) {
+                                        <option [value]="item?.value">{{item?.label}}</option>
+                                    }
+                                </select>
+                                @if(submitted && f['nature'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['nature'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            @if (f['nature']?.value === 'ART') {
+                                <div class="col-xl-3 mb-2">
+                                    <label for="hauteur" class="form-label mb-1">Hauteur (m) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="hauteur" formControlName="hauteur" [ngClass]="{ 'is-invalid': submitted && f['hauteur'].errors }" placeholder="Hauteur (m)" />
+                                    @if(submitted && f['hauteur'].errors){
+                                        <div class="invalid-feedback" align="left">
+                                            @if(f['hauteur'].errors['required']){
+                                                <div>{{validation.required}}</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                <div class="col-xl-3 mb-2">
+                                    <label for="longueur" class="form-label mb-1">Longueur (ml) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="longueur" formControlName="longueur" [ngClass]="{ 'is-invalid': submitted && f['longueur'].errors }" placeholder="Longueur (ml)" />
+                                    @if(submitted && f['longueur'].errors){
+                                        <div class="invalid-feedback" align="left">
+                                            @if(f['longueur'].errors['required']){
+                                                <div>{{validation.required}}</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                <div class="col-xl-3 mb-2">
+                                    <label for="largeur" class="form-label mb-1">Largeur (ml) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="largeur" formControlName="largeur" [ngClass]="{ 'is-invalid': submitted && f['largeur'].errors }" placeholder="Largeur (ml)" />
+                                    @if(submitted && f['largeur'].errors){
+                                        <div class="invalid-feedback" align="left">
+                                            @if(f['largeur'].errors['required']){
+                                                <div>{{validation.required}}</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                <div class="col-xl-3 mb-2">
+                                    <label for="nbrTravee" class="form-label mb-1">Nombre de travées <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="nbrTravee" formControlName="nbrTravee" [ngClass]="{ 'is-invalid': submitted && f['nbrTravee'].errors }" placeholder="Nombre de travées" />
+                                    @if(submitted && f['nbrTravee'].errors){
+                                        <div class="invalid-feedback" align="left">
+                                            @if(f['nbrTravee'].errors['required']){
+                                                <div>{{validation.required}}</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                <div class="col-xl-3 mb-2">
+                                    <label for="appuis" class="form-label mb-1">Appuis <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="appuis" formControlName="appuis" [ngClass]="{ 'is-invalid': submitted && f['appuis'].errors }" placeholder="Appuis" />
+                                    @if(submitted && f['appuis'].errors){
+                                        <div class="invalid-feedback" align="left">
+                                            @if(f['appuis'].errors['required']){
+                                                <div>{{validation.required}}</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                <div class="col-xl-3 mb-2">
+                                    <label for="fondation" class="form-label mb-1">Type de fondation <span class="text-danger">*</span></label>
+                                    <ng-select 
+                                        [(ngModel)]="selectedFondation" 
+                                        formControlName="fondation" 
+                                        [addTag]="addFondation"
+                                        [items]="fondations" 
+                                        [selectOnTab]="true" 
+                                        bindValue="uuid" 
+                                        bindLabel="libelle"
+                                        labelForId="fondation"
+                                        [ngClass]="{ 'is-invalid': submitted && f['fondation'].errors }">
+                                      <ng-template ng-tag-tmp let-search="searchTerm">
+                                        <b>Ajouter</b>: {{search}}
+                                      </ng-template>
+                                    </ng-select>
+                                    @if(submitted && f['fondation'].errors){
+                                        <div class="invalid-feedback" align="left">
+                                            @if(f['fondation'].errors['required']){
+                                                <div>{{validation.required}}</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        }
+                        <div class="col-xl-3 mb-2">
+                            <label for="commandeUrgente" class="form-label mb-1">Commande urgente ? <span class="text-danger">*</span></label>
+                            <select class="form-control" id="commandeUrgente" formControlName="commandeUrgente" [ngClass]="{ 'is-invalid': submitted && f['commandeUrgente'].errors }">
+                                @for (item of boolResponse; track $index) {
+                                    <option [value]="item?.value">{{item?.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['commandeUrgente'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['commandeUrgente'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>                       
+                        <div class="col-xl-3 mb-2">
+                            <label for="taxe" class="form-label mb-1">Taxes <span class="text-danger">*</span></label>
+                            <select class="form-control" id="taxe" formControlName="taxe" [ngClass]="{ 'is-invalid': submitted && f['taxe'].errors }">
+                                @for (item of taxeRow; track $index) {
+                                    <option [value]="item?.value">{{item?.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['taxe'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['taxe'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-xl-3 mb-3">
+                            <label for="dateD" class="form-label mb-1">Date début prévisionnelle <span class="text-danger">*</span></label>
+                            <input 
+                                type="date" 
+                                class="form-control" 
+                                id="dateD" 
+                                formControlName="dateD"
+                                [ngClass]="{ 'is-invalid': submitted && f['dateD'].errors }" 
+                                (ngModelChange)="onSelectDate()"
+                            />
+                            @if(submitted && f['dateD'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['dateD'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-xl-3 mb-3">
+                            <label for="dateF" class="form-label mb-1">Date fin prévisionnelle <span class="text-danger">*</span></label>
+                            <input 
+                                type="date" 
+                                class="form-control" 
+                                id="dateF" 
+                                formControlName="dateF"
+                                [ngClass]="{ 'is-invalid': submitted && f['dateF'].errors }" 
+                                (ngModelChange)="onSelectDate()"
+                            />
+                            @if(submitted && f['dateF'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['dateF'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        @if (f['type']?.value === 'ROUTE') {
+                            <div class="col-xl-3 mb-2">
+                                <label for="pointD" class="form-label mb-1">Point de départ <span class="text-danger">*</span></label>
+                                <input class="form-control" id="pointD" formControlName="pointD" placeholder="Recherche de la localité"
+                                    (keydown.enter)="$event.preventDefault()"
+                                    (keypress)="onKeyPress()" 
+                                    autocorrect="off" autocapitalize="off"
+                                    spellcheck="off" type="text"
+                                    [ngClass]="{ 'is-invalid': submitted && f['pointD'].errors }"
+                                    #searchA
+                                />
+                                @if(submitted && f['pointD'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['pointD'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-xl-3 mb-2">
+                                <label for="pointA" class="form-label mb-1">Point d'arrivée <span class="text-danger">*</span></label>
+                                <input class="form-control" id="pointA" formControlName="pointA" placeholder="Recherche de la localité"
+                                    (keydown.enter)="$event.preventDefault()"
+                                    (keypress)="onKeyPress()" 
+                                    autocorrect="off" autocapitalize="off"
+                                    spellcheck="off" type="text"
+                                    [ngClass]="{ 'is-invalid': submitted && f['pointA'].errors }"
+                                    #searchB
+                                />
+                                @if(submitted && f['pointA'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['pointA'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        <div class="col-xl-3 mb-3">
+                            <label for="structure" class="form-label mb-1">Structure <span class="text-danger">*</span></label>
+                            <select id="structure" formControlName="structure" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['structure'].errors }">
+                                @for (item of structureRow; track $index) {
+                                    <option [value]="item.value">{{item.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['structure'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['structure'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-xl-3 mb-3">
+                            <label for="direction" class="form-label mb-1">Direction <span class="text-danger">*</span></label>
+                            <app-entity-finder 
+                                [placeholder]="'Direction'" 
+                                [class]="'Direction'" 
+                                [namespace]="'Setting'" 
+                                [groups]="['direction']" 
+                                [required]="true"
+                                (uuid)="setDirectionUuid($event)" [selected]="directionSelected">
+                            </app-entity-finder>
+                            @if(submitted && f['direction'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['direction'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        @if(f['structure'].value === 'DEPARTEMENT') {
+                            <div class="col-xl-3 mb-3">
+                                <label for="departement" class="form-label mb-1">Département <span class="text-danger">*</span></label>
+                                <select id="departement" formControlName="departement" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['departement'].errors }" (change)="setDepartementUuid($event)">
+                                    @for (item of departementsList; track $index) {
+                                        <option [value]="item.uuid">{{item.libelle}}</option>
+                                    }
+                                </select>
+                                @if(submitted && f['departement'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['departement'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        <div class="col-xl-3 mb-3">
+                            <label for="budget" class="form-label mb-1">Montant du marché <span class="text-danger">*</span></label>
+                            <input type="text" [mask]="'separator'" class="form-control" id="budget" formControlName="budget" placeholder="Montant du marché" [ngClass]="{ 'is-invalid': submitted && f['budget'].errors }"/>
+                            @if(submitted && f['budget'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['budget'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        @if(f['type'].value === 'ROUTE') {
+                            <div class="col-xl-3 mb-3">
+                                <label for="kilometrage" class="form-label mb-1">Linéaire prévu (Km) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="kilometrage" formControlName="kilometrage" placeholder="Linéaire prévu (Km)" [ngClass]="{ 'is-invalid': submitted && f['kilometrage'].errors }"/>
+                                @if(submitted && f['kilometrage'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['kilometrage'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        @if(f['type'].value === 'BATIMENT') {
+                            <div class="col-xl-3 mb-3">
+                                <label for="surface" class="form-label mb-1">Surface(m²) <span class="text-danger">*</span></label>
+                                <input type="text"  [mask]="'separator'" class="form-control" id="surface" formControlName="surface" placeholder="Surface(m²)" [ngClass]="{ 'is-invalid': submitted && f['surface'].errors }"/>
+                                @if(submitted && f['surface'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['surface'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        <div class="col-xl-3 mb-3">
+                            <label for="chef" class="form-label mb-1">Chef de projet</label>
+                            <app-entity-finder 
+                                [placeholder]="'Chef de projet'" 
+                                [class]="'Agent'" 
+                                [namespace]="'Rh'" 
+                                [groups]="['agent']" 
+                                [required]="false"
+                                (uuid)="setChefUuid($event)" 
+                                [selected]="responsableSelected">
+                            </app-entity-finder>
+                        </div>
+                        <div class="col-xl-3 mb-3">
+                            <label for="assistant" class="form-label mb-1">Assistant chef de projet</label>
+                            <app-entity-finder 
+                                [placeholder]="'Assistant chef de projet'" 
+                                [class]="'Agent'" 
+                                [namespace]="'Rh'" 
+                                [groups]="['agent']" 
+                                [required]="false"
+                                (uuid)="setAssistantUuid($event)" 
+                                [selected]="responsableAssistantSelected">
+                            </app-entity-finder>
+                        </div>
+                        <div class="col-xl-3 mb-3">
+                            <label for="frequenceRapport" class="form-label mb-1">Fréquence des rapports <span class="text-danger">*</span></label>
+                            <select id="frequenceRapport" formControlName="frequenceRapport" class="form-control" [ngClass]="{ 'is-invalid': submitted && f['frequenceRapport'].errors }">
+                                @for (item of frequenceRapportRow; track $index) {
+                                    <option [value]="item.value">{{item.label}}</option>
+                                }
+                            </select>
+                            @if(submitted && f['frequenceRapport'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['frequenceRapport'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xl-6 mb-3">
+                            <label for="contexte" class="form-label mb-1">Contexte du projet</label>
+                            <angular-editor id="contexte" formControlName="contexte" [config]="editorConfig"></angular-editor>
+                        </div>
+                        <div class="col-xl-6 mb-3">
+                            <label for="description" class="form-label mb-1">Description du projet</label>
+                            <angular-editor id="description" formControlName="description" [config]="editorConfig"></angular-editor>
+                        </div>
+                    </div>
+                    <div class="row">
+                        @if(f['nouveau']?.value === 'NON') {
+                            <div class="col-xl-3 mb-3">
+                                <label for="itineraireE" class="form-label mb-1">Longueur exécutée</label>
+                                <input type="number" class="form-control" id="itineraireE" formControlName="itineraireE" min="0" placeholder="Longueur exécutée">
+                            </div>
+                            <div class="col-xl-3 mb-3">
+                                <label for="itineraireA" class="form-label mb-1">Longueur actualisée</label>
+                                <input type="number" class="form-control" id="itineraireA" formControlName="itineraireA" min="0" placeholder="Longueur actualisée">
+                            </div>
+                            <div class="col-xl-3 mb-3">
+                                <label for="tauxP" class="form-label mb-1">Taux d'exécution physique (%)</label>
+                                <input type="number" class="form-control" id="tauxP" formControlName="tauxP" min="0" placeholder="Taux d'exécution physique (%)">
+                            </div>
+                            <div class="col-xl-3 mb-3">
+                                <label for="tauxCD" class="form-label mb-1">Taux de consommation de délai (%)</label>
+                                <input type="number" class="form-control" id="tauxCD" formControlName="tauxCD" min="0" placeholder="Taux de consommation de délai (%)">
+                            </div>
+                            <div class="col-xl-3 mb-3">
+                                <label for="tauxF" class="form-label mb-1">Taux d'exécution financier (%)</label>
+                                <input type="number" class="form-control" id="tauxF" formControlName="tauxF" min="0" placeholder="Taux d'exécution financier (%)">
+                            </div>
+                            <div class="col-xl-3 mb-3">
+                                <label for="dateAchevement" class="form-label mb-1">Date d'achèvement</label>
+                                <input 
+                                    type="date" 
+                                    class="form-control" 
+                                    id="dateAchevement" 
+                                    formControlName="dateAchevement"
+                                    [ngClass]="{ 'is-invalid': submitted && f['dateAchevement'].errors }" 
+                                />
+                                @if(submitted && f['dateAchevement'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['dateAchevement'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-xl-3 mb-3">
+                                <label for="dateRP" class="form-label mb-1">Date de réception provisoire</label>
+                                <input 
+                                    type="date" 
+                                    class="form-control" 
+                                    id="dateRP" 
+                                    formControlName="dateRP"
+                                    [ngClass]="{ 'is-invalid': submitted && f['dateRP'].errors }" 
+                                />
+                                @if(submitted && f['dateRP'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['dateRP'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-xl-3 mb-3">
+                                <label for="dateRD" class="form-label mb-1">Date de réception définitive</label>
+                                <input 
+                                    type="date" 
+                                    class="form-control" 
+                                    id="dateRD" 
+                                    formControlName="dateRD"
+                                    [ngClass]="{ 'is-invalid': submitted && f['dateRD'].errors }" 
+                                />
+                                @if(submitted && f['dateRD'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['dateRD'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Membre du projet</h6>
+                    <div class="card bg-white">
+                        <div class="card-body p-3">
+                            @if(membres.length > 0) {
+                                <div formArrayName="membres">
+                                    @for (item of membres.controls; let i = $index; track i) {
+                                        <div [formGroupName]="i">
+                                            <div class="row g-2">
+                                                <div class="col-xl-1 mb-2">
+                                                    <label for="numero{{i}}">N°</label>
+                                                    <input type="text" class="form-control text-center" value="{{i + 1}}" disabled>
+                                                </div>
+                                                <div class="col-xl-2 mb-2">
+                                                    <label for="type{{i}}">Type</label>
+                                                    <select title="Type" id="type{{i}}" formControlName="type" class="form-control">
+                                                        <option [value]="'INTERNE'">INTERNE</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-xl-4 mb-2">
+                                                    <label for="agent{{i}}">Nom et prénom(s)</label>
+                                                    @if(!edit || !item?.value?.id) {
+                                                        <app-entity-finder 
+                                                            [placeholder]="'Nom et prénom(s)'" 
+                                                            [class]="'Agent'" 
+                                                            [namespace]="'Rh'" 
+                                                            [groups]="['agent']" 
+                                                            [required]="true"
+                                                            (uuid)="setAgentUuid($event, item)" 
+                                                            [selected]="membreSelected">
+                                                        </app-entity-finder>
+                                                    }
+                                                    @if(edit && item?.value?.id) {
+                                                        <input type="text" id="membre{{i}}" placeholder="Nom et prénom(s)" class="form-control p-2 text-center" formControlName="membre" readonly>
+                                                    }
+                                                    
+                                                </div>
+                                                <div class="col-xl-2 mb-2">
+                                                    <label for="fonction{{i}}">Fonction</label>
+                                                    <input type="text" id="fonction{{i}}" formControlName="fonction" placeholder="Fonction" class="form-control" readonly>
+                                                </div>
+                                                <div class="col-xl-2 mb-2">
+                                                    <label for="contact{{i}}">Contact</label>
+                                                    <input type="text" id="contact{{i}}" formControlName="contact" placeholder="Contact" class="form-control" readonly>
+                                                </div>
+                                                <div class="col-xl-1 text-end mb-2">
+                                                    <button type="button" title="Supprimer" (click)="onDeleteM(i)" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                                                        <i class="ri-delete-bin-6-line"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            } @else {
+                                <div class="p-4 text-center">
+                                    <i class="bi bi-people display-6"></i>
+                                    <h6>Aucun membre de projet ajouté</h6>
+                                    <small>Cliquez sur le bouton <span class="fw-bold">« Ajouter un membre »</span> pour en créer un.</small>
+                                </div>
+                            }
+                        </div>
+                        <div class="card-footer p-2 text-center">
+                            <button type="button" class="btn btn-{{theming.buttons.add}}" (click)="addMembre()">
+                                <i class="ri-add-fill align-bottom"></i> Ajouter un membre
+                            </button>
+                        </div>
+                    </div>
+
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Localisation</h6>
+                    <div class="card bg-white">
+                        <div class="card-body p-0">
+                            <div class="p-3">
+                                <form [formGroup]="localitesForm">
+                                    <div class="row">
+                                        <div class="col-xl-3 mb-2">
+                                            <label for="districtUuid">District <span class="asterix mr-2">*</span></label>
+                                            <app-entity-finder 
+                                                [placeholder]="'District'" 
+                                                [class]="'District'" 
+                                                [namespace]="'Extra'" 
+                                                [groups]="['district']"
+                                                [selected]="districtSelected" 
+                                                (uuid)="setDistrictUuid($event)">
+                                            </app-entity-finder>
+                                        </div>
+                                        <div class="col-xl-3 mb-2">
+                                            <label for="regionUuid">Région</label>
+                                            <select 
+                                                title="Region"
+                                                class="form-control" 
+                                                id="regionUuid" 
+                                                formControlName="regionUuid" 
+                                                (change)="setRegionUuid($event)"
+                                                [ngClass]="{ 'is-invalid': submitted && local['regionUuid'].errors }">
+                                                <option [value]="null" disabled>Selectionner</option>
+                                                @for (item of regions; track $index) {
+                                                    <option [value]="item.uuid">{{item?.libelle}}</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-xl-3 mb-2">
+                                            <label for="departementUuid">Département</label>
+                                            <select 
+                                                title="Département"
+                                                class="form-control" 
+                                                id="departementUuid" 
+                                                formControlName="departementUuid" 
+                                                (change)="selectDepartement($event)"
+                                                [ngClass]="{ 'is-invalid': submitted && local['departementUuid'].errors }">
+                                                <option [value]="null" disabled>Selectionner</option>
+                                                @for (item of departements; track $index) {
+                                                    <option [value]="item.uuid">{{item?.libelle}}</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-xl-2 mb-2">
+                                            <label for="ville">Ville <span class="asterix mr-2">*</span></label>
+                                            <input 
+                                                class="form-control"
+                                                id="ville" 
+                                                formControlName="ville"
+                                                [ngClass]="{ 'is-invalid': submitted && local['ville'].errors }"
+                                                (keydown.enter)="$event.preventDefault()"
+                                                (keypress)="onKeyPress()"
+                                                placeholder="Recherche de la localité"
+                                                autocorrect="off"
+                                                type="text"
+                                                autocapitalize="off"
+                                                spellcheck="off"
+                                                #searchV
+                                            />
+                                        </div>
+                                        <div class="col-xl-1 mb-2 text-end mt-1">
+                                            <button type="button" title="Ajouter" [disabled]="localitesForm.invalid" (click)="addLocalite()" class="btn btn-icon btn-{{theming.buttons.add}} mt-3">
+                                                <i class="ri-add-fill align-bottom"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
+                            @if(localisations && localisations.length > 0) {
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>District</th>
+                                            <th>Région</th>
+                                            <th>Département</th>
+                                            <th>Ville</th>
+                                            <th class="text-center">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (item of localisations.value; let j = $index; track j) {
+                                            <tr class="align-middle">
+                                                <td><span>{{item?.districtValue}}</span></td>
+                                                <td><span>{{item?.regionValue}}</span></td>
+                                                <td><span>{{item?.departementValue}}</span></td>
+                                                <td><span>{{item?.ville}}</span></td>
+                                                <td class="text-center">
+                                                    <button type="button" title="Delete" tooltip="Supprimer" class="btn btn-icon btn-{{theming.buttons.delete}}" (click)="onDeleteL(item)">
+                                                        <i class="ri-delete-bin-6-line"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        </div>
+                    </div>
+
+                    @if(f['type'].value === 'BATIMENT') {
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Position géographique</h6>
+                        <div class="row">
+                            <div class="col-xl-6">
+                                <label for="longitude" class="form-label mb-1">Longitude <span class="text-danger">*</span></label>
+                                <input type="text" id="longitude" formControlName="longitude" class="form-control" placeholder="Longitude" [ngClass]="{ 'is-invalid': submitted && f['longitude'].errors }">
+                                @if(submitted && f['longitude'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['longitude'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-xl-6">
+                                <label for="latitude" class="form-label mb-1">Latitude <span class="text-danger">*</span></label>
+                                <input type="text" id="latitude" formControlName="latitude" class="form-control" placeholder="Latitude" [ngClass]="{ 'is-invalid': submitted && f['latitude'].errors }">
+                                @if(submitted && f['latitude'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['latitude'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-xl-12 mt-3">
+                                <div class="border rounded p-1">
+                                    <google-map 
+                                        height="500px" 
+                                        width="100%" 
+                                        [center]="center" 
+                                        [zoom]="zoom"
+                                        (mapClick)="onMapClick($event)">
+                                        @for(marker of markers; track $index){
+                                            <map-marker [position]="marker.position"></map-marker>
+                                        }
+                                    </google-map>
+                                </div>
+                            </div>
+
+                        </div>
+                    }
+
+                    @if(f['type'].value === 'ROUTE') {
+                        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Itinéraires du projet</h6>
+                        <form [formGroup]="itineraireForm">
+                            <div class="row">
+                                <div class="col-xl-3 mb-2">
+                                    <label for="typeItineraire" class="form-label mb-1">Type <span class="text-danger">*</span></label>
+                                    <select class="form-control" id="typeItineraire" formControlName="type" [ngClass]="{ 'is-invalid': submitted && itineraireForm['type']?.errors }">
+                                        @for (item of typeIRow; track $index) {
+                                            <option [value]="item?.value">{{item?.label}}</option>
+                                        }
+                                    </select>
+                                    @if(submitted && itineraireForm['type']?.errors){
+                                        <div class="invalid-feedback" align="left">
+                                            @if(itineraireForm['type']?.errors['required']){
+                                                <div>{{validation.required}}</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                <div class="col-xl-3 mb-2">
+                                    <label for="libelleItineraire" class="form-label mb-1">Nom de l'itinéraire <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="libelleItineraire" formControlName="libelle" placeholder="Nom de l'itinéraire" [ngClass]="{ 'is-invalid': submitted && itineraireForm['libelle']?.errors }">
+                                    @if(submitted && itineraireForm['libelle']?.errors){
+                                        <div class="invalid-feedback" align="left">
+                                            @if(itineraireForm['libelle']?.errors['required']){
+                                                <div>{{validation.required}}</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                <div class="col-xl-3 mb-2">
+                                    <label for="depart" class="form-label mb-1">Lieu de départ </label>
+                                    <input
+                                        type="text"
+                                        id="depart"
+                                        (change)="onCalculDistance()" 
+                                        class="form-control"
+                                        formControlName="depart"
+                                        (keydown.enter)="$event.preventDefault()"
+                                        (keypress)="onKeyPress()"
+                                        placeholder="Recherche de la localité"
+                                        autocorrect="off" 
+                                        autocapitalize="off"
+                                        spellcheck="off"
+                                        #searchDepart
+                                    />
+                                </div>
+                                <div class="col-xl-3 mb-2">
+                                    <label for="arrive" class="form-label mb-1">Lieu d'arrivée </label>
+                                    <input
+                                        type="text"
+                                        id="arrive"
+                                        (change)="onCalculDistance()" 
+                                        class="form-control"
+                                        formControlName="arrive"
+                                        (keydown.enter)="$event.preventDefault()"
+                                        (keypress)="onKeyPress()"
+                                        placeholder="Recherche de la localité"
+                                        autocorrect="off" 
+                                        autocapitalize="off"
+                                        spellcheck="off"
+                                        #searchArrive
+                                    />
+                                </div>
+                                <div class="col-xl-3 mb-2">
+                                    <label for="departLat" class="form-label mb-1">Latitude de départ </label>
+                                    <input type="number" id="departLat" class="form-control" formControlName="departLat" placeholder="Latitude de départ">
+                                </div>
+                                <div class="col-xl-3 mb-2">
+                                    <label for="departLng" class="form-label mb-1">Longitude de départ </label>
+                                    <input type="number" id="departLng" class="form-control" formControlName="departLng" placeholder="Longitude de départ">
+                                </div>
+                                <div class="col-xl-3 mb-2">
+                                    <label for="arriveLat" class="form-label mb-1">Latitude d'arrivée </label>
+                                    <input type="number" id="arriveLat" class="form-control" formControlName="arriveLat" placeholder="Latitude d'arrivée">
+                                </div>
+                                <div class="col-xl-3 mb-2">
+                                    <label for="arriveLng" class="form-label mb-1">Longitude d'arrivée </label>
+                                    <input type="number" id="arriveLng" class="form-control" formControlName="arriveLng" placeholder="Longitude d'arrivée">
+                                </div>
+                                <div class="col-xl-3 mb-2">
+                                    <label for="distance" class="form-label mb-1">Distance </label>
+                                    <input type="number" id="distance" class="form-control" formControlName="distance" placeholder="Distance">
+                                </div>
+                                <div class="col-xl-9 mb-2 mt-1 text-end">
+                                    <button type="button" [disabled]="itineraireForm.invalid" (click)="addItineraire()" class="btn btn-{{theming.buttons.add}} mt-4">
+                                        <i class="ri-add-fill align-bottom"></i> Ajouter
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    
+                        <div class="table-responsive mb-0 mt-3">
+                            <table class="table table-hover m-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Nom de l'itinéraire</th>
+                                        <th>Départ</th>
+                                        <th>Arrivée</th>
+                                        <th>Distance</th>
+                                        <th class="text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if(itineraires.value.length > 0) {
+                                        @for (item of itineraires.value; let i=$index; track i) {
+                                            <tr class="align-middle">
+                                                <td>{{item?.libelle}}</td>
+                                                <td>{{item?.depart}}</td>
+                                                <td>{{item?.arrive}}</td>
+                                                <td>{{item?.distance}} Km</td>
+                                                <td class="text-center">
+                                                    <button type="button" (click)="onDeleteI(item, i)" title="Supprimer" tooltip="Supprimer" class="btn btn-icon btn-{{theming.buttons.delete}}">
+                                                        <i class="ri-delete-bin-6-line"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    } @else {
+                                        <tr>
+                                            <td colspan="5" class="text-center">
+                                                <div class="p-4 text-center">
+                                                    <i class="ri-route-line display-6"></i>
+                                                    <h6>Aucun itinéraire définie</h6>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Vidéos du projet</h6>
+                    <div class="row">
+                        <div class="col-xl-4 mb-2">
+                            <label for="videoDemarrage">Vidéo de lancement </label>
+                            <input type="text" id="videoDemarrage" class="form-control" formControlName="videoDemarrage" placeholder="Vidéo de lancement">
+                        </div>
+                        <div class="col-xl-4 mb-2">
+                            <label for="videoExecution">Vidéo d'exécution </label>
+                            <input type="text" id="videoExecution" class="form-control" formControlName="videoExecution" placeholder="Vidéo d'exécution">
+                        </div>
+                        <div class="col-xl-4 mb-2">
+                            <label for="videoFin">Vidéo de fin </label>
+                            <input type="text" id="videoFin" class="form-control" formControlName="videoFin" placeholder="Vidéo de fin">
+                        </div>
+                        <div class="col-12 mb-2">
+                            <label for="objectif" class="form-label mb-1">Objectif du projet  <span class="text-danger">*</span></label>
+                            <angular-editor id="objectif" formControlName="objectif" [config]="editorConfig"></angular-editor>
+                        </div>
+                    </div>
+
+                    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Documents joints</h6>
+                    <accordion class="accordion" id="accordionFlushExample">
+                        <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                            <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                                <button class="accordion-button" type="button">Documents joints</button>
+                            </h2>
+                            <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                                <div class="accordion-body p-2">
+                                    @if(!isLoading) {
+                                        <div class="col-12">
+                                            <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </accordion-group>
+                    </accordion>
+
+                    <div class="text-end mt-3">
+                        <button type="button" class="btn btn-{{theming.buttons.goBack}}" [disabled]="loading" data-bs-dismiss="modal" (click)="goBack()">
+                            <i class="ri-close-line align-bottom"></i> Quitter
+                        </button>
+                        <button type="submit" class="btn btn-{{theming.buttons.save}} ms-2" [disabled]="loading">
+                            <div class="d-flex justify-content-center align-items-center gap-1">
+                                @if (!loading) {<i class="ri-save-3-line"></i>}
+                                @if (loading) {<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                                <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+                            </div>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

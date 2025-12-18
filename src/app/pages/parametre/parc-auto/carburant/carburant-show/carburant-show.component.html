@@ -1,0 +1,57 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">Carburant: {{carburant?.libelle}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<div class="modal-body">
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Libellé:</div>
+                <div class="col-md-8 fw-semibold">{{carburant?.libelle}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Montant:</div>
+                <div class="col-md-8 fw-semibold">{{carburant?.montant | number}} XOF</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Date de création:</div>
+                <div class="col-md-8 fw-semibold">{{carburant?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Créé par:</div>
+                <div class="col-md-8 fw-semibold">{{carburant?.create}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0">
+            <div class="row">
+                <div class="col-md-4">Date de modification:</div>
+                <div class="col-md-8 fw-semibold">{{carburant?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</div>
+            </div>
+        </li>
+        <li class="list-group-item px-0" *ngIf="carburant?.update">
+            <div class="row">
+                <div class="col-md-4">Modifié par:</div>
+                <div class="col-md-8 fw-semibold">{{carburant?.update}}</div>
+            </div>
+        </li>
+    </ul>
+</div>
+<div class="modal-footer">
+    <div class="hstack gap-2 justify-content-end">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal" (click)="close()">
+            <i class="ri-close-line align-bottom"></i> Fermer
+        </button>
+        <button type="button" class="btn btn-subtle-primary" (click)="editCarburant(carburant)">
+            <i class="ri-edit-line align-bottom"></i> Modifier
+        </button>
+        <button type="button" class="btn btn-subtle-success" (click)="printerCarburant(carburant)">
+            <i class="ri-printer-line align-bottom"></i> Imprimer
+        </button>
+    </div>
+</div>

@@ -1,0 +1,76 @@
+<div class="modal-header bg-primary">
+    <h5 class="modal-title text-white">{{ title }}</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" (click)="onClose()">
+    </button>
+</div>
+
+<div class="modal-body">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <strong>Référence :</strong>
+                    <span class="ms-2">{{ prix?.code }}</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Code de gestion :</strong>
+                    <span class="ms-2">{{ prix?.codeGestion }}</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Ressource concernée :</strong>
+                    <span class="ms-2">{{ prix?.ressource[0]?.libelle }}</span>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <strong>Unité :</strong>
+                    <span class="ms-2">{{ prix?.unite }}</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Ancien Prix :</strong>
+                    <span class="ms-2 text-danger fw-bold">{{ prix?.ancienPrix | number:'1.0-0' }} XOF</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Prix d'achat :</strong>
+                    <span class="ms-2 text-success fw-bold">{{ prix?.prixAchat | number:'1.0-0' }} XOF</span>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-4">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <strong>Créé le :</strong>
+                    <div class="ms-3 small text-muted">
+                        {{ prix?.createdAt | date: "d MMMM y 'à' H:mm:ss" : '' : 'fr-FR' }}
+                    </div>
+                    <div class="ms-3 small">
+                        <strong>Par :</strong> {{ prix?.create }}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <strong>Modifié le :</strong>
+                    <div class="ms-3 small text-muted">
+                        {{ prix?.updatedAt | date: "d MMMM y 'à' H:mm:ss" : '' : 'fr-FR' }}
+                    </div>
+                    <div class="ms-3 small">
+                        <strong>Par :</strong> {{ prix?.update }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button (click)="onClose()" class="btn btn-secondary" type="button">
+        <i class="feather icon-x me-1"></i>
+        Fermer
+    </button>
+</div>

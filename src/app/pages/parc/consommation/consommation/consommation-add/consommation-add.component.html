@@ -1,0 +1,155 @@
+<div class="modal-header">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close" (click)="onClose()" [disabled]="isLoading">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<!-- Indicateur de chargement -->
+<div *ngIf="isLoading" class="d-flex justify-content-center my-3">
+  <div class="spinner-border text-primary" role="status">
+    <span class="sr-only">Chargement...</span>
+  </div>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body" [class.disabled-content]="isLoading">
+    <div class="section-title">Informations sur la consommation</div>
+    <hr class="mt-2">
+    <div class="form-row">
+      <div class="col-md-3">
+        <label for="customer">Parc <span class="asterix">*</span></label>
+        <app-entity-finder [class]="'Parc'" [namespace]="'Parc'" [groups]="['parc']" [required]="true"
+          (uuid)="setParcUuid($event)" [selected]="parcSelected" [disabled]="edit || isLoading">
+        </app-entity-finder>
+      </div>
+      <div class="col-md-6">
+        <div class="position-relative form-group">
+          <label for="vehicule">Vehicule: <span class="asterix mr-2">*</span></label>
+          <ng-select 
+            [items]="vehicules" 
+            bindValue="uuid" 
+            formControlName="vehicule"
+            bindLabel="immatriculation"
+            [disabled]="isLoading"
+            [ngClass]="{ 'is-invalid': submit && f['vehicule'].errors, 'is-valid': submit && f['vehicule'].valid }">
+            <ng-template ng-label-tmp let-item="item">
+              {{item.immatriculation}} {{item.detail}}
+            </ng-template>
+            <ng-template ng-option-tmp let-item="item" let-index="index">
+              {{item.immatriculation}} {{item.detail}}
+            </ng-template>
+          </ng-select>
+          <div class="invalid-feedback d-block" *ngIf="submit && f['vehicule'].errors">
+            <div *ngIf="f['vehicule'].errors['required']">{{ validator.required }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="typePaiement">Type de paiement: <span class="asterix mr-2">*</span></label>
+          <select [disabled]="edit || isLoading" class="form-control" id="typePaiement" formControlName="typePaiement"
+            [ngClass]="{ 'is-invalid': submit && f['typePaiement'].errors, 'is-valid': submit && f['typePaiement'].valid }">
+            <option *ngFor="let item of typesPaiement" [ngValue]="item.value">{{item.label}}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="submit && f['typePaiement'].errors">
+            <div *ngIf="f['typePaiement'].errors['required']">{{ validator.required }}</div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="f['typePaiement'].value === 'CARTE'" class="col-md-3">
+        <label for="carteCarburant">Carte carburant <span class="asterix">*</span></label>
+        <app-entity-finder  [class]="'CarteCarburant'" [namespace]="'Parc'" [groups]="['carte']"
+          (uuid)="setCarteCarburantUuid($event)" [selected]="carteCarburantSelected" [disabled]="edit || isLoading">
+        </app-entity-finder>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="station">Station: <span class="asterix mr-2">*</span></label>
+          <input [readOnly]="edit" [disabled]="isLoading" type="text" class="form-control" id="station" formControlName="station"
+            placeholder="Station"
+            [ngClass]="{ 'is-invalid': submit && f['station'].errors, 'is-valid': submit && f['station'].valid }">
+          <div class="invalid-feedback" *ngIf="submit && f['station'].errors">
+            <div *ngIf="f['station'].errors['required']">{{ validator.required }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="quantite">Quantité (Litre): <span class="asterix mr-2">*</span></label>
+          <input [readOnly]="edit" [disabled]="isLoading" type="number" class="form-control" id="quantite" formControlName="quantite" min="0"
+            placeholder="Quantité"
+            [ngClass]="{ 'is-invalid': submit && f['quantite'].errors, 'is-valid': submit && f['quantite'].valid }">
+          <div class="invalid-feedback" *ngIf="submit && f['quantite'].errors">
+            <div *ngIf="f['quantite'].errors['required']">{{ validator.required }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="montant">Montant: <span class="asterix mr-2">*</span></label>
+          <input [readOnly]="edit" [disabled]="isLoading" type="number" class="form-control" id="montant" formControlName="montant" min="0"
+            placeholder="Montant"
+            [ngClass]="{ 'is-invalid': submit && f['montant'].errors, 'is-valid': submit && f['montant'].valid }">
+          <div class="invalid-feedback" *ngIf="submit && f['montant'].errors">
+            <div *ngIf="f['montant'].errors['required']">{{ validator.required }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="kilometrage">Kilométrage: <span class="asterix mr-2">*</span></label>
+          <input [readOnly]="edit" [disabled]="isLoading" type="number" class="form-control" id="kilometrage" formControlName="kilometrage" min="0"
+            placeholder="Kilométrage"
+            [ngClass]="{ 'is-invalid': submit && f['kilometrage'].errors, 'is-valid': submit && f['kilometrage'].valid }">
+          <div class="invalid-feedback" *ngIf="submit && f['kilometrage'].errors">
+            <div *ngIf="f['kilometrage'].errors['required']">{{ validator.required }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="distance">Distance parcourue: </label>
+          <input [readOnly]="edit" [disabled]="isLoading" type="number" class="form-control" id="distance" formControlName="distance" min="0"
+            placeholder="Distance parcourue">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="position-relative form-group">
+          <label for="date">Date de la consommation: <span class="asterix mr-2">*</span></label>
+          <input [readOnly]="edit" [disabled]="isLoading" type="date" class="form-control" id="date" formControlName="date"
+            placeholder="Date de la consommation"
+            [ngClass]="{ 'is-invalid': submit && f['date'].errors, 'is-valid': submit && f['date'].valid }">
+          <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+            <div *ngIf="f['date'].errors['required']">{{ validator.required }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="section-title">Fichiers </div>
+        <hr class="mt-2">
+        <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+      </div>
+    </div>
+  </div>
+  <hr class="m-0">
+  <div class="d-flex justify-content-between align-items-center p-3">
+    <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+    <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary text-left" data-dismiss="modal" [disabled]="isLoading">
+        <i class="ion-md-close-circle"></i> Fermer
+      </button>
+      <button (click)="form.reset()" type="button" class="btn btn-warning ml-2" [disabled]="isLoading">
+        <i class="ion-md-brush"></i> Vider
+      </button>
+      <button [disabled]="form.invalid || isLoading" type="submit" class="btn btn-primary ml-2">
+        <i *ngIf="!isLoading" class="ion-md-save"></i>
+        <span *ngIf="isLoading" class="spinner-border spinner-border-sm mr-1" role="status" aria-hidden="true"></span>
+        <span>{{ isLoading ? 'Enregistrement...' : 'Enregistrer' }}</span>
+      </button>
+    </div>
+  </div>
+</form>
+
+

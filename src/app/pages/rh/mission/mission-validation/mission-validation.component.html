@@ -1,0 +1,414 @@
+<div class="modal-header p-3 bg-info-subtle">
+  <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal"
+    (click)="onClose()"></button>
+</div>
+
+<div class="modal-body" *ngIf="!isLoading;">
+  <form [formGroup]="form" novalidate>
+
+    <!-- Informations de la mission -->
+    <div class="mission-info mb-4">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="info-item">
+            <span class="label">MOTIF : </span>
+            <span class="value">{{ mission?.motif || 'N/A' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">PER DIEM : </span>             
+            <span class="value fw-bold text-warning">{{ mission?.note?.montantPrime | number }} XOF</span>
+          </div>
+
+          <div class="info-item" *ngIf="hasCarburantAmount">
+            <span class="label">FRAIS DE CARBURANT : </span>       
+            <span class="fw-bold text-warning">{{ mission?.note?.montantCarburation | number }} XOF</span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">TOTAL NOTE DE FRAIS :</span>          
+            <span class="fw-bold text-danger">                                   
+              {{ mission?.note?.montant | number }} XOF
+            </span>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="info-item" *ngIf="mission?.projets?.length > 0">
+            <span class="label">PROJET :</span>
+            <span class="value">
+              <span *ngFor="let projet of mission?.projets; let last = last">
+                {{ projet?.title }}<span *ngIf="!last">, </span>
+              </span>
+            </span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">DÉBUT :</span>
+            <span class="value">{{ mission?.debut | date: "d MMMM y" : '' : 'fr-FR' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">FIN :</span>
+            <span class="value">{{ mission?.fin | date: "d MMMM y" : '' : 'fr-FR' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- Sélection du budget -->
+    <div class="budget-selection mb-4">
+      <div class="row">
+        <div class="col-md-6">
+          <label class="form-label">
+            Budget <span class="text-danger">*</span>
+          </label>
+          <app-entity-finder 
+            [class]="'Budget'" 
+            [namespace]="'Budget'" 
+            [groups]="['budget']" 
+            [disabled]="isEditMode"
+            (uuid)="onBudgetChange($event)" 
+            [selected]="budgetSelected" 
+            [params]="[{ statut: [{ statut: 'ACTIF' }] }]">
+          </app-entity-finder>
+        </div>
+      </div>
+    </div>
+
+    <hr>
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+      IMPUTATION BUDGÉTAIRE
+    </h6>        
+    
+    <!-- Sections budgétaires -->
+    <div class="budget-sections">
+      <div class="row">
+
+        <!-- Section Per Diem -->
+        <div [class]="hasCarburantAmount ? 'col-md-6' : 'col-md-12'">
+          <div class="card budget-card">
+            <div class="card-header">
+              <h6 class="mb-0">IMPUTATION BUDGÉTAIRE PER DIEM</h6>
+            </div>
+            <div class="card-body">
+
+              <!-- Sélection ligne budgétaire -->
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">
+                    Ligne Budgétaire <span class="text-danger">*</span>
+                  </label>
+
+                  <input *ngIf="isEditMode" 
+                    type="text" 
+                    [value]="(ligneSelected?.compte || '') + ' - ' + (ligneSelected?.libelle || '')"
+                    class="form-control" 
+                    readonly>
+
+                  <ng-select *ngIf="!isEditMode" 
+                    formControlName="ligne" 
+                    [clearable]="true"
+                    (change)="onLigneChange($event)" 
+                    placeholder="Sélectionner une ligne..."
+                    [class.is-invalid]="isFieldInvalid('ligne')">
+                    <ng-option *ngFor="let ligne of lignes" [value]="ligne">
+                      {{ ligne.compte }} - {{ ligne.libelle }}
+                    </ng-option>
+                  </ng-select>
+                  
+                  <div class="invalid-feedback" *ngIf="isFieldInvalid('ligne')">
+                    {{ getFieldError('ligne') }}
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label font-weight-bold">SOLDE</label>
+                  <div class="fw-bold bg-light py-2">
+                    {{ getControl('solde')?.value | number }} XOF
+                  </div>
+                </div>
+              </div>
+
+              <!-- Détails budgétaires -->
+              <div class="budget-details">
+                <div class="row mb-2">
+                  <div class="col-md-8">
+                    <label class="bold">A - DOTATION BUDGÉTAIRE</label>
+                  </div>
+                  <div class="col-md-4 fw-bold bg-light py-1">
+                    {{ getControl('dotattionBudgetaire')?.value | number }} XOF
+                  </div>
+                </div>
+
+                <div class="row mb-2">
+                  <div class="col-md-8">
+                    <label class="bold">B - DOTATION BUDGÉTAIRE AVANT A.E</label>
+                  </div>
+                  <div class="col-md-4 fw-bold bg-light py-1">
+                    {{ getControl('dotattionBudgetaireA')?.value | number }} XOF
+                  </div>
+                </div>
+
+                <div class="row mb-2">
+                  <div class="col-md-8">
+                    <label class="bold">C - ENGAGEMENTS ANTÉRIEURS</label>
+                  </div>
+                  <div class="col-md-4 fw-bold bg-light py-1">
+                    {{ getControl('engagementsAn')?.value | number }} XOF
+                  </div>
+                </div>
+
+                <div class="row mb-2">
+                  <div class="col-md-8">
+                    <label class="bold">D - ENGAGEMENTS ACTUELS</label>
+                  </div>
+                  <div class="col-md-4 fw-bold bg-light py-1">
+                    {{ getControl('engagementsAc')?.value | number }} XOF
+                  </div>
+                </div>
+
+                <div class="row mb-2">
+                  <div class="col-md-8">
+                    <label class="bold">E - ENGAGEMENTS CUMULÉS (C + D)</label>
+                  </div>
+                  <div class="col-md-4 fw-bold bg-light py-1">
+                    {{ getControl('engagementsCu')?.value | number }} XOF
+                  </div>
+                </div>
+
+                <div class="row mb-2">
+                  <div class="col-md-8">
+                    <label class="bold">F - DISPONIBLE BUDGÉTAIRE (A - E)</label>
+                  </div>
+                  <div class="col-md-4 fw-bold bg-light py-1">
+                    {{ getControl('budgetDispo')?.value | number }} XOF
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Carburant -->
+        <div class="col-md-6" *ngIf="hasCarburantAmount">
+          <div class="card budget-card">
+            <div class="card-header">
+              <h6 class="mb-0">IMPUTATION BUDGÉTAIRE TRANSPORT</h6>
+            </div>
+            <div class="card-body">
+
+              <!-- Sélection ligne carburant -->
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">
+                    Ligne Budgétaire <span class="text-danger">*</span>
+                  </label>
+
+                  <input *ngIf="isEditMode" 
+                    type="text"
+                    [value]="(ligneCarburantSelected?.compte || '') + ' - ' + (ligneCarburantSelected?.libelle || '')"
+                    class="form-control" 
+                    readonly>
+
+                  <ng-select *ngIf="!isEditMode" 
+                    formControlName="ligneCarburant"                     
+                    [clearable]="true"
+                    [(ngModel)]="ligneCarburantSelected" 
+                    (change)="onLigneCarburantChange($event)"
+                    placeholder="Sélectionner une ligne...">
+                    <ng-option *ngFor="let ligne of lignes" [value]="ligne">
+                      {{ ligne.compte }} - {{ ligne.libelle }}
+                    </ng-option>
+                  </ng-select>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label font-weight-bold">SOLDE</label>
+                  <div class="budget-value bg-light py-2">
+                    {{ getControl('soldeCarburant')?.value | number }} XOF
+                  </div>
+                </div>
+              </div>
+
+              <!-- Détails budgétaires carburant -->
+              <div class="budget-details">
+                <div class="row mb-2">
+                  <div class="col-md-8">
+                    <label class="bold">A - DOTATION BUDGÉTAIRE</label>
+                  </div>
+                  <div class="col-md-4 fw-bold bg-light py-1">
+                    {{ getControl('dotattionBudgetaireCarburant')?.value | number }} XOF
+                  </div>
+                </div>
+
+                <div class="row mb-2">
+                  <div class="col-md-8">
+                    <label class="bold">B - DOTATION BUDGÉTAIRE AVANT A.E</label>
+                  </div>
+                  <div class="col-md-4 fw-bold bg-light py-1">
+                    {{ getControl('dotattionBudgetaireACarburant')?.value | number }} XOF
+                  </div>
+                </div>
+
+                <div class="row mb-2">
+                  <div class="col-md-8">
+                    <label class="bold">C - ENGAGEMENTS ANTÉRIEURS</label>
+                  </div>
+                  <div class="col-md-4 fw-bold bg-light py-1">
+                    {{ getControl('engagementsAnCarburant')?.value | number }} XOF
+                  </div>
+                </div>
+
+                <div class="row mb-2">
+                  <div class="col-md-8">
+                    <label class="bold">D - ENGAGEMENTS ACTUELS</label>
+                  </div>
+                  <div class="col-md-4 fw-bold bg-light py-1">
+                    {{ getControl('engagementsAcCarburant')?.value | number }} XOF
+                  </div>
+                </div>
+
+                <div class="row mb-2">
+                  <div class="col-md-8">
+                    <label class="bold">E - ENGAGEMENTS CUMULÉS (C + D)</label>
+                  </div>
+                  <div class="col-md-4 fw-bold bg-light py-1">
+                    {{ getControl('engagementsCuCarburant')?.value | number }} XOF
+                  </div>
+                </div>
+
+                <div class="row mb-2">
+                  <div class="col-md-8">
+                    <label class="bold">F - DISPONIBLE BUDGÉTAIRE (A - E)</label>
+                  </div>
+                  <div class="col-md-4 fw-bold bg-light py-1">
+                    {{ getControl('budgetDispoCarburant')?.value | number }} XOF
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Section DAFC/DG -->
+    <div class="payment-section mt-4" *ngIf="isDafcOrDg()">
+      <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+        INFORMATIONS DE PAIEMENT
+      </h6> 
+      <div class="card">                
+        <div class="card-body">
+          <div class="row">
+
+            <div class="col-md-3">
+              <label class="form-label">
+                TYPE COMPTE <span class="text-danger">*</span>
+              </label>
+              <select formControlName="type" 
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('type')">
+                <option *ngFor="let type of typeTresorerie" [value]="type.value">
+                  {{ type.label }}
+                </option>
+              </select>
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('type')">
+                {{ getFieldError('type') }}
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">
+                COMPTE <span class="text-danger">*</span>
+              </label>
+              <app-entity-finder 
+                [class]="'Tresorerie'" 
+                [namespace]="'Tresorerie'" 
+                [groups]="['tresorerie']"
+                [required]="true" 
+                [params]="[{ type: [{ type: getControl('type')?.value }] }]" 
+                (uuid)="onTresorerieChange($event)"
+                [selected]="tresorerieSelected">
+              </app-entity-finder>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">
+                MODE DE PAIEMENT <span class="text-danger">*</span>
+              </label>
+              <select formControlName="mode" 
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('mode')">
+                <option *ngFor="let mode of modePaiement" [value]="mode.value">
+                  {{ mode.label }}
+                </option>
+              </select>
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('mode')">
+                {{ getFieldError('mode') }}
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">
+                DATE DE PAIEMENT <span class="text-danger">*</span>
+              </label>
+              <input type="date" 
+                formControlName="date" 
+                class="form-control" 
+                placeholder="Date de paiement"
+                [class.is-invalid]="isFieldInvalid('date')">
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('date')">
+                {{ getFieldError('date') }}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+      <div>
+        <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+      </div>
+      <div>
+        <button type="button" 
+          class="btn btn-secondary m-1" 
+          (click)="onClose()" 
+          [disabled]="isSubmitting">
+          <i class="ion-md-close-circle"></i> Fermer
+        </button>
+
+        <button type="button" 
+          class="btn btn-warning m-1" 
+          (click)="onReset()" 
+          [disabled]="isSubmitting">
+          <i class="ion-md-brush"></i> Réinitialiser
+        </button>
+
+        <button type="button" 
+          class="btn btn-info m-1" 
+          (click)="showMissionDetails()" 
+          [disabled]="isSubmitting">
+          <i class="ion-md-eye"></i> Détails Mission
+        </button>
+
+        <button type="button" 
+          class="btn btn-success m-1" 
+          (click)="onValidate()" 
+          [disabled]="!canValidate">
+          <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+          <i class="fas fa-check" *ngIf="!isSubmitting"></i>
+          {{ isSubmitting ? 'Validation...' : 'Valider' }}
+        </button>
+      </div>
+    </div>
+
+  </form>
+</div>

@@ -1,0 +1,463 @@
+<!-- attestation-add.component.html -->
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose('Close')"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onConfirm()" autocomplete="off" novalidate>
+    <div class="modal-body">      
+        <div class="row">
+            <div class="col-md mb-2">
+                <label for="demandeur" class="form-label mb-1">Demandeur <span class="text-danger">*</span></label>
+                <select id="demandeur" [disabled]="edit" formControlName="demandeur" class="form-control bg-transparent" [ngClass]="{ 'is-invalid': submitted && f['demandeur'].errors }" (change)="onSelectDemandeur($event)">
+                    <option value="">Sélectionner</option>
+                    <option value="LUI-MEME">Moi-même</option>
+                    <option value="AUTRE">Autre agent</option>
+                </select>
+                @if(submitted && f['demandeur'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['demandeur'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+            
+            @if (f['demandeur']?.value === 'AUTRE') {
+                <div class="col-md mb-2">
+                    <label for="agent" class="form-label mb-1">Agent <span class="text-danger">*</span></label>
+                      <ng-select class="bg-transparent" id="name" formControlName="agent">
+                        @for (item of agents; track $index) {
+                            <ng-option [value]="item?.uuid">{{ item?.nom }}</ng-option>
+                        }
+                        </ng-select>
+                    
+                </div>
+            }
+            
+            <div class="col-md-12 mb-2">
+                <label for="type" class="form-label mb-1">
+                    Type d'attestation <span class="text-danger">*</span>
+                </label>
+                <select
+                    id="type"
+                    formControlName="type"
+                    class="form-control bg-transparent"
+                    [ngClass]="{ 'is-invalid': submitted && f['type'].errors }"
+                    (change)="onTypeAttestationChange($event)"
+                >
+                    <option value="">Sélectionner</option>
+                    <option *ngFor="let item of typeAttestation" [value]="item.value">
+                        {{ item.label }}
+                    </option>
+                </select>
+                @if (submitted && f['type'].errors) {
+                    <div class="invalid-feedback" align="left">
+                        @if (f['type'].errors['required']) {
+                            <div>{{ validation.required }}</div>
+                        }
+                    </div>
+                }
+            </div>
+            
+            <!-- Section spécifique pour ATTESTATION DE PRISE DE SERVICE -->
+            @if (f['type']?.value === 'ATTESTATION DE PRISE DE SERVICE') {
+                <!-- Date de prise de service -->
+                <div class="col-md-6 mb-3">
+                    <label for="datePriseService" class="form-label mb-1">
+                        Date de prise de service <span class="text-danger">*</span>
+                    </label>
+                    <input 
+                        type="date" 
+                        id="datePriseService"
+                        class="form-control bg-transparent" 
+                        formControlName="datePriseService"
+                        [ngClass]="{ 'is-invalid': submitted && f['datePriseService'].errors }"
+                     
+                        (change)="onDatePriseServiceChange()"
+                    />
+                    @if(submitted && f['datePriseService'].errors){
+                        <div class="invalid-feedback">
+                            @if(f['datePriseService'].errors['required']){
+                                <div>{{validation.required}}</div>
+                            }
+                        </div>
+                    }
+                </div>
+            
+                <!-- Section des postes occupés -->
+                <div class="col-md-12 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-1">Postes occupés <span class="text-danger">*</span></label>
+                        <button 
+                            type="button" 
+                            class="btn btn-sm btn-success" 
+                            (click)="ajouterPoste()"
+                            [disabled]="loading">
+                            <i class="ri-add-line"></i> Ajouter un poste
+                        </button>
+                    </div>
+                    
+                    <!-- Info sur l'ordre des postes -->
+                    <div class="alert alert-info py-2 mb-3">
+                        <i class="ri-information-line"></i> 
+                        <strong>Important :</strong> Le premier poste sera considéré comme votre <strong>poste actuel</strong>. 
+                        Les postes suivants seront considérés comme des <strong>postes antérieurs</strong> (par ordre chronologique inverse).
+                    </div>
+                    
+                    <div formArrayName="postesOccupes">
+                        @if (postesOccupes.length === 0) {
+                            <div class="alert alert-warning">
+                                <i class="ri-information-line"></i> 
+                                Aucun poste ajouté. Cliquez sur "Ajouter un poste" pour commencer.
+                            </div>
+                        }
+                        
+                        @for (posteControl of postesOccupes.controls; track i; let i = $index) {
+                            <div [formGroupName]="i" class="card mb-3" 
+                                 [ngClass]="{ 
+                                     'border-primary': i === 0,
+                                     'border-secondary': i > 0,
+                                     'border-danger': submitted && posteControl.errors 
+                                 }">
+                                <div class="card-header d-flex justify-content-between align-items-center"
+                                     [ngClass]="{
+                                         'bg-primary-subtle': i === 0,
+                                         'bg-light': i > 0
+                                     }">
+                                    <h6 class="mb-0 d-flex align-items-center">
+                                        @if (i === 0) {
+                                            <span class="badge bg-primary me-2">ACTUEL</span>
+                                            Poste actuel
+                                        } @else {
+                                            <span class="badge bg-secondary me-2">ANTÉRIEUR</span>
+                                            Poste antérieur {{ i }}
+                                        }
+                                        @if(submitted && posteControl.errors) {
+                                            <i class="ri-error-warning-line text-danger ms-2" title="Erreurs dans ce poste"></i>
+                                        }
+                                    </h6>
+                                    <div class="d-flex gap-1">
+                                        @if (i > 0 && i < postesOccupes.length - 1) {
+                                            <button 
+                                                type="button" 
+                                                class="btn btn-sm btn-outline-primary" 
+                                                (click)="deplacerPosteVersHaut(i)"
+                                                [disabled]="loading"
+                                                title="Déplacer vers le haut">
+                                                <i class="ri-arrow-up-line"></i>
+                                            </button>
+                                        }
+                                        @if (i > 1) {
+                                            <button 
+                                                type="button" 
+                                                class="btn btn-sm btn-outline-primary" 
+                                                (click)="deplacerPosteVersBas(i)"
+                                                [disabled]="loading"
+                                                title="Déplacer vers le bas">
+                                                <i class="ri-arrow-down-line"></i>
+                                            </button>
+                                        }
+                                        <button 
+                                            type="button" 
+                                            class="btn btn-sm btn-danger" 
+                                            (click)="supprimerPoste(i)"
+                                            [disabled]="loading || postesOccupes.length === 1">
+                                            <i class="ri-delete-bin-line"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Affichage des erreurs du groupe -->
+                                    @if(submitted && posteControl.errors) {
+                                        <div class="alert alert-danger py-2">
+                                            @if(posteControl.errors['dateDebutTooEarly']) {
+                                                <div><i class="ri-error-warning-line"></i> La date de début ne peut pas être antérieure à la date de prise de service</div>
+                                            }
+                                            @if(posteControl.errors['dateFinTooEarly']) {
+                                                <div><i class="ri-error-warning-line"></i> La date de fin doit être postérieure à la date de début</div>
+                                            }
+                                            @if(posteControl.errors['dateDebutFuture']) {
+                                                <div><i class="ri-error-warning-line"></i> La date de début ne peut pas être dans le futur</div>
+                                            }
+                                            @if(posteControl.errors['dateFinRequiredForPrevious']) {
+                                                <div><i class="ri-error-warning-line"></i> La date de fin est obligatoire pour les postes antérieurs</div>
+                                            }
+                                            @if(posteControl.errors['dateFinNotAllowedForCurrent']) {
+                                                <div><i class="ri-error-warning-line"></i> La date de fin n'est pas permise pour le poste actuel</div>
+                                            }
+                                        </div>
+                                    }
+                                    
+                                    <div class="row">
+                                        <div class="col-md-12 mb-2">
+                                            <label class="form-label mb-1">
+                                                Intitulé du poste <span class="text-danger">*</span>
+                                            </label>
+                                            <input 
+                                                type="text" 
+                                                class="form-control bg-transparent" 
+                                                formControlName="intitule"
+                                                [ngClass]="{ 'is-invalid': submitted && posteControl.get('intitule')?.errors }"
+                                                [placeholder]="i === 0 ? 'Ex: Responsable des ressources humaines (poste actuel)' : 'Ex: Assistant administratif (poste antérieur)'"
+                                            />
+                                            @if(submitted && posteControl.get('intitule')?.errors){
+                                                <div class="invalid-feedback">
+                                                    @if(posteControl.get('intitule')?.errors?.['required']){
+                                                        <div>{{validation.required}}</div>
+                                                    }
+                                                    @if(posteControl.get('intitule')?.errors?.['minlength']){
+                                                        <div>L'intitulé doit contenir au moins 3 caractères</div>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label mb-1">
+                                                Date de début <span class="text-danger">*</span>
+                                            </label>
+                                            <input 
+                                                type="date" 
+                                                class="form-control bg-transparent" 
+                                                formControlName="dateDebut"
+                                                [ngClass]="{ 'is-invalid': submitted && posteControl.get('dateDebut')?.errors }"
+                                               
+                                            />
+                                            @if(submitted && posteControl.get('dateDebut')?.errors){
+                                                <div class="invalid-feedback">
+                                                    @if(posteControl.get('dateDebut')?.errors?.['required']){
+                                                        <div>{{validation.required}}</div>
+                                                    }
+                                                </div>
+                                            }
+                                            <small class="text-muted">
+                                                @if (i === 0) {
+                                                    Date de début du poste actuel
+                                                } @else {
+                                                    Date de début de ce poste antérieur
+                                                }
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label mb-1">
+                                                @if (i === 0) {
+                                                    Date de fin <span class="text-muted">(à laisser vide)</span>
+                                                } @else {
+                                                    Date de fin <span class="text-danger">*</span>
+                                                }
+                                            </label>
+                                            <input 
+                                                type="date" 
+                                                class="form-control bg-transparent" 
+                                                formControlName="dateFin"
+                                                [ngClass]="{ 'is-invalid': submitted && posteControl.get('dateFin')?.errors }"
+                                                [min]="i > 0 ? posteControl.get('dateDebut')?.value || '' : ''"
+                                                [disabled]="i === 0"
+                                                (change)="updatePostesValidations()"
+                                            />
+                                            @if(submitted && posteControl.get('dateFin')?.errors){
+                                                <div class="invalid-feedback">
+                                                    @if(posteControl.get('dateFin')?.errors?.['required']){
+                                                        <div>{{validation.required}}</div>
+                                                    }
+                                                </div>
+                                            }
+                                            <small class="text-muted">
+                                                @if (i === 0) {
+                                                    Laissé vide car c'est le poste actuel
+                                                } @else {
+                                                    Date de fin de ce poste antérieur
+                                                }
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    
+                    @if(submitted && f['postesOccupes'].errors){
+                        <div class="text-danger">
+                            @if(f['postesOccupes'].errors['minLength']){
+                                <div>
+                                    <i class="ri-error-warning-line"></i> 
+                                    Au moins un poste doit être renseigné.
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            
+            <!-- Section spécifique pour ATTESTATION CONGE DE MATERNITE -->
+            @if (f['type']?.value === 'ATTESTATION CONGE DE MATERNITE') {
+                <div class="col-md-12 mb-3">
+                    <div class="card border-info">
+                        <div class="card-header bg-info-subtle">
+                            <h6 class="mb-0">
+                                <i class="ri-calendar-line"></i> Informations du congé de maternité
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <!-- Nombre de jours - Affichage fixe 98 jours calendaires -->
+                                <div class="col-md-4 mb-3">
+                                    <label for="nombreJoursConge" class="form-label mb-1">
+                                        Nombre de jours <span class="text-info">(réglementaire)</span>
+                                    </label>
+                                    <div class="form-control bg-light d-flex align-items-center justify-content-between" 
+                                         style="min-height: 38px;">
+                                        <span class="fw-bold text-primary">{{ congeMaterniteJoursDefault }} jours</span>
+                                        <span class="badge bg-info-subtle text-info">Jours calendaires</span>
+                                    </div>
+                                    <small class="text-muted">Jours calendaires (incluant weekends et fériés)</small>
+                                </div>
+
+                                <!-- Date de début -->
+                                <div class="col-md-4 mb-3">
+                                    <label for="dateDebutConge" class="form-label mb-1">
+                                        Date de début <span class="text-danger">*</span>
+                                    </label>
+                                    <input 
+                                        type="date" 
+                                        id="dateDebutConge"
+                                        class="form-control bg-transparent" 
+                                        formControlName="dateDebutConge"
+                                        [ngClass]="{ 'is-invalid': submitted && f['dateDebutConge'].errors }"
+                                        (change)="onDateDebutCongeChange()"
+                                    />
+                                    @if(submitted && f['dateDebutConge'].errors){
+                                        <div class="invalid-feedback">
+                                            @if(f['dateDebutConge'].errors['required']){
+                                                <div>{{validation.required}}</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+
+                                <!-- Date de fin (calculée automatiquement) -->
+                                <div class="col-md-4 mb-3">
+                                    <label for="dateFinConge" class="form-label mb-1">
+                                        Date de fin <span class="text-info">(calculée automatiquement)</span>
+                                    </label>
+                                    <input 
+                                        type="date" 
+                                        id="dateFinConge"
+                                        class="form-control bg-transparent" 
+                                        formControlName="dateFinConge"
+                                        [ngClass]="{ 'is-invalid': submitted && f['dateFinConge'].errors }"
+                                        readonly
+                                        style="background-color: #f8f9fa !important;"
+                                    />
+                                    @if(submitted && f['dateFinConge'].errors){
+                                        <div class="invalid-feedback">
+                                            @if(f['dateFinConge'].errors['required']){
+                                                <div>La date de fin est requise</div>
+                                            }
+                                        </div>
+                                    }
+                                    <small class="text-muted">
+                                        @if (congeMaterniteInfo.joursCalcules > 0) {
+                                            {{ congeMaterniteInfo.joursCalcules }} jours calendaires calculés
+                                        }
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- Informations de calcul -->
+                            @if (congeMaterniteInfo.joursCalcules > 0) {
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="alert alert-info py-2">
+                                            <div class="d-flex align-items-center">
+                                                <i class="ri-information-line me-2"></i>
+                                                <strong>Calcul automatique :</strong>
+                                            </div>
+                                            <ul class="mb-0 mt-2">
+                                                <li><strong>Période :</strong> Du {{ formatDate(f['dateDebutConge'].value) }} au {{ formatDate(f['dateFinConge'].value) }}</li>
+                                                <li><strong>Durée totale :</strong> {{ congeMaterniteInfo.joursCalcules }} jours calendaires (incluant weekends et fériés)</li>
+                                                <li><strong>Week-ends inclus :</strong> {{ congeMaterniteInfo.weekendsExclus }} jours</li>
+                                                @if (congeMaterniteInfo.joursFerias > 0) {
+                                                    <li><strong>Jours fériés inclus :</strong> {{ congeMaterniteInfo.joursFerias }} jours</li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            
+            <div class="col-md-12 mb-3">
+                <label for="motif" class="form-label mb-1">
+                    Motif <span class="text-danger">*</span>
+                </label>
+                <textarea 
+                    class="form-control bg-transparent" 
+                    id="motif" 
+                    formControlName="motif" 
+                    rows="5" 
+                    placeholder="Décrivez le motif de votre demande d'attestation..."
+                    [ngClass]="{ 'is-invalid': submitted && f['motif'].errors }">
+                </textarea>
+                @if(submitted && f['motif'].errors){
+                    <div class="invalid-feedback" align="left">
+                        @if(f['motif'].errors['required']){
+                            <div>{{validation.required}}</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div>
+            <p class="text-danger mt-2 mb-0">
+                <i class="ri-asterisk"></i> L'étoile (*) signifie que ce champ est obligatoire.
+            </p>
+            @if (f['type']?.value === 'ATTESTATION DE PRISE DE SERVICE') {
+                <p class="text-info mt-1 mb-0">
+                    <i class="ri-information-line"></i> 
+                    Le premier poste est votre poste actuel (sans date de fin). Les autres sont des postes antérieurs.
+                </p>
+            }
+            @if (f['type']?.value === 'ATTESTATION CONGE DE MATERNITE') {
+                <p class="text-info mt-1 mb-0">
+                    <i class="ri-information-line"></i> 
+                    Le calcul inclut tous les jours calendaires (weekends et jours fériés compris).
+                </p>
+            }
+        </div>
+        <div>
+            <button 
+                (click)="onClose()" 
+                type="button" 
+                [disabled]="loading"  
+                class="btn btn-secondary text-left m-1" 
+                data-dismiss="modal">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            <button 
+                type="button" 
+                class="btn btn-warning m-1" 
+                (click)="viderFormulaire()"
+                [disabled]="loading">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+            <button 
+                type="submit" 
+                class="btn btn-primary" 
+                [disabled]="form.invalid">
+                <div class="d-flex justify-content-center align-items-center gap-1">
+                    @if (!loading) {<i class="ri-save-3-line"></i>}
+                    @if (loading) {
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    }
+                    <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+                </div>
+            </button>
+        </div>
+    </div>
+</form>

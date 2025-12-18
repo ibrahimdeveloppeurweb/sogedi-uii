@@ -1,0 +1,55 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                    <label for="libelle">Libellé: <span class="asterix text-danger">*</span></label>
+                    <input type="text" class="form-control" id="libelle" formControlName="libelle" placeholder="Libellé"
+                        autocomplete="off"
+                        [ngClass]="{ 'is-invalid': submit && f['libelle'].errors, 'is-valid': submit && f['libelle'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+                        <div *ngIf="f['libelle'].errors['required']">{{ validation.required }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                <label for="ville">Ville: <span class="asterix text-danger">*</span></label>
+                <input type="text" class="form-control" id="ville" formControlName="ville" placeholder="Ville"
+                    autocomplete="off"
+                    [ngClass]="{ 'is-invalid': submit && f['ville'].errors, 'is-valid': submit && f['ville'].valid }">
+                <div class="invalid-feedback" *ngIf="submit && f['ville'].errors">
+                    <div *ngIf="f['ville'].errors['required']">{{ validation.required }}</div>
+                </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                <label for="commune">Commune:</label>
+                <input type="text" class="form-control" id="commune" formControlName="commune" placeholder="Commune"
+                    autocomplete="off">
+                </div>
+            </div>
+        </div>
+    </div>
+    <hr class="m-0">
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+        <div>
+        <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+            <i class="ri-close-circle-line"></i> Fermer
+        </button>
+        <button type="button" class="btn btn-warning m-1">
+            <i class="ri-brush-line"></i> Vider
+        </button>
+        <button [disabled]="form.invalid" type="submit" class="btn btn-primary m-1">
+            <i class="ri-save-line"></i> Enregistrer
+        </button>
+        </div>
+    </div>
+</form>

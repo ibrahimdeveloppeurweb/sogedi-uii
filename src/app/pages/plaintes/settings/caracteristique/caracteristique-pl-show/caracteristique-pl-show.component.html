@@ -1,0 +1,87 @@
+
+<!--<div class="modal-header">
+  <h5 class="modal-title">{{title}}</h5>
+  <button type="button" class="close basic-close" data-dismiss="modal" aria-label="Close"
+    (click)="modale.close('ferme')">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<div class="modal-body">
+  <div class="d-flex">
+    <div class="flex-fill">
+      <p><span class="title-show bold">Libellé: </span> {{ caracteristique?.libelle }}</p>
+      <p>
+        <span class="title-show bold">Crée le: </span>
+        <span class="title-result-show">{{caracteristique?.createdAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</span>
+        <span class="title-show bold ml-5">Par: </span>
+        <span class="title-result-show">{{ caracteristique?.create }}</span>
+      </p>
+      <p>
+        <span class="title-show bold">Modifié le: </span>
+        <span class="title-result-show">{{ caracteristique?.updatedAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</span>
+        <span class="title-show bold ml-5">Par: </span>
+        <span class="title-result-show">{{caracteristique?.update }}</span>
+      </p>
+    </div>
+  </div>
+</div>
+<hr class="m-0">
+<div class=" text-center p-3">
+  <button (click)="modale.close('ferme')" type="button" class="btn btn-secondary" data-dismiss="modal">
+    <i class="ion-md-close-circle"></i> Fermer
+  </button>
+  <button (click)="edit(caracteristique)" class="btn btn-primary mx-2">
+    <i class="fas fa-pen"></i> Modifier
+  </button>
+  <button (click)="printer(caracteristique)" class="btn btn-warning">
+    <i class="ion-md-print"></i> Imprimer
+  </button>
+</div>-->
+<div class="modal-header p-3 bg-info-subtle">
+  <h5 class="modal-title" id="exampleModalLabel">Détails de la caracteristique de plaintes {{ caracteristique?.libelle }}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="modale.close('ferme')"></button>
+</div>
+<div class="modal-body">
+  <ul class="list-group list-group-flush">
+      <li class="list-group-item px-0">
+          <div class="row">
+              <div class="col-md-4">Libélle:</div>
+              <div class="col-md-8 fw-semibold">{{ caracteristique?.libelle }}</div>
+          </div>
+      </li>
+      <li class="list-group-item px-0">
+          <div class="row">
+              <div class="col-md-4">Date de création:</div>
+              <div class="col-md-8 fw-semibold">{{caracteristique?.createdAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</div>
+          </div>
+      </li>
+      <li class="list-group-item px-0">
+          <div class="row">
+              <div class="col-md-4">Créer par:</div>
+              <div class="col-md-8 fw-semibold">{{ caracteristique?.create }}</div>
+          </div>
+      </li>
+      <li class="list-group-item px-0">
+          <div class="row">
+              <div class="col-md-4">Date de modification:</div>
+              <div class="col-md-8 fw-semibold">{{ caracteristique?.updatedAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</div>
+          </div>
+      </li>
+      <li class="list-group-item px-0">
+          <div class="row">
+              <div class="col-md-4">Modifier par:</div>
+              <div class="col-md-8 fw-semibold">{{caracteristique?.update }}</div>
+          </div>
+      </li>
+  </ul>
+</div>
+<div class="modal-footer">
+  <div class="hstack gap-2 justify-content-end">
+      <button type="button" class="btn btn-danger" data-bs-dismiss="modal" (click)="modale.close('ferme')">
+          <i class="ri-close-line align-bottom"></i> Fermer
+      </button>
+      <button type="button" class="btn btn-subtle-primary" (click)="edit(caracteristique)">
+          <i class="ri-edit-line align-bottom"></i> Modifier
+      </button>
+  </div>
+</div>

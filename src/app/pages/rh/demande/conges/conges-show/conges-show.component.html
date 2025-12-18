@@ -1,0 +1,326 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs title="Congé de {{planConge?.agent?.nom}}" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body p-2">
+                <div class="d-flex justify-content-between">
+                    <button type="button" class="btn btn btn-light" title="Go back" (click)="goBack()">
+                        <i class="ri-arrow-left-line align-bottom"></i>Retour
+                    </button>
+                    <div>
+                        <button type="button" title="Modifier" tooltip="Modifier" (click)="onEdit(planConge)" class="btn btn-icon btn-subtle-primary">
+                            <i class="ri-edit-line"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <accordion class="accordion custom-accordionwithicon accordion-border-box mb-5" id="default-accordion-example">
+            <div *ngIf="demande" class="mt-2">
+                <accordion-group class="accordion-item mb-2" isAnimated="true" [isOpen]="true">
+                    <h2 accordion-heading class="accordion-header" id="headingOne">
+                        <button class="accordion-button" type="button">
+                            <i class="ri-file-text-line me-3"></i> Demande de congé
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse show">
+                        <div class="accordion-body p-3">
+                            <div class="row">
+                                <!-- Section Validation Hiérarchique -->
+                                <div class="col-md-12">
+                                    <div class="validation-timeline">
+                                        <div class="row">
+                                            <div class="col-lg-2 col-md-3 col-6"
+                                                *ngFor="let item of planConge?.validation?.optionValidations; let i = index">
+                                                <div class="validation-step h-100">
+                                                    <div class="d-flex flex-column align-items-center text-center h-100">
+                                                        <!-- Étape numéro avec logique de couleur -->
+                                                        <div class="step-number mb-2"
+                                                            [ngClass]="getValidationStepClass(item, planConge?.etatCourant?.niveau)">
+                                                            {{i + 1}}
+                                                        </div>
+
+                                                        <!-- Titre validateur -->
+                                                        <h6 class="mb-2 fw-bold text-center small">
+                                                            {{validateur(item?.libelle)}}
+                                                        </h6>
+
+                                                        <!-- Badge statut avec logique de couleur -->
+                                                        <span class="badge rounded-pill mb-3"
+                                                            [ngClass]="getValidationBadgeClass(item, planConge?.etatCourant?.niveau)">
+                                                            {{getValidationStatus(item, demande?.etatCourant?.niveau)}}
+                                                        </span>
+
+                                                        <!-- Détails validation -->
+                                                        <div class="validation-details small text-muted">
+                                                            <!-- Si validé -->
+                                                            <div *ngIf="item?.etat === 'VALIDE'">
+                                                                <div class="mb-1">
+                                                                    <i class="ri-calendar-check-line me-1"></i>
+                                                                    {{item?.validateAt | date: "d MMM y" : '' : 'fr-FR'}}
+                                                                </div>
+                                                                <div class="mb-1">
+                                                                    <i class="ri-user-line me-1"></i>
+                                                                    {{item?.validate}}
+                                                                </div>
+                                                                <div class="text-success">
+                                                                    <i class="ri-time-line me-1"></i>
+                                                                    {{ getTimeDifferenceTwoDate(item?.oldValidate, item?.validateAt) }}
+                                                                </div>
+                                                            </div>
+
+                                                            <!-- Si rejeté -->
+                                                            <div *ngIf="item?.etat === 'REJETE'">
+                                                                <div class="mb-1">
+                                                                    <i class="ri-calendar-close-line me-1"></i>
+                                                                    {{item?.rejectAt | date: "d MMM y" : '' : 'fr-FR'}}
+                                                                </div>
+                                                                <div class="mb-1">
+                                                                    <i class="ri-user-line me-1"></i>
+                                                                    {{item?.reject}}
+                                                                </div>
+                                                                <div class="text-danger" *ngIf="item?.motif">
+                                                                    <i class="ri-alert-line me-1"></i>
+                                                                    {{item?.motif}}
+                                                                </div>
+                                                            </div>
+
+                                                            <!-- Si en attente et niveau courant -->
+                                                            <div
+                                                                *ngIf="item?.niveau === planConge?.etatCourant?.niveau && item?.etat === 'ATTENTE'">
+                                                                <div class="text-warning">
+                                                                    <i class="ri-time-line me-1"></i>
+                                                                    Temps écoulé: <strong>{{ getTimeDifference(item?.oldValidate)
+                                                                        }}</strong>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Ligne de connexion entre étapes -->
+                                                    <div *ngIf="i < planConge?.validation?.optionValidations?.length - 1"
+                                                        class="connection-line"
+                                                        [ngClass]="getConnectionLineClass(item, planConge?.etatCourant?.niveau)">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </accordion-group>
+            </div>
+
+            <!-- ✅ SECTION DÉTAILS DU CONGÉ AVEC VALEURS INITIALES -->
+            <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="headingOne">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-file-text-line me-3"></i> Detail congé
+                    </button>
+                </h2>
+                <div id="collapseOne" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-3">
+                        
+                        <!-- ✅ NOUVEAU: Affichage des valeurs initiales si modification détectée -->
+                        <div class="row" *ngIf="hasBeenModified()">
+                            <div class="col-12 mb-3">
+                                <div class="alert alert-light border-start border-4 border-warning" role="alert">
+                                    <div class="d-flex align-items-start">
+                                        <div class="flex-shrink-0">
+                                            <i class="ri-information-line text-warning" style="font-size: 1.8rem;"></i>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="alert-heading mb-3 text-warning">
+                                                <i class="ri-file-info-line"></i> Demande initiale de l'agent
+                                            </h6>
+                                            <div class="row g-3">
+                                                <div class="col-md-4">
+                                                    <div class="bg-white p-3 rounded border">
+                                                        <small class="text-muted d-block mb-2">
+                                                            <i class="ri-calendar-line me-1"></i>
+                                                            Date de départ initiale :
+                                                        </small>
+                                                        <strong class="text-dark fs-6">
+                                                            {{planConge?.debut | date:'d MMMM y' : '' : 'fr-FR'}}
+                                                        </strong>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="bg-white p-3 rounded border">
+                                                        <small class="text-muted d-block mb-2">
+                                                            <i class="ri-time-line me-1"></i>
+                                                            Nombre de jours initial :
+                                                        </small>
+                                                        <strong class="text-dark fs-6">
+                                                            <span class="badge bg-success-subtle text-success fs-6">
+                                                                {{planConge?.nbJour}} jour(s)
+                                                            </span>
+                                                        </strong>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="bg-white p-3 rounded border">
+                                                        <small class="text-muted d-block mb-2">
+                                                            <i class="ri-calendar-check-line me-1"></i>
+                                                            Date de retour initiale :
+                                                        </small>
+                                                        <strong class="text-dark fs-6">
+                                                            {{planConge?.fin | date:'d MMMM y' : '' : 'fr-FR'}}
+                                                        </strong>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Badge de modification -->
+                                            <div class="mt-3 pt-3 border-top">
+                                                <span class="badge bg-warning-subtle text-warning">
+                                                    <i class="ri-pencil-line me-1"></i>
+                                                    Ce congé a été modifié par le validateur
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Détails actuels du congé -->
+                        <div class="row">
+                            <div class="col-lg-6 col-12">
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Année de planification : </span>
+                                    <span>{{planConge?.planification?.annee?.libelle}}</span>
+                                </div>
+                                <div *ngIf="planConge?.agent">
+                                    <div class="border-bottom py-2">
+                                        <span class="bold">Agent : </span>
+                                        <span class="ms-2 fw-bold">{{planConge?.agent?.nom}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span class="bold">Email : </span>
+                                        <span class="ms-2 fw-bold">{{planConge?.agent?.email}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span class="bold">Matricule : </span>
+                                        <span class="ms-2 fw-bold">{{planConge?.agent?.matricule}}</span>
+                                    </div>
+                                    <div class="border-bottom py-2">
+                                        <span class="bold">Domicile : </span>
+                                        <span class="ms-2 fw-bold">{{planConge?.agent?.domicile}}</span>
+                                    </div>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Date de depart : </span>
+                                    <span class="ms-2 fw-bold">
+                                        {{planConge?.debutD|date: "d MMMM y" : '' : 'fr-FR'}}
+                                        <!-- ✅ Badge si modifié -->
+                                        <span *ngIf="isDebutModified()" 
+                                              class="badge bg-warning-subtle text-warning ms-2">
+                                            <i class="ri-pencil-line"></i> Modifié
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-lg-6 col-12">
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Nombre de jour : </span>
+                                    <span class="ms-2 badge bg-success">{{planConge?.nbJourD}}</span>
+                                    <!-- ✅ Badge comparatif si modifié -->
+                                    <span *ngIf="isNbJourModified()" 
+                                          class="badge bg-warning-subtle text-warning ms-2">
+                                        <i class="ri-pencil-line"></i> Modifié ({{planConge?.nbJour}} → {{planConge?.nbJourD}})
+                                    </span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold"> Nbre jour(s) restant : </span>
+                                    <span class="ms-2 badge bg-info">{{ planConge?.list?.stockReste || planConge?.stockReste}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Date de retour : </span>
+                                    <span class="ms-2 fw-bold">
+                                        {{planConge?.finD|date: "d MMMM y" : '' : 'fr-FR'}}
+                                        <!-- ✅ Badge si modifié -->
+                                        <span *ngIf="isFinModified()" 
+                                              class="badge bg-warning-subtle text-warning ms-2">
+                                            <i class="ri-pencil-line"></i> Modifié
+                                        </span>
+                                    </span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Crée le : </span>
+                                    <span class="ms-2 fw-bold"> {{planConge?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Par : </span>
+                                    <span class="ms-2 fw-bold">{{planConge?.create}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Modifié le : </span>
+                                    <span class="ms-2 fw-bold">{{planConge?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</span>
+                                </div>
+                                <div class="border-bottom py-2">
+                                    <span class="bold">Par : </span>
+                                    <span class="ms-2 fw-bold">{{planConge?.update}}</span>
+                                </div>
+                            </div>
+
+                            <!-- Motif de modification -->
+                            <div *ngIf="planConge?.description" class="col-md-12 mt-3">
+                                <div class="alert alert-warning" role="alert">
+                                    <h6 class="alert-heading">
+                                        <i class="ri-file-edit-line"></i>
+                                        Motif de modification :
+                                    </h6>
+                                    <hr>
+                                    <p class="mb-0">{{planConge?.description}}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </accordion-group>
+
+            <!-- Pièces justificatives -->
+            <accordion-group class="accordion-item" isAnimated="true" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="headingTwo">
+                    <button class="accordion-button" type="button">
+                        <i class="ri-file-text-line me-3"></i> Pièces justificatives
+                    </button>
+                </h2>
+                <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-2">
+                        <app-folder-upload [isAdd]="false" [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                    </div>
+                </div>
+            </accordion-group>
+        </accordion>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="d-flex justify-content-end">
+        <div class="d-flex align-items-center gap-1 mb-2">
+            <ng-template [ngxPermissionsOnly]="['CONGES:DELETE']">
+                <button (click)="onDelete(planConge)" placement="auto" tooltip="Supprimer" class="btn btn-danger" type="button">
+                    <i class=" ri-delete-bin-2-line align-bottom"></i> Supprimer <span class="btn-wrapper--icon"></span>
+                </button>
+            </ng-template>
+            <ng-template [ngxPermissionsOnly]="['CONGES:EDIT']">
+                <button *ngIf="demande?.etat !== 'EN COURS' || demande?.etat !== 'VALIDE'" (click)="onEdit(planConge)" placement="auto" tooltip="Modifier" class="btn btn-primary mr-1" type="button">
+                    <i class="ri-add-fill align-bottom"></i> Modifier <span class="btn-wrapper--icon"></span>
+                </button>
+            </ng-template>
+            <button *ngxPermissionsOnly="'CONGES:PRINTER:EDIT'" (click)="onPrint(planConge)" placement="auto" tooltip="Imprimer" class="btn btn-warning mr-1"
+                type="button"><i class="bi bi-file-earmark-text"></i>
+                Imprimer <span class="btn-wrapper--icon"></span>
+            </button>
+        </div>
+    </div>
+</div>

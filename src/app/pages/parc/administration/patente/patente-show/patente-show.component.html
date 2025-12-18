@@ -1,0 +1,141 @@
+<div class="modal-header bg-gradient-primary text-white">
+    <h5 class="modal-title">{{ title }}</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="onClose()"></button>
+</div>
+<div class="modal-body">
+    <!-- Informations principales -->
+    <div class="card border-0 shadow-sm mb-4">
+      <h6 class="badge badge-sm bg-primary text-white mb-2">INFORMATIONS SUR LA PATENTE</h6>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <p><strong>Code :</strong> {{ patente?.code }}</p>
+            <p><strong>Fournisseur :</strong> {{ patente?.facture ? patente?.facture?.nomFournisseur : patente?.tiers?.nom }}</p>
+            <p><strong>Montant de la Patente :</strong> {{ patente?.facture ? patente?.facture?.montant : 0 | number }} XOF</p>
+          </div>
+          <div class="col-md-3">
+            <p><strong>Date d'achat :</strong> {{ patente?.date | date: "d MMMM y " : '' : 'fr-FR' }}</p>
+            <p><strong>Date de debut :</strong> {{ patente?.dateD | date: "d MMMM y " : '' : 'fr-FR' }}</p>
+            <p><strong>Date de fin :</strong> {{ patente?.dateF | date: "d MMMM y " : '' : 'fr-FR' }}</p>
+          </div>
+          <div class="col-md-4">
+            <p><strong>Date de renouvellement :</strong> {{ patente?.dateF | date: "d MMMM y " : '' : 'fr-FR' }}</p>
+            <p>
+              <strong>Statut : </strong>
+              <span
+                [ngClass]="{
+                  'bg-success text-white': patente?.etat === 'ACTIF',
+                  'bg-danger text-white': patente?.etat === 'INACTIF',
+                  'bg-secondary text-white': patente?.etat !== 'ACTIF' && patente?.etat !== 'INACTIF'
+                }"
+                class="badge"
+              >
+                {{ patente?.etat }}
+              </span>
+            </p>
+            <p><strong>Crée le :</strong> {{patente?.createdAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</p> <p><strong>Par :</strong> {{ patente?.create }}</p>
+            <p><strong>Modifié le :</strong> {{ patente?.updatedAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}</p> <p><strong>Par :</strong> {{ patente?.update }}</p>
+          </div>
+        </div>
+    </div>
+    <h6 *ngIf="patente?.vehicules.length > 0" class="badge badge-sm bg-primary text-white mb-2">
+        LISTE DES VÉHICULES
+    </h6>
+    <div class="p-3" *ngIf="patente?.vehicules.length > 0">
+        <div class="table-responsive">
+            <table class="table table-hover">
+              <thead class="bg-list-vehicules">
+                <tr>
+                  <th><strong>Véhicule</strong></th>
+                  <th><strong>N° d'enregistrement</strong></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of patente?.vehicules; let i = index">
+                    <td>{{item?.vehicule?.immatriculation}} {{item?.vehicule?.detail}}</td>
+                    <td>{{item?.numero}}</td>
+                </tr>
+              </tbody>
+            </table>
+        </div>
+    </div>
+    <h6 class="badge badge-sm bg-primary text-white mb-2">
+        PIÈCES JUSTIFICATIVES
+    </h6>
+    <div class="border border-dark rounded p-2">
+      @for (item of patente?.folder?.files; track item; let i = $index) {
+        <div class="col-md-3">
+          <div class="card mb-5">
+            <div class="card-body">
+              <div class="card-img-wrapper">
+                <div class="btn-group card-tr-actions" ngbDropdown placement="bottom right">
+                  <button
+                    class="btn btn-link btn-link-primary p-0 font-size-xl dropdown-toggle no-caret"
+                    type="button"
+                    ngbDropdownToggle
+                    aria-label="Actions"
+                  >
+                    <i class="bi bi-chevron-down align-bottom"></i>
+                  </button>
+                  <div ngbDropdownMenu aria-labelledby="btnAction">
+                    <ul class="nav nav-pills flex-column p-3">
+                      <li class="nav-marche">
+                        <a
+                          (click)="showFile(item)"
+                          class="nav-link cursor-pointer"
+                          tabindex="0"
+                        >
+                          <span>
+                            <i class="ion-md-expand mr-1"></i> Voir le fichier
+                          </span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="rounded mb-3 bg-secondary d-flex align-projets-center align-content-center">
+                  <img
+                    [alt]="'Document ' + (i + 1)"
+                    [src]="item?.fullPath ? publicUrl + '/' + item?.fullPath : 'assets/images/1.jpg'"
+                    class="rounded"
+                    width="100%"
+                    height="200"
+                  >
+                </div>
+                <a>
+                  <b>Document {{ i + 1 }}</b>
+                </a>
+                <div>
+                  <h6 class="mb-1">
+                    Type: <span class="text-black-50">{{ item?.name }}</span>
+                  </h6>
+                  <h6 class="mb-1">
+                    Ajouté le:
+                    <span class="text-black-50">
+                      {{ item?.createdAt | date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR' }}
+                    </span>
+                  </h6>
+                  <h6 class="mb-0">
+                    Par : <span class="text-black-50">{{ item?.create }}</span>
+                  </h6>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+    </div>
+  </div>
+  <!-- Footer -->
+  <div class="modal-footer border-top mt-3">
+    <button (click)="onClose()" class="btn btn-secondary">
+      <i class="ri-close-circle-line"></i> Fermer
+    </button>
+    <button (click)="editPatente(patente)" class="btn btn-primary">
+      <i class="ri-edit-box-line"></i> Modifier
+    </button>
+    <button (click)="printerPatente(patente)" class="btn btn-warning">
+      <i class="ri-printer-line"></i> Imprimer
+    </button>
+  </div>

@@ -1,0 +1,328 @@
+
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs [title]="currentTitle" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+              <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des agents</h5>
+
+                    <div class="col-lg-auto ms-xl-auto d-flex">
+                        <button type="button" title="Récharger" [tooltip]="'Recharger'" class=" me-1 btn btn-icon btn-{{theming.buttons.refreshData}}" (click)="getAgents()">
+                        <i class="ri-refresh-line"></i>
+                        </button>
+                        <button type="button" title="Afficher/Masquer le filter"
+                            [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-secondary me-1"
+                            (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                        </button>                       
+                        <button  *ngIf="isdeleteView" type="button" title="Supprimer" tooltip="Supprimer" class="btn btn-icon btn-light text-danger  me-1" (click)="onExport()">
+                            <i class="ri-delete-bin-6-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'AGENT:EXPORT'" type="button" title="Export" tooltip="Exporter" class="btn btn-icon btn-subtle-success me-1" (click)="onExport()">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'AGENT:IMPORT'" type="button" title="Import model" tooltip="Générer un model d'importation" class="btn btn-icon btn-light me-1" (click)="onGenerateImportModel()">
+                            <i class="ri-file-text-line"></i>
+                        </button>
+                        <button *ngxPermissionsOnly="'AGENT:GENERATE'" type="button" title="Import" tooltip="Importer" class="btn btn-icon btn-light me-1" (click)="onImport()">
+                            <i class="ri-upload-2-line"></i>
+                        </button>
+                         <button type="button" title="Change view" class="btn btn-icon btn-light me-1" (click)="isTableView = !isTableView">
+                            <i class="ri-{{ isTableView ? 'table-line' : 'grid-fill'}}"></i>
+                        </button>
+                        <button type="button" class="btn btn-primary" (click)="onCreate()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+ <!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">        
+        <div class="row g-3 p-3">
+            <div class="col-md-3">
+                <label for="type" class="form-label mb-1">Type </label>
+                <select class="form-control bg-transparent" id="type" formControlName="type" (change)="onChangeType($event)">
+                    @for (item of typesRow; track $index) {
+                        <option [value]="item?.value">{{ item?.label }}</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="code" class="form-label mb-1">Référence </label>
+                <input type="text" id="code" formControlName="code" class="form-control bg-transparent" placeholder="Référence">
+            </div>
+            <div class="col-md-3">
+                <ng-container *ngIf="f['type'].value != 'OBJECTIF'; then nomPrenomLabel; else objectifLabel"></ng-container>
+                <ng-template #nomPrenomLabel>
+                <label for="name" class="form-label mb-1">Nom et prénoms</label>
+                </ng-template>
+
+                <ng-template #objectifLabel>
+                <label for="name" class="form-label mb-1">Agent</label>
+                </ng-template>
+                
+                <input type="text" id="name" formControlName="name" class="form-control bg-transparent" [placeholder]="f['type'].value != 'OBJECTIF' ? 'Nom et prénoms' : 'agent'">
+            </div>
+            <div class="col-md-3"  *ngIf="f['type'].value != 'OBJECTIF'">
+                <label for="categorie" class="form-label mb-1">Direction </label>
+                <app-entity-finder [class]="'Direction'" [namespace]="'Setting'" [groups]="['direction']"
+                [required]="true" (uuid)="setDirectionUuid($event)" [selected]="directionSelected">
+              </app-entity-finder>
+               
+            </div>
+
+            <div class="col-md-3"  *ngIf="f['type'].value != 'OBJECTIF'">
+                <label for="categorie" class="form-label mb-1">Département </label>
+                 <app-entity-finder [class]="'Departement'" [namespace]="'Setting'" [groups]="['departement']"
+                [required]="true" (uuid)="setDepartementUuid($event)" [selected]="departementSelected">
+              </app-entity-finder>
+               
+            </div>
+            <div class="col-md-3"  *ngIf="f['type'].value != 'OBJECTIF'">
+                <label for="categorie" class="form-label mb-1">Service </label>
+                  <app-entity-finder [class]="'Service'" [namespace]="'Setting'" [groups]="['service']"
+                    [required]="true" (uuid)="setServiceUuid($event)" [selected]="serviceSelected">
+                  </app-entity-finder>
+              
+            </div>
+            <div class="col-md-3" *ngIf="f['type'].value === 'CONTRAT'">
+                <label for="categorie" class="form-label mb-1">Type de contrat </label>
+                <select id="categorie" formControlName="categorie" class="form-control bg-transparent">
+                    @for (item of categoriesRow; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3" *ngIf="f['type'].value === 'CONTRAT'">
+                <label for="etat" class="form-label mb-1">État </label>
+                <select id="etat" formControlName="etat" class="form-control bg-transparent">
+                    @for (item of etatsRow; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="dateD" class="form-label mb-1">Date de début </label>
+                <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+            </div>
+            <div class="col-md-3">
+                <label for="dateF" class="form-label mb-1">Date de fin </label>
+                <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+            </div>
+            <div class="col-md-3">
+                <label for="code" class="form-label mb-1">Crée par </label>
+                <input type="text" id="code" formControlName="user" class="form-control bg-transparent" placeholder="Crée par">
+            </div>
+            <div class="col-md-3">
+                <label for="count" class="form-label mb-1">Nombre </label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mb-3">
+            <button type="button" (click)="onResetFilterForm()" class="btn btn-light">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="button" (click)="onFilter()" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>
+
+@switch(currentType) {
+    @case (typesEnum.AGENT) {
+        <!-- DataGrid - Accessible seulement avec permission de lister les agents -->
+        <div *ngxPermissionsOnly="'AGENT:LIST'">
+            @if (agents && agents.length > 0) {
+                @if(isTableView) {
+                    <div class="card bg-white shadow">
+                        <div class="card-body p-0">
+                            <div [ngStyle]="{ padding: '10px' }">
+                                <dx-data-grid keyExpr="id" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="agents"
+                                    [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                                    <!-- Autres configurations de DataGrid -->
+                                    <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                                    <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                                    <dxo-filter-row [visible]="true"></dxo-filter-row>
+                                    <dxo-search-panel [visible]="true"></dxo-search-panel>
+                                    <dxo-group-panel [visible]="true"></dxo-group-panel>
+                                    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                                    <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                                    <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                                    <dxo-paging [pageSize]="25"> </dxo-paging>
+                                    <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                                        [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                                    </dxo-pager>
+
+                                    <!-- Equivalence Thead -->
+                                    <dxi-column dataField="matricule" caption="Matricule" cellTemplate="matricule_template"></dxi-column>
+                                    <dxi-column dataField="nom" caption="Nom et prénons" cellTemplate="nom_template"></dxi-column>
+                                    <dxi-column dataField="text" caption="Direction/Département" cellTemplate="text_template"></dxi-column>
+                                    <dxi-column dataField="fonction" caption="Fonction" cellTemplate="fonction_template"></dxi-column>
+                                    <dxi-column dataField="profession" caption="Profession" cellTemplate="profession_template"></dxi-column>
+                                    <dxi-column dataField="email" caption="Email" cellTemplate="email_template"></dxi-column>
+                                    <dxi-column dataField="contact" caption="Contact" cellTemplate="contact_template"></dxi-column>
+                                    <dxi-column dataField="etat" caption="Etat du contrat" cellTemplate="etat_template"></dxi-column>
+                                    <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                                    <!-- Equivalence Tbody -->
+                                    <div *dxTemplate="let cell of 'matricule_template'">
+                                        {{ cell.data?.matricule }}
+                                    </div>
+                                    <div *dxTemplate="let cell of 'nom_template'">
+                                        {{ cell.data?.nom }}
+                                    </div>
+                                    <div *dxTemplate="let cell of 'text_template'">
+                                        {{ cell.data?.text }}
+                                    </div>
+                                    <div *dxTemplate="let cell of 'fonction_template'">
+                                        {{ cell.data?.fonction }}
+                                    </div>
+                                    <div *dxTemplate="let cell of 'profession_template'">
+                                        {{ cell.data?.profession }}
+                                    </div>
+                                    <div *dxTemplate="let cell of 'email_template'">
+                                        {{ cell.data?.email }}
+                                    </div>
+                                    <div *dxTemplate="let cell of 'contact_template'">
+                                        {{ cell.data?.contact }}
+                                    </div>
+                                    <div *dxTemplate="let cell of 'etat_template'">
+                                        <span class="badge bg-{{ getEtatBadgeColor(cell.data?.etat) }}">{{ cell.data?.etat || "—" }}</span>
+                                    </div>
+                                    <div *dxTemplate="let cell of 'actions_template'" style="min-width: 280px">
+                                        <!-- Bouton Voir/Détails -->
+                                        <button type="button" *ngxPermissionsOnly="'AGENT:SHOW'" ngbTooltip="Plus d'infos"
+                                            (click)="onShow(cell.data)" class="btn btn-icon btn-subtle-info btn-sm">
+                                            <i class="ri-eye-line"></i>
+                                        </button>
+
+                                        <!-- Bouton Modifier -->              
+                                        <button type="button" *ngxPermissionsOnly="'AGENT:EDIT'" ngbTooltip="Modifier l'agent"
+                                            (click)="onEdit(cell.data)" class="btn btn-icon btn-subtle-success btn-sm">
+                                            <i class="ri-edit-box-line"></i>
+                                        </button>
+
+                                        <!-- Bouton Imprimer -->
+                                        <button type="button" *ngxPermissionsOnly="'AGENT:PRINTER:SHOW'" ngbTooltip="Imprimer"
+                                            (click)="printerAgent(cell.data)" class="btn btn-icon bg-warning-subtle text-warning btn-sm">
+                                            <i class="ri-printer-line"></i>
+                                        </button>
+
+                                        <!-- Bouton Supprimer -->
+                                        <button type="button" *ngxPermissionsOnly="'AGENT:DELETE'" ngbTooltip="Supprimer"
+                                            (click)="onDelete(cell.data)" class="btn btn-icon bg-danger-subtle text-danger btn-sm">
+                                            <i class="ri-delete-bin-6-line"></i>
+                                        </button>
+                                    </div>
+                                </dx-data-grid>
+                            </div>
+                        </div>
+                    </div>
+                } @else {
+                <div class="row">
+                        @for (agent of agents; track $index) {
+                            <div class=" col-xxl-3 col-sm-6">
+                                <div class="card card-height-100">
+                                    <div class="card-body p-4">
+                                        <div class="mb-4">
+                                            <div class="avatar-lg mx-auto img-thumbnail rounded-circle mb-4">
+                                                @if (agent?.photoSrc) {
+                                                    <img alt="..." [src]="publicUrl+'/'+ agent?.file.fullPath" onerror="this.onerror=null; this.src ='assets/images/avatars/avatar.png'" class="member-img img-fluid d-block rounded-circle" />
+                                                }@else{
+                                                    <div class="avatar-title rounded-circle bg-primary-subtle text-primary fs-4xl">
+                                                        {{agent?.nom.charAt(0)+''+agent?.nom.charAt(1)}}
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="text-center">
+                                                <a class="member-name" routerLink="/pages/profile">
+                                                    <h5 class="fs-lg mb-0">{{agent.nom}}</h5>
+                                                </a>
+                                            
+                                                <p class="text-muted fs-md member-designation mb-0">{{agent?.email}}</p>
+                                                <p class="text-muted fs-md member-designation mb-0">{{agent?.contact}}</p>
+                                            </div>
+                                        </div>
+                    
+                                        <div class="text-center">
+                                            <ul class="list-inline mb-0">
+                                                <li *ngxPermissionsOnly="'AGENT:SHOW'" class="list-inline-item avatar-xs">
+                                                    <a href="javascript:void(0);" title="Détails" tooltip="Détails" (click)="onShow(agent)" class="avatar-title bg-info-subtle text-info fs-15 rounded">
+                                                        <i class="ri-eye-line"></i>
+                                                    </a>
+                                                </li>
+                                            
+                                                <li *ngxPermissionsOnly="'AGENT:EDIT'" class="list-inline-item avatar-xs">
+                                                    <a href="javascript:void(0);" title="Modifier" tooltip="Modifier" (click)="onEdit(agent)" class="avatar-title bg-primary-subtle text-primary fs-15 rounded">
+                                                        <i class="ri-edit-box-line"></i>
+                                                    </a>
+                                                </li>
+                                                <li *ngxPermissionsOnly="'AGENT:PRINTER:SHOW'" class="list-inline-item avatar-xs">
+                                                    <a href="javascript:void(0);" title="Imprimer" tooltip="Imprimer" (click)="printerAgent(agent)" class="avatar-title bg-warning-subtle text-warning fs-15 rounded">
+                                                        <i class="ri-printer-line"></i>
+                                                    </a>
+                                                </li>
+                                                
+                                                <ng-template [ngxPermissionsOnly]="['AGENT:DELETE']">
+                                                    <li class="list-inline-item avatar-xs">
+                                                            <a href="javascript:void(0);" title="Supprimer" tooltip="Supprimer" (click)="onDelete(agent)" class="avatar-title bg-danger-subtle text-danger fs-15 rounded">
+                                                                <i class="ri-delete-bin-6-line"></i>
+                                                            </a>
+                                                    </li>
+                                                </ng-template>
+                                            
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            } @else {
+                <app-no-data></app-no-data>
+            }
+        </div>
+
+        <!-- Message d'accès refusé si l'utilisateur n'a pas les permissions -->
+        <div *ngxPermissionsExcept="'AGENT:LIST'" class="card bg-white shadow">
+            <div class="card-body text-center p-5">
+                <div class="mb-3">
+                    <i class="ri-lock-line text-danger" style="font-size: 3rem"></i>
+                </div>
+                <h5 class="text-muted">Accès non autorisé</h5>
+                <p class="text-muted">
+                    Vous n'avez pas les permissions nécessaires pour consulter la liste des
+                    agents.
+                </p>
+            </div>
+        </div>
+    }
+
+ 
+    
+}

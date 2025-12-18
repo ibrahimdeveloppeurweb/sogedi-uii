@@ -1,0 +1,132 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">INFORMATIONS GENERALES</h6>
+        <div class="row g-3 my-1 mb-4">
+            <div class="col-md-6">
+                <div class="position-relative form-group">
+                  <label for="fournisseur">Tiers <span class="asterix mr-2">*</span></label>
+                  <ng-select (change)="onForunisseur($event)" id="fournisseur" formControlName="fournisseur"
+                  [ngClass]="{ 'is-invalid': submit && f['fournisseur'].errors, 'is-valid': submit && f['fournisseur'].valid }" aria-disabled="edit">
+                  <ng-option *ngFor="let item of Fournisseurs" [value]="item.uuid">{{item.nom}}</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback" *ngIf="submit && f['fournisseur'].errors">
+                      <div *ngIf="f['fournisseur'].errors['pattern']">{{validation.required}}</div>
+                  </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+                <div class="position-relative form-group">
+                  <label for="qteMin">Quantité Minimum</label>
+                  <input (change)="Oncalcul()" type="number" class="form-control" id="qteMin" formControlName="qteMin" min="0" placeholder="Quantité Minimum"
+                    [ngClass]="{ 'is-invalid': submit && f['qteMin'].errors, 'is-valid': submit && f['qteMin'].valid }">
+                  <div class="invalid-feedback" *ngIf="submit && f['qteMin'].errors">
+                    <div *ngIf="f['qteMin'].errors['pattern']">{{validation.required}}</div>
+                  </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                  <label for="prixUnitaire">Prix Unitaire <span class="asterix mr-2">*</span></label>
+                  <input (ngModelChange)="Oncalcul()" type="number" class="form-control" id="prixUnitaire" formControlName="prixUnitaire" min="0" placeholder="Prix Unitaire"
+                    [ngClass]="{ 'is-invalid': submit && f['prixUnitaire'].errors, 'is-valid': submit && f['prixUnitaire'].valid }">
+                    <p><b>{{f['prixUnitaire'].value | number}}</b> XOF</p>
+                  <div class="invalid-feedback" *ngIf="submit && f['prixUnitaire'].errors">
+                    <div *ngIf="f['prixUnitaire'].errors['pattern']">{{validation.required}}</div>
+                  </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+              <div class="position-relative form-group">
+                <label for="tva">Tva (%) <span class="asterix mr-2">*</span></label>
+                <input (change)="Oncalcul()" type="number" class="form-control" id="tva" formControlName="tva" min="0" placeholder="Prix Unitaire"
+                  [ngClass]="{ 'is-invalid': submit && f['tva'].errors, 'is-valid': submit && f['tva'].valid }" [disabled]="true">
+                <div class="invalid-feedback" *ngIf="submit && f['tva'].errors">
+                  <div *ngIf="f['tva'].errors['pattern']">{{validation.required}}</div>
+                </div>
+              </div>
+          </div>
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                  <label for="remise">Remise </label>
+                  <input type="number" class="form-control" id="remise" formControlName="remise" min="0" placeholder="Remise"
+                    [ngClass]="{ 'is-invalid': submit && f['remise'].errors, 'is-valid': submit && f['remise'].valid }">
+                  <div class="invalid-feedback" *ngIf="submit && f['remise'].errors">
+                    <div *ngIf="f['remise'].errors['pattern']">{{validation.required}}</div>
+                  </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+              <div class="position-relative form-group">
+                  <label for="unite">Unité <span class="asterix mr-2">*</span></label>
+                  <input type="text" class="form-control" id="unite" formControlName="unite" placeholder="Unité"
+                  [ngClass]="{ 'is-invalid': submit && f['unite'].errors, 'is-valid': submit && f['unite'].valid }">
+                  <div class="invalid-feedback" *ngIf="submit && f['unite'].errors">
+                  <div *ngIf="f['unite'].errors['required']">{{validation.required}}</div>
+                  </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+                <div class="position-relative form-group">
+                  <label for="delailivraison">Delai de livraison (jours) </label>
+                  <input type="number" class="form-control" id="delailivraison" formControlName="delailivraison" min="0" placeholder="Delai de livraison"
+                    [ngClass]="{ 'is-invalid': submit && f['delailivraison'].errors, 'is-valid': submit && f['delailivraison'].valid }">
+                  <div class="invalid-feedback" *ngIf="submit && f['delailivraison'].errors">
+                    <div *ngIf="f['delailivraison'].errors['pattern']">{{validation.required}}</div>
+                  </div>
+                </div>
+            </div>
+          <div class="col-md-4">
+            <div class="position-relative form-group">
+              <label for="ancienPrix">Ancien prix </label>
+              <input type="number" class="form-control" id="ancienPrix" formControlName="ancienPrix" min="0" placeholder="Ancien prix"
+                [ngClass]="{ 'is-invalid': submit && f['ancienPrix'].errors, 'is-valid': submit && f['ancienPrix'].valid }" [disabled]="true">
+                <p><b>{{f['ancienPrix'].value | number}}</b> XOF</p>
+              <div class="invalid-feedback" *ngIf="submit && f['ancienPrix'].errors">
+                <div *ngIf="f['ancienPrix'].errors['pattern']">{{validation.required}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">DOCUMENT(S) JOINT(S)</h6>
+        <accordion class="accordion shadow-none" [closeOthers]="true" [isAnimated]="true">
+          <accordion-group class="card card-box shadow-none">
+            <button accordion-heading class="btn btn-link d-flex justify-content-between align-items-center w-100 text-start" type="button">
+                <span class="d-flex align-items-center">
+                  <i class="ri-upload-line text-primary font-size-lg me-2"></i>Cliquer pour joindre les
+                pièces justificatives
+              </span>
+                <i class="ri-arrow-up-s-line ms-auto"></i>
+              </button>
+              <div class="form-row">
+                  <div class="col-md-12 padding-right-39">
+                      <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                  </div>
+              </div>
+          </accordion-group>
+        </accordion>
+    </div>
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div>
+            <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+        </div>
+        <div>
+        <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+        <i class="ri-close-circle-line"></i> Fermer
+        </button>
+
+        <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+        <i class="ri-brush-line"></i> Vider
+        </button>
+
+        <button [disabled]="form.invalid" type="submit" class="btn btn-primary m-1">
+        <i class="ri-save-line"></i> Enregistrer
+        </button>
+        </div>
+    </div>
+</form>

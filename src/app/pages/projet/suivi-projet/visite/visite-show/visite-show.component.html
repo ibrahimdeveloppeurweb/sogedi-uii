@@ -1,0 +1,141 @@
+<div class="modal-header p-3 bg-info-subtle border-bottom">
+    <h5 class="modal-title">Réunion: <span class="text-uppercase text-primary">{{visite?.libelle}}</span></h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<div class="modal-body">
+    <div class="row">
+        <div class="col-lg-6 col-12">
+            <div class="border-bottom py-2">
+                <span>Type: </span>
+                <span class="badge bg-{{visite?.type === 'PLANIFIE' ? 'success' : 'warning'}}">{{visite?.type}}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Catégorie: </span>
+                <span class="badge bg-primary">{{visite?.categorie}}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Libellé: </span>
+                <span class="fw-bold">{{visite?.libelle ?? 'N/A'}}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Début: </span>
+                <span class="fw-bold">{{visite?.dateD | date: 'dd/MM/yyyy' }} à {{visite?.heureD | date: 'hh:mm:ss' }}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Fin: </span>
+                <span class="fw-bold">{{visite?.dateF | date: 'dd/MM/yyyy' }} à {{visite?.heureF | date: 'hh:mm:ss' }}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Lieu de la réunion: </span>
+                <span class="fw-bold">{{visite?.lieu ?? 'N/A'}}</span>
+            </div>
+        </div>
+        <div class="col-lg-6 col-12">
+            <div class="border-bottom py-2">
+                <span>Rappel: </span>
+                <span class="fw-bold">{{visite?.repetition.replace('_', ' ') ?? 'N/A'}}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Durée: </span>
+                <span class="fw-bold">{{visite?.journeeEntiere ? 'Journée toute entière' : visite?.duree+' '+'jour(s)'}}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Créee le: </span>
+                <span class="fw-bold">{{visite?.createdAt | date: "d MMMM y hh:mm:ss" : '' : 'fr-FR'}}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Créee par: </span>
+                <span class="fw-bold">{{visite?.create ?? 'N/A'}}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Modifiée le: </span>
+                <span class="fw-bold">{{visite?.updatedAt | date: "d MMMM y hh:mm:ss" : '' : 'fr-FR'}}</span>
+            </div>
+            <div class="border-bottom py-2">
+                <span>Modifiée par: </span>
+                <span class="fw-bold">{{visite?.update ?? 'N/A'}}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12 mt-2">
+            <h6 class="mb-1">Description:</h6>
+            <p class="m-0" [innerHTML]="visite?.description"></p>
+        </div>
+    </div>
+    
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Liste des articipants</h6>
+    <div class="table-responsive m-0">
+        <table class="table text-nowrap m-0">
+            <thead>
+                <tr class="bg-light align-middle">
+                    <th>Type</th>
+                    <th>Nom</th>
+                    <th>Fonction</th>
+                    <th>Contact</th>
+                    <th>Email</th>
+                    <th>Entreprise</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if(visite?.participants && visite?.participants.length > 0) {
+                    @for (item of visite?.participants; let i=$index; track i) {
+                        <tr>
+                            <td>
+                                <span class="badge bg-{{item?.type === 'EXTERNE' ? 'warning' : 'dark'}}">{{item?.type}}</span>
+                            </td>
+                            <td>{{item?.nom}}</td>
+                            <td>{{item?.fonction}}</td>
+                            <td>{{item?.contact}}</td>
+                            <td>{{item?.email}}</td>
+                            <td><span class="badge bg-info">{{item?.entreprise}}</span></td> 
+                        </tr>
+                    }
+                } @else {
+                    <tr>
+                        <td colspan="6">
+                            <div class="p-4 text-center">
+                                <i class="bi bi-people display-6"></i>
+                                <h6>Aucun participant de projet ajouté</h6>
+                            </div>
+                        </td>
+                    </tr> 
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if(visite?.folder && visite?.folder?.files.length > 0) {
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-5">Documents joints</h6>
+
+        <div class="row">
+            @for (item of visite?.folder?.files; track $index) {
+                <div class="col-sm-6 col-xl-3">
+                    <app-doc-tile [file]="item" [viewType]="'card'" [openInModal]="true"></app-doc-tile>
+                </div>
+            }
+        </div>
+    }
+</div>
+<div class="modal-footer">
+    <div class="hstack gap-2 justify-content-end">
+        <button type="button" class="btn btn-{{theming.buttons.closeModal}}" data-bs-dismiss="modal" (click)="close()">
+            <i class="ri-close-line align-bottom"></i> Fermer
+        </button>
+        <button type="button" (click)="onEdit(visite)" class="btn btn-{{theming.buttons.edit}}">
+            <i class="ri-edit-line"></i> Modifier
+        </button>
+        <button type="button" (click)="onPrint(visite)" class="btn btn-{{theming.buttons.printer}}">
+            <i class="ph-printer"></i> Imprimer
+        </button>
+        @if(visite.pvExecutions?.length > 0) {
+            <button type="button" (click)="onGeneratePv(visite)" class="btn btn-{{theming.buttons.add}}">
+                <i class="ph-files"></i> Générer un PV
+            </button>
+        }
+        <button type="button" (click)="onDelete(visite)" class="btn btn-{{theming.buttons.delete}}">
+            <i class="ri-delete-bin-6-line"></i> Supprimer
+        </button>
+    </div>
+</div>

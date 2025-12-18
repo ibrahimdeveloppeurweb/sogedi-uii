@@ -1,0 +1,175 @@
+<div class="modal-header bg-light">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="modale.close('ferme')">
+  </button>
+</div>
+
+<div class="modal-body p-3">
+  <div class="mb-2">
+    <span class="fw-bold">Libellé : </span>
+    <span>{{ impactSocial?.libelle }}</span>
+  </div>
+
+  <div class="mb-3">
+    <span class="fw-bold">Description :</span>
+    <span class="m-0" [innerHTML]="impactSocial?.description"></span>
+  </div>
+
+  <!-- Table Emplois -->
+  <div class="border rounded p-2 mb-3">
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">Emplois</h6>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped text-nowrap">
+        <thead class="table-light">
+          <tr>
+            <th>N°</th>
+            <th>Type d'emplois</th>
+            <th>Désignation</th>
+            <th>Nationalité</th>
+            <th>Genre</th>
+            <th>Fonction</th>
+            <th>Jeunes employés (17–40 ans)</th>
+            <th>Employés +40 ans</th>
+          </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let item of impactSocial?.emplois; let i = index" >
+              <td>{{ i + 1 }}</td>
+              <td><span class="badge bg-primary-subtle text-primary">{{ item?.typeE }}</span></td>
+              <td>{{ item?.designation }}</td>
+              <td><span class="badge bg-warning-subtle text-warning">{{ item?.typeO }}</span></td>
+              <td>{{ item?.genre === 'M' ? 'MASCULIN' : 'FÉMININ' }}</td>
+              <td><span class="badge bg-dark text-white">{{ item?.fonction }}</span></td>
+              <td class="text-center">
+                <span class="badge bg-success-subtle text-success">{{ item?.nombreJeune }}</span>
+              </td>
+              <td class="text-center">
+                <span class="badge bg-warning-subtle text-warning">{{ item?.nombreVieux }}</span>
+              </td>
+            </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tableau Statistiques Emplois Jeunes -->
+  <div class="border rounded p-2 mb-3">
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">Statistiques emplois jeunes</h6>
+    <div class="table-responsive">
+      <table class="table table-hover table-bordered text-nowrap">
+        <thead>
+          <tr>
+            <th rowspan="2">Genre</th>
+            <th colspan="2" class="text-center">Jeunes (17–40 ans)</th>
+            <th colspan="2" class="text-center">+40 ans</th>
+            <th colspan="2" class="text-center">Total emplois</th>
+          </tr>
+          <tr>
+            <th class="text-center bgIvoirien">Ivoirien</th>
+            <th class="text-center bgNonIvoirien">Non Ivoirien</th>
+            <th class="text-center bgIvoirien">Ivoirien</th>
+            <th class="text-center bgNonIvoirien">Non Ivoirien</th>
+            <th class="text-center bgIvoirien">Ivoirien</th>
+            <th class="text-center bgNonIvoirien">Non Ivoirien</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>MASCULIN</td>
+            <td class="text-center bgIvoirien">{{ nbrJeuneIvoirienEmployeH }}</td>
+            <td class="text-center bgNonIvoirien">{{ nbrJeuneNonIvoirienEmployeH }}</td>
+            <td class="text-center bgIvoirien">{{ nbrVieuxIvoirienEmployeH }}</td>
+            <td class="text-center bgNonIvoirien">{{ nbrVieuxNonIvoirienEmployeH }}</td>
+            <td class="text-center bgIvoirien">{{ totalEmploisMasculinI }}</td>
+            <td class="text-center bgNonIvoirien">{{ totalEmploisMasculinNI }}</td>
+          </tr>
+          <tr>
+            <td>FÉMININ</td>
+            <td class="text-center bgIvoirien">{{ nbrJeuneIvoirienEmployeF }}</td>
+            <td class="text-center bgNonIvoirien">{{ nbrJeuneNonIvoirienEmployeF }}</td>
+            <td class="text-center bgIvoirien">{{ nbrVieuxIvoirienEmployeF }}</td>
+            <td class="text-center bgNonIvoirien">{{ nbrVieuxNonIvoirienEmployeF }}</td>
+            <td class="text-center bgIvoirien">{{ totalEmploisFemininI }}</td>
+            <td class="text-center bgNonIvoirien">{{ totalEmploisFemininNI }}</td>
+          </tr>
+          <tr>
+            <td rowspan="2">TOTAL</td>
+            <td class="text-center bgIvoirien"><b>{{ totalJeuneI }}</b></td>
+            <td class="text-center bgNonIvoirien"><b>{{ totalJeuneNI }}</b></td>
+            <td class="text-center bgIvoirien"><b>{{ totalVieuxI }}</b></td>
+            <td class="text-center bgNonIvoirien"><b>{{ totalVieuxNI }}</b></td>
+            <td class="text-center bgIvoirien"><b>{{ totalEmploisI }}</b></td>
+            <td class="text-center bgNonIvoirien"><b>{{ totalEmploisNI }}</b></td>
+          </tr>
+          <tr>
+            <td colspan="2" class="text-center"><h5><b>{{ totalJeuneE }}</b></h5></td>
+            <td colspan="2" class="text-center"><h5><b>{{ totalVieuxE }}</b></h5></td>
+            <td colspan="2" class="text-center"><h5><b>{{ totalEmplois }}</b></h5></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Catégories Sociales -->
+  <div class="border rounded p-2 mb-3">
+    <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">Catégorie sociale</h6>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped text-nowrap">
+        <thead>
+          <tr>
+            <th rowspan="3">Fonction</th>
+            <th colspan="4" class="text-center">Nationaux</th>
+            <th colspan="4" class="text-center">Non Nationaux</th>
+          </tr>
+          <tr>
+            <th colspan="2" class="text-center">Par genre</th>
+            <th colspan="2" class="text-center">Moyenne %</th>
+            <th colspan="2" class="text-center">Par genre</th>
+            <th colspan="2" class="text-center">Moyenne %</th>
+          </tr>
+          <tr>
+            <th class="text-center">Masculin</th>
+            <th class="text-center">Féminin</th>
+            <th class="text-center">Masculin</th>
+            <th class="text-center">Féminin</th>
+            <th class="text-center">Masculin</th>
+            <th class="text-center">Féminin</th>
+            <th class="text-center">Masculin</th>
+            <th class="text-center">Féminin</th>
+          </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let item of categories; let i = index">
+              <td><span class="badge bg-primary-subtle text-primary">{{ item?.fonction }}</span></td>
+              <td class="text-center">{{ item?.nationauxGenreM }}</td>
+              <td class="text-center">{{ item?.nationauxGenreF }}</td>
+              <td class="text-center">{{ item?.nationauxMoyenneM }}</td>
+              <td class="text-center">{{ item?.nationauxMoyenneF }}</td>
+              <td class="text-center">{{ item?.nonNationauxGenreM }}</td>
+              <td class="text-center">{{ item?.nonNationauxGenreF }}</td>
+              <td class="text-center">{{ item?.nonNationauxMoyenneM }}</td>
+              <td class="text-center">{{ item?.nonNationauxMoyenneF }}</td>
+            </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="modale.close('ferme')">
+    <i class="ri-close-circle-line"></i> Fermer
+  </button>
+  <button class="btn btn-subtle-primary" (click)="edit(impactSocial)">
+    <i class="ri-edit-line"></i> Modifier
+  </button>
+  <button  class="btn btn-{{theming.buttons.delete}}" (click)="delete(impactSocial)">
+    <i class="ri-delete-bin-line"></i> Supprimer
+  </button>
+</div>

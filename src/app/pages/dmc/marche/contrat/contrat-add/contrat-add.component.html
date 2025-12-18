@@ -1,0 +1,809 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button"
+            [disabled]="loading"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+            id="close-modal"
+            (click)="onClose()">
+    </button>
+</div>
+
+<div autocomplete="off" [formGroup]="form" id="form">
+    <div class="modal-body p-0">
+        <div class="d-flex p-3 align-items-center border-bottom">
+            <ng-container *ngFor="let s of [1, 2, 3]; let last = last">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle border fw-bold me-2 d-flex justify-content-center align-items-center"
+                         [ngClass]="step === s ? 'bg-primary text-white' : 'bg-light text-muted'"
+                         style="width: 35px; height: 35px; cursor: pointer;"
+                         (click)="step = s">
+                        {{ s }}
+                    </div>
+                    <span class="me-3" style="cursor: pointer;" (click)="step = s">
+                        <ng-container *ngIf="s === 1">Information</ng-container>
+                        <ng-container *ngIf="s === 2">Risques</ng-container>
+                        <ng-container *ngIf="s === 3">Fichiers</ng-container>
+                    </span>
+                    <span *ngIf="!last" class="mx-2 fs-4 text-muted">→</span>
+                </div>
+            </ng-container>
+        </div>
+
+        <!-- ÉTAPE 1: INFORMATIONS -->
+        <div [hidden]="step !== 1">
+            <div class="p-3">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                    INFORMATIONS SUR LE CONTRAT
+                </h6>
+
+                <div class="row g-3 my-1 mb-4">
+                    <div class="col-md-12 mb-2">
+                        <label for="marche">Appel d'offre <span class="text-danger">*</span></label>
+                        <app-entity-finder
+                                id="marche"
+                                [class]="'Marche'"
+                                [namespace]="'Dmc'"
+                                [groups]="['marche']"
+                                [required]="true"
+                                (uuid)="setMarcheUuid($event)"
+                                [selected]="marcheSelected"
+                                [disabled]="edit && marcheSelected ? true : false">
+                        </app-entity-finder>
+                    </div>
+
+                    <div class="col-md-12 mb-2">
+                        <div class="position-relative form-group">
+                            <label for="lots">Lot(s) <span class="text-danger">*</span></label>
+                            <ng-select id="lots"
+                                       placeholder="Sélectionner les lots"
+                                       [multiple]="true"
+                                       [searchable]="true"
+                                       [clearable]="true"
+                                       formControlName="lots"
+                                       (change)="onSelectingLots($event)"
+                                       [ngClass]="{ 'is-invalid': submitted && f['lots'].errors }">
+                                <ng-option *ngFor="let item of lots" [value]="item.uuid">
+                                    {{item?.designation}}
+                                </ng-option>
+                            </ng-select>
+                            @if(submitted && f['lots'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['lots'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label for="numero" class="form-label mb-1">Numéro du marché <span class="text-danger">*</span></label>
+                        <input type="text"
+                               class="form-control bg-transparent"
+                               id="numero"
+                               formControlName="numero"
+                               [ngClass]="{ 'is-invalid': submitted && f['numero'].errors }"
+                               placeholder="Numéro du contrat"
+                               [readOnly]="true" />
+                        @if(submitted && f['numero'].errors){
+                            <div class="invalid-feedback" align="left">
+                                @if(f['numero'].errors['required']){
+                                    <div>{{validation.required}}</div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label for="contratSigne" class="form-label mb-1">Le contrat est-il signé ? <span class="text-danger">*</span></label>
+                        <select class="form-control bg-transparent"
+                                id="contratSigne"
+                                formControlName="contratSigne"
+                                [ngClass]="{ 'is-invalid': submitted && f['contratSigne'].errors }">
+                            @for (item of boolResponse; track item.value) {
+                                <option [value]="item.value">{{item.label}}</option>
+                            }
+                        </select>
+                        @if(submitted && f['contratSigne'].errors){
+                            <div class="invalid-feedback" align="left">
+                                @if(f['contratSigne'].errors['required']){
+                                    <div>{{validation.required}}</div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Dates de signature (conditionnelles) -->
+                    @if(f['contratSigne']?.value === 'OUI') {
+                        <div class="col-md-4 mb-2">
+                            <div class="position-relative form-group">
+                                <label for="dateSign" class="form-label mb-1">Date de signature du contrat <span class="text-danger">*</span></label>
+                                <input
+                                        class="form-control flatpickr-input"
+                                        type="date"
+                                        placeholder="Date signature"
+                                        formControlName="dateSign"
+                                        id="dateSign"
+                                        [ngClass]="{ 'is-invalid': submitted && f['dateSign'].errors }"
+                                />
+                                @if(submitted && f['dateSign'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['dateSign'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <div class="position-relative form-group">
+                                <label for="dateSignT" class="form-label mb-1">Date de signature du titulaire <span class="text-danger">*</span></label>
+                                <input
+                                        class="form-control flatpickr-input"
+                                        type="date"
+                                        placeholder="Date signature titulaire"
+                                        formControlName="dateSignT"
+                                        id="dateSignT"
+                                        [ngClass]="{ 'is-invalid': submitted && f['dateSignT'].errors }"
+                                />
+                                @if(submitted && f['dateSignT'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['dateSignT'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <div class="position-relative form-group">
+                                <label for="dateSignAC" class="form-label mb-1">Date de signature de l'autorité contractante <span class="text-danger">*</span></label>
+                                <input
+                                        class="form-control flatpickr-input"
+                                        type="date"
+                                        placeholder="Date signature autorité contractante"
+                                        formControlName="dateSignAC"
+                                        id="dateSignAC"
+                                        [ngClass]="{ 'is-invalid': submitted && f['dateSignAC'].errors }"
+                                />
+                                @if(submitted && f['dateSignAC'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['dateSignAC'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <div class="position-relative form-group">
+                                <label for="dateAM" class="form-label mb-1">Date d'approbation du marché <span class="text-danger">*</span></label>
+                                <input
+                                        class="form-control flatpickr-input"
+                                        type="date"
+                                        placeholder="Date d'approbation du marché"
+                                        formControlName="dateAM"
+                                        id="dateAM"
+                                        [ngClass]="{ 'is-invalid': submitted && f['dateAM'].errors }"
+                                />
+                                @if(submitted && f['dateAM'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['dateAM'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-md-4 mb-2">
+                        <div class="position-relative form-group">
+                            <label for="dateD" class="form-label mb-1">Date prévisionnelle de début du marché <span class="text-danger">*</span></label>
+                            <input
+                                    class="form-control flatpickr-input"
+                                    type="date"
+                                    placeholder="Date prévisionnelle de début"
+                                    formControlName="dateD"
+                                    id="dateD"
+                                    [ngClass]="{ 'is-invalid': submitted && f['dateD'].errors }"
+                                    (change)="onChangeDate()"
+                            />
+                            @if(submitted && f['dateD'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['dateD'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <div class="position-relative form-group">
+                            <label for="dateF" class="form-label mb-1">Date prévisionnelle de fin du marché <span class="text-danger">*</span></label>
+                            <input
+                                    class="form-control flatpickr-input"
+                                    type="date"
+                                    placeholder="Date prévisionnelle de fin"
+                                    formControlName="dateF"
+                                    id="dateF"
+                                    [ngClass]="{ 'is-invalid': submitted && f['dateF'].errors }"
+                                    (change)="onChangeDate()"
+                            />
+                            @if(submitted && f['dateF'].errors){
+                                <div class="invalid-feedback" align="left">
+                                    @if(f['dateF'].errors['required']){
+                                        <div>{{validation.required}}</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label for="dureeP" class="form-label mb-1">Durée prévisionnelle des travaux (Mois) <span class="text-danger">*</span></label>
+                        <input type="number"
+                               class="form-control bg-transparent"
+                               id="dureeP"
+                               formControlName="dureeP"
+                               [ngClass]="{ 'is-invalid': submitted && f['dureeP'].errors }"
+                               placeholder="Durée prévisionnelle des travaux"
+                               min="1" />
+                        @if(submitted && f['dureeP'].errors){
+                            <div class="invalid-feedback" align="left">
+                                @if(f['dureeP'].errors['required']){
+                                    <div>{{validation.required}}</div>
+                                }
+                                @if(f['dureeP'].errors['min']){
+                                    <div>La durée doit être supérieure à 0</div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label for="montant" class="form-label mb-1">Montant de base du marché (HT) <span class="text-danger">*</span></label>
+                        <input type="number"
+                               class="form-control bg-transparent"
+                               id="montant"
+                               formControlName="montant"
+                               [ngClass]="{ 'is-invalid': submitted && f['montant'].errors }"
+                               placeholder="Montant de base du marché"
+                               min="0"
+                               step="0.01" (input)="calculMontant(null)" />
+                        @if(submitted && f['montant'].errors){
+                            <div class="invalid-feedback" align="left">
+                                @if(f['montant'].errors['required']){
+                                    <div>{{validation.required}}</div>
+                                }
+                                @if(f['montant'].errors['min']){
+                                    <div>Le montant ne peut pas être négatif</div>
+                                }
+                            </div>
+                        }
+                        <div class="text-muted">Montant TVA = {{ montantTVA | number }}</div>
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label for="montantET" class="form-label mb-1">Montant entreprise des travaux (HT) <span class="text-danger">*</span></label>
+                        <input type="number"
+                               class="form-control bg-transparent"
+                               id="montantET"
+                               formControlName="montantET"
+                               [ngClass]="{ 'is-invalid': submitted && f['montantET'].errors }"
+                               placeholder="Montant entreprise des travaux"
+                               min="0"
+                               step="0.01" (input)="calculMontantTva()" />
+                        @if(submitted && f['montantET'].errors){
+                            <div class="invalid-feedback" align="left">
+                                @if(f['montantET'].errors['required']){
+                                    <div>{{validation.required}}</div>
+                                }
+                                @if(f['montantET'].errors['min']){
+                                    <div>Le montant ne peut pas être négatif</div>
+                                }
+                            </div>
+                        }
+                        <div class="text-muted">Montant TVA = {{ montantTvaET | number }}</div>
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label for="montantMC" class="form-label mb-1">Montant mission de contrôle (HT) <span class="text-danger">*</span></label>
+                        <input type="number"
+                               class="form-control bg-transparent"
+                               id="montantMC"
+                               formControlName="montantMC"
+                               [ngClass]="{ 'is-invalid': submitted && f['montantMC'].errors }"
+                               placeholder="Montant mission de contrôle"
+                               min="0"
+                               step="0.01" (input)="calculMontantTva" />
+                        @if(submitted && f['montantMC'].errors){
+                            <div class="invalid-feedback" align="left">
+                                @if(f['montantMC'].errors['required']){
+                                    <div>{{validation.required}}</div>
+                                }
+                                @if(f['montantMC'].errors['min']){
+                                    <div>Le montant ne peut pas être négatif</div>
+                                }
+                            </div>
+                        }
+                        <div class="text-muted">Montant TVA = {{ montantTvaMC | number }}</div>
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label for="retenueGarantie" class="form-label mb-1">Retenue de garantie (en %)</label>
+                        <input type="number"
+                               class="form-control bg-transparent"
+                               id="retenueGarantie"
+                               formControlName="retenueGarantie"
+                               [ngClass]="{ 'is-invalid': submitted && f['retenueGarantie'].errors }"
+                               placeholder="Retenue de garantie"
+                               min="0"
+                               max="100"
+                               step="0.01" (input)="calculMontant('retenueGarantie')" />
+                        @if(submitted && f['retenueGarantie'].errors){
+                            <div class="invalid-feedback" align="left">
+                                @if(f['retenueGarantie'].errors['min']){
+                                    <div>Le pourcentage ne peut pas être négatif</div>
+                                }
+                                @if(f['retenueGarantie'].errors['max']){
+                                    <div>Le pourcentage ne peut pas dépasser 100%</div>
+                                }
+                            </div>
+                        }
+                        <div class="text-muted">Montant = {{ montantRetenueGarantie | number }}</div>
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label for="prcAvance" class="form-label mb-1">Avance (en %)</label>
+                        <input type="number"
+                               class="form-control bg-transparent"
+                               id="prcAvance"
+                               formControlName="prcAvance"
+                               [ngClass]="{ 'is-invalid': submitted && f['prcAvance'].errors }"
+                               placeholder="Pourcentage d'avance"
+                               min="0"
+                               max="100"
+                               step="0.01" (input)="calculMontant('prcAvance')" />
+                        @if(submitted && f['prcAvance'].errors){
+                            <div class="invalid-feedback" align="left">
+                                @if(f['prcAvance'].errors['min']){
+                                    <div>Le pourcentage ne peut pas être négatif</div>
+                                }
+                                @if(f['prcAvance'].errors['max']){
+                                    <div>Le pourcentage ne peut pas dépasser 100%</div>
+                                }
+                            </div>
+                        }
+                        <div class="text-muted">Montant = {{ montantPourcentageAvance | number }}</div>
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label for="prcPenalite" class="form-label mb-1">Pénalité (en %)</label>
+                        <input type="number"
+                               class="form-control bg-transparent"
+                               id="prcPenalite"
+                               formControlName="prcPenalite"
+                               [ngClass]="{ 'is-invalid': submitted && f['prcPenalite'].errors }"
+                               placeholder="Pourcentage de pénalité"
+                               min="0"
+                               max="100"
+                               step="0.01" (input)="calculMontant('prcPenalite')"  />
+                        @if(submitted && f['prcPenalite'].errors){
+                            <div class="invalid-feedback" align="left">
+                                @if(f['prcPenalite'].errors['min']){
+                                    <div>Le pourcentage ne peut pas être négatif</div>
+                                }
+                                @if(f['prcPenalite'].errors['max']){
+                                    <div>Le pourcentage ne peut pas dépasser 100%</div>
+                                }
+                            </div>
+                        }
+                        <div class="text-muted">Montant = {{ montantPourcentagePenalite | number }}</div>
+                    </div>
+                </div>
+
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                    INFORMATIONS SUR LES TIERS
+                </h6>
+
+                <div class="alert alert-warning border-0 mb-2" role="alert">
+                    <div class="col-md-12 my-2 text-center">
+                        <span class="fw-bold">Si le tiers n'existe pas, veuillez l'ajouter depuis l'interface ci-après :</span> <br>
+                        <span>
+                            <a routerLink="/admin/fournisseur/liste" class="btn btn-link">AJOUTER UN NOUVEAU TIERS</a>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row g-3 my-1 mb-4">
+                    <div class="col-md-4 mb-2">
+                        <label for="typeAttributaire" class="form-label mb-1">Entité unique ou groupement ? <span class="text-danger">*</span></label>
+                        <select class="form-control bg-transparent"
+                                id="typeAttributaire"
+                                formControlName="typeAttributaire"
+                                [ngClass]="{ 'is-invalid': submitted && f['typeAttributaire'].errors }">
+                            @for (item of typeAttributaire; track item.value) {
+                                <option [value]="item.value">{{item.label}}</option>
+                            }
+                        </select>
+                        @if(submitted && f['typeAttributaire'].errors){
+                            <div class="invalid-feedback" align="left">
+                                @if(f['typeAttributaire'].errors['required']){
+                                    <div>{{validation.required}}</div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    @if(f['typeAttributaire']?.value === 'GROUPEMENT') {
+                        <div class="col-md-12 mb-2">
+                            <label for="chef">Chef de fil <span class="text-danger">*</span></label>
+                            <app-entity-finder
+                                    id="chef"
+                                    [class]="'Tiers'"
+                                    [namespace]="'Tiers'"
+                                    [groups]="['tiers']"
+                                    [required]="true"
+                                    (uuid)="setChefUuid($event)"
+                                    [selected]="chefSelected"
+                                    [disabled]="edit && chefSelected ? true : false">
+                            </app-entity-finder>
+                        </div>
+
+                        <div class="col-md-12 mb-2">
+                            <div class="position-relative form-group">
+                                <label for="tiers_multipe">Attributaires <span class="text-danger">*</span></label>
+                                <ng-select id="tiers_multipe"
+                                           placeholder="Sélectionner les tiers"
+                                           formControlName="tiers"
+                                           [searchable]="true"
+                                           [clearable]="true"
+                                           [multiple]="true"
+                                           [ngClass]="{ 'is-invalid': submitted && f['tiers'].errors }">
+                                    <ng-option *ngFor="let item of tiers" [value]="item.uuid">
+                                        {{item?.nom}}
+                                    </ng-option>
+                                </ng-select>
+                                @if(submitted && f['tiers'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['tiers'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if(f['typeAttributaire']?.value === 'UNIQUE') {
+                        <div class="col-md-12 mb-2">
+                            <div class="position-relative form-group">
+                                <label for="tiers_single">Attributaire <span class="text-danger">*</span></label>
+                                <ng-select id="tiers_single"
+                                           placeholder="Sélectionner le tiers"
+                                           [searchable]="true"
+                                           [clearable]="true"
+                                           [multiple]="false"
+                                           formControlName="tiers"
+                                           [ngClass]="{ 'is-invalid': submitted && f['tiers'].errors }">
+                                    <ng-option *ngFor="let item of tiers" [value]="item.uuid">
+                                        {{item?.nom}}
+                                    </ng-option>
+                                </ng-select>
+                                @if(submitted && f['tiers'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['tiers'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                    AUTRES INFORMATIONS
+                </h6>
+
+                <div class="row g-3 my-1 mb-4">
+                    <div class="col-md-6 mb-2">
+                        <label for="maitreOuvrage">Maître d'ouvrage <span class="text-danger">*</span></label>
+                        <app-entity-finder
+                                id="maitreOuvrage"
+                                [class]="'Ministere'"
+                                [namespace]="'Sapmod'"
+                                [groups]="['ministere']"
+                                [required]="true"
+                                (uuid)="setMaitreOuvrageUuid($event)"
+                                [selected]="maitreOuvrageSelected"
+                                [disabled]="edit && maitreOuvrageSelected ? true : false">
+                        </app-entity-finder>
+                    </div>
+
+                    <div class="col-md-6 mb-2">
+                        <label for="maitreOuvrageD">Maître d'ouvrage délégué <span class="text-danger">*</span></label>
+                        <app-entity-finder
+                                id="maitreOuvrageD"
+                                [class]="'Groupe'"
+                                [namespace]="'Setting'"
+                                [groups]="['groupe']"
+                                [required]="true"
+                                (uuid)="setMaitreOuvrageDUuid($event)"
+                                [selected]="maitreOuvrageDSelected"
+                                [disabled]="edit && maitreOuvrageDSelected ? true : false">
+                        </app-entity-finder>
+                    </div>
+                </div>
+
+                <hr class="my-3" />
+                <div class="justify-content-end py-2 d-flex">
+                    <button (click)="goToNextStep()" class="btn btn-subtle-primary" type="button">
+                        Suivant <i class="ri-arrow-right-line ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉTAPE 2: RISQUES -->
+        <div [hidden]="step !== 2">
+            <div class="p-3">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                    RISQUES LIÉS AU MARCHÉ
+                </h6>
+
+                <div class="row g-3 my-1 mb-4">
+                    <div class="col-md-12 mb-3">
+                        <div class="card border">
+                            <div class="card-body">
+                                <div [formGroup]="risqueForm">
+                                    <div class="row">
+                                        <div class="col-md-2">
+                                            <div class="position-relative form-group">
+                                                <label for="categorie">Catégorie du risque <span class="text-danger">*</span></label>
+                                                <select class="form-control"
+                                                        formControlName="categorie"
+                                                        id="categorie"
+                                                        [ngClass]="{ 'is-invalid': r['categorie'].invalid && r['categorie'].touched }">
+                                                    <option *ngFor="let item of categories" [ngValue]="item.value">
+                                                        {{item.label}}
+                                                    </option>
+                                                </select>
+                                                @if(r['categorie'].invalid && r['categorie'].touched){
+                                                    <div class="invalid-feedback" align="left">
+                                                        {{validation.required}}
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <div class="position-relative form-group">
+                                                <label for="libelle">Libellé du risque <span class="text-danger">*</span></label>
+                                                <input type="text"
+                                                       class="form-control"
+                                                       id="libelle"
+                                                       placeholder="Libellé du risque"
+                                                       [ngClass]="{ 'is-invalid': r['libelle'].invalid && r['libelle'].touched }"
+                                                       formControlName="libelle" />
+                                                @if(r['libelle'].invalid && r['libelle'].touched){
+                                                    <div class="invalid-feedback" align="left">
+                                                        {{validation.required}}
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <div class="position-relative form-group">
+                                                <label for="niveau">Niveau de risque <span class="text-danger">*</span></label>
+                                                <select class="form-control"
+                                                        formControlName="niveau"
+                                                        id="niveau"
+                                                        [ngClass]="{ 'is-invalid': r['niveau'].invalid && r['niveau'].touched }">
+                                                    <option *ngFor="let item of niveaux" [ngValue]="item.value">
+                                                        {{item.label}}
+                                                    </option>
+                                                </select>
+                                                @if(r['niveau'].invalid && r['niveau'].touched){
+                                                    <div class="invalid-feedback" align="left">
+                                                        {{validation.required}}
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <div class="position-relative form-group">
+                                                <label for="probabilite">Probabilité du risque <span class="text-danger">*</span></label>
+                                                <select class="form-control"
+                                                        formControlName="probabilite"
+                                                        id="probabilite"
+                                                        [ngClass]="{ 'is-invalid': r['probabilite'].invalid && r['probabilite'].touched }">
+                                                    <option *ngFor="let item of probabilites" [ngValue]="item.value">
+                                                        {{item.label}}
+                                                    </option>
+                                                </select>
+                                                @if(r['probabilite'].invalid && r['probabilite'].touched){
+                                                    <div class="invalid-feedback" align="left">
+                                                        {{validation.required}}
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="position-relative form-group">
+                                                <label for="impact">Impact du risque <span class="text-danger">*</span></label>
+                                                <input type="text"
+                                                       class="form-control"
+                                                       id="impact"
+                                                       placeholder="Impact du risque sur le marché"
+                                                       [ngClass]="{ 'is-invalid': r['impact'].invalid && r['impact'].touched }"
+                                                       formControlName="impact" />
+                                                @if(r['impact'].invalid && r['impact'].touched){
+                                                    <div class="invalid-feedback" align="left">
+                                                        {{validation.required}}
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-12 text-end mt-2">
+                                            <button [disabled]="risqueForm.invalid"
+                                                    (click)="addRisque()"
+                                                    class="btn btn-primary">
+                                                <i class="ri-add-line"></i> Ajouter le risque
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if(risques.controls.length > 0) {
+                        <div class="col-md-12 mb-3">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered">
+                                    <thead class="table-dark">
+                                    <tr>
+                                        <th>Catégorie</th>
+                                        <th>Libellé du risque</th>
+                                        <th>Niveau de risque</th>
+                                        <th>Probabilité du risque</th>
+                                        <th>Impact du risque</th>
+                                        <th class="text-center">Actions</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr *ngFor="let item of risques.controls; let i = index">
+                                        <td>{{ item?.get("categorie")?.value }}</td>
+                                        <td>{{ item?.get("libelle")?.value }}</td>
+                                        <td>{{ item?.get("niveau")?.value }}</td>
+                                        <td>{{ item?.get("probabilite")?.value }}</td>
+                                        <td>{{ item?.get("impact")?.value }}</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-danger btn-sm"
+                                                    type="button"
+                                                    (click)="onDeleteRisque(item, i)"
+                                                    title="Supprimer le risque">
+                                                <i class="ri-delete-bin-line"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <hr class="my-3" />
+                <div class="d-flex justify-content-between align-items-center px-4 py-3">
+                    <button type="button"
+                            (click)="goToPreviousStep()"
+                            class="btn btn-primary d-flex align-items-center"
+                            [disabled]="step === 1">
+                        <i class="ri-arrow-left-line me-2"></i> Précédent
+                    </button>
+                    <button type="button"
+                            (click)="goToNextStep()"
+                            class="btn btn-subtle-primary d-flex align-items-center">
+                        Suivant <i class="ri-arrow-right-line ms-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉTAPE 3: FICHIERS -->
+        <div [hidden]="step !== 3">
+            <div class="p-3">
+                <h6 class="text-white rounded p-1 fw-bold text-center bg-primary">
+                    FICHIERS
+                </h6>
+
+                <div class="row g-3 my-1 mb-4">
+                    <div class="alert alert-info border-0" role="alert">
+                        <div class="col-md-12 mt-2">
+                            <h6 class="fw-bold mb-2">Pièces justificatives requises :</h6>
+                            <ul class="mb-0">
+                                <li *ngFor="let item of piecesJustificatives">
+                                    <span>{{item?.label}}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <hr class="mt-2">
+                    <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                </div>
+
+                <hr class="my-3" />
+                <div class="d-flex justify-content-between align-items-center px-4 py-3">
+                    <button type="button"
+                            (click)="goToPreviousStep()"
+                            class="btn btn-primary d-flex align-items-center"
+                            [disabled]="step === 1">
+                        <i class="ri-arrow-left-line me-2"></i> Précédent
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <hr class="my-3" />
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div>
+            <p class="text-danger mt-2 mb-0">
+                <small>L'étoile (*) signifie que ce champ est obligatoire.</small>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <button (click)="onClose()"
+                    type="button"
+                    class="btn btn-secondary"
+                    data-dismiss="modal"
+                    [disabled]="loading">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            <button type="button"
+                    class="btn btn-warning"
+                    (click)="form.reset()"
+                    [disabled]="loading">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+            <button (click)="onConfirm()"
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="loading">
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                <i *ngIf="!loading" class="ri-save-line"></i>
+                {{loading ? 'Enregistrement...' : 'Enregistrer'}}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Start -- Dx Loader -->
+<dx-load-panel
+    #loadPanel
+    shadingColor="rgba(0,0,0,0.4)"
+    [position]="{ of: '#form' }"
+    [(visible)]="isLoadingVisible"
+    [showIndicator]="true"
+    [showPane]="true"
+    [shading]="true"
+    [hideOnOutsideClick]="false"
+    [message]="'Veuillez patienter...'"
+>
+</dx-load-panel>
+<!-- End -- Dx Loader -->

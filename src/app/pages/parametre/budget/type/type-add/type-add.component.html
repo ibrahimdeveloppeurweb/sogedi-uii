@@ -1,0 +1,348 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <!-- Section informations du modèle -->
+    <div class="text-center my-4">
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+               {{ budget ? 'Catégorie de la ligne à ajouté' : 'Informations sur le modèle de budget' }}
+        </h6>        
+    </div>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <div class="position-relative form-group">
+          <label for="type">
+            Modèle de budget: 
+            <span class="asterix mr-2">*</span>
+          </label>
+
+          <!-- Sélection pour budget existant -->
+          <select 
+            *ngIf="budget" 
+            (change)="selectType($event.target['value'])"
+            formControlName="type" 
+            class="form-control" 
+            id="type" 
+            [ngClass]="{
+              'is-invalid': submit && f['type'].errors,
+              'is-valid': submit && f['type'].valid
+            }"
+          >
+            <option [value]="null" selected>Sélectionnez un modèle</option>
+            <option 
+              *ngFor="let item of budget?.typeBudgets" 
+              [value]="item.typeUuid"
+            >
+              {{ item.type }}
+            </option>
+          </select>
+
+          <!-- Sélection pour nouveau modèle -->
+          <select 
+            *ngIf="!budget" 
+            (change)="selectType($event.target['value'])"
+            formControlName="type" 
+            class="form-control" 
+            id="type" 
+            [ngClass]="{
+              'is-invalid': submit && f['type'].errors,
+              'is-valid': submit && f['type'].valid
+            }"
+          >
+            <option [value]="null" selected>Sélectionnez un modèle</option>
+            <option 
+              *ngFor="let item of types" 
+              [value]="item.value"
+            >
+              {{ item.label }}
+            </option>
+          </select>
+
+          <div class="invalid-feedback" *ngIf="submit && f['type'].errors">
+            <div *ngIf="f['type'].errors['required']">{{ required.novide }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6" *ngIf="!budget">
+        <div class="position-relative form-group">
+          <label for="libelle">
+            Libellé 
+            <span class="asterix mr-2">*</span>
+          </label>
+          <input 
+            type="text" 
+            class="form-control" 
+            id="libelle" 
+            formControlName="libelle"
+            placeholder="Libellé" 
+            [ngClass]="{
+              'is-invalid': submit && f['libelle'].errors,
+              'is-valid': submit && f['libelle'].valid
+            }"
+          >
+          <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+            <div *ngIf="f['libelle'].errors['required']">{{ required.novide }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section informations sur les comptes -->
+
+     <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-2">
+          Informations sur les compte
+    </h6> 
+    <div formArrayName="classes">
+      <form [formGroup]="classeForm">
+        <div class="row">
+          <div class="col-md">
+            <div class="position-relative form-group">
+              <label for="sousCompte">
+                Sous Compte 
+                <span class="asterix mr-2">*</span>
+              </label>
+              <ng-select 
+                [(ngModel)]="typeSousCompte" 
+                (change)="selectSousCompte($event)" 
+                placeholder="Sous compte" 
+                formControlName="sousCompte"
+                [ngClass]="{
+                  'is-invalid': submit && v['sousCompte'].errors,
+                  'is-valid': submit && v['sousCompte'].valid
+                }"
+              >
+                <ng-option 
+                  *ngFor="let item of sousComptes" 
+                  [value]="item.uuid"
+                >
+                  {{ item?.numero }} - {{ item?.libelle }}
+                </ng-option>
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && v['sousCompte'].errors">
+                <div *ngIf="v['sousCompte'].errors['required']">{{ required.novide }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md" *ngIf="classeAuxilaires.length > 0">
+            <div class="position-relative form-group">
+              <label for="compteAuxilaire">Compte divisionnaire</label>
+              <ng-select 
+                [(ngModel)]="typeSousclasse" 
+                placeholder="Sous classe" 
+                [multiple]="false" 
+                formControlName="compteAuxilaire"
+                [ngClass]="{
+                  'is-invalid': submit && v['compteAuxilaire'].errors,
+                  'is-valid': submit && v['compteAuxilaire'].valid
+                }"
+              >
+                <ng-option 
+                  *ngFor="let item of classeAuxilaires" 
+                  [value]="item.uuid"
+                >
+                  {{ item?.numero }} - {{ item?.libelle }}
+                </ng-option>
+              </ng-select>
+              <div class="invalid-feedback" *ngIf="submit && v['compteAuxilaire'].errors">
+                <div *ngIf="v['compteAuxilaire'].errors['pattern']">{{ required.novide }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md">
+            <div class="position-relative form-group">
+              <label for="description">Instruction</label>
+              <textarea 
+                [(ngModel)]="typeDescription" 
+                id="description" 
+                formControlName="description" 
+                cols="60" 
+                rows="4"
+                class="form-control"
+                placeholder="Saisissez l'instruction..."
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end form-group mt-3">
+          <button 
+            type="button"
+            (click)="addClasse()" 
+            class="btn btn-primary"
+            [disabled]="!typeSousCompte"
+          >
+            <i class="fas fa-plus"></i> Ajouter
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Section liste des comptes -->
+    <div class="text-center my-4">
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+          Liste des comptes du modèle   <span class="badge badge-info ml-2">{{ classes.length }}</span>
+        </h6> 
+    </div>
+    <div class="scrollable-container">
+      <div class="p-3">
+        <div *ngIf="listOptionBudgets?.length > 0; else noComptes">
+          <div 
+            *ngFor="let item of listOptionBudgets; let i = index" 
+            class="compte-group mb-3"
+          >
+            <!-- En-tête de classe -->
+            <div class="bg-info rounded-top p-2">
+              <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0 text-white">
+                  <i class="fas fa-folder"></i> Classe {{ item?.classe }}
+                </h4>
+              </div>
+            </div>
+
+            <!-- Comptes de la classe -->
+            <div class="border border-info rounded-bottom p-3">
+              <div 
+                *ngFor="let compte of item?.comptes; let compteIndex = index" 
+                class="compte-item mb-3"
+              >
+                <div class="d-flex align-items-center mb-2">
+                  <h5 class="mb-0 text-warning">
+                    <i class="fas fa-circle text-warning" style="font-size: 0.5rem;"></i>
+                    {{ compte?.compte }}
+                  </h5>
+                </div>
+
+                <!-- Sous-comptes -->
+                <div class="ml-4">
+                  <div 
+                    *ngFor="let sousCompte of compte?.sousComptes; let sousCompteIndex = index" 
+                    class="sous-compte-item mb-2"
+                  >
+                    <div class="d-flex justify-content-between align-items-center">
+                      <h6 class="mb-0 text-black" [title]="sousCompte?.description">
+                        <i class="fas fa-circle text-info" style="font-size: 0.3rem;"></i>
+                        {{ sousCompte?.libelle }}
+                      </h6>
+                      
+                      <!-- Bouton de suppression pour sous-compte sans auxiliaires -->
+                      <button 
+                        *ngIf="!deletedRow && sousCompte?.comptesAuxiliaires.length === 0" 
+                        (click)="onDeleteCompteS(sousCompte, sousCompteIndex)"
+                        class="btn btn-sm btn-outline-danger"
+                        type="button"
+                        title="Supprimer"
+                      >
+                        <i class="ri-delete-bin-line"></i>
+                      </button>
+                    </div>
+
+                    <!-- Comptes auxiliaires -->
+                    <div 
+                      *ngIf="sousCompte?.comptesAuxiliaires.length > 0" 
+                      class="ml-4 mt-2"
+                    >
+                      <div 
+                        *ngFor="let compteAux of sousCompte?.comptesAuxiliaires; let auxIndex = index"
+                        class="compte-auxiliaire mb-2"
+                      >
+                        <div 
+                          *ngIf="compteAux?.libComptAuxilaire !== null"
+                          class="card card-body p-2"
+                        >
+                          <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-primary font-weight-bold">
+                              <i class="ri-minus"></i>
+                              {{ compteAux?.libComptAuxilaire }}
+                            </span>
+                            
+                            <div class="btn-group btn-group-sm">
+                              <button 
+                                (click)="seeDetails(auxIndex, compteAux)"
+                                class="btn btn-outline-info"
+                                type="button"
+                                [tooltip]="'Voir l\'instruction'"
+                              >
+                                <i class="ri-eye-line"></i>
+                              </button>
+                              
+                              <button 
+                                *ngIf="graphVisibleIndex === auxIndex" 
+                                (click)="editType(compteAux, auxIndex)"
+                                class="btn btn-outline-primary"
+                                type="button"
+                                [tooltip]="'Modifier l\'instruction'"
+                              >
+                                <i class="ri-edit-line"></i>
+                              </button>
+                              
+                              <button 
+                                (click)="onDeleteCompteS(compteAux, auxIndex)"
+                                class="btn btn-outline-danger"
+                                type="button"
+                                [tooltip]="'Supprimer'"
+                              >
+                                <i class="ri-delete-bin-line"></i>
+                              </button>
+                            </div>
+                          </div>
+
+                          <!-- Zone d'édition de description -->
+                          <div 
+                            *ngIf="graphVisibleIndex === auxIndex && graphVisibleLib === compteAux.libComptAuxilaire"
+                            class="mt-2"
+                          >
+                            <textarea 
+                              [(ngModel)]="editedDescription"
+                              [value]="compteAux?.description"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Saisissez l'instruction..."
+                              (input)="updateDescription($event.target['value'], compteAux)"
+                            ></textarea>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message si aucun compte -->
+        <ng-template #noComptes>
+          <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle"></i>
+            Aucun compte ajouté pour le moment. Utilisez le formulaire ci-dessus pour ajouter des comptes.
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pied de modal -->
+  <hr class="m-0">
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+      <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+      <div>
+      <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+          <i class="ri-close-circle-line"></i> Fermer
+      </button>
+      <button type="button" class="btn btn-warning m-1">
+          <i class="ri-brush-line"></i> Vider
+      </button>
+      <button [disabled]="form.invalid || classes.length === 0"   type="submit" class="btn btn-primary m-1">
+          <i class="ri-save-line"></i> Enregistrer
+      </button>
+      </div>
+  </div>
+</form>

@@ -1,0 +1,91 @@
+<div class="container-fluid p-4">
+  <!-- Carte de bienvenue principale -->
+  <div class="row mb-4" *ngIf="showInfoCard">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm bg-sogedi-green text-white position-relative overflow-hidden">
+        <div class="card-body p-4">
+          <!-- Bouton de fermeture -->
+         
+          <!-- Contenu principal -->
+          <div class="row align-items-center">
+            <div class="col-md-8">
+              <div class="d-flex align-items-center mb-3">
+                <div class="me-3">
+                  <div class="avatar-circle">
+                    <i class="bi bi-person-circle fs-1"></i>
+                  </div>
+                </div>
+                <div>
+                  <h3 class="mb-1 fw-bold">
+                    <span class="text-sogedi-orange">
+                        {{ greetingMessage }}, 
+                    </span>                    
+                    <span class="text-white">
+                      {{ getUserTitle() }} {{ currentUser?.nom }}
+                    </span> 
+                    <span class="wave-emoji">👋🏾</span>
+                  </h3>
+                  <p class="mb-0 opacity-90 fs-5">
+                    <!-- Bienvenue sur la plateforme de gestion intégrée de la SOGEDI -->
+                    Bienvenue
+                  </p>
+                </div>
+              </div>
+              
+              <!-- Informations rapides -->
+              <div class="d-flex flex-wrap gap-3 mt-3">
+                <div class="badge bg-white text-dark px-3 py-2 rounded-pill">
+                  <i class="bi bi-calendar-check me-2 text-sogedi-green"></i>
+                  {{ getCurrentDate() }}
+                </div>
+                <div class="badge bg-white text-dark px-3 py-2 rounded-pill">
+                  <i class="bi bi-clock me-2 text-sogedi-green"></i>
+                  {{ getCurrentTime() }}
+                </div>
+                <div class="badge bg-white text-dark px-3 py-2 rounded-pill" *ngIf="currentUser?.role">
+                  <i class="bi bi-person-badge me-2 text-sogedi-green"></i>
+                  {{ currentUser.role }}
+                </div>
+              </div>
+            </div>
+            
+            <!-- Illustration côté droit -->
+            <div class="col-md-4 text-center d-none d-md-block">
+              <div class="welcome-illustration">
+                <i class="bi bi-house-heart fs-1 opacity-75"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Éléments décoratifs -->
+        <div class="position-absolute top-0 start-0 w-100 h-100 overflow-hidden">
+          <div class="decoration-circle decoration-circle-1"></div>
+          <div class="decoration-circle decoration-circle-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cartes d'actions rapides -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h4 class="text-sogedi-green mb-3">
+        <i class="bi bi-lightning-charge me-2"></i>
+        Actions rapides
+      </h4>
+    </div>
+    <hr>
+    <div class="col-lg-4 col-md-6 mb-3" *ngFor="let action of quickActions">
+      <div class="card h-100 border-0 shadow-sm hover-lift card-sogedi" (click)="navigateTo(action.route)">
+        <div class="card-body text-center p-4">
+          <div class="mb-3">
+            <i [class]="'bi ' + action.icon + ' fs-1 text-sogedi-green'"></i>
+          </div>
+          <h6 class="card-title fw-bold text-dark">{{ action.title }}</h6>
+          <p class="card-text text-muted small">{{ action.description }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

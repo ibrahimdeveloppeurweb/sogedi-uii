@@ -1,0 +1,197 @@
+<!-- absence-add.component.html -->
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose('Close')"></button>
+</div>
+ <div class="modal-body">
+    <div class="card mt-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="ri-git-branch-line me-2"></i>
+            Processus de Validation
+        </h5>
+    </div>
+        <div class="card-body p-4">
+            <div class="col-md-12">
+                <div class="validation-timeline">
+                    <div class="row">
+                        <div class="col-lg-2 col-md-3 col-6"  *ngFor="let item of besoin?.validation?.optionValidations; let i = index">
+                            <div class="validation-step h-100">
+                                <div class="d-flex flex-column align-items-center text-center h-100">
+                                    <!-- Étape numéro avec logique de couleur -->
+                                    <div class="step-number mb-2"
+                                        [ngClass]="getValidationStepClass(item, besoin?.etatCourant?.niveau)">
+                                        {{i + 1}}
+                                    </div>  
+
+                                    <!-- Titre validateur -->
+                                    <h6 class="mb-2 fw-bold text-center small">
+                                        {{item?.libelle}}
+                                    </h6>
+
+                                    <!-- Badge statut avec logique de couleur -->
+                                    <span class="badge rounded-pill mb-3"
+                                        [ngClass]="getValidationBadgeClass(item, besoin?.etatCourant?.niveau)">
+                                        {{getValidationStatus(item, besoin?.etatCourant?.niveau)}}
+                                    </span>
+
+                                    <!-- Détails validation -->
+                                    <div class="validation-details small text-muted">
+                                        <!-- Si validé -->
+                                        <div *ngIf="item?.etat === 'VALIDE'">
+                                            <div class="mb-1">
+                                                <i class="ri-calendar-check-line me-1"></i>
+                                                {{item?.validateAt | date: "d MMM y" : '' : 'fr-FR'}}
+                                            </div>
+                                            <div class="mb-1">
+                                                <i class="ri-user-line me-1"></i>
+                                                {{item?.validate}}
+                                            </div>
+                                            <div class="text-success">
+                                                <i class="ri-time-line me-1"></i>
+                                                {{ getTimeDifferenceTwoDate(item?.oldValidate, item?.validateAt) }}
+                                            </div>
+                                        </div>
+
+                                        <!-- Si rejeté -->
+                                        <div *ngIf="item?.etat === 'REJETE'">
+                                            <div class="mb-1">
+                                                <i class="ri-calendar-close-line me-1"></i>
+                                                {{item?.rejectAt | date: "d MMM y" : '' : 'fr-FR'}}
+                                            </div>
+                                            <div class="mb-1">
+                                                <i class="ri-user-line me-1"></i>
+                                                {{item?.reject}}
+                                            </div>
+                                            <div class="text-danger" *ngIf="item?.motif">
+                                                <i class="ri-alert-line me-1"></i>
+                                                {{item?.motif}}
+                                            </div>
+                                        </div>
+
+                                        <!-- Si en attente et niveau courant -->
+                                        <div
+                                            *ngIf="item?.niveau === besoin?.etatCourant?.niveau && item?.etat === 'ATTENTE' && besoin?.assignation !== 'ATTENTE'">
+                                            <div class="text-warning">
+                                                <i class="ri-time-line me-1"></i>
+                                                Temps écoulé: <strong>{{ getTimeDifference(item?.oldValidate)
+                                                    }}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Ligne de connexion entre étapes -->
+                                <div *ngIf="i < besoin?.validation?.optionValidations?.length - 1"
+                                    class="connection-line"
+                                    [ngClass]="getConnectionLineClass(item, besoin?.etatCourant?.niveau)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+           
+        </div>
+    </div>
+    <h6  class="text-white rounded p-1 fw-bold text-center text-uppercase bg-primary my-3">Détails des saisies</h6>
+     <div class="row g-3">
+        <div class="col-md-6">
+          <div class="border-bottom py-2">
+            <strong>Libellé :</strong> {{ besoin?.libelle }}
+          </div>
+          <div class="border-bottom py-2">
+            <strong>Demandeur :</strong> {{ besoin?.agent?.title }}
+          </div>
+
+          <div class="border-bottom py-2">
+            <strong>Direction / Département :</strong> {{ besoin?.text }}
+          </div>   
+          <div class="border-bottom py-2">
+            <strong>Priorité :</strong>  <span class="badge" [ngClass]="{
+            'bg-danger' : besoin?.priorite === 'URGENT',
+            'bg-warning' : besoin?.priorite === 'NORMAL',
+            'bg-primary' : besoin?.priorite === 'FAIBLE'
+          }">{{besoin?.priorite}}</span>
+          </div>   
+        </div>
+        <div class="col-md-6">
+          <div class="border-bottom py-2">
+            <strong>Crée le  :</strong> {{besoin?.createdAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}
+          </div>     
+           <div class="border-bottom py-2">
+              <strong>Par :</strong>{{ besoin?.create }}
+          </div>
+          <div class="border-bottom py-2">
+            <strong>Modifié le :</strong> {{ besoin?.updatedAt| date: "d MMMM y 'à' h:mm:ss" : '' : 'fr-FR' }}
+          </div>
+           <div class="border-bottom py-2">
+            <strong>Par  :</strong> {{besoin?.update }}
+          </div>
+        </div>
+      </div>
+
+      <h6  class="text-white rounded p-1 fw-bold text-center text-uppercase bg-primary my-3">Liste des ressources</h6>
+  <div class="p-3">
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead class="bg-light">
+          <tr>
+            <th *ngIf="interface === 'GESTION' && besoin?.etat === 'ATTENTE'"></th>
+            <th>Désignation</th>
+            <th>Quantité demandé</th>
+            <th>Unité</th>
+            <th *ngIf="interface === 'GESTION' && besoin?.etat === 'ATTENTE'">Prix unitaire</th>
+            <th *ngIf="interface === 'GESTION'">Qte disponible</th>
+            <th *ngIf="interface === 'GESTION' && besoin?.traitement === 'STOCK'"> Qte à remettre</th>
+            <th *ngIf="interface === 'GESTION' && besoin?.etat === 'ATTENTE'">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of besoins_detailles; let i = index">
+            <td class="text-center" *ngIf="interface === 'GESTION' && besoin?.etat  === 'ATTENTE'">
+              <input type="checkbox" [disabled]="item?.stock === 0" (click)="onSelect(item)" [(ngModel)]="item.selected">
+            </td>
+            <td>{{item?.libelle}}</td>
+            <td>
+              <span class="badge bg-success">
+                {{ item?.qte}}
+              </span>
+            </td>
+            <td>{{item?.unite}}</td>
+            <td *ngIf="interface === 'GESTION'&& besoin?.etat=== 'ATTENTE'">{{item?.prix|number}} XOF</td>
+            <td *ngIf="interface === 'GESTION'">{{item?.stock|number}}</td>
+            <td *ngIf="interface === 'GESTION' && besoin?.traitement === 'STOCK'">
+              <span class="badge bg-success">
+                {{ item?.qteV|number}}
+              </span>
+            </td>
+            <td class="text-center" *ngIf="besoin?.etat === 'ATTENTE' && besoin?.etat === 'ATTENTE'">
+                  <button (click)="delete(item)"  tooltip="Supprimer"  type="button"  placement="auto"  class="btn btn-icon d-40 p-0 btn-pill btn-danger" type="button">
+                    <span class="   "><i class="ri-delete-bin-6-line"></i></span>
+                 </button>
+             
+            </td>   
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+    
+ </div>
+  <hr class="my-3" />
+<div class="modal-footer">
+  <!-- <button *ngIf="besoin?.traitement === 'ATTENTE'" (click)="addBesoin()" type="button" class="btn  active btn-success mr-2"> <i class="fas fa-plus-circle"></i>  Effectuer une demande d'engagement</button> -->
+    <button (click)="modale.close('ferme')" type="button" class="btn btn-secondary text-left" data-dismiss="modal">
+        <i class="ion-md-close-circle"></i> Fermer
+    </button>
+    <button  *ngIf="besoin?.traitement === 'ATTENTE'" (click)="edit(besoin)" class="btn btn-primary">
+        <i class="fas fa-pen"></i> Modifier
+    </button>
+    <button (click)="printer(besoin)" class="btn btn-warning">
+        <i class="ion-md-print"></i> Imprimer
+    </button>
+</div>
+  
+
+

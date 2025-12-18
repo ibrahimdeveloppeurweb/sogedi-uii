@@ -1,0 +1,110 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs title="Moyens géneraux" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+
+<!-- End Breadcrumbs -->
+
+
+<!--[ngxPermissionsOnly]="['ABSCENCE:LIST']"-->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body p-2">
+                <div class="row align-items-center">
+                    <div class="col-lg-4">
+                        <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold" >Liste de mes demandes de besoins</h5>
+                    </div>
+                    <div class="col-lg-3">
+                        @if (selectedRowKeys.length > 0) {
+                            <span class="fw-bold text-danger">{{selectedRowKeys.length}}</span>
+                            <span> élément(s) sélectionné(s)</span>
+                        }
+                    </div>
+                    <div class="col-lg-auto ms-xl-auto d-flex">
+                        @if(selectedRowKeys.length > 1) {
+                            <button type="button" title="Delete multiple" aria-label="Supprimer plusieurs éléments" class="btn btn-icon btn-subtle-danger me-1" (click)="deleteMultiple()">
+                                <i class=" ri-delete-bin-6-line"></i>
+                            </button>
+                        }
+                        <button *ngxPermissionsOnly="'DIRECTION:PRINTER:LIST'" type="button" title="Imprimer" aria-label="Imprimer" class="btn btn-icon btn-subtle-success me-1" (click)="onPrinter()">
+                            <i class="ri-printer-line"></i>
+                        </button>
+                        <button type="button" title="Export" aria-label="Exporter" class="btn btn-icon btn-subtle-success me-1" (click)="onExport()">
+                            <i class="ri-file-excel-line"></i>
+                        </button>
+                     
+                        <button type="button" title="Afficher/Masquer le filter" aria-label="Afficher/Masquer le filtre" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+                      
+                        <div ngbDropdown>
+                            <button type="button"  *ngxPermissionsOnly="'ABSENCE:NEW'" (click)="addBesoin()" class="btn btn-{{theming.buttons.add}}" id="btnAction" ngbDropdownToggle>
+                                <i class="ri-add-fill align-bottom"></i> Ajouter 
+                            </button>                          
+                        </div>
+                    </div>
+                </div>
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2 pt-2">
+                            <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <label for="type" class="form-label mb-1">Type </label><select
+                                        id="type"
+                                        class="form-select"
+                                        formControlName="type" (change)="onChangeType($event)">
+                                        <option value="BESOIN">LISTE DES BESOINS</option>                                     
+                                        </select>
+                                    </div>
+                                    <div [ngClass]="{
+                                            'col-md-9': f['type'].value === 'BESOIN',
+                                            'col-md-3': f['type'].value === 'ENGAGEMENT'
+                                        }">
+                                        <label for="libelle" class="form-label mb-1">N° Référence </label>
+                                        <input type="text" id="libelle" formControlName="libelle" class="form-control" placeholder="EX: AG-000-000-000">
+                                    </div>
+                                 <div class="col-md-3">
+                                    <ng-container *ngIf="f['type'].value === 'ENGAGEMENT'">
+                                        <label for="direction" class="form-label mb-1">Direction</label>
+                                        <input
+                                        type="text"
+                                        id="direction"
+                                        formControlName="label"
+                                        class="form-control"
+                                        placeholder="Direction">
+                                    </ng-container>
+
+                                    </div>
+
+                                    <div class="col-md-3" *ngIf="f['type'].value == 'ENGAGEMENT'" >
+                                        <label for="Service" class="form-label mb-1">Service </label>
+                                        <input type="text" id="service" formControlName="autre" class="form-control" placeholder="Service">
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-end gap-2 mt-2">
+                                    <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                                        <i class="ri-brush-line align-bottom"></i> Vider les champs
+                                    </button>
+                                    <button type="submit" class="btn btn-subtle-primary">
+                                        <i class="ri-filter-line align-bottom"></i> Filtrer
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Affichage des données selon le type -->
+  
+    </div>
+</div>
+
+<!-- LISTE DES DEMANDES DE BESOIN -->
+<!-- <ng-template [ngxPermissionsOnly]="['BESOIN:LIST']"> -->
+<div *ngIf="type === 'BESOIN'"> 
+  <div *ngIf="besoins && besoins.length === 0">
+    <app-no-data *ngIf="type === 'BESOIN'" [title]="'Aucun besoin trouvée'"></app-no-data>
+  </div>
+  <app-besoin-list [besoins]="besoins" [interface]="'GESTION'" *ngIf="besoins && besoins.length > 0"></app-besoin-list>
+</div>

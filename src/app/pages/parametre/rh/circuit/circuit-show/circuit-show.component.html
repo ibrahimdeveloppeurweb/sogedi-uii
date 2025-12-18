@@ -1,0 +1,52 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<div class="modal-body">
+  <div class="d-flex">
+    <!-- COLONNE DE GAUCHE -->
+    <div class="flex-fill">
+      <div class="mb-2">
+        <span class="bold">Libellé : </span>
+        <span class="badge-first">{{circuit?.libelle}}</span>
+      </div>
+      <div class="mb-2">
+        <span class="bold">Valeur : </span>
+        <span class="badge-warning">{{circuit?.value}}</span>
+      </div>
+      <div class="mb-2">
+        <span class="bold">Crée le : </span>
+        <span>{{circuit?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</span>
+      </div>
+      <div class="mb-2">
+        <span class="bold">Par : </span>
+        <span>{{circuit?.create}}</span>
+      </div>
+      <div class="mb-2">
+        <span class="bold">Modifié le : </span>
+        <span>{{circuit?.updatedAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</span>
+      </div>
+      <div class="mb-2">
+        <span class="bold">Par : </span>
+        <span>{{circuit?.update}}</span>
+      </div>
+    </div>
+  </div>
+</div>
+<hr class="m-0">
+<div class=" text-center p-3">
+  <button (click)="onClose()" placement="auto" tooltip="Fermer" class="btn btn-secondary" type="button">
+    <i class="ion-md-close-circle"></i>Fermer
+    <span class="btn-wrapper--icon"></span>
+  </button>
+  <button (click)="editCircuit(circuit)" placement="auto" tooltip="Modifier" class="btn btn-primary mx-2" type="button">
+    <i class="fas fa-pen"></i>Modifier
+    <span class="btn-wrapper--icon"></span>
+  </button>
+  <button (click)="deleteCircuit(circuit)" placement="auto" tooltip="Supprimer" class="btn btn-danger" type="button">
+    <i class="ion-md-close-circle"></i>Supprimer
+    <span class="btn-wrapper--icon"></span>
+  </button>
+</div>

@@ -1,0 +1,72 @@
+<!-- Start Breadcrumbs -->
+<app-breadcrumbs
+        title="Paramètres RH"
+        [breadcrumbItems]="breadCrumbItems">
+</app-breadcrumbs>
+<!-- End Breadcrumbs -->
+
+<div class="row">
+    <!-- Sidebar Menu -->
+    <div class="col-md-3 stretch-card">
+        <div class="card">
+            <div class="card-body p-3">
+                <div class="list-group list-group-flush list-group-fill-primary">
+                    <a
+                            *ngFor="let menu of menus; trackBy: trackByMenu"
+                            href="javascript:void(0);"
+                            (click)="onSelectMenu(menu.value)"
+                            class="list-group-item list-group-item-action rounded mb-1"
+                            [ngClass]="{
+                                          'active': isMenuActive(menu.value),
+                                          'disabled': menu.disabled
+                                        }"
+                            [attr.aria-disabled]="menu.disabled ? 'true' : null">
+                        <div class="d-flex align-items-center gap-2">
+                            <i [class]="menu.icon + ' align-middle'"></i>
+                            <span>{{ menu.label }}</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col-md-9 stretch-card">
+
+        <!-- AUTRES SECTIONS AVEC FILTRE INTÉGRÉ -->
+        <div *ngIf="currentType !== 'PARAMETRE' && !isLoading">
+
+            <!-- LISTE DES MODELES DE DQ -->
+            <div *ngIf="currentType === 'MODELE_DQ'">
+                <app-modele-dq-list
+                        [modeles]="modeles">
+                </app-modele-dq-list>
+            </div>
+
+            <!-- LISTE DES RESSOURCES DQ -->
+            <div *ngIf="currentType === 'RESSOURCE_DQ'">
+                <app-ressource-dq-list
+                        [ressources]="ressources">
+                </app-ressource-dq-list>
+            </div>
+
+            <!-- LISTE DES TYPES D'OS -->
+            <div *ngIf="currentType === 'TYPE_OS'">
+                <app-type-os-list
+                        [types]="types">
+                </app-type-os-list>
+            </div>
+
+        </div>
+
+        <!-- Message si aucun type sélectionné -->
+        <div *ngIf="!isLoading && currentType === 'PARAMETRE'" class="text-center py-5">
+            <div class="text-muted">
+                <i class="ri-settings-3-line fs-1 d-block mb-3"></i>
+                <p>Configuration des modèles DQ</p>
+            </div>
+        </div>
+
+    </div>
+</div>

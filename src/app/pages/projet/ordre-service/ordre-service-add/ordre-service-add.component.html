@@ -1,0 +1,134 @@
+<div class="modal-header p-3 bg-info-subtle border-bottom">
+    <h5 class="modal-title">{{ title }}</h5>
+    <button type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+            id="close-modal"
+            (click)="onClose()">
+    </button>
+</div>
+
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal-body">
+
+        <!-- ===============================
+             LIGNE 1
+        ================================ -->
+        <div class="row">
+
+            <!-- Type OS -->
+            <div class="col-md-4 mb-3">
+                <label for="typeOs">
+                    Type d'ordre de service <span class="asterix">*</span>
+                </label>
+                <app-entity-finder 
+                    [class]="'TypeOs'"
+                    [namespace]="'Dmc'"
+                    [groups]="['typeOs']"
+                    [required]="true"
+                    (uuid)="setTypeUuid($event)"
+                    [selected]="osTypeSelected">
+                </app-entity-finder>
+                <div *ngIf="submitted && f['typeOs']?.errors" class="invalid-feedback d-block">
+                    Ce champ est obligatoire.
+                </div>
+            </div>
+
+            <!-- Type contrat marché -->
+            @if(showField) {
+                <div class="col-md-4 mb-3">
+                    <label for="typeContratM">
+                        Contrats liés au projet <span class="asterix">*</span>
+                    </label>
+                    <ng-select placeholder="Type Contrat Marché"
+                               [searchable]="true"
+                               [clearable]="true"
+                               formControlName="typeContratM"
+                               (change)="setContratM($event)"
+                               [ngClass]="{ 'is-invalid': submitted && f['typeContratM'].errors }">
+                        <ng-option [value]="null" disabled>Selectionner</ng-option>
+                        <ng-option *ngFor="let item of typesContrats" [value]="item.value">
+                            {{ item?.libelle }}
+                        </ng-option>
+                    </ng-select>
+                    <div *ngIf="submitted && f['typeContratM']?.errors" class="invalid-feedback d-block">
+                        Ce champ est obligatoire.
+                    </div>
+                </div>
+            }
+
+            <!-- Date OS -->
+            <div class="col-md-4">
+                <label for="dateOs">
+                    Date de l'ordre de service <span class="asterix">*</span>
+                </label>
+                <input type="date"
+                       id="dateOs"
+                       formControlName="dateOs"
+                       class="form-control"
+                       [ngClass]="{ 'is-invalid': submitted && f['dateOs'].errors }">
+                <div *ngIf="submitted && f['dateOs']?.errors" class="invalid-feedback">
+                    Ce champ est obligatoire.
+                </div>
+            </div>
+        </div>
+
+        <!-- ===============================
+             LIGNE 2
+        ================================ -->
+        <div class="row">
+
+            <!-- OS de démarrage -->
+            <div class="col-md-4">
+                <label for="isTheStartingOs">
+                    Spécifier comme étant l'OS de démarrage <span class="asterix">*</span>
+                </label>
+                <ng-select placeholder="Type OS"
+                           [searchable]="true"
+                           [clearable]="true"
+                           formControlName="isTheStartingOs"
+                           (change)="setIsStartingOs($event)"
+                           [ngClass]="{ 'is-invalid': submitted && f['isTheStartingOs'].errors }">
+                    <ng-option [value]="false">NON</ng-option>
+                    <ng-option [value]="true">OUI</ng-option>
+                </ng-select>
+                <div *ngIf="submitted && f['isTheStartingOs']?.errors" class="invalid-feedback d-block">
+                    Ce champ est obligatoire.
+                </div>
+            </div>
+
+            <!-- Date démarrage -->
+            <div class="col-md-4" *ngIf="showDateDemarrageField">
+                <label for="dateDemarrage">
+                    Date de démarrage <span class="asterix">*</span>
+                </label>
+                <input type="date"
+                       id="dateDemarrage"
+                       formControlName="dateDemarrage"
+                       class="form-control"
+                       placeholder="Date de démarrage"
+                       [ngClass]="{ 'is-invalid': submitted && f['dateDemarrage'].errors }">
+                <div *ngIf="submitted && f['dateDemarrage']?.errors" class="invalid-feedback">
+                    Ce champ est obligatoire.
+                </div>
+            </div>
+        </div>
+        
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-3">Dossier de paiements</h6>
+        <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+    </div>
+    <div class="modal-footer border-top p-3">
+        <div class="hstack gap-2 justify-content-end">
+            <button (click)="onClose()" type="button" class="btn btn-{{theming.buttons.closeModal}} text-left" data-dismiss="modal">
+                Fermer <i class="feather icon-x-circle"></i>
+            </button>
+            <button (click)="form.reset()" type="button" class="btn btn-warning">
+                Vider <i class="fas fa-broom"></i>
+            </button>
+            <button [disabled]="form.invalid" type="submit" class="btn btn-{{theming.buttons.save}}">
+                <i class="ri-save-3-line"></i> Enregistrer
+            </button>
+        </div>
+    </div>
+</form>

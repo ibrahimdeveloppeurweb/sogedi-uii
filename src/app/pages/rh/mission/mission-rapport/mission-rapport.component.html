@@ -1,0 +1,215 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+        id="close-modal" (click)="onClose()">
+    </button>
+</div>
+<form autocomplete="off" [formGroup]="form">
+    <div class="modal-body">
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-2">Informations génrérales
+        </h6>
+        <div class="row">
+            <div class="col-md-8">
+                <div class="position-relative form-group">
+                    <label for="alloue">Montant alloué pour le carburant: <span class="asterix mr-2">*</span></label>
+                    <input type="text" class="form-control" readonly [value]="mission?.note?.montantCarburation" />
+                </div>
+            </div>
+            <div class="col-md-4"> </div>
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="dateR">Date retour: <span class="asterix mr-2">*</span></label>
+                    <input type="date" class="form-control" id="dateR" formControlName="dateR" placeholder="Date dateR "
+                        [ngClass]="{ 'is-invalid': submit &&  f['dateR'].errors, 'is-valid': submit && f['dateR'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['dateR'].errors">
+                        <div *ngIf="f['dateR'].errors">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="nom">Caburant consommé(L): <span class="asterix mr-2">*</span></label>
+                    <input type="nbLitre" class="form-control" id="nbLitre" formControlName="nbLitre"
+                        placeholder="Nbre de nbLitre consommé"
+                        [ngClass]="{ 'is-invalid': submit && f['nbLitre'].errors, 'is-valid': submit && f['nbLitre'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['nbLitre'].errors">
+                        <div *ngIf="f['nbLitre'].errors">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="montantC">Montant du carburant consommé: <span class="asterix mr-2">*</span></label>
+                    <input type="number" min="0" class="form-control" (change)="onCalcule()" id="montantC"
+                        formControlName="montantC" placeholder="Montant du carburant consommé"
+                        [ngClass]="{ 'is-invalid': submit && f['montantC'].errors, 'is-valid': submit && f['montantC'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['montantC'].errors">
+                        <div *ngIf="f['montantC'].errors">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="position-relative form-group">
+                    <label for="montantR">Montant du carburant restant: <span class="asterix mr-2">*</span></label>
+                    <input type="number" class="form-control" id="montantR" readonly formControlName="montantR"
+                        placeholder="Montant restant"
+                        [ngClass]="{ 'is-invalid': submit &&  f['montantR'].errors, 'is-valid': submit && f['montantR'].valid }">
+                    <div class="invalid-feedback" *ngIf="submit && f['montantR'].errors">
+                        <div *ngIf="f['montantR'].errors">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-2">Calendrier de mission</h6>
+        <div class="row">
+            <div class="col-md-12">
+                <div formArrayName="options" *ngIf="option.length > 0">
+                    <div *ngFor="let item of option.controls; let i=index" [formGroupName]="i" class="mb-2 rounded-sm">
+                        <accordion class="accordion shadow-none mb-2" [closeOthers]="true" [isAnimated]="true">
+                            <accordion-group class="card  shadow-none">
+                                <button accordion-heading
+                                    class="btn btn-link w-100 d-flex justify-content-between align-items-center text-start">
+                                    <span class="mb-0"><small>Date: {{item.get('date').value}}</small></span>
+
+                                    <span>
+                                        <i class="ri-arrow-up-s-line ms-auto"></i>
+                                    </span>
+
+                                </button>
+                                <div class="m-2">
+                                    <div class="row mb-1">
+                                        <div class="col-md-5 mb-1">
+                                            <div class="d-flex justify-content-between">
+                                                <label for="type">Lieu de séjour <span class="asterix">*</span></label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-7 mb-1">
+                                            <div class="d-flex justify-content-between">
+                                                <label for="libelle">Observation <span class="asterix">*</span></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-1">
+                                        <div class="col-md-5">
+                                            <input class="form-control" type="text" formControlName="sejour"
+                                                id="sejour{{i}}" placeholder="sejour">
+                                        </div>
+                                        <div class="col-md-7">
+                                            <textarea class="form-control" autosize
+                                                [ngClass]="{ 'is-invalid': submit &&  f['contexte'].errors, 'is-valid': submit &&   f['recommandation'].valid }"
+                                                rows="1" placeholder="Observation"
+                                                formControlName="observation"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </accordion-group>
+                        </accordion>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-2">Resultats attendus</h6>
+        <div class="row">
+            <div class="col-md-12">
+                <div formArrayName="resultats" *ngIf="resultats.length > 0">
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-2 text-center">
+                                <label for="numero">N°</label>
+                            </div>
+                            <div class="col-md-4">
+                                <label>Résultat</label>
+                            </div>
+                            <div class="col-md-2">
+                                <label>Avez-vous réalisé?</label>
+                            </div>
+                            <div class="col-md-4">
+                                <label>Observation</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" *ngFor="let item of resultats.controls; let i = index" [formGroupName]="i">
+                        <div class="row">
+                            <div class="col-md-2 mb-2">
+                                <div class="position-relative form-group">
+                                    <input type="text" class="form-control p-2 text-center" value="{{i + 1}}" disabled>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <input type="text" class="form-control p-2" formControlName="attendu"
+                                    placeholder="Resultat">
+                            </div>
+                            <div class="col-md-2 mb-2">
+                                <select [disabled]="edit" class="form-control" id="realise" formControlName="realise"
+                                    [ngClass]="{ 'is-invalid': submit && f['realise'].errors, 'is-valid': submit &&  f['realise'].valid }">
+                                    <option *ngFor="let item of statutResultatRow" [ngValue]="item.value">{{item.label}}
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <textarea class="form-control" autosize
+                                    [ngClass]="{ 'is-invalid': submit && f['observation'].errors, 'is-valid': submit &&  f['observation'].valid }"
+                                    rows="1" placeholder="Observation" formControlName="observation"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-2">Recommandation</h6>
+        <div class="form-row">
+            <div class="col-md-12">
+                <div class="position-relative form-group">
+                    <label for="description">Recommandation: <span class="asterix mr-2">*</span></label>
+                    <textarea class="form-control" autosize
+                        [ngClass]="{ 'is-invalid': submit &&  f['recommandation'].errors, 'is-valid': submit && f['recommandation'].valid }"
+                        rows="5" placeholder="Recommandation de la mission" formControlName="recommandation"></textarea>
+                    <div class="invalid-feedback" *ngIf="submit && f['recommandation'].errors">
+                        <div *ngIf="f['recommandation'].errors">{{required.novide}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase mt-2">Pièces justificatives du
+            rapport</h6>
+
+        <accordion class="accordion shadow-none mb-2" [closeOthers]="true" [isAnimated]="true">
+            <accordion-group class="card card-box shadow-none">
+                <button accordion-heading
+                    class="btn btn-link d-flex justify-content-between align-items-center w-100 text-start"
+                    type="button">
+                    <span class="d-flex align-items-center">
+                        <i class="ri-upload-2-line text-primary fs-5 me-2"></i>
+                        Pièces justificatives
+                    </span>
+                    <i class="ri-arrow-up-s-line ms-auto"></i>
+                </button>
+                <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-2">
+                        <app-folder-upload></app-folder-upload>
+                    </div>
+                </div>
+            </accordion-group>
+        </accordion>
+
+    </div>
+    <hr class="my-3" />
+    <div class="d-flex justify-content-between align-items-center modal-footer">
+        <div>
+            <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+        </div>
+        <div>
+            <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+                <i class="ri-close-circle-line"></i> Fermer
+            </button>
+            <button (click)="form.reset()" type="button" class="btn btn-warning m-1">
+                <i class="ri-brush-line"></i> Vider
+            </button>
+            <button (click)="onSubmit()" type="submit" class="btn btn-primary m-1">
+                <i class="ri-save-line"></i> Enregistrer
+            </button>
+        </div>
+    </div>
+
+</form>

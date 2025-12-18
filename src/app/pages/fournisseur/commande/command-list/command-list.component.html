@@ -1,0 +1,127 @@
+<div class="section-subtitle text-white">Liste des Commandes</div>
+<div *ngIf="commandes" class="d-flex text-right justify-content-end my-3">
+    <div class="flex-fill text-right">
+        <div class="d-flex justify-content-end">
+            <button (click)="addCommand()" class="btn btn-primary mr-2" tooltip="Ajouter une nouvelle commande"
+                type="button"><i class="ri-add-fill align-bottom"></i>  Ajouter
+            </button>
+        </div>
+    </div>
+</div>
+<div>
+    <ng-container *ngIf="commandes && commandes.length > 0; else noData">
+        <div class="card bg-white shadow">
+            <div class="card-body p-0">
+                <div [ngStyle]="{ padding: '10px' }">
+                    <dx-data-grid keyExpr="uuid" [width]="'100%'" id="gridContainer" [showBorders]="true" [dataSource]="commandes"
+                        [allowColumnReordering]="true" [columnAutoWidth]="true" [rowAlternationEnabled]="true">
+                        <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+                        <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                        <dxo-filter-row [visible]="true"></dxo-filter-row>
+                        <dxo-search-panel [visible]="true"></dxo-search-panel>
+                        <dxo-group-panel [visible]="true"></dxo-group-panel>
+                        <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+                        <dxo-filter-builder-popup position="top"></dxo-filter-builder-popup>
+                        <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+                        <dxo-paging [pageSize]="25"> </dxo-paging>
+                        <dxo-pager [visible]="true" [displayMode]="'full'" [showPageSizeSelector]="true" [showInfo]="true"
+                            [showNavigationButtons]="true" [allowedPageSizes]="[10, 25, 50, 100]">
+                        </dxo-pager>
+
+                        <dxi-column dataField="code" caption="Reférence bon de commande" cellTemplate="code_template"></dxi-column>
+                        <dxi-column dataField="refdevis" caption="Reférence devis" cellTemplate="refdevis_template"></dxi-column>
+                        <dxi-column dataField="fournisseur" caption="Fournisseur" cellTemplate="fournisseur_template"></dxi-column>
+                        <dxi-column dataField="description" caption="Description" cellTemplate="description_template"></dxi-column>
+                        <dxi-column dataField="montant" caption="Montant TTC (FCFA)" cellTemplate="montant_template"></dxi-column>
+                        <dxi-column dataField="datecomande" caption="Date commande" cellTemplate="datecomande_template"></dxi-column>
+                        <dxi-column dataField="etat" caption="Etat" cellTemplate="etat_template"></dxi-column>
+                        <dxi-column dataField="date" caption="Crée le" cellTemplate="date_template"></dxi-column>
+                        <dxi-column dataField="actions" caption="Actions" cellTemplate="actions_template"></dxi-column>
+
+                        <div *dxTemplate="let cell of 'code_template'">
+                            {{ cell.data?.code }}
+                        </div>
+                        <div *dxTemplate="let cell of 'refdevis_template'">
+                            {{ cell.data?.devis?.code }}
+                        </div>
+                        <div *dxTemplate="let cell of 'fournisseur_template'">
+                            {{ cell.data?.tiers?.nom }}
+                        </div>
+                        <div *dxTemplate="let cell of 'description_template'">
+                            <span class="badge bg-primary">{{ cell.data?.description }}</span> 
+                        </div>
+                        <div *dxTemplate="let cell of 'montant_template'">
+                            {{ cell.data?.totalGeneral | number }}
+                        </div>
+                        <div *dxTemplate="let cell of 'datecomande_template'">
+                            {{cell.data?.date| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                        </div>
+                        <div *dxTemplate="let cell of 'etat_template'">
+                            <span class="text-black">
+                                <div class="d-flex align-items-center">
+                                    <div>
+                                        <span class="d-block">
+                                            Etat :
+                                            <span class="badge" [ngClass]="{
+                                                'bg-danger' : cell.data?.etat === 'INVALIDE',
+                                                'bg-success' : cell.data?.etat === 'VALIDE',
+                                                'bg-warning' : cell.data?.etat === 'ATTENTE'
+                                              }">{{cell.data?.etat}}</span>
+                                        </span>
+                                        <span class="d-block">
+                                            Niveau :
+                                            {{cell.data?.etatCourant?.libelle}}
+                                        </span>
+                                        <span class="d-block">
+                                            Status :
+                                            <span class="badge" [ngClass]="{
+                                                'bg-danger' : cell.data?.devis?.status === 'EXPIRER',
+                                                'bg-success' : cell.data?.devis?.status === 'TRANSMIS',
+                                                'bg-warning' : cell.data?.devis?.status === 'ATTENTE'
+                                              }">{{cell.data?.devis?.status}}</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </span>
+                        </div>
+                        <div *dxTemplate="let cell of 'date_template'">
+                          {{cell.data?.createdAt| date : "dd MMMM y 'à' H:mm:ss " : "" : "fr-FR"}}
+                        </div>
+                        <div *dxTemplate="let cell of 'actions_template'">
+                          <div class="d-flex align-items-center gap-1">
+                                <button *ngIf="!cell.data?.transmis" (click)="emettre(cell.data)" placement="auto"
+                                    tooltip="Transmettre au tiers" class="btn btn-icon btn-subtle-success waves-effect rounded-circle fs-35"
+                                    style="width: 60px; height: 60px; border-radius: 50% !important;" type="button">
+                                    <i class="ri-send-plane-fill"></i>
+                                </button>
+                                <button (click)="ShowCommand(cell.data)" placement="auto" tooltip="Plus d'infos"
+                                    class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button">
+                                    <i class="ri-eye-line"></i>
+                                </button>
+                                <button *ngIf="fournisseur" (click)="editCommand(cell.data)" placement="auto"
+                                    tooltip="Modifier" class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button">
+                                    <i class="ri-edit-line"></i>
+                                </button>
+                                <!--btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35-->
+                                <button (click)="delete(cell.data)" placement="auto" tooltip="Supprimer"
+                                    class="btn btn-icon btn-subtle-danger waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button">
+                                    <i class="ri-delete-bin-6-line"></i>
+                                </button>
+                                <!-- impression -->
+                                <button placement="auto" tooltip="Imprimer le bon de commande"
+                                    class="btn btn-icon btn btn-icon btn-subtle-warning waves-effect rounded-circle fs-35" style="width: 60px; height: 60px; border-radius: 50% !important;" type="button"
+                                    (click)="print(cell.data)">
+                                    <i class="ri-printer-line"></i>
+                                </button>
+                                <!-- impression -->
+                          </div>
+                      </div>
+                    </dx-data-grid>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+    <ng-template #noData>
+        <app-no-data [title]="'Aucune commande trouvé'"></app-no-data>
+    </ng-template>
+</div>

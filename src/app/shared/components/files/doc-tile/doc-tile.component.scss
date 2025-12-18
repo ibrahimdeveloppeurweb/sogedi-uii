@@ -1,0 +1,75 @@
+/* doc-tile.component.scss */
+
+// Styles pour le modal d'image avec z-index élevé
+.image-modal-high-z {
+  .modal {
+    z-index: 9999 !important;
+  }
+  
+  .modal-backdrop {
+    z-index: 9998 !important;
+  }
+}
+
+// Style global à ajouter dans styles.scss
+:host ::ng-deep .image-modal-high-z {
+  .modal {
+    z-index: 9999 !important;
+  }
+  
+  .modal-backdrop {
+    z-index: 9998 !important;
+  }
+}
+
+// Styles pour les cartes
+.card {
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+}
+
+// Styles pour l'affichage en liste
+.list-item {
+  transition: background-color 0.2s;
+  
+  &:hover {
+    background-color: #f8f9fa;
+  }
+}
+
+// Styles pour l'overlay d'informations dans le modal d'image
+.image-overlay {
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+  transition: opacity 0.3s;
+}
+
+// Styles responsives pour le modal d'image
+@media (max-width: 768px) {
+  .image-modal-high-z .modal-dialog {
+    margin: 0.5rem;
+    max-width: calc(100% - 1rem);
+  }
+  
+  .modal-body img {
+    max-height: 70vh !important;
+  }
+}
+
+// Animation pour le chargement des images
+.card-img-top, .img-fluid {
+  transition: opacity 0.3s;
+  
+  &.loading {
+    opacity: 0.5;
+  }
+}
+
+// Style pour les icônes de fichiers
+.file-icon {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}

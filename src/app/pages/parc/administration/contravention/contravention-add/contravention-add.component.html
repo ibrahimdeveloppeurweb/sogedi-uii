@@ -1,0 +1,215 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<form autocomplete="off" [formGroup]="form" (ngSubmit)="onSubmit()" ngForm>
+    <div class="modal-body">
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+            Informations sur le chauffeur
+        </h6>
+        <div class="row">
+        <div class="col-md-4">
+            <label for="customer">Chauffeur <span class="asterix">*</span></label>
+            <app-entity-finder [class]="'Chauffeur'" [namespace]="'Parc'" [groups]="['chauffeur']" [required]="true"
+            (uuid)="setChauffeurUuid($event)" [selected]="chauffeurSelected" [disabled]="edit">
+            </app-entity-finder>
+        </div>
+        <div class="col-md-4">
+            <div class="position-relative form-group">
+            <label for="matricule">Matricule:</label>
+            <input type="text" class="form-control" [value]="matricule" placeholder="Matricule du chauffeur" disabled>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="position-relative form-group">
+            <label for="contact">Contact: </label>
+            <input type="text" class="form-control" [value]="contact" placeholder="Contact du chauffeur" disabled>
+            </div>
+        </div>
+        </div>
+        <br>
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+            Description de l'infraction
+        </h6>
+        <div class="row">
+        <div class="col-md-4">
+            <div class="position-relative form-group">
+            <label for="numero">Numéro de contravention: <span class="asterix mr-2">*</span></label>
+            <input type="text" class="form-control" id="numero" formControlName="numero"
+                placeholder="Numéro d'infraction"
+                [ngClass]="{ 'is-invalid': submit && f['numero']?.errors, 'is-valid': submit && f['numero']?.valid }">
+            <div class="invalid-feedback" *ngIf="submit && f['numero']?.errors">
+                <div *ngIf="f['numero']?.errors?.['required']">{{ validation['novide']}}</div>
+            </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="position-relative form-group">
+            <label for="infraction">Code d'infraction: <span class="asterix mr-2">*</span></label>
+            <input type="text" class="form-control" id="infraction" formControlName="infraction"
+                placeholder="Code d'infraction"
+                [ngClass]="{ 'is-invalid': submit && f['infraction']?.errors, 'is-valid': submit && f['infraction']?.valid }">
+            <div class="invalid-feedback" *ngIf="submit && f['infraction']?.errors">
+                <div *ngIf="f['infraction']?.errors?.['required']">{{validation['novide']}}</div>
+            </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="position-relative form-group">
+            <label for="vitesse">Vitesse mesurée (km/h): </label>
+            <input type="number" min="0" class="form-control" id="vitesse" formControlName="vitesse"
+                placeholder="Vitesse">
+            </div>
+        </div>
+        </div>
+        <br>
+        <div class="row">
+        <div class="col-md-3">
+            <div class="position-relative form-group">
+            <label for="lieu">Lieu: <span class="asterix mr-2">*</span></label>
+            <input type="text" class="form-control" id="lieu" formControlName="lieu" placeholder="Lieu"
+                [ngClass]="{ 'is-invalid': submit && f['lieu']?.errors, 'is-valid': submit && f['lieu']?.valid }">
+            <div class="invalid-feedback" *ngIf="submit && f['lieu']?.errors">
+                <div *ngIf="f['lieu']?.errors?.['required']">{{validation['novide']}}</div>
+            </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="position-relative form-group">
+            <label for="date">Date <span class="asterix mr-2">*</span></label>
+            <div class="input-group">
+                <input type="date" id="date" formControlName="date" class="form-control"
+                placeholder="Date"
+                [ngClass]="{ 'is-invalid': submit && f['date']?.errors, 'is-valid': submit && f['date']?.valid }">
+                <div class="invalid-feedback" *ngIf="submit && f['date']?.errors">
+                <div *ngIf="f['date']?.errors?.['required']">{{validation['novide']}}</div>
+                </div>
+            </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="position-relative form-group">
+            <label for="heure">Heure: <span class="asterix mr-2">*</span></label>
+            <input type="time" class="form-control" formControlName="heure" id="heure" placeholder="Heure"
+                [ngClass]="{ 'is-invalid': submit && f['heure']?.errors, 'is-valid': submit && f['heure']?.valid }">
+            <div class="invalid-feedback" *ngIf="submit && f['heure']?.errors">
+                <div *ngIf="f['heure']?.errors?.['required']">{{validation['novide']}}</div>
+            </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="position-relative form-group">
+            <label for="montant">Montant de l'amende: <span class="asterix mr-2">*</span></label>
+            <input type="number" min="0" class="form-control" id="montant" formControlName="montant"
+                placeholder="Montant"
+                [ngClass]="{ 'is-invalid': submit && f['montant']?.errors, 'is-valid': submit && f['montant']?.valid }">
+            <div class="invalid-feedback" *ngIf="submit && f['montant']?.errors">
+                <div *ngIf="f['montant']?.errors?.['required']">{{validation['novide']}}</div>
+            </div>
+            </div>
+        </div>
+        </div>
+        <br>
+        <h6 class="text-white rounded p-1 fw-bold text-center bg-primary text-uppercase">
+            Détails du véhicule
+        </h6>
+        <div class="row">
+        <div class="col-md-4">
+            <div class="position-relative form-group">
+            <label for="vehicule">Immatriculation du véhicule: <span class="asterix mr-2">*</span></label>
+            <app-entity-finder [class]="'Vehicule'" [namespace]="'Parc'" [groups]="['Vehicule']"
+                [required]="true" (uuid)="setImmatriculationUuid($event)" [selected]="immatriculationSelected"
+                [disabled]="edit">
+            </app-entity-finder>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="position-relative form-group">
+            <label for="couleur">Couleur:</label>
+            <input type="text" class="form-control" [value]="couleur" placeholder="Couleur du véhicule" disabled>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="position-relative form-group">
+            <label for="categorie">Catégorie: </label>
+            <input type="text" class="form-control" [value]="categorie" placeholder="Catégorie du véhicule" disabled>
+            </div>
+        </div>
+        </div>
+        <br>
+        <div class="section-title">Document(s) joint(s)</div>
+        <accordion class="accordion" id="accordionFlushExample">
+            <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                    <button class="accordion-button" type="button">Documents joints</button>
+                </h2>
+                <div class="row alert-warning">
+                    <div class="col-md-12 mt-2">
+                    <ul>
+                        <li *ngFor="let item of piecesJustificatives">
+                        <h5>{{item?.label}}</h5>
+                        </li>
+                    </ul>
+                    </div>
+                </div>
+            </accordion-group>
+        </accordion>
+        <!--<div class="row alert-warning">
+            <div class="col-md-12 mt-2">
+            <ul>
+                <li *ngFor="let item of piecesJustificatives">
+                <h5>{{item?.label}}</h5>
+                </li>
+            </ul>
+            </div>
+        </div>-->
+        
+        <br>
+        <accordion class="accordion" id="accordionFlushExample">
+            <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                    <button class="accordion-button" type="button">Documents joints</button>
+                </h2>
+                <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-2">
+                        @if(!isLoading) {
+                            <div class="col-12">
+                                <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </accordion-group>
+        </accordion>
+    </div>
+    <!--<div class="modal-footer d-flex justify-content-between">
+        <div>
+        <p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p>
+        </div>
+        <div>
+        <button (click)="close()" type="button" class="btn btn-secondary text-left" data-bs-dismiss="modal">
+            <i class="ion-md-close-circle"></i> Fermer
+        </button>
+        <button (click)="form.reset()" type="button" class="btn btn-warning ml-2">
+            <i class="ion-md-brush"></i> Vider
+        </button>
+        <button [disabled]="form.invalid" type="submit" class="btn btn-primary ml-2">
+            <i class="ion-md-save"></i> Enregistrer
+        </button>
+        </div>
+    </div>-->
+    <div class="modal-footer d-flex justify-content-between">
+        <p class="text-danger m-0">L'étoile (*) signifie que ce champ est obligatoire.</p>
+        <div>
+          <button type="button" class="btn btn-secondary" (click)="close()">
+            <i class="ion-md-close-circle"></i> Fermer
+          </button>
+          <button type="button" class="btn btn-warning ms-2" (click)="form.reset()">
+            <i class="ion-md-brush"></i> Vider
+          </button>
+          <button type="submit" class="btn btn-primary ms-2" [disabled]="form.invalid">
+            <i class="ion-md-save"></i> Enregistrer
+          </button>
+        </div>
+    </div>
+</form>

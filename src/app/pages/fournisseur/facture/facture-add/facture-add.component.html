@@ -1,0 +1,88 @@
+<div class="modal-header p-3 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="close()"></button>
+</div>
+<form [formGroup]="form" (ngSubmit)="onConfirm()" autocomplete="off" novalidate>
+    <div class="modal-body">
+        <div class="" style="font-size: 12px;font-weight: bold;margin-bottom: 16px;color: #008000;border: 2px solid green;border-radius: 5px;text-align: center;font-family: Heebo, sans-serif;text-transform : uppercase;">Informations générales</div>
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <label for="commande" class="form-label mb-1">Commande <span><span class="text-danger">*</span></span></label>
+                <ng-select  id="commande" (change)="selectCommande($event)" formControlName="commande"
+                    [ngClass]="{ 'is-invalid': submit && f['commande'].errors, 'is-valid': submit && f['commande'].valid }">
+                    <ng-option *ngFor="let item of commandes" [value]="item?.uuid">{{item?.libelle}}</ng-option>
+                </ng-select>
+                <div class="invalid-feedback" *ngIf="submit && f['commande'].errors">
+                    <div *ngIf="f['commande'].errors['pattern']">{{validation['novide']}}</div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="reception" class="form-label mb-1">bon de reception <span class="asterix mr-2">*</span></label>
+                <ng-select  id="reception" (change)="selectReception($event)" formControlName="reception"
+                    [ngClass]="{ 'is-invalid': submit && f['reception'].errors, 'is-valid': submit && f['reception'].valid }">
+                    <ng-option *ngFor="let item of receptions" [value]="item?.uuid">{{item?.libelle}}</ng-option>
+                </ng-select>
+                <div class="invalid-feedback" *ngIf="submit && f['reception'].errors">
+                    <div *ngIf="f['reception'].errors['pattern']">{{validation['novide']}}</div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <label for="libelle" class="form-label mb-1">Libellé facture <span class="asterix mr-2">*</span></label>
+                <input type="text" class="form-control" id="libelle" formControlName="libelle" placeholder="Libellé facture"
+                    [ngClass]="{ 'is-invalid': submit && f['libelle'].errors, 'is-valid': submit && f['libelle'].valid }">
+                <div class="invalid-feedback" *ngIf="submit && f['libelle'].errors">
+                    <div *ngIf="f['libelle'].errors['pattern']">{{validation['novide']}}</div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="date" class="form-label mb-1">Date <span><span class="text-danger">*</span></span></label>
+                <input type="date" id="date" formControlName="date" placeholder="date" required="true" class="form-control"
+                    [ngClass]="{ 'is-invalid': submit && f['date'].errors, 'is-valid': submit && f['date'].valid }">
+                <div class="invalid-feedback" *ngIf="submit && f['date'].errors">
+                    <div *ngIf="f['date'].errors['required']">{{validation['novide']}}</div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <label for="montant" class="form-label mb-1">Montant <span><span class="text-danger">*</span></span></label>
+                <input type="number" id="montant" formControlName="montant" placeholder="montant" required="true" class="form-control"
+                    [ngClass]="{ 'is-invalid': submit && f['Montant'].errors, 'is-valid': submit && f['montant'].valid }">
+                <div class="invalid-feedback" *ngIf="submit && f['montant'].errors">
+                    <div *ngIf="f['montant'].errors['pattern']">{{validation['novide']}}</div>
+                </div>
+            </div>
+        </div>
+        <br>
+        <div class="" style="font-size: 12px;font-weight: bold;margin-bottom: 16px;color: #008000;border: 2px solid green;border-radius: 5px;text-align: center;font-family: Heebo, sans-serif;text-transform : uppercase;">Documents joints</div>
+        <accordion class="accordion" id="accordionFlushExample">
+            <accordion-group class="accordion-item bg-transparent" [isOpen]="true">
+                <h2 accordion-heading class="accordion-header" id="flush-headingOne">
+                    <button class="accordion-button" type="button">Pièce justificatif</button>
+                </h2>
+                <div id="flush-collapseOne" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-2">
+                        <app-folder-upload [files]="files" [inFiles]="inFiles"></app-folder-upload>
+                    </div>
+                </div>
+            </accordion-group>
+        </accordion>
+        <br>
+        <div class="modal-footer">
+            <div class="hstack gap-2 justify-content-end">
+                <button type="button" class="btn btn-light" [disabled]="loading" data-bs-dismiss="modal" (click)="close()">
+                    <i class="ri-close-line align-bottom"></i> Fermer
+                </button>
+                <button type="submit" class="btn btn-subtle-primary" [disabled]="loading">
+                    <div class="d-flex justify-content-center align-items-center gap-1">
+                        <ng-container *ngIf="!loading"><i class="ri-save-3-line"></i></ng-container>
+                        <ng-container *ngIf="loading"><span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span></ng-container>
+                        <span>{{ loading ? 'Patientez...' : 'Enregistrer' }}</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+</form>

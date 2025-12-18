@@ -1,0 +1,765 @@
+<!--<ng-container>
+  <app-page-title
+    [titleIcon]="'pe-7s-cash'"
+    [titleHeading]="type === 'DASHBOARD' ? 'Tableau de board' : type === 'TRESORERIE' ? 'Tresorerie' : 'Paiement'"
+    [titleDescription]="type === 'DASHBOARD' ? 'Statistique générales' : type === 'TRESORERIE' ? 'Liste des trésoreries' : 'Liste des paiements'">
+  </app-page-title>
+  
+  <div class="d-flex justify-content-end my-3">
+    <div class="d-flex align-items-center">
+      <div class="relaod-btn" tooltip="Recharger la liste">
+        <span><i class="mr-2 ion-md-sync"></i></span>
+      </div>
+      <div class="btn-group" dropdown>
+        <button class="btn btn-primary dropdown-toggle caret mr-2" dropdownToggle tooltip="Ajout" type="button">
+          <i class="fas fa-plus-circle"></i> Ajouter
+        </button>
+        <div *dropdownMenu class="dropdown-menu dropdown-menu-right dropdown-menu rounded border-0 overflow-hidden p-0">
+          <ul class="nav nav-pills flex-column p-3">
+            <li class="nav-item">
+              <a  *ngxPermissionsOnly="'TRESORERIE:NEW'" class="nav-link cursor-pointer" (click)="addTresorerie()">
+                <i class="mr-3 ion-md-umbrella"></i><span>Trésorerie</span>
+              </a>
+            </li>
+            <li *ngxPermissionsOnly="'PAIEMENT:NEW'" class="nav-item">
+              <a class="nav-link cursor-pointer" (click)="addPaiement()">
+                <i class="mr-3 fas fa-coins"></i><span>paiement</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="btn-group" dropdown>
+        <button class="btn btn-dark dropdown-toggle caret" dropdownToggle tooltip="Action" type="button">
+          <i class="ion-md-construct"></i> Outils
+        </button>
+        <div *dropdownMenu class="dropdown-menu dropdown-menu-right dropdown-menu rounded border-0 overflow-hidden p-0">
+          <ul class="nav nav-pills flex-column p-3">
+            <ng-template [ngxPermissionsOnly]="['TRESORERIE:PRINTER:LIST', 'PAIEMENT:PRINTER:LIST']">
+              <li class="nav-item">
+                <a class="nav-link cursor-pointer"> <i class="mr-2 ion-md-print"></i><span>Imprimer</span> </a>
+              </li>
+            </ng-template>
+            <ng-template [ngxPermissionsOnly]="['TRESORERIE:EXPORT', 'PAIEMENT:EXPORT']">
+              <li class="nav-item">
+                <a class="nav-link cursor-pointer"><i class="mr-2 ion-md-arrow-up"></i><span>Exporter</span></a>
+              </li>
+            </ng-template>
+            <ng-template [ngxPermissionsOnly]="['TRESORERIE:IMPORTER', 'PAIEMENT:IMPORTER']">
+              <li class="nav-item">
+                <a class="nav-link cursor-pointer"> <i class="mr-2 ion-md-arrow-down"></i><span>Importer</span> </a>
+              </li>
+            </ng-template>
+            <ng-template [ngxPermissionsOnly]="['TRESORERIE:GENERER', 'PAIEMENT:GENERER']">
+              <li class="nav-item">
+                <a class="nav-link cursor-pointer"> <i class="mr-2 ion-md-download"></i><span>Génerer</span> </a>
+              </li>
+            </ng-template>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-search
+    [type]="true"
+    [inputs]="inputs"
+    [typeRow]="typeRow"
+    (typeEvent)="onChangeLoad(false, $event)"
+    (filterEvent)="onFilter($event)">
+  </app-search>
+
+  <div *ngIf="type === 'DASHBOARD'">
+    <div>
+      <div class="form-row mt-4">
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="d-60 rounded-circle bg-neutral-first text-center mr-2">
+                <fa-icon [icon]="['fas', 'arrow-down']" class="text-success"></fa-icon>
+              </div>
+              <div>
+                <div class="font-weight-bold" style="font-size: 25px;"><span class="text-black-50">Débit</span></div>
+                <div class="font-weight-bold display-2 mt-2" style="font-size: 20px;">
+                  {{widget?.debit | number}} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="d-60 rounded-circle bg-neutral-warning text-center mr-2">
+                <fa-icon [icon]="['fas', 'arrow-up']" class="text-danger"></fa-icon>
+              </div>
+              <div>
+                <div class="font-weight-bold" style="font-size: 25px;"><span class="text-black-50">Crédit</span></div>
+                <div class="font-weight-bold display-2 mt-2" style="font-size: 20px;">
+                  {{widget?.credit | number}} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="d-60 rounded-circle bg-neutral-success text-center mr-2">
+                <i class="fas fa-wallet" style="color: orange;"></i>
+              </div>
+              <div>
+                <div class="font-weight-bold" style="font-size: 25px;"><span class="text-black-50">Soldes</span></div>
+                <div class="font-weight-bold display-2 mt-2" style="font-size: 20px;">
+                  {{widget?.solde | number}} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="d-60 rounded bg-neutral-primary d-flex justify-content-center align-items-center mr-2">
+                <h4 class="m-0 text-primary"><i class="fas fa-wallet"></i></h4>
+              </div>
+              <div>
+                <div class="font-weight-bold text-black-50 mb-1" style="font-size: 20px; margin-bottom: 0px;">Nombre de trésoreries</div>
+                <div class="font-weight-bold mt-2" style="font-size: 15px;">
+                  {{widget?.nbreTreso| number}} 
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="d-60 rounded bg-neutral-warning d-flex justify-content-center align-items-center mr-2">
+                <h4 class="m-0 text-warning"><i class="fas fa-coins"></i></h4>
+              </div>
+              <div>
+                <div class="font-weight-bold text-black-50 mb-1" style="font-size: 20px; margin-bottom: 0px;">Nombre de paiements</div>
+                <div class="font-weight-bold mt-2" style="font-size: 15px;">
+                  {{widget?.nbrePaiement| number}} 
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="d-60 rounded bg-neutral-warning d-flex justify-content-center align-items-center mr-2">
+                <h4 class="m-0 text-warning"><i class="fas fa-coins"></i></h4>
+              </div>
+              <div>
+                <div class="font-weight-bold text-black-50 mb-1" style="font-size: 20px; margin-bottom: 0px;">Montant des paiements</div>
+                <div class="font-weight-bold mt-2" style="font-size: 15px;">
+                  {{widget?.mntPaiement| number}} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="card mb-3 p-0">
+        <div class="p-3">DIAGRAMME EN BANDE DES TRANSACTIONS</div>
+        <hr class="m-0">
+        <div class="p-3">
+          <apx-chart 
+            [chart]="{type: 'bar', height: '350' }" 
+            [colors]="['#1bc943', '#f83245', '#4191ff']" 
+            [plotOptions]="{bar: { horizontal: false, columnWidth: '55%', endingShape: 'rounded'}}" 
+            [stroke]="{ show: true, width: 2, colors: ['transparent'] }" 
+            [dataLabels]="{ enabled: false  }" 
+            [fill]="{opacity: 0.85, colors: ['#1bc943', '#f83245', '#4191ff']}" 
+            [grid]="{ strokeDashArray: '5',  borderColor: 'rgba(125, 138, 156, 0.3)' }"
+            [series]="[
+              {name: 'Débit', data: diagramme?.compte?.debit },
+              {name: 'Credit', data: diagramme?.compte?.credit },
+              {name: 'Solde', data: diagramme?.compte?.solde }
+            ]" 
+            [xaxis]="{ categories: diagramme?.compte?.date }"
+            [yaxis]="{ title: { text: '(XOF)' } }">
+          </apx-chart>
+        </div>
+      </div>
+    
+      
+      <div class="card mb-3 p-0">
+        <div class="p-3">LISTE DES 50 DERNIÈRES TRANSACTIONS</div>
+        <hr class="m-0">
+        <div class="p-3">
+          <div class="table-responsive m-0" *ngIf="transactions && transactions?.length > 0 else noData">
+            <table datatable [dtOptions]="dtOptions" class="table dataTable table-hover text-nowrap m-0 table-with-100-percent">
+              <thead>
+                <tr>
+                  <th>Référence</th>
+                  <th>Description</th>
+                  <th>Date opération</th>
+                  <th>Type de règlement</th>
+                  <th>Numéro transaction</th>
+                  <th>Trésorerie</th>
+                  <th>Tiers/Agent</th>
+                  <th>Débit</th>
+                  <th>Crédit</th>
+                  <th>Solde progressif</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><h4 class="m-0">Solde d'ouverture</h4></td>
+                  <td colspan="8"></td>
+                  <td><h4 class="m-0">{{ 0| number }}</h4></td>
+                </tr>
+                <tr *ngFor="let item of transactions">
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td><span class="badge bg-neutral-success text-warning"></span></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td><b class="text-success"><i class="fas fa-plus"></i> {{ 0|number }}</b></td>
+                  <td><b class="text-danger"><i class="fas fa-minus"></i> {{ 0|number }}</b></td>
+                  <td><b class="text-first">{{ 0|number }}</b></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th colspan="7">TOTAL</th>
+                  <th><b class="text-success">{{ 0|number }}</b></th>
+                  <th><b class="text-danger">{{ 0|number }}</b></th>
+                  <th><b class="text-first">{{ 0|number }}</b></th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    
+
+      <div class="form-row">
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="d-60 rounded bg-neutral-danger d-flex justify-content-center align-items-center mr-2">
+                <h4 class="m-0 text-danger"><i class="fas fa-file-alt"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="font-weight-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Factures</span> | 
+                    <span class="text-danger">{{ widget?.facture?.tiers?.montant | number }}</span>
+                    <span class="ml-2" tooltip="Nombre de factures forunisseur"><i class="fa fa-info-circle" aria-hidden="true"></i></span>
+                  </div>
+                  <div><small>(Factures fournisseur)</small></div>
+                </div>
+                <div class="font-weight-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.facture?.tiers?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="d-60 rounded bg-neutral-warning d-flex justify-content-center align-items-center mr-2">
+                <h4 class="m-0 text-warning"><i class="fas fa-file-alt"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="font-weight-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Factures</span> | 
+                    <span class="text-warning">{{ widget?.facture?.mod?.montant | number }}</span>
+                    <span class="ml-2" tooltip="Nombre de factures MOD"><i class="fa fa-info-circle" aria-hidden="true"></i></span>
+                  </div>
+                  <div><small>(Factures MOD)</small></div>
+                </div>
+                <div class="font-weight-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.facture?.mod?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="d-60 rounded bg-neutral-primary d-flex justify-content-center align-items-center mr-2">
+                <h4 class="m-0 text-primary"><i class="fas fa-coins"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="font-weight-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Indemnisations</span> | 
+                    <span class="text-primary">{{ widget?.indemnisation?.nombre | number }}</span>
+                    <span class="ml-2" tooltip="Nombre total des indemnisations"><i class="fa fa-info-circle" aria-hidden="true"></i></span>
+                  </div>
+                  <div><small>(Tout)</small></div>
+                </div>
+                <div class="font-weight-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.indemnisation?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    
+
+      <div class="form-row">
+        <div class="col-xl-3">
+          <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="d-60 rounded bg-neutral-primary d-flex justify-content-center align-items-center mr-2">
+                <h4 class="m-0 text-primary"><i class="fas fa-file-alt"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="font-weight-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Note de frais</span> | 
+                    <span class="text-primary">{{ widget?.noteFrais?.all?.nombre | number }}</span>
+                  </div>
+                  <div><small>(Total)</small></div>
+                </div>
+                <div class="font-weight-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.noteFrais?.all?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-3">
+          <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="d-60 rounded bg-neutral-first d-flex justify-content-center align-items-center mr-2">
+                <h4 class="m-0 text-first"><i class="fas fa-file-alt"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="font-weight-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Note de frais</span> | 
+                    <span class="text-first">{{ widget?.noteFrais?.aApprove?.nombre | number }}</span>
+                  </div>
+                  <div><small>(A approuver)</small></div>
+                </div>
+                <div class="font-weight-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.noteFrais?.aApprove?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-3">
+          <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="d-60 rounded bg-neutral-warning d-flex justify-content-center align-items-center mr-2">
+                <h4 class="m-0 text-warning"><i class="fas fa-file-alt"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="font-weight-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Note de frais</span> | 
+                    <span class="text-warning">{{ widget?.noteFrais?.apayer?.nombre | number }}</span>
+                  </div>
+                  <div><small>(A payer)</small></div>
+                </div>
+                <div class="font-weight-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.noteFrais?.apayer?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-3">
+          <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+              <div class="d-60 rounded bg-neutral-success d-flex justify-content-center align-items-center mr-2">
+                <h4 class="m-0 text-success"><i class="fas fa-file-alt"></i></h4>
+              </div>
+              <div>
+                <div>
+                  <div class="font-weight-bold mb-1" style="font-size: 20px; margin-bottom: 0px;">
+                    <span class="text-black-50">Note de frais</span> | 
+                    <span class="text-success">{{ widget?.noteFrais?.paye?.nombre | number }}</span>
+                  </div>
+                  <div><small>(Payés)</small></div>
+                </div>
+                <div class="font-weight-bold mt-2" style="font-size: 15px;">
+                  {{ widget?.noteFrais?.paye?.montant | number }} XOF
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template [ngxPermissionsExcept]="['TRESORERIE:LIST', 'PAIEMENT:LIST']">
+    <div class="col-md-12">
+      <app-no-droit [title]="'trésorerie'"></app-no-droit>
+    </div>
+  </ng-template>
+
+  <ng-template [ngxPermissionsOnly]="['TRESORERIE:LIST']">
+    <div *ngIf="type === 'TRESORERIE'">
+      <app-no-data *ngIf="tresoreries && tresoreries.length === 0" [title]="'Aucune trésorerie trouvé'"></app-no-data>
+      <div *ngIf="tresoreries && tresoreries.length > 0">
+        <span class="bold badge badge-primary my-2 f-14 width">Liste des trésoreries </span>
+        <div class="row">
+          <ng-template [ngxPermissionsOnly]="['TRESORERIE:LIST']">
+
+            <div *ngFor="let item of tresoreries" class="col-md-6 col-lg-4">
+              <div class="card p-3 mb-3">
+                  <div class="card-badges">
+                      <span class="badge badge-pill shadow-none" [ngClass]="{
+                        'badge-success' : item?.type === 'BANQUE',
+                        'badge-warning' : item?.type === 'CAISSE'
+                      }">{{ item?.type }}</span>
+                  </div>
+                  <div class="row">
+                    <div class="bg-happy-green text-center text-white font-size-xl d-50 rounded" style="margin-left: 3%;">
+                        <i class="fas fa-{{item?.type === 'BANQUE' ? 'university' : 'wallet'}}"></i>
+                    </div>
+                    <h1 class="font-weight-bold" style="margin-left: 5%;font-size: 22px;"><span class="text-black-50">N°</span> {{item?.numero}}</h1>
+                  </div>
+                  <h1 class="font-weight-bold mt-2" style="font-size: 22px;">{{item?.libelle}}</h1>
+                  <div class="font-size-lg font-weight-bold mt-1"><span class="text-black-50">solde: </span> {{item?.solde |number}} XOF</div>
+                  <p class="text-black-50">
+                    Crée le: {{item?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}
+                  </p>
+                  <div class="mt-1">
+                    <div class="text-right">
+                      <ng-template [ngxPermissionsOnly]="['TRESORERIE:SHOW']">
+                        <button placement="auto" (click)="show(item)" tooltip="Plus d'infos"
+                          class="btn d-40 p-0 btn-pill mr-1 btn-info" type="button">
+                          <span class="btn-wrapper--icon"><i class="ion-md-eye"></i></span>
+                        </button>
+                      </ng-template>
+
+                      <ng-template [ngxPermissionsOnly]="['TRESORERIE:EDIT']">
+                        <button placement="auto" tooltip="Modifier"
+                          class="btn d-40 p-0 btn-pill mr-1 btn-primary" type="button" (click)="edit(item)">
+                          <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+                        </button>
+                      </ng-template>
+
+                      <ng-template [ngxPermissionsOnly]="['TRESORERIE:PRINTER:SHOW']">
+                        <button  (click)="printerTresorerie(item)" placement="auto" tooltip="Imprimer"
+                          class="btn d-40 p-0 btn-pill mr-1 btn-warning" type="button">
+                          <span class="btn-wrapper--icon"><i class="ion-md-print"></i></span>
+                        </button>
+                      </ng-template>
+
+                      <ng-template [ngxPermissionsOnly]="['TRESORERIE:LIST']">
+                        <button *ngIf="item?.isDelete === true" (click)="delete(item)" placement="auto" tooltip="Supprimer"
+                          class="btn d-40 p-0 btn-pill btn-danger" type="button"> <span class="btn-wrapper--icon"><i class="ion-md-trash"></i></span>
+                        </button>
+                      </ng-template>
+                    </div>
+                  </div>
+              </div>
+            </div>
+
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+  <ng-template [ngxPermissionsExcept]="['TRESORERIE:LIST']" [ngxPermissionsOnly]="['PAIEMENT:LIST']">
+    <div class="col-md-12">
+      <app-no-droit *ngIf="type === 'TRESORERIE'" [title]="'liste trésorerie'"></app-no-droit>
+    </div>
+  </ng-template>
+
+
+  <ng-template [ngxPermissionsOnly]="['PAIEMENT:LIST']">
+    <div *ngIf="type === 'PAIEMENT'">
+      <app-no-data *ngIf="paiements && paiements.length === 0" [title]="'Aucun paiement trouvé'"></app-no-data>
+      <div *ngIf="paiements && paiements.length > 0">
+        <app-paiement-list [paiements]="paiements"></app-paiement-list>
+      </div>
+    </div>
+  </ng-template>
+  <ng-template [ngxPermissionsExcept]="['PAIEMENT:LIST']">
+    <div class="col-md-12">
+      <app-no-droit *ngIf="type === 'PAIEMENT'" [title]="'liste paiements'"></app-no-droit>
+    </div>
+  </ng-template>
+</ng-container>
+
+<ng-template #noData>
+  <app-no-data [title]="'Aucune donnée trouvée'"></app-no-data>
+</ng-template>-->
+
+@if(!isChild) {
+  <!-- Start Breadcrumbs -->
+  <app-breadcrumbs title="TRESORERIE" [isLoading]="isLoading" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+  <!-- End Breadcrumbs -->
+}
+
+  <div class="col-12">
+      <div class="card bg-white shadow">
+          <div class="card-body p-0">
+              <div class="d-flex justify-content-between align-items-center p-3">
+                  <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des tresoreries</h5>
+                  <div class="d-flex align-items-center gap-1">
+                      <button type="button" title="Afficher/Masquer le filter" [tooltip]="!filterCollapsed ? 'Afficher le filtre' : 'Masquer le filtre'" class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                          <i class="ri-{{ !filterCollapsed ? 'equalizer' : 'close'}}-line"></i>
+                      </button>
+                      <button type="button" title="Récharger" [tooltip]="'Recharger'" class="btn btn-icon btn-{{theming.buttons.refreshData}} me-1" (click)="getTresoreries()">
+                                <i class="ri-refresh-line"></i>
+                      </button>
+                      <div ngbDropdown>
+                          <button type="button" class="btn btn-subtle-secondary" id="btnAction" ngbDropdownToggle>
+                              <i class="ri-tools-line align-bottom"></i> Outils <i class="bi bi-chevron-down align-bottom"></i>
+                          </button>
+                          <div ngbDropdownMenu aria-labelledby="btnAction">
+                              <button ngbDropdownItem type="button">
+                                  <i class="bi bi-file-earmark-text"></i> Imprimer
+                              </button>
+                              <button ngbDropdownItem type="button">
+                                  <i class="bi bi-file-earmark-text"></i> Exporter
+                              </button>
+                          </div>
+                      </div>
+                      <button type="button" class="btn btn-primary" id="btnAction" (click)="onAdd()">
+                          <i class="ri-add-fill align-bottom"></i> Ajouter
+                      </button>
+                  </div>
+              </div>
+
+              <div [collapse]="!filterCollapsed">
+                  <div class="collapse collapse-horizontal show p-0">
+                      <div class="border-top p-3">
+                          <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+
+
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label for="type" class="form-label mb-1">Type </label>
+                <select class="form-control bg-transparent" id="type" formControlName="type">
+                    @for (item of typesRow; track $index) {
+                        <option [value]="item?.value">{{ item?.label }}</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="tresorerie" class="form-label mb-1">Libellé de la trésorerie </label>
+                <ng-select
+                  placeholder="Libellé de la trésorerie"
+                  formControlName="tresorerie"
+                >
+                  <ng-option *ngFor="let item of tresoreries">
+                    {{ item.libelle }}
+                  </ng-option>
+                </ng-select>
+            </div>
+
+            <div class="col-md-3">
+              <label for="typeTresorerie" class="form-label mb-1">Type de trésorerie </label>
+              <ng-select
+                  placeholder="typeTresorerie"
+                  formControlName="typeTresorerie"
+                >
+                  <ng-option *ngFor="let item of typeTresorerie">
+                    {{ item.key }}
+                  </ng-option>
+                </ng-select>
+            </div>
+
+            <div class="col-md-3">
+              <label for="exercice" class="form-label mb-1">Année d'exercice </label>
+              <select id="exercice" formControlName="exercice" class="form-control bg-transparent">
+                <option *ngFor="let annee of anneeRow" [value]="annee">{{ annee }}</option>
+              </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="dateD" class="form-label mb-1">Date de début </label>
+                <input type="date" id="dateD" formControlName="dateD" class="form-control bg-transparent" placeholder="Date de début">
+            </div>
+            <div class="col-md-3">
+                <label for="dateF" class="form-label mb-1">Date de fin </label>
+                <input type="date" id="dateF" formControlName="dateF" class="form-control bg-transparent" placeholder="Date de fin">
+            </div>
+            <div class="col-md-3">
+                <label for="code" class="form-label mb-1">Crée par </label>
+                <input type="text" id="code" formControlName="user" class="form-control bg-transparent" placeholder="Crée par">
+            </div>
+            <div class="col-md-3">
+                <label for="count" class="form-label mb-1">Nombre </label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-2">
+            <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="submit" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>
+
+<div class="row">
+  @for (tresorerie of tresoreries; track $index) {
+    <div class="col-md-6 col-lg-4 mb-3" style="display: flex;">
+      <div class="card p-3 flex-fill w-100 rounded-4" style="border-radius: 1rem;background-color: #FDFDFF;">
+        <div class="card-badges">
+          <span class="badge badge-pill shadow-none float-end rounded-4"
+            [ngClass]="{
+              'bg-success text-white': tresorerie?.type === 'BANQUE',
+              'bg-warning text-white': tresorerie?.type === 'CAISSE'
+            }" style="border-radius: 1rem;">{{ tresorerie?.type }}</span>
+        </div>
+        <div class="row align-items-center">
+          <div class="d-flex align-items-center">
+            <div 
+              class="text-center text-white font-size-xl d-50 me-3 rounded-circle"
+              style="
+                border-radius: 50%;
+                background: linear-gradient(135deg, #1AB58B 0%, #76C450 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 50px;
+                height: 50px;
+                box-shadow: 0 2px 8px rgba(24,90,157,0.12);
+              ">
+                <i class="ri" [ngClass]="tresorerie?.type === 'BANQUE' ? 'ri-bank-fill' : 'ri-wallet-fill'" style="font-size: 28px;"></i>
+            </div>
+            <h1 class="font-weight-bold mb-0" style="font-size: 22px;">
+              <span class="text-black-50">N°</span> {{tresorerie?.numero}}
+            </h1>
+          </div>
+        </div>
+        <div class="mt-2 mb-2">
+          <h2 class="fw-bold mb-1" style="font-size: 1.35rem; color: #1AB58B;">
+            {{ tresorerie?.libelle }}
+          </h2>
+          <div class="d-flex align-items-center mb-1">
+            
+            <span class="badge bg-light-success text-success me-2" style="font-size: 1rem; padding: 0.5em 0.9em; border-radius: 0.7em;">
+              <span class="text-black-50">Solde : </span>{{ tresorerie?.solde | number:'1.0-0' }} XOF <i class="ri-coins-line me-1"></i>
+            </span>
+          </div>
+          <div>
+            <span class="text-muted" style="font-size: 0.95rem;">
+              <i class="ri-calendar-line me-1"></i>
+              Créé le&nbsp;: 
+              <span class="fw-semibold">
+                {{ tresorerie?.createdAt | date: "d MMMM y 'à' H:mm:ss" : '' : 'fr-FR' }}
+              </span>
+            </span>
+          </div>
+        </div>
+        <div class="mt-1">
+          <div class="d-flex justify-content-end gap-1">
+            <ng-template [ngxPermissionsOnly]="['TRESORERIE:SHOW']">
+              <button placement="auto" (click)="show(tresorerie)" tooltip="Plus d'infos"
+                class="btn btn-icon btn-subtle-info waves-effect rounded-circle fs-35" type="button">
+                <i class="ri-eye-line"></i>
+              </button>
+            </ng-template>
+
+            <ng-template [ngxPermissionsOnly]="['TRESORERIE:EDIT']">
+              <button placement="auto" tooltip="Modifier"
+                class="btn btn-icon btn-subtle-primary waves-effect rounded-circle fs-35" type="button" (click)="edit(tresorerie)">
+                <i class="ri-edit-line"></i>
+              </button>
+            </ng-template>
+
+            <ng-template [ngxPermissionsOnly]="['TRESORERIE:PRINTER:SHOW']">
+              <button  (click)="printerTresorerie(tresorerie)" placement="auto" tooltip="Imprimer"
+              class="btn btn-icon btn-subtle-warning waves-effect rounded-circle fs-35" type="button">
+                <i class="ri-printer-line"></i>
+              </button>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+<!--@for (item of tresoreries; track item?.id) {
+  <div class="col-md-6 col-lg-4">
+    <div class="card p-3 mb-3">
+      <div class="card-badges">
+        <span class="badge badge-pill shadow-none" [ngClass]="{
+          'badge-success': item?.type === 'BANQUE',
+          'badge-warning': item?.type === 'CAISSE'
+        }">{{ item?.type }}</span>
+      </div>
+      <div class="row">
+        <div class="bg-happy-green text-center text-white font-size-xl d-50 rounded" style="margin-left: 3%;">
+          <i class="fas fa-{{item?.type === 'BANQUE' ? 'university' : 'wallet'}}"></i>
+        </div>
+        <h1 class="font-weight-bold" style="margin-left: 5%;font-size: 22px;">
+          <span class="text-black-50">N°</span> {{item?.numero}}
+        </h1>
+      </div>
+      <h1 class="font-weight-bold mt-2" style="font-size: 22px;">{{item?.libelle}}</h1>
+      <div class="font-size-lg font-weight-bold mt-1">
+        <span class="text-black-50">solde: </span> {{item?.solde | number}} XOF
+      </div>
+      <p class="text-black-50">
+        Crée le: {{item?.createdAt | date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}
+      </p>
+      <div class="mt-1">
+        <div class="text-right">
+          <ng-container *ngxPermissionsOnly="['TRESORERIE:SHOW']">
+            <button placement="auto" (click)="show(item)" tooltip="Plus d'infos"
+              class="btn d-40 p-0 btn-pill mr-1 btn-info" type="button">
+              <span class="btn-wrapper--icon"><i class="ion-md-eye"></i></span>
+            </button>
+          </ng-container>
+
+          <ng-container *ngxPermissionsOnly="['TRESORERIE:EDIT']">
+            <button placement="auto" tooltip="Modifier"
+              class="btn d-40 p-0 btn-pill mr-1 btn-primary" type="button" (click)="edit(item)">
+              <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+            </button>
+          </ng-container>
+
+          <ng-container *ngxPermissionsOnly="['TRESORERIE:PRINTER:SHOW']">
+            <button (click)="printerTresorerie(item)" placement="auto" tooltip="Imprimer"
+              class="btn d-40 p-0 btn-pill mr-1 btn-warning" type="button">
+              <span class="btn-wrapper--icon"><i class="ion-md-print"></i></span>
+            </button>
+          </ng-container>
+
+          <ng-container *ngxPermissionsOnly="['TRESORERIE:LIST']">
+            <button *ngIf="item?.isDelete === true" (click)="delete(item)" placement="auto" tooltip="Supprimer"
+              class="btn d-40 p-0 btn-pill btn-danger" type="button">
+              <span class="btn-wrapper--icon"><i class="ion-md-trash"></i></span>
+            </button>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+}-->

@@ -1,0 +1,93 @@
+<div class="modal-header p-3 mb-1 bg-info-subtle">
+    <h5 class="modal-title" id="exampleModalLabel">{{title}}</h5>
+    <button type="button" [disabled]="loading" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal" (click)="onClose()">
+    </button>
+</div>
+
+<div class="modal-body p-3">
+
+    <div class="row">
+        <div class="col-12">
+            <form [formGroup]="form">
+                <div class="card border-0 bg-white">
+                    <div class="card-body p-0">
+                        <div class="text-center my-4">
+                            <div class="form-divider position-relative">
+                                <h5 class="fs-sm title rounded text-uppercase">Détails concernant la ressource DQ</h5>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <div class="alert border-0 alert-warning" role="alert">
+                                    Section ou sous-section à laquelle le bordereau unitaire appartient.
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <label for="parent" class="form-label mb-1">Parent</label>
+                                <app-entity-finder
+                                        id="parent"
+                                        [class]="'RessourceDQ'"
+                                        [namespace]="'Dmc'"
+                                        [groups]="['ressourceDQ']"
+                                        [required]="true"
+                                        (uuid)="setParentUuid($event)"
+                                        [selected]="selectedParent"
+                                        [disabled]="edit && selectedParent ? true : false">
+                                </app-entity-finder>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="code" class="form-label mb-1">Code de la ressource <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control bg-transparent" id="code" formControlName="code" [ngClass]="{ 'is-invalid': submitted && f['code'].errors }" placeholder="Code de la ressource" />
+                                @if(submitted && f['code'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['code'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="unite" class="form-label mb-1">Unité de la ressource </label>
+                                <input type="text" class="form-control bg-transparent" id="unite" formControlName="unite" [ngClass]="{ 'is-invalid': submitted && f['unite'].errors }" placeholder="Unité de la ressource" />
+                                @if(submitted && f['unite'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['unite'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="libelle" class="form-label mb-1">Libellé de la ressource <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control bg-transparent" id="libelle" formControlName="libelle" [ngClass]="{ 'is-invalid': submitted && f['libelle'].errors }" placeholder="Libellé de la ressource" />
+                                @if(submitted && f['libelle'].errors){
+                                    <div class="invalid-feedback" align="left">
+                                        @if(f['libelle'].errors['required']){
+                                            <div>{{validation.required}}</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center modal-footer">
+                        <div><p class="text-danger mt-2">L'étoile (*) signifie que ce champ est obligatoire.</p></div>
+                        <div>
+                            <button (click)="onClose()" type="button" class="btn btn-secondary text-left m-1" data-dismiss="modal">
+                                <i class="ri-close-circle-line"></i> Fermer
+                            </button>
+                            <button type="button" class="btn btn-warning m-1">
+                                <i class="ri-brush-line"></i> Vider
+                            </button>
+                            <button (click)="onConfirm()" type="submit" class="btn btn-primary m-1">
+                                <i class="ri-save-line"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>

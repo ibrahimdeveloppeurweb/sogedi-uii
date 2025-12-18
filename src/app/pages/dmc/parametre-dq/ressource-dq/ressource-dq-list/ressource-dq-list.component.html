@@ -1,0 +1,102 @@
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-white shadow">
+            <div class="card-body p-2">
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <h5 class="flex-shrink-0 text-uppercase m-0 fw-bold">Liste des ressources DQ</h5>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" title="Afficher/Masquer le filter" tooltip="Afficher/Masquer le filter"
+                                class="btn btn-icon btn-secondary me-1" (click)="filterCollapsed = !filterCollapsed">
+                            <i class="ri-equalizer-line"></i>
+                        </button>
+
+                        <button *ngIf="isdeleteView" type="button" title="Supprimer la sélection" tooltip="Supprimer la sélection"
+                                class="btn btn-icon btn-light text-danger me-1" (click)="deleteMultiple()">
+                            <i class="ri-delete-bin-6-line"></i>
+                        </button>
+
+                        <button type="button" title="Imprimer" tooltip="Imprimer"
+                                class="btn btn-icon btn-light me-1" (click)="onPrinter()">
+                            <i class="ri-printer-line"></i>
+                        </button>
+
+                        <button *ngxPermissionsOnly="'DQ:RESSOURCE:NEW'" type="button" title="Ajouter" tooltip="Ajouter une ressource"
+                                class="btn btn-primary" (click)="addRessource()">
+                            <i class="ri-add-fill align-bottom"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulaire de filtre -->
+                <div [collapse]="!filterCollapsed">
+                    <div class="collapse collapse-horizontal show p-0">
+                        <div class="border-top mt-2">
+                            <ng-container [ngTemplateOutlet]="filterFormTemplate"></ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formulaire de filtre -->
+<ng-template #filterFormTemplate>
+    <form [formGroup]="filterForm" (ngSubmit)="onFilter()">
+        <div class="row g-3 p-3">
+            <div class="col-md-4">
+                <label for="libelle" class="form-label mb-1">Libellé</label>
+                <input type="text" id="libelle" formControlName="libelle"
+                       class="form-control bg-transparent" placeholder="Libellé de la ressource">
+            </div>
+            <div class="col-md-4">
+                <label for="dateC" class="form-label mb-1">Date de création</label>
+                <input type="date" id="dateC" formControlName="dateC"
+                       class="form-control bg-transparent" placeholder="Date de création">
+            </div>
+            <div class="col-md-4">
+                <label for="count" class="form-label mb-1">Nombre</label>
+                <select id="count" formControlName="count" class="form-control bg-transparent">
+                    @for (item of counts; track $index) {
+                        <option [value]="item.value">{{item?.label}}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-2 px-3 pb-3">
+            <button type="button" class="btn btn-light" (click)="onResetFilterForm()">
+                <i class="ri-brush-line align-bottom"></i> Vider les champs
+            </button>
+            <button type="submit" class="btn btn-subtle-primary">
+                <i class="ri-filter-line align-bottom"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</ng-template>
+
+<!-- Contenu principal -->
+<div class="row">
+    <div class="col-12">
+        @if (ressources && ressources.length > 0) {
+            <div class="card bg-white">
+                <div class="card-body p-2">
+                    <app-datagrid
+                            [columns]="columns"
+                            [dataSource]="ressources"
+                            [actions]="{show: true, edit: true, delete: true, printer: true}"
+                            (editAction)="editRessource($event)"
+                            (printerAction)="printerRessource($event)"
+                            (deleteAction)="delete($event)"
+                            (selectionChanged)="handleSelectionChange($event)"
+                    >    <!-- Template pour la date si supporté par votre datagrid -->
+                        <ng-template #dateTemplate let-data="data">
+                            {{ data.createdAt | date: 'd MMMM y à H:mm:ss' : '' : 'fr-FR' }}
+                        </ng-template>
+                    </app-datagrid>
+                </div>
+            </div>
+        } @else {
+            <app-no-data [title]="'Aucune ressource trouvée'"></app-no-data>
+        }
+    </div>
+</div>

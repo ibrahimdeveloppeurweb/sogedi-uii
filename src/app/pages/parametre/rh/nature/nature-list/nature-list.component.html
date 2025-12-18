@@ -1,0 +1,78 @@
+<div class="d-flex justify-content-end">
+    <button (click)="addNature()" class="btn btn-primary">
+      <i class="fas fa-plus-circle mr-2"></i> Ajouter
+    </button>
+    <div class="btn-group ml-2" dropdown>
+      <button class="btn btn-dark dropdown-toggle caret" dropdownToggle tooltip="Action" type="button">
+        <i class="ion-md-construct"></i> Outils
+      </button>
+      <div *dropdownMenu class="dropdown-menu dropdown-menu-right dropdown-menu rounded border-0 overflow-hidden p-0">
+        <ul class="nav nav-pills flex-column p-3">
+          <li *ngxPermissionsOnly="'NATURE:PRINTER:LIST'" class="nav-item">
+            <a (click)="onPrinter()" class="nav-link cursor-pointer"><i
+                class="mr-2 ion-md-print"></i><span>Imprimer</span></a>
+          </li>
+          <li *ngxPermissionsOnly="'NATURE:EXPORT:LIST'" class="nav-item">
+            <a (click)="onExport()" class="nav-link cursor-pointer"><i
+                class="mr-2 ion-md-arrow-up"></i><span>Exporter</span></a>
+          </li>
+          <li *ngxPermissionsOnly="'NATURE:IMPORT'" class="nav-item">
+            <a (click)="onImportation()" class="nav-link cursor-pointer"><i
+                class="mr-2 ion-md-arrow-down"></i><span>Importer</span></a>
+          </li>
+          <li *ngxPermissionsOnly="'NATURE:GENERATE'" class="nav-item">
+            <a (click)="onModel()" class="nav-link cursor-pointer"><i
+                class="mr-2 ion-md-download"></i><span>Génerer</span></a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  
+  
+  <!-- <ng-template [ngxPermissionsOnly]="['NATURE:LIST']"> -->
+    <span class="bold badge badge-primary my-2 f-14 width">Liste des natures de risque </span>
+    <div *ngIf="natures && natures.length > 0" class="card card-box rounded border-0">
+      <div class="card-body p-3">
+        <div class="table-responsive m-0">
+          <table datatable [dtOptions]="dtOptions" class="table table-hover m-0 table-with-100-percent">
+            <thead>
+              <tr>
+                <th>Libellé</th>
+                <th>Crée le </th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of natures">
+                <td>{{item?.libelle}}</td>
+                <td>{{item?.createdAt|date: "d MMMM y 'à' H:mm:ss " : '' : 'fr-FR'}}</td>
+                <td class="text-center">
+                  <button  placement="auto" (click)="show(item)" tooltip="Plus d'infos"
+                    class="btn d-40 p-0 btn-pill mr-1 btn-info" type="button">
+                    <span class="btn-wrapper--icon"><i class="ion-md-eye"></i></span>
+                  </button>
+                  <button placement="auto" tooltip="Modifier"
+                    class="btn d-40 p-0 btn-pill mr-1 btn-primary" type="button" (click)="edit(item)">
+                    <span class="btn-wrapper--icon"><i class="fas fa-pen"></i></span>
+                  </button>
+                  <!-- <ng-template [ngxPermissionsOnly]="['NATURE:DELETE']"> -->
+                    <button *ngIf="item?.isDelete" placement="auto" tooltip="Supprimer"
+                      class="btn d-40 p-0 btn-pill btn-danger" type="button" (click)="delete(item)">
+                      <span class="btn-wrapper--icon"><i class="ion-md-trash"></i></span>
+                    </button>
+                  <!-- </ng-template> -->
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <app-no-data *ngIf="natures && natures.length === 0" [title]="'Aucun grade trouvé'"></app-no-data>
+  <!-- </ng-template> -->
+  <!-- <ng-template [ngxPermissionsExcept]="['NATURE:LIST']"> -->
+    <!-- <div class="col-md-12">
+      <app-no-droit [title]="'liste des natures'"></app-no-droit>
+    </div> -->
+  <!-- </ng-template> -->
